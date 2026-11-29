@@ -23,10 +23,9 @@ import SiteNav from "@/components/site-nav";
 import SiteFooter from "@/components/site-footer";
 import Panel from "@/components/ui/panel";
 import Button from "@/components/ui/button";
-import ScoreBar from "@/components/ui/score-bar";
 import SectionLabel from "@/components/ui/section-label";
 import JourneyMap from "@/components/dashboard/journey-map";
-import HeroAnimatedShowcase from "@/components/landing/hero-animated-showcase";
+import LandingCareerBackground from "@/components/landing/landing-career-background";
 
 const valueStrip = [
   { title: "Personalized Preparation", icon: Target },
@@ -45,11 +44,11 @@ const beforeFlow = [
 ];
 
 const afterFlow = [
-  "One Unified Intelligence Core",
-  "Personalized Market Analysis",
-  "Pinpoint Skill-Gap Remediation",
-  "Adaptive Sprint Preparation",
-  "Live Placement Readiness Telemetry",
+  "One connected preparation workspace",
+  "Career guidance from your profile",
+  "Clear skill-gap priorities",
+  "Structured practice and learning",
+  "Progress across your preparation",
 ];
 
 const workflow = [
@@ -59,7 +58,7 @@ const workflow = [
   },
   {
     title: "Understand Your Career",
-    body: "Review suitable career and role recommendations dynamically calibrated to industry benchmarks.",
+    body: "Explore career roles and compare their requirements with the skills in your profile.",
   },
   {
     title: "Identify Skill Gaps",
@@ -71,19 +70,19 @@ const workflow = [
   },
   {
     title: "Track Placement Readiness",
-    body: "Monitor telemetry and placement performance with real-time actionable recommendations.",
+    body: "Review progress across your preparation and use recommendations to choose a next step.",
   },
 ];
 
 const modules = [
   {
     title: "Career Recommendation",
-    body: "Discover suitable career roles based on your skills, interests, academic profile, and industry market demands.",
+      body: "Explore career roles against the skills and profile information you have saved.",
     icon: Compass,
   },
   {
     title: "Skill Gap Analyzer",
-    body: "Identify missing and weak skills by comparing your profile with live target-role specifications.",
+    body: "Compare your saved skills with the requirements for a selected career role.",
     icon: BarChart3,
   },
   {
@@ -118,7 +117,7 @@ const modules = [
   },
   {
     title: "Placement Readiness Analytics",
-    body: "Track 6+ readiness dimensions with an overarching live placement readiness index.",
+    body: "Understand progress across six preparation dimensions using your saved activity.",
     icon: LineChart,
   },
   {
@@ -150,13 +149,13 @@ const resumeJourney = [
   "Placement Offer",
 ];
 
-const readinessMetrics = [
-  { label: "Technical Skills", value: 88, accent: "#00f0ff" },
-  { label: "Resume ATS Score", value: 92, accent: "#10b981" },
-  { label: "Aptitude Accuracy", value: 78, accent: "#3b82f6" },
-  { label: "Interview Confidence", value: 84, accent: "#f59e0b" },
-  { label: "Engineering Projects", value: 85, accent: "#8b5cf6" },
-  { label: "Professional Evidence", value: 90, accent: "#00f0ff" },
+const readinessDimensions = [
+  "Career direction",
+  "Skill development",
+  "Resume readiness",
+  "Aptitude practice",
+  "Interview preparation",
+  "Learning progress",
 ];
 
 const traditional = [
@@ -164,39 +163,28 @@ const traditional = [
   "Generic non-targeted preparation advice",
   "No visibility into ATS resume filters",
   "Manual guessing of company skill bars",
-  "Zero progress telemetry before interviews",
+  "Little visibility into preparation progress",
 ];
 
 const careerForge = [
   "Unified intelligent placement ecosystem",
   "Hyper-personalized role-based learning",
   "Production ATS parser & diagnostic scoring",
-  "Live skill gap mapping against industry specs",
-  "Continuous 360-degree readiness telemetry",
+  "Clear skill gaps for selected career roles",
+  "Preparation progress in one place",
   "Verified GitHub and LinkedIn evidence sync",
 ];
 
-const futureEnhancements = [
-  "Company-specific hiring intelligence hubs",
-  "Predictive company placement matching",
-  "Multi-modal video interview coaching",
-  "Cryptographically verified career portfolio",
-];
-
-const heroStats = [
-  { label: "Placement Telemetry", value: "360°" },
-  { label: "Integrated Modules", value: "10" },
-  { label: "Live Readiness Accuracy", value: "94%" },
-];
+const heroHighlights = ["Choose a career direction", "Build a focused preparation plan", "See progress across your work"];
 
 function FlowColumn({ label, items, accent }: { label: string; items: string[]; accent: string }) {
   return (
     <div>
-      <div className="mb-4 text-xs font-mono tracking-[0.2em] text-[#00f0ff] font-semibold">{label}</div>
+      <div className="mb-4 text-xs font-semibold uppercase tracking-[0.13em] text-[#79d8e3]">{label}</div>
       <div className="space-y-3">
         {items.map((item, index) => (
           <div key={item}>
-            <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#0c1322]/80 backdrop-blur-md px-4 py-3 shadow-md">
+            <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#101c2d]/80 backdrop-blur-md px-4 py-3 shadow-md">
               <span className={`h-2.5 w-2.5 rounded-full ${accent} shadow-sm`} />
               <span className="text-sm font-semibold text-slate-200">{item}</span>
             </div>
@@ -214,67 +202,98 @@ function FlowColumn({ label, items, accent }: { label: string; items: string[]; 
 
 export default function Home() {
   return (
-    <div className="landing-page bg-[#05050a] text-slate-100">
+    <div className="landing-page bg-[#08111f] text-slate-100">
       <SiteNav />
 
       {/* Hero Section */}
-      <section className="landing-hero max-w-6xl mx-auto px-6 pt-14 pb-16 grid lg:grid-cols-[1fr_1fr] gap-10 items-center">
-        <div>
-          <div className="mb-6 inline-flex flex-wrap items-center gap-2 rounded-full border border-[#00f0ff]/30 bg-[#00f0ff]/10 px-3.5 py-1.5 text-xs tracking-[0.2em] text-[#00f0ff] font-mono shadow-[0_0_20px_rgba(0,240,255,0.2)]">
-            <Sparkles size={13} className="text-[#00f0ff]" />
-            <span>CAREERFORGE AI</span>
-            <span className="text-white/30">/</span>
-            <span>PLACEMENT TUTOR</span>
+      <section className="landing-hero relative isolate overflow-hidden">
+        <LandingCareerBackground />
+        <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-10 px-5 py-12 sm:px-6 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
+          <div className="landing-hero-copy max-w-3xl">
+            <div className="mb-6 inline-flex flex-wrap items-center gap-2 rounded-full border border-blue-200/15 bg-blue-300/[0.08] px-3.5 py-2 text-xs font-semibold tracking-[0.08em] text-blue-100">
+              <Sparkles size={14} aria-hidden="true" />
+              <span>CAREER DEVELOPMENT, WITH A PLAN</span>
+            </div>
+
+            <h1 className="text-4xl sm:text-5xl md:text-6xl font-black leading-[1.05] tracking-tight mb-6 text-white text-left">
+              Prepare for your next opportunity with{" "}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-300 to-[#79d8e3]">
+                a clearer path forward
+              </span>
+            </h1>
+
+            <p className="text-base md:text-lg leading-relaxed mb-8 max-w-xl text-slate-300 text-left">
+              CareerForge AI brings career guidance, skill priorities, resume feedback, aptitude practice, interview
+              preparation, and progress tracking into one student workspace.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-4">
+              <Button href="/register" className="!px-6 !py-3 !text-sm">
+                Start Your Placement Journey
+              </Button>
+              <Button href="#features" variant="secondary" icon={false} className="!px-6 !py-3 !text-sm">
+                Explore Platform <ChevronRight size={15} />
+              </Button>
+            </div>
+
+            <div className="mt-9 grid max-w-xl gap-2 sm:grid-cols-3">
+              {heroHighlights.map((highlight, index) => (
+                <div key={highlight} className="flex items-start gap-2.5 rounded-xl border border-white/10 bg-[#101c2d]/80 px-3 py-3 text-sm font-medium leading-5 text-slate-200">
+                  <span aria-hidden="true" className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-300/10 text-[0.65rem] font-semibold text-blue-100">{index + 1}</span>
+                  {highlight}
+                </div>
+              ))}
+            </div>
           </div>
-
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-black leading-[1.05] tracking-tight mb-6 text-white text-left">
-            Forge Your Placement Success with{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-[#00f0ff] to-cyan-300">
-              Intelligent AI Guidance
-            </span>
-          </h1>
-
-          <p className="text-base md:text-lg leading-relaxed mb-8 max-w-xl text-slate-300 text-left">
-            Prepare for placements with personalized career guidance, skill-gap analysis, resume optimization,
-            aptitude practice, interview preparation, and continuous placement-readiness tracking in one intelligent platform.
-          </p>
-
-          <div className="flex flex-wrap items-center gap-4">
-            <Button href="/register" className="!px-6 !py-3 !text-sm">
-              Start Your Placement Journey
-            </Button>
-            <Button href="#features" variant="secondary" icon={false} className="!px-6 !py-3 !text-sm">
-              Explore Platform <ChevronRight size={15} />
-            </Button>
-          </div>
-
-          {/* Quick Metrics Strip */}
-          <div className="mt-10 grid max-w-lg grid-cols-3 overflow-hidden rounded-2xl border border-white/10 bg-[#0c1322]/80 backdrop-blur-md shadow-xl">
-            {heroStats.map((stat) => (
-              <div key={stat.label} className="border-r border-white/10 px-4 py-3.5 last:border-r-0">
-                <div className="text-2xl font-black font-mono text-[#00f0ff]">{stat.value}</div>
-                <div className="mt-1 text-xs font-medium text-slate-400">{stat.label}</div>
+          <aside className="landing-hero-panel mx-auto w-full max-w-xl rounded-3xl border border-white/15 bg-[#08111f]/75 p-5 shadow-[0_24px_70px_rgba(2,8,23,0.45)] backdrop-blur-xl sm:p-7" aria-label="CareerForge preparation overview">
+            <div className="mb-6 flex items-center justify-between gap-4 border-b border-white/10 pb-4">
+              <div className="min-w-0">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#79d8e3]">CareerForge AI</p>
+                <h2 className="mt-2 text-lg font-semibold leading-snug text-white sm:text-xl">A focused path from goals to practice</h2>
               </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Animated Showcase Featuring Video Engine */}
-        <div className="w-full">
-          <HeroAnimatedShowcase />
+              <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#4dd4df]/25 bg-[#4dd4df]/10 text-[#79d8e3]">
+                <BrainCircuit size={21} />
+              </span>
+            </div>
+            <div className="space-y-3">
+              {[
+                { icon: Compass, title: "Choose a career direction", detail: "Explore roles against your saved profile." },
+                { icon: FileSearch, title: "Prepare with purpose", detail: "Review skills, resumes, aptitude and interviews." },
+                { icon: LineChart, title: "See your progress", detail: "Keep preparation activity together in one place." },
+              ].map((item, index) => {
+                const Icon = item.icon;
+                return (
+                  <div key={item.title} className="landing-hero-step flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.035] p-3.5 sm:p-4" style={{ animationDelay: `${180 + index * 110}ms` }}>
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#4dd4df]/10 text-[#79d8e3]">
+                      <Icon size={17} aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-sm font-semibold text-white">{item.title}</span>
+                      <span className="mt-1 block text-sm leading-5 text-slate-300">{item.detail}</span>
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="mt-5 flex flex-wrap gap-2 border-t border-white/10 pt-4 text-xs font-medium text-slate-300">
+              {["Career guidance", "Resume feedback", "Interview practice"].map((item) => (
+                <span key={item} className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5">{item}</span>
+              ))}
+            </div>
+          </aside>
         </div>
       </section>
 
       {/* Value Proposition Strip */}
-      <section className="landing-section border-y border-white/10 bg-[#070b14]/90 py-8">
+      <section className="landing-section border-y border-white/10 bg-[#0b1524]/90 py-8">
         <div className="max-w-6xl mx-auto px-6">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
             <div className="text-base font-bold text-white flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-[#00f0ff] inline-block animate-pulse" />
+              <span className="h-2 w-2 rounded-full bg-[#4dd4df] inline-block animate-pulse" />
               Connected Placement Preparation System
             </div>
-            <div className="text-xs font-mono tracking-[0.18em] text-[#00f0ff]">
-              REAL-TIME ARCHITECTURE
+            <div className="text-xs font-mono tracking-[0.18em] text-[#4dd4df]">
+              CONNECTED PREPARATION WORKFLOW
             </div>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
@@ -283,9 +302,9 @@ export default function Home() {
               return (
                 <div
                   key={item.title}
-                  className="landing-float flex items-center gap-3 rounded-2xl border border-white/10 bg-[#0c1322]/80 px-4 py-3.5 shadow-sm transition-all hover:border-[#00f0ff]/40 hover:-translate-y-1 hover:shadow-[0_0_20px_rgba(0,240,255,0.15)]"
+                  className="landing-float flex items-center gap-3 rounded-2xl border border-white/10 bg-[#101c2d]/80 px-4 py-3.5 shadow-sm transition-all hover:border-[#4dd4df]/40 hover:-translate-y-1 hover:shadow-[0_0_20px_rgba(77,212,223,0.15)]"
                 >
-                  <Icon size={18} className="text-[#00f0ff] shrink-0" />
+                  <Icon size={18} className="text-[#4dd4df] shrink-0" />
                   <span className="text-sm font-semibold text-slate-200">{item.title}</span>
                 </div>
               );
@@ -310,13 +329,13 @@ export default function Home() {
           </div>
           <div className="grid gap-6 md:grid-cols-2">
             <FlowColumn label="TRADITIONAL / DISCONNECTED" items={beforeFlow} accent="bg-amber-400" />
-            <FlowColumn label="CAREERFORGE AI / UNIFIED" items={afterFlow} accent="bg-[#00f0ff]" />
+            <FlowColumn label="CAREERFORGE AI / UNIFIED" items={afterFlow} accent="bg-[#4dd4df]" />
           </div>
         </div>
       </section>
 
       {/* 5-Step Workflow Section */}
-      <section id="how" className="landing-section border-t border-white/10 bg-[#070b14]/60 py-20">
+      <section id="how" className="landing-section border-t border-white/10 bg-[#0b1524]/60 py-20">
         <div className="max-w-6xl mx-auto px-6">
           <SectionLabel>HOW CAREERFORGE AI WORKS</SectionLabel>
           <h2 className="text-3xl sm:text-4xl font-black tracking-tight mb-12 max-w-2xl text-white">
@@ -326,9 +345,9 @@ export default function Home() {
             {workflow.map((step, index) => (
               <div
                 key={step.title}
-                className="landing-card relative rounded-2xl border border-white/10 bg-[#0c1322]/85 backdrop-blur-md p-5 shadow-lg transition-all hover:border-[#00f0ff]/40"
+                className="landing-card relative rounded-2xl border border-white/10 bg-[#101c2d]/85 backdrop-blur-md p-5 shadow-lg transition-all hover:border-[#4dd4df]/40"
               >
-                <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-[#00f0ff]/15 border border-[#00f0ff]/30 text-sm font-black font-mono text-[#00f0ff] shadow-[0_0_15px_rgba(0,240,255,0.2)]">
+                <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-[#4dd4df]/15 border border-[#4dd4df]/30 text-sm font-black font-mono text-[#4dd4df] shadow-[0_0_15px_rgba(77,212,223,0.2)]">
                   {String(index + 1).padStart(2, "0")}
                 </div>
                 <h3 className="mb-2 text-base font-bold text-white">{step.title}</h3>
@@ -355,13 +374,13 @@ export default function Home() {
             return (
               <Panel
                 key={module.title}
-                className="landing-card group rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#00f0ff]/40 hover:shadow-[0_0_30px_rgba(0,240,255,0.15)]"
+                className="landing-card group rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#4dd4df]/40 hover:shadow-[0_0_30px_rgba(77,212,223,0.15)]"
               >
                 <div className="mb-5 flex items-center justify-between">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-[#00f0ff] transition-all group-hover:border-[#00f0ff]/50 group-hover:bg-[#00f0ff]/20 group-hover:shadow-[0_0_15px_rgba(0,240,255,0.3)]">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-[#4dd4df] transition-all group-hover:border-[#4dd4df]/50 group-hover:bg-[#4dd4df]/20 group-hover:shadow-[0_0_15px_rgba(77,212,223,0.3)]">
                     <Icon size={20} />
                   </div>
-                  <span className="text-xs font-mono font-semibold text-slate-500 group-hover:text-[#00f0ff] transition-colors">
+                  <span className="text-xs font-mono font-semibold text-slate-500 group-hover:text-[#4dd4df] transition-colors">
                     MOD_{String(index + 1).padStart(2, "0")}
                   </span>
                 </div>
@@ -374,7 +393,7 @@ export default function Home() {
       </section>
 
       {/* Personalization Pipeline Section */}
-      <section className="landing-section border-t border-white/10 bg-[#070b14]/60 py-20">
+      <section className="landing-section border-t border-white/10 bg-[#0b1524]/60 py-20">
         <div className="max-w-6xl mx-auto px-6 grid gap-10 lg:grid-cols-[0.9fr_1.1fr] items-center">
           <div>
             <SectionLabel>PERSONALIZATION PIPELINE</SectionLabel>
@@ -386,7 +405,7 @@ export default function Home() {
               GitHub repositories, uploaded resume, and aptitude diagnostics to formulate high-impact, custom sprints.
             </p>
           </div>
-          <div className="rounded-2xl border border-white/15 bg-[#0c1322]/90 backdrop-blur-md p-6 shadow-2xl">
+          <div className="rounded-2xl border border-white/15 bg-[#101c2d]/90 backdrop-blur-md p-6 shadow-2xl">
             <div className="grid gap-3 sm:grid-cols-5">
               {personalizationInputs.map((item) => (
                 <div
@@ -397,14 +416,14 @@ export default function Home() {
                 </div>
               ))}
             </div>
-            <div className="flex h-10 items-center justify-center text-[#00f0ff]">
+            <div className="flex h-10 items-center justify-center text-[#4dd4df]">
               <ArrowDown size={18} />
             </div>
-            <div className="rounded-xl border border-[#00f0ff]/30 bg-[#00f0ff]/10 p-5 text-center shadow-[0_0_20px_rgba(0,240,255,0.15)]">
-              <BrainCircuit className="mx-auto mb-2 text-[#00f0ff]" size={26} />
+            <div className="rounded-xl border border-[#4dd4df]/30 bg-[#4dd4df]/10 p-5 text-center shadow-[0_0_20px_rgba(77,212,223,0.15)]">
+              <BrainCircuit className="mx-auto mb-2 text-[#4dd4df]" size={26} />
               <div className="font-black text-white text-base">Neural Skill & Match Processing</div>
             </div>
-            <div className="flex h-10 items-center justify-center text-[#00f0ff]">
+            <div className="flex h-10 items-center justify-center text-[#4dd4df]">
               <ArrowDown size={18} />
             </div>
             <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-center font-bold text-emerald-400 text-sm">
@@ -427,10 +446,10 @@ export default function Home() {
           {roles.map((role) => (
             <div
               key={role}
-              className="landing-card rounded-2xl border border-white/10 bg-[#0c1322]/85 p-6 transition-all hover:border-[#00f0ff]/40 hover:shadow-[0_0_25px_rgba(0,240,255,0.12)]"
+              className="landing-card rounded-2xl border border-white/10 bg-[#101c2d]/85 p-6 transition-all hover:border-[#4dd4df]/40 hover:shadow-[0_0_25px_rgba(77,212,223,0.12)]"
             >
               <div className="flex items-center gap-3 mb-4">
-                <div className="p-2.5 rounded-xl bg-[#00f0ff]/10 text-[#00f0ff] border border-[#00f0ff]/20">
+                <div className="p-2.5 rounded-xl bg-[#4dd4df]/10 text-[#4dd4df] border border-[#4dd4df]/20">
                   <BriefcaseBusiness size={20} />
                 </div>
                 <h3 className="text-base font-bold text-white">{role}</h3>
@@ -454,30 +473,31 @@ export default function Home() {
       <section className="landing-section max-w-6xl mx-auto px-6 py-20 border-t border-white/10">
         <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] items-center">
           <div>
-            <SectionLabel>PLACEMENT READINESS TELEMETRY</SectionLabel>
+            <SectionLabel>PLACEMENT READINESS</SectionLabel>
             <h2 className="text-3xl sm:text-4xl font-black tracking-tight mb-5 text-white">
-              Know Exactly Where You Stand Before Day One
+              Understand the parts of preparation you can strengthen
             </h2>
             <p className="text-base leading-relaxed text-slate-300">
-              Stop wondering if your preparation is sufficient. CareerForge AI continuously calculates your
-              readiness across all 6 critical dimensions, providing concrete milestones to turn weak skills into strengths.
+              Bring your career direction, skill development, resume, aptitude, interview practice, and learning progress
+              into one view. Use the information already saved in your workspace to decide what to focus on next.
             </p>
           </div>
           <Panel className="rounded-2xl p-6">
             <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-5">
               <div>
-                <div className="text-xs font-mono tracking-[0.2em] text-[#00f0ff]">LIVE PLACEMENT INDEX</div>
-                <div className="mt-2 text-5xl font-black font-mono text-white">
-                  88<span className="text-[#00f0ff] text-2xl">/100</span>
-                </div>
+                <div className="text-xs font-semibold uppercase tracking-[0.12em] text-[#79d8e3]">Readiness dimensions</div>
+                <div className="mt-2 text-lg font-semibold text-white">A broader view of your preparation</div>
               </div>
-              <div className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-semibold text-emerald-400 font-mono">
-                HIGH READINESS PROBABILITY
+              <div className="rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-slate-300">
+                Based on your saved progress
               </div>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {readinessMetrics.map((metric) => (
-                <ScoreBar key={metric.label} label={metric.label} value={metric.value} accent={metric.accent} />
+            <div className="grid gap-3 sm:grid-cols-2">
+              {readinessDimensions.map((dimension) => (
+                <div key={dimension} className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3 text-sm font-medium text-slate-200">
+                  <CheckCircle2 size={16} className="shrink-0 text-[#79d8e3]" aria-hidden="true" />
+                  {dimension}
+                </div>
               ))}
             </div>
           </Panel>
@@ -485,11 +505,11 @@ export default function Home() {
       </section>
 
       {/* Journey Map Section */}
-      <section className="landing-section border-t border-white/10 bg-[#070b14]/60 py-20">
+      <section className="landing-section border-t border-white/10 bg-[#0b1524]/60 py-20">
         <div className="max-w-6xl mx-auto px-6">
           <Panel className="p-6 sm:p-8 rounded-2xl">
             <div className="mb-6">
-              <div className="text-xs tracking-widest text-[#00f0ff] font-mono uppercase">
+              <div className="text-xs tracking-widest text-[#4dd4df] font-mono uppercase">
                 COMPREHENSIVE STUDENT ROADMAP
               </div>
               <h2 className="mt-2 text-2xl md:text-3xl font-black text-white">Your Preparation Map</h2>
@@ -506,7 +526,7 @@ export default function Home() {
           A cleaner, smarter way to secure top placements.
         </h2>
         <div className="grid gap-6 md:grid-cols-2">
-          <div className="landing-card rounded-2xl border border-white/10 bg-[#0c1322]/60 p-6 sm:p-8">
+          <div className="landing-card rounded-2xl border border-white/10 bg-[#101c2d]/60 p-6 sm:p-8">
             <h3 className="mb-5 text-xl font-black text-slate-400">Traditional Preparation</h3>
             <div className="space-y-4">
               {traditional.map((item) => (
@@ -517,15 +537,15 @@ export default function Home() {
               ))}
             </div>
           </div>
-          <div className="landing-card rounded-2xl border border-[#00f0ff]/40 bg-[#0c1322]/90 p-6 sm:p-8 shadow-[0_0_40px_rgba(0,240,255,0.12)]">
+          <div className="landing-card rounded-2xl border border-[#4dd4df]/40 bg-[#101c2d]/90 p-6 sm:p-8 shadow-[0_0_40px_rgba(77,212,223,0.12)]">
             <h3 className="mb-5 text-xl font-black text-white flex items-center gap-2">
-              <Sparkles size={20} className="text-[#00f0ff]" />
+              <Sparkles size={20} className="text-[#4dd4df]" />
               CareerForge AI Ecosystem
             </h3>
             <div className="space-y-4">
               {careerForge.map((item) => (
                 <div key={item} className="flex items-center gap-3 text-sm font-semibold text-slate-100">
-                  <CheckCircle2 size={18} className="text-[#00f0ff] shrink-0" />
+                  <CheckCircle2 size={18} className="text-[#4dd4df] shrink-0" />
                   {item}
                 </div>
               ))}
@@ -537,7 +557,7 @@ export default function Home() {
       {/* Final Call to Action */}
       <section className="landing-section max-w-6xl mx-auto px-6 py-24 border-t border-white/10">
         <Panel className="landing-cta rounded-3xl p-8 sm:p-14 text-center">
-          <div className="inline-flex mb-5 items-center justify-center rounded-full border border-[#00f0ff]/40 bg-[#00f0ff]/10 px-4 py-1.5 text-xs tracking-[0.2em] text-[#00f0ff] font-mono shadow-[0_0_20px_rgba(0,240,255,0.2)]">
+          <div className="inline-flex mb-5 items-center justify-center rounded-full border border-[#4dd4df]/40 bg-[#4dd4df]/10 px-4 py-1.5 text-xs tracking-[0.2em] text-[#4dd4df] font-mono shadow-[0_0_20px_rgba(77,212,223,0.2)]">
             <Sparkles size={14} className="mr-2" />
             READY TO STAND OUT?
           </div>

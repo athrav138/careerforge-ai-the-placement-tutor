@@ -104,7 +104,7 @@ export default function NotificationsDropdown() {
       case "success":
         return <CheckCircle2 size={16} className="text-emerald-400" />;
       default:
-        return <Info size={16} className="text-[#00f0ff]" />;
+        return <Info size={16} className="text-[#4dd4df]" />;
     }
   };
 
@@ -119,17 +119,17 @@ export default function NotificationsDropdown() {
         {unreadCount > 0 && (
           <span className="absolute -top-1 -right-1 flex h-3 w-3">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500 border-2 border-[#0c1322]"></span>
+            <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500 border-2 border-[#101c2d]"></span>
           </span>
         )}
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl border border-white/15 bg-[#0c1322]/95 backdrop-blur-xl shadow-2xl z-50 overflow-hidden flex flex-col max-h-[32rem]">
-          <div className="p-4 border-b border-white/10 bg-[#050811] flex items-center justify-between">
+        <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl border border-white/15 bg-[#101c2d]/95 backdrop-blur-xl shadow-2xl z-50 overflow-hidden flex flex-col max-h-[32rem]">
+          <div className="p-4 border-b border-white/10 bg-[#0b1524] flex items-center justify-between">
             <h3 className="font-bold text-white text-sm">Notifications{unreadCount > 0 ? ` (${unreadCount} unread)` : ""}</h3>
             {unreadCount > 0 && (
-              <button onClick={markAllAsRead} className="text-xs text-[#00f0ff] font-semibold hover:underline">
+              <button onClick={markAllAsRead} className="text-xs text-[#4dd4df] font-semibold hover:underline">
                 Mark all read
               </button>
             )}
@@ -141,7 +141,7 @@ export default function NotificationsDropdown() {
               <div className="p-8 text-center text-sm text-slate-400">Loading...</div>
             ) : notifications.length === 0 ? (
               <div className="p-8 text-center text-sm text-slate-400 flex flex-col items-center">
-                <Bell size={24} className="mb-2 opacity-30 text-[#00f0ff]" />
+                <Bell size={24} className="mb-2 opacity-30 text-[#4dd4df]" />
                 No notifications yet
               </div>
             ) : (
@@ -154,14 +154,14 @@ export default function NotificationsDropdown() {
                     <div className="flex-1">
                       <h4 className="text-sm font-semibold text-white">{n.title}</h4>
                       <p className="text-xs text-slate-300 mt-1 leading-relaxed">{n.message}</p>
-                      <div className="text-[10px] text-slate-400 mt-2 font-mono">
+                      <div className="text-[11px] text-slate-400 mt-2 font-mono">
                         {new Date(n.createdAt).toLocaleString()}
                       </div>
                     </div>
                     {!n.isRead && (
                       <button 
                         onClick={() => markAsRead(n.id)}
-                        className="text-slate-400 hover:text-[#00f0ff] self-start"
+                        className="text-slate-400 hover:text-[#4dd4df] self-start"
                         title="Mark as read"
                       >
                         <Check size={16} />
@@ -173,7 +173,7 @@ export default function NotificationsDropdown() {
             )}
           </div>
           <div className="border-t border-white/10 p-3 text-center">
-            <Link href="/dashboard/notifications" onClick={() => setOpen(false)} className="text-xs font-semibold text-[#00f0ff] hover:underline">View all notifications</Link>
+            <Link href="/dashboard/notifications" onClick={() => setOpen(false)} className="text-xs font-semibold text-[#4dd4df] hover:underline">View all notifications</Link>
           </div>
         </div>
       )}

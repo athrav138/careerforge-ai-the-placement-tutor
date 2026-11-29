@@ -1,93 +1,52 @@
+import { AssessmentStatus } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
+import { lockOwnedAttempt } from "@/lib/aptitude-assessments";
 import { prisma } from "@/lib/prisma";
 
 export async function POST(
   request: Request,
-  context: { params: Promise<{ id: string }> }
+  context: { params: Promise<{ id: string }> },
 ) {
-  const params = await context.params;
+  const { id: attemptId } = await context.params;
   const user = await getCurrentUser();
-  if (!user || !user.studentProfileId) {
+  if (!user?.studentProfileId) {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   }
 
   try {
-    const attemptId = params.id;
     const body = await request.json();
-    const { questionId, selectedAnswer } = body;
-
-    // Validate inputs
+    const questionId = typeof body?.questionId === "string" ? body.questionId : "";
+    const selectedAnswer = typeof body?.selectedAnswer === "string" ? body.selectedAnswer : "";
     if (!questionId || !selectedAnswer) {
       return NextResponse.json({ error: "Question ID and selected answer are required." }, { status: 400 });
     }
-
-    if (!['A', 'B', 'C', 'D'].includes(selectedAnswer)) {
+    if (!["A", "B", "C", "D"].includes(selectedAnswer)) {
       return NextResponse.json({ error: "Invalid answer. Must be A, B, C, or D." }, { status: 400 });
     }
 
-    // Get the attempt with ownership verification
-    const attempt = await prisma.assessmentAttempt.findUnique({
-      where: { id: attemptId },
-      include: {
-        assessment: {
-          include: {
-            questions: true,
-          },
-        },
-      },
+    const result = await prisma.$transaction(async (tx) => {
+      const attempt = await lockOwnedAttempt(tx, attemptId, user.studentProfileId!);
+      if (!attempt) return { error: "not-found" as const };
+      if (attempt.status !== AssessmentStatus.IN_PROGRESS) return { error: "not-in-progress" as const };
+      const belongsToAssessment = attempt.assessment.questions.some(({ question }) => question.id === questionId);
+      if (!belongsToAssessment) return { error: "question-not-found" as const };
+
+      const answer = await tx.assessmentAnswer.upsert({
+        where: { attemptId_questionId: { attemptId, questionId } },
+        create: { attemptId, questionId, selectedAnswer, isCorrect: false },
+        update: { selectedAnswer, isCorrect: false, answeredAt: new Date() },
+      });
+      return { answer };
     });
 
-    if (!attempt) {
-      return NextResponse.json({ error: "Assessment attempt not found." }, { status: 404 });
-    }
-
-    // Verify ownership
-    if (attempt.studentProfileId !== user.studentProfileId) {
-      return NextResponse.json({ error: "Access denied." }, { status: 403 });
-    }
-
-    // Check if attempt is still in progress
-    if (attempt.status !== 'IN_PROGRESS') {
+    if ("error" in result) {
+      if (result.error === "not-found") return NextResponse.json({ error: "Assessment attempt not found." }, { status: 404 });
+      if (result.error === "question-not-found") return NextResponse.json({ error: "Question not found in this assessment." }, { status: 404 });
       return NextResponse.json({ error: "Assessment is not in progress." }, { status: 400 });
     }
 
-    // Verify that the question belongs to this assessment
-    const assessmentQuestion = attempt.assessment.questions.find(
-      (aq) => aq.questionId === questionId
-    );
-
-    if (!assessmentQuestion) {
-      return NextResponse.json({ error: "Question not found in this assessment." }, { status: 404 });
-    }
-
-    // Upsert the answer using the unique constraint
-    await prisma.assessmentAnswer.upsert({
-      where: {
-        attemptId_questionId: {
-          attemptId,
-          questionId,
-        },
-      },
-      create: {
-        attemptId,
-        questionId,
-        selectedAnswer,
-        isCorrect: false,
-      },
-      update: {
-        selectedAnswer,
-        isCorrect: false,
-      },
-    });
-
-    return NextResponse.json({
-      success: true,
-      answer: {
-        questionId,
-        selectedAnswer,
-      },
-    });
+    return NextResponse.json({ success: true, answer: { questionId, selectedAnswer: result.answer.selectedAnswer } });
   } catch (error) {
     console.error("Error submitting answer:", error);
     return NextResponse.json({ error: "Failed to submit answer." }, { status: 500 });

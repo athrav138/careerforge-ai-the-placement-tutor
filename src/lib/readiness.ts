@@ -42,15 +42,21 @@ function startOfToday() {
 }
 
 export async function calculateReadiness(studentProfileId: string): Promise<ReadinessProfile> {
-  const [careerAnalysis, resume, assessment, legacyAptitudeAttempt, skillPerformances, roadmap, interviewStats, projectStats, githubConnection, githubRepositoryCount, linkedinProfile] =
+  const profile = await prisma.studentProfile.findUnique({
+    where: { id: studentProfileId },
+    select: { targetCareerId: true },
+  });
+  const targetCareerId = profile?.targetCareerId ?? null;
+
+  const [latestCareerAnalysis, resume, assessment, legacyAptitudeAttempt, skillPerformances, roadmap, interviewStats, projectStats, githubConnection, githubRepositoryCount, linkedinProfile] =
     await Promise.all([
       prisma.careerAnalysis.findFirst({
-        where: { studentProfileId },
+        where: { studentProfileId, careerRoleId: targetCareerId ?? "" },
         orderBy: { createdAt: "desc" },
         select: { matchPercentage: true, matchedSkills: true, missingSkills: true, careerRole: { select: { title: true } } },
       }),
       prisma.resume.findFirst({
-        where: { studentProfileId },
+        where: { studentProfileId, targetCareerId: targetCareerId ?? "" },
         orderBy: { createdAt: "desc" },
         select: { analysis: { select: { atsScore: true } } },
       }),
@@ -69,7 +75,7 @@ export async function calculateReadiness(studentProfileId: string): Promise<Read
         select: { accuracy: true, classification: true },
       }),
       prisma.learningRoadmap.findFirst({
-        where: { studentProfileId },
+        where: { studentProfileId, careerRoleId: targetCareerId ?? "" },
         orderBy: { updatedAt: "desc" },
         select: { progress: true, tasks: { select: { status: true } } },
       }),
@@ -80,7 +86,10 @@ export async function calculateReadiness(studentProfileId: string): Promise<Read
       }),
       prisma.projectRecommendation.groupBy({
         by: ["status"],
-        where: { studentProfileId },
+        where: {
+          studentProfileId,
+          project: { is: { OR: [{ careerRoleId: targetCareerId ?? "" }, { careerRoleId: null }] } },
+        },
         _count: { _all: true },
       }),
       prisma.gitHubConnection.findUnique({
@@ -108,6 +117,8 @@ export async function calculateReadiness(studentProfileId: string): Promise<Read
         },
       }),
     ]);
+
+  const careerAnalysis = targetCareerId ? latestCareerAnalysis : null;
 
   const career = careerAnalysis
     ? {

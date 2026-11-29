@@ -51,6 +51,7 @@ export async function calculateProfileOptimization(studentProfileId: string): Pr
     where: { id: studentProfileId },
     select: {
       targetDomain: true,
+      targetCareerId: true,
       careerGoal: true,
       preferredDomain: true,
       programmingLanguages: true,
@@ -62,11 +63,6 @@ export async function calculateProfileOptimization(studentProfileId: string): Pr
       experience: true,
       studentSkills: { select: { skill: { select: { name: true } } } },
       targetCareer: { select: { title: true, skillRelations: { select: { name: true } } } },
-      resumes: {
-        orderBy: { createdAt: "desc" },
-        take: 1,
-        select: { extractedText: true, analysis: { select: { detectedSkills: true, atsScore: true } } },
-      },
       githubConnection: {
         select: {
           username: true,
@@ -88,7 +84,11 @@ export async function calculateProfileOptimization(studentProfileId: string): Pr
     throw new Error("Student profile not found.");
   }
 
-  const resume = profile.resumes[0] ?? null;
+  const resume = await prisma.resume.findFirst({
+    where: { studentProfileId, targetCareerId: profile.targetCareerId ?? "" },
+    orderBy: { createdAt: "desc" },
+    select: { extractedText: true, analysis: { select: { detectedSkills: true, atsScore: true } } },
+  });
   const targetRole = normalize(profile.targetCareer?.title) || normalize(profile.targetDomain);
   const declaredSkills = profile.studentSkills.map(({ skill }) => skill.name);
   const resumeSkills = resume?.analysis?.detectedSkills ?? [];

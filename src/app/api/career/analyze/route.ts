@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
 import { prisma } from "@/lib/prisma";
 import { ensureCareerRoles } from "@/lib/career-roles";
+import { normalizeSkillName } from "@/lib/skill-normalization";
 
 type AnalyzeInput = {
   careerRoleId?: string;
@@ -30,10 +31,10 @@ export async function POST(request: Request) {
     });
     if (!career) return NextResponse.json({ error: "Career role not found." }, { status: 404 });
 
-    const studentSkills = new Set(profile.studentSkills.map(({ skill }) => skill.name.toLowerCase()));
+    const studentSkills = new Set(profile.studentSkills.map(({ skill }) => normalizeSkillName(skill.name)));
     const requiredSkills = career.skillRelations.map((skill) => skill.name);
-    const matchedSkills = requiredSkills.filter((skill) => studentSkills.has(skill.toLowerCase()));
-    const missingSkills = requiredSkills.filter((skill) => !studentSkills.has(skill.toLowerCase()));
+    const matchedSkills = requiredSkills.filter((skill) => studentSkills.has(normalizeSkillName(skill)));
+    const missingSkills = requiredSkills.filter((skill) => !studentSkills.has(normalizeSkillName(skill)));
     const matchPercentage = requiredSkills.length ? Math.round((matchedSkills.length / requiredSkills.length) * 100) : 0;
     const recommendations = missingSkills.map((skill) => `Learn ${skill}`);
 

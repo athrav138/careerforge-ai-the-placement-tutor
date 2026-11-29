@@ -33,7 +33,7 @@ export default function DashboardHeader({
         setUserName(initials || "ST");
       })
       .catch(() => {
-        // Silently ignore — initials will remain default "ST"
+        console.warn("Dashboard header session details are temporarily unavailable.");
       });
 
     return () => {
@@ -47,24 +47,27 @@ export default function DashboardHeader({
   };
 
   return (
-    <div className="mb-8 flex flex-col gap-4 rounded-2xl border border-white/10 bg-[#0c1322]/85 backdrop-blur-md p-6 shadow-[0_8px_32px_rgba(0,0,0,0.4)] sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <h1 className="text-2xl md:text-3xl font-black tracking-tight text-white">{title}</h1>
-        {subtitle && <p className="text-sm text-slate-400 mt-1">{subtitle}</p>}
+    <header className="mb-7 flex flex-col gap-5 border-b border-white/10 pb-6 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
+      <div className="min-w-0">
+        <p className="mb-2 text-[0.68rem] font-semibold uppercase tracking-[0.15em] text-[#79d8e3]">CareerForge workspace</p>
+        <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">{title}</h1>
+        {subtitle && <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400 sm:text-[0.94rem]">{subtitle}</p>}
       </div>
-      <div className="flex items-center gap-3">
+      <div className="flex shrink-0 items-center gap-2.5">
         <NotificationsDropdown />
         <button
+          type="button"
           onClick={handleLogout}
-          className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition-colors shadow-sm"
+          aria-label="Log out of CareerForge AI"
+          className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 text-sm font-medium text-slate-300 transition-colors hover:bg-white/[0.08] hover:text-white"
         >
-          <LogOut size={14} />
-          <span>Logout</span>
+          <LogOut size={15} aria-hidden="true" />
+          <span className="hidden sm:inline">Log out</span>
         </button>
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#00f0ff]/40 bg-[#00f0ff]/15 text-xs font-mono font-bold text-[#00f0ff] shadow-[0_0_12px_rgba(0,240,255,0.25)]">
+          <div role="img" aria-label={`Account profile, initials ${userName}`} className="flex h-10 w-10 items-center justify-center rounded-full border border-blue-300/25 bg-blue-300/10 text-xs font-bold text-blue-100">
           {userName}
         </div>
       </div>
-    </div>
+    </header>
   );
 }

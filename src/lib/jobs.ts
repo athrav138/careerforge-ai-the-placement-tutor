@@ -91,8 +91,10 @@ async function getStudentSignals(studentProfileId: string): Promise<StudentSigna
   };
 }
 
-export async function scoreJob(studentProfileId: string, job: { title: string; description: string | null; requiredSkills: string[]; preferredSkills: string[] }) {
-  const signals = await getStudentSignals(studentProfileId);
+function scoreJobWithSignals(
+  signals: StudentSignals,
+  job: { title: string; description: string | null; requiredSkills: string[]; preferredSkills: string[] },
+) {
   const required = job.requiredSkills;
   const matchedRequired = required.filter((skill) => includesSkill(signals.profileSkills, skill) || signals.projectSkills.has(skill) || signals.evidenceSkills.has(skill));
   const missingSkills = required.filter((skill) => !matchedRequired.includes(skill));
@@ -118,26 +120,41 @@ export async function scoreJob(studentProfileId: string, job: { title: string; d
   return { matchScore, careerAlignment, skillCoverage, evidenceScore, resumeAlignment, projectRelevance, aptitudeReadiness, interviewReadiness, missingSkills, explanation };
 }
 
+export async function scoreJob(studentProfileId: string, job: { title: string; description: string | null; requiredSkills: string[]; preferredSkills: string[] }) {
+  return scoreJobWithSignals(await getStudentSignals(studentProfileId), job);
+}
+
 function hasText(job: { title: string; description: string | null }, skill: string, sourceText: string) {
   return normalize(sourceText).includes(normalize(skill));
 }
 
 export async function refreshJobRecommendations(studentProfileId: string) {
-  const jobs = await prisma.jobOpportunity.findMany({ where: { isActive: true }, orderBy: { createdAt: "desc" } });
-  const recommendations = [];
-  for (const job of jobs) {
-    const score = await scoreJob(studentProfileId, job);
-    recommendations.push(await prisma.jobRecommendation.upsert({
-      where: { studentProfileId_jobId: { studentProfileId, jobId: job.id } },
-      create: { studentProfileId, jobId: job.id, ...score },
-      update: score,
-      include: { job: true },
-    }));
-  }
+  const [jobs, signals] = await Promise.all([
+    prisma.jobOpportunity.findMany({
+      where: { isActive: true },
+      orderBy: { createdAt: "desc" },
+      select: { id: true, title: true, description: true, requiredSkills: true, preferredSkills: true },
+    }),
+    getStudentSignals(studentProfileId),
+  ]);
+
+  if (jobs.length === 0) return [];
+
+  const recommendations = await prisma.$transaction(
+    jobs.map((job) => {
+      const score = scoreJobWithSignals(signals, job);
+      return prisma.jobRecommendation.upsert({
+        where: { studentProfileId_jobId: { studentProfileId, jobId: job.id } },
+        create: { studentProfileId, jobId: job.id, ...score },
+        update: score,
+        include: { job: true },
+      });
+    }),
+  );
+
   return recommendations.sort((a, b) => b.matchScore - a.matchScore);
 }
 
 export async function getRecommendedJobs(studentProfileId: string) {
-  const existing = await prisma.jobRecommendation.findMany({ where: { studentProfileId }, include: { job: true }, orderBy: { matchScore: "desc" } });
-  return existing.length ? existing : refreshJobRecommendations(studentProfileId);
+  return refreshJobRecommendations(studentProfileId);
 }

@@ -106,23 +106,23 @@ export default function InterviewResult() {
                     
                     <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
                       <div className="p-2 bg-slate-50 rounded-lg">
-                        <div className="text-[10px] text-muted font-bold">RELEVANCE</div>
+                        <div className="text-[11px] text-muted font-bold">RELEVANCE</div>
                         <div className="font-mono font-bold text-ink">{ev.relevance}/10</div>
                       </div>
                       <div className="p-2 bg-slate-50 rounded-lg">
-                        <div className="text-[10px] text-muted font-bold">ACCURACY</div>
+                        <div className="text-[11px] text-muted font-bold">ACCURACY</div>
                         <div className="font-mono font-bold text-ink">{ev.technicalAccuracy}/10</div>
                       </div>
                       <div className="p-2 bg-slate-50 rounded-lg">
-                        <div className="text-[10px] text-muted font-bold">COMPLETE</div>
+                        <div className="text-[11px] text-muted font-bold">COMPLETE</div>
                         <div className="font-mono font-bold text-ink">{ev.completeness}/10</div>
                       </div>
                       <div className="p-2 bg-slate-50 rounded-lg">
-                        <div className="text-[10px] text-muted font-bold">CLARITY</div>
+                        <div className="text-[11px] text-muted font-bold">CLARITY</div>
                         <div className="font-mono font-bold text-ink">{ev.clarity}/10</div>
                       </div>
                       <div className="p-2 bg-slate-50 rounded-lg">
-                        <div className="text-[10px] text-muted font-bold">PROFESSIONAL</div>
+                        <div className="text-[11px] text-muted font-bold">PROFESSIONAL</div>
                         <div className="font-mono font-bold text-ink">{ev.professionalism}/10</div>
                       </div>
                     </div>

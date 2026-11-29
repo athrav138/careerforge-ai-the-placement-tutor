@@ -103,45 +103,41 @@ export async function syncNeonAuthUser(authUser: NeonIdentity): Promise<void> {
 }
 
 export async function getCurrentUser(): Promise<SafeUser | null> {
-  try {
-    const { data: session } = await getNeonAuth().getSession({ query: {} });
-    const authUser = session?.user;
-    if (!authUser?.email) return null;
+  const { data: session, error } = await getNeonAuth().getSession({ query: {} });
+  if (error) throw new Error("Unable to verify the Neon Auth session.");
+  const authUser = session?.user;
+  if (!authUser?.email) return null;
 
     // Best-effort sync — a slow or failing DB sync must NOT invalidate the session.
-    try {
-      await syncNeonAuthUser({
-        id: authUser.id,
-        email: authUser.email,
-        emailVerified: authUser.emailVerified,
-        name: authUser.name,
-      });
-    } catch (syncError) {
-      console.warn("syncNeonAuthUser failed (non-fatal):", syncError);
-    }
-
-    const user = await prisma.user.findUnique({
-      where: { neonAuthUserId: authUser.id },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        studentProfile: { select: { id: true, profileCompletion: true } },
-      },
+  try {
+    await syncNeonAuthUser({
+      id: authUser.id,
+      email: authUser.email,
+      emailVerified: authUser.emailVerified,
+      name: authUser.name,
     });
-    if (!user) return null;
-
-    return {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      onboardingComplete: (user.studentProfile?.profileCompletion ?? 0) > 0,
-      studentProfileId: user.studentProfile?.id ?? null,
-    };
-  } catch (error) {
-    console.error("getCurrentUser error:", error);
-    return null;
+  } catch (syncError) {
+    console.warn("syncNeonAuthUser failed (non-fatal):", syncError);
   }
+
+  const user = await prisma.user.findUnique({
+    where: { neonAuthUserId: authUser.id },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      studentProfile: { select: { id: true, profileCompletion: true } },
+    },
+  });
+  if (!user) return null;
+
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    onboardingComplete: (user.studentProfile?.profileCompletion ?? 0) > 0,
+    studentProfileId: user.studentProfile?.id ?? null,
+  };
 }
 
 export function toClientUser(user: SafeUser) {

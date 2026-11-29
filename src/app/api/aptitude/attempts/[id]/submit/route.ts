@@ -1,168 +1,64 @@
+import { AssessmentStatus } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
+import { finalizeLockedAttempt, lockOwnedAttempt } from "@/lib/aptitude-assessments";
 import { prisma } from "@/lib/prisma";
 
 export async function POST(
-  request: Request,
-  context: { params: Promise<{ id: string }> }
+  _request: Request,
+  context: { params: Promise<{ id: string }> },
 ) {
-  const params = await context.params;
+  const { id: attemptId } = await context.params;
   const user = await getCurrentUser();
-  if (!user || !user.studentProfileId) {
+  if (!user?.studentProfileId) {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   }
 
   try {
-    const attemptId = params.id;
-
-    // Get the attempt with ownership verification
-    const attempt = await prisma.assessmentAttempt.findUnique({
-      where: { id: attemptId },
-      include: {
-        assessment: {
-          include: {
-            questions: {
-              include: {
-                question: true,
-              },
-              orderBy: {
-                position: 'asc',
-              },
-            },
-          },
-        },
-        answers: true,
-      },
+    const attempt = await prisma.$transaction(async (tx) => {
+      const ownedAttempt = await lockOwnedAttempt(tx, attemptId, user.studentProfileId!);
+      if (!ownedAttempt || ownedAttempt.status !== AssessmentStatus.IN_PROGRESS) return ownedAttempt;
+      return finalizeLockedAttempt(tx, ownedAttempt, new Date());
     });
 
-    if (!attempt) {
-      return NextResponse.json({ error: "Assessment attempt not found." }, { status: 404 });
+    if (!attempt) return NextResponse.json({ error: "Assessment attempt not found." }, { status: 404 });
+    if (attempt.status === AssessmentStatus.IN_PROGRESS) {
+      return NextResponse.json({ error: "Unable to finalize the assessment attempt." }, { status: 409 });
     }
 
-    // Verify ownership
-    if (attempt.studentProfileId !== user.studentProfileId) {
-      return NextResponse.json({ error: "Access denied." }, { status: 403 });
-    }
-
-    // Check if attempt is already submitted
-    if (attempt.status === 'COMPLETED') {
-      return NextResponse.json({ error: "Assessment already completed." }, { status: 400 });
-    }
-
-    // Get all questions in the assessment
-    const assessmentQuestions = attempt.assessment.questions;
-
-    // Get user's answers
-    const userAnswers = attempt.answers;
-
-    const answerMap = new Map(
-      userAnswers.map(a => [a.questionId, a.selectedAnswer])
-    );
-
-    let correctCount = 0;
-    let incorrectCount = 0;
-    let unansweredCount = 0;
-
-    // Category-wise performance
     const categoryPerformance: Record<string, { correct: number; total: number }> = {};
-
-    // Difficulty-wise performance
     const difficultyPerformance: Record<string, { correct: number; total: number }> = {};
+    const answerMap = new Map(attempt.answers.map((answer) => [answer.questionId, answer]));
 
-    // Calculate score and update answers with correctness
-    for (const aq of assessmentQuestions) {
-      const question = aq.question;
-      const userAnswer = answerMap.get(question.id);
-
-      // Initialize category performance
-      if (!categoryPerformance[question.category]) {
-        categoryPerformance[question.category] = { correct: 0, total: 0 };
-      }
-      categoryPerformance[question.category].total++;
-
-      // Initialize difficulty performance
-      if (!difficultyPerformance[question.difficulty]) {
-        difficultyPerformance[question.difficulty] = { correct: 0, total: 0 };
-      }
-      difficultyPerformance[question.difficulty].total++;
-
-      if (!userAnswer) {
-        unansweredCount++;
-      } else if (userAnswer === question.correctAnswer) {
-        correctCount++;
-        categoryPerformance[question.category].correct++;
-        difficultyPerformance[question.difficulty].correct++;
-
-        // Update answer with correctness
-        await prisma.assessmentAnswer.updateMany({
-          where: {
-            attemptId: attempt.id,
-            questionId: question.id,
-          },
-          data: { isCorrect: true },
-        });
-      } else {
-        incorrectCount++;
-        // Update answer with correctness
-        await prisma.assessmentAnswer.updateMany({
-          where: {
-            attemptId: attempt.id,
-            questionId: question.id,
-          },
-          data: { isCorrect: false },
-        });
+    for (const { question } of attempt.assessment.questions) {
+      const answer = answerMap.get(question.id);
+      const category = categoryPerformance[question.category] ??= { correct: 0, total: 0 };
+      const difficulty = difficultyPerformance[question.difficulty] ??= { correct: 0, total: 0 };
+      category.total += 1;
+      difficulty.total += 1;
+      if (answer?.isCorrect) {
+        category.correct += 1;
+        difficulty.correct += 1;
       }
     }
 
-    const totalQuestions = assessmentQuestions.length;
-    const percentage = totalQuestions > 0 ? (correctCount / totalQuestions) * 100 : 0;
-    const score = Math.round(percentage);
+    const categories = Object.entries(categoryPerformance).map(([category, score]) => ({ category, ...score, percentage: Math.round((score.correct / score.total) * 100) }));
+    const difficulties = Object.entries(difficultyPerformance).map(([difficulty, score]) => ({ difficulty, ...score, percentage: Math.round((score.correct / score.total) * 100) }));
 
-    // Update attempt with final results
-    const updatedAttempt = await prisma.assessmentAttempt.update({
-      where: { id: attempt.id },
-      data: {
-        status: 'COMPLETED',
-        completedAt: new Date(),
-        score,
-        percentage,
-        correctAnswers: correctCount,
-        incorrectAnswers: incorrectCount,
-        unanswered: unansweredCount,
-      },
-    });
-
-    // Calculate category percentages
-    const categoryResults = Object.entries(categoryPerformance).map(([category, data]) => ({
-      category,
-      correct: data.correct,
-      total: data.total,
-      percentage: data.total > 0 ? Math.round((data.correct / data.total) * 100) : 0,
-    }));
-
-    // Calculate difficulty percentages
-    const difficultyResults = Object.entries(difficultyPerformance).map(([difficulty, data]) => ({
-      difficulty,
-      correct: data.correct,
-      total: data.total,
-      percentage: data.total > 0 ? Math.round((data.correct / data.total) * 100) : 0,
-    }));
-
-    // Return safe result information
     return NextResponse.json({
       success: true,
       result: {
-        attemptId: updatedAttempt.id,
-        score: updatedAttempt.score,
-        percentage: updatedAttempt.percentage,
-        totalQuestions,
-        correctAnswers: updatedAttempt.correctAnswers,
-        incorrectAnswers: updatedAttempt.incorrectAnswers,
-        unanswered: updatedAttempt.unanswered,
-        categoryPerformance: categoryResults,
-        difficultyPerformance: difficultyResults,
-        completedAt: updatedAttempt.completedAt,
-        status: updatedAttempt.status,
+        attemptId: attempt.id,
+        score: attempt.score,
+        percentage: attempt.percentage,
+        totalQuestions: attempt.assessment.totalQuestions,
+        correctAnswers: attempt.correctAnswers,
+        incorrectAnswers: attempt.incorrectAnswers,
+        unanswered: attempt.unanswered,
+        categoryPerformance: categories,
+        difficultyPerformance: difficulties,
+        completedAt: attempt.completedAt,
+        status: attempt.status,
       },
     });
   } catch (error) {

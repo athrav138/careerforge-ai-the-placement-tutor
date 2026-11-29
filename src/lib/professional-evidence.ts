@@ -90,6 +90,14 @@ export async function generateProfessionalEvidence(
   // Build skill evidence map
   const skillEvidenceMap = new Map<string, SkillEvidence>();
 
+  const resumeSkills = resumeAnalysis?.analysis?.detectedSkills ?? [];
+  const projectSkills = projectRecommendations.flatMap((project) => project.skillsDemonstrated);
+  const skillNames = [...new Set([...resumeSkills, ...projectSkills].map((name) => name.toLowerCase()))];
+  const skillsByName = skillNames.length
+    ? await prisma.skill.findMany({ where: { name: { in: skillNames } }, select: { id: true, name: true } })
+    : [];
+  const skillsByLowercaseName = new Map(skillsByName.map((skill) => [skill.name, skill]));
+
   // Initialize with student's declared skills
   for (const studentSkill of studentSkills) {
     skillEvidenceMap.set(studentSkill.skillId, {
@@ -103,26 +111,21 @@ export async function generateProfessionalEvidence(
   }
 
   // Add resume evidence
-  if (resumeAnalysis?.analysis) {
-    const resumeSkills = resumeAnalysis.analysis.detectedSkills || [];
-    for (const skillName of resumeSkills) {
-      const skill = await prisma.skill.findFirst({
-        where: { name: skillName.toLowerCase() },
-      });
-      if (skill) {
-        const evidence = skillEvidenceMap.get(skill.id) || {
-          skillId: skill.id,
-          skillName: skill.name,
-          sources: [],
-          evidenceCount: 0,
-          confidence: "LOW",
-          details: {},
-        };
-        evidence.sources.push("RESUME");
-        evidence.details.resume = true;
-        evidence.evidenceCount++;
-        skillEvidenceMap.set(skill.id, evidence);
-      }
+  for (const skillName of resumeSkills) {
+    const skill = skillsByLowercaseName.get(skillName.toLowerCase());
+    if (skill) {
+      const evidence = skillEvidenceMap.get(skill.id) || {
+        skillId: skill.id,
+        skillName: skill.name,
+        sources: [],
+        evidenceCount: 0,
+        confidence: "LOW",
+        details: {},
+      };
+      evidence.sources.push("RESUME");
+      evidence.details.resume = true;
+      evidence.evidenceCount++;
+      skillEvidenceMap.set(skill.id, evidence);
     }
   }
 
@@ -163,25 +166,21 @@ export async function generateProfessionalEvidence(
   }
 
   // Add project evidence
-  for (const project of projectRecommendations) {
-    for (const skillName of project.skillsDemonstrated) {
-      const skill = await prisma.skill.findFirst({
-        where: { name: skillName.toLowerCase() },
-      });
-      if (skill) {
-        const evidence = skillEvidenceMap.get(skill.id) || {
-          skillId: skill.id,
-          skillName: skill.name,
-          sources: [],
-          evidenceCount: 0,
-          confidence: "LOW",
-          details: {},
-        };
-        evidence.sources.push("PROJECT");
-        evidence.details.project = true;
-        evidence.evidenceCount++;
-        skillEvidenceMap.set(skill.id, evidence);
-      }
+  for (const skillName of projectSkills) {
+    const skill = skillsByLowercaseName.get(skillName.toLowerCase());
+    if (skill) {
+      const evidence = skillEvidenceMap.get(skill.id) || {
+        skillId: skill.id,
+        skillName: skill.name,
+        sources: [],
+        evidenceCount: 0,
+        confidence: "LOW",
+        details: {},
+      };
+      evidence.sources.push("PROJECT");
+      evidence.details.project = true;
+      evidence.evidenceCount++;
+      skillEvidenceMap.set(skill.id, evidence);
     }
   }
 
@@ -250,32 +249,27 @@ export async function generateProfessionalEvidence(
   };
 
   // Store professional evidence in database
-  await prisma.$transaction(async (tx) => {
-    // Delete old evidence
-    await tx.professionalEvidence.deleteMany({
-      where: { studentProfileId },
-    });
+  const evidenceRecords = skillEvidenceArray.flatMap((evidence) =>
+    evidence.sources.map((source) => ({
+      studentProfileId,
+      skillId: evidence.skillId,
+      source,
+      sourceReference: null,
+      evidenceType: evidence.confidence === "HIGH" ? "DIRECT" : evidence.confidence === "MEDIUM" ? "INDIRECT" : "INFERRED",
+      confidence: evidence.confidence,
+      metadata: {
+        evidenceCount: evidence.evidenceCount,
+        allSources: evidence.sources,
+      },
+    })),
+  );
 
-    // Create new evidence records
-    for (const evidence of skillEvidenceArray) {
-      for (const source of evidence.sources) {
-        await tx.professionalEvidence.create({
-          data: {
-            studentProfileId,
-            skillId: evidence.skillId,
-            source,
-            sourceReference: null, // Could store specific reference IDs
-            evidenceType: evidence.confidence === "HIGH" ? "DIRECT" : evidence.confidence === "MEDIUM" ? "INDIRECT" : "INFERRED",
-            confidence: evidence.confidence,
-            metadata: {
-              evidenceCount: evidence.evidenceCount,
-              allSources: evidence.sources,
-            },
-          },
-        });
-      }
-    }
-  });
+  await prisma.$transaction([
+    prisma.professionalEvidence.deleteMany({ where: { studentProfileId } }),
+    ...(evidenceRecords.length
+      ? [prisma.professionalEvidence.createMany({ data: evidenceRecords })]
+      : []),
+  ]);
 
   return {
     studentProfileId,

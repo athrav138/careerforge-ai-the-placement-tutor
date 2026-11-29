@@ -22,26 +22,28 @@ function priorityRank(priority: PreparationItem["priority"]) {
 
 /** Compose a preparation overview from student-scoped records and existing rules. */
 export async function getPlacementPreparation(studentProfileId: string) {
-  const [profile, activeRoadmap, readiness, actions] = await Promise.all([
-    prisma.studentProfile.findUnique({
-      where: { id: studentProfileId },
-      select: {
-        targetDomain: true,
-        targetCareer: { select: { title: true } },
-        careerAnalyses: {
-          orderBy: { createdAt: "desc" },
-          take: 1,
-          select: {
-            careerRole: { select: { title: true } },
-            matchPercentage: true,
-            missingSkills: true,
-            createdAt: true,
-          },
+  const profile = await prisma.studentProfile.findUnique({
+    where: { id: studentProfileId },
+    select: {
+      targetDomain: true,
+      targetCareer: { select: { id: true, title: true } },
+      careerAnalyses: {
+        orderBy: { createdAt: "desc" },
+        take: 1,
+        select: {
+          careerRoleId: true,
+          careerRole: { select: { title: true } },
+          matchPercentage: true,
+          missingSkills: true,
+          createdAt: true,
         },
       },
-    }),
+    },
+  });
+
+  const [activeRoadmap, readiness, actions] = await Promise.all([
     prisma.learningRoadmap.findFirst({
-      where: { studentProfileId },
+      where: { studentProfileId, careerRoleId: profile?.targetCareer?.id ?? "" },
       orderBy: { updatedAt: "desc" },
       select: {
         id: true,
@@ -115,14 +117,16 @@ export async function getPlacementPreparation(studentProfileId: string) {
   const openItems = items.filter((item) => !item.completed).sort(
     (a, b) => priorityRank(a.priority) - priorityRank(b.priority) || a.title.localeCompare(b.title),
   );
+  const latestAnalysis = profile?.careerAnalyses[0];
+  const currentAnalysis = latestAnalysis?.careerRoleId === profile?.targetCareer?.id ? latestAnalysis : null;
 
   return {
-    targetCareer: profile?.targetCareer?.title ?? profile?.careerAnalyses[0]?.careerRole.title ?? profile?.targetDomain ?? null,
-    careerAnalysis: profile?.careerAnalyses[0] ? {
-      role: profile.careerAnalyses[0].careerRole.title,
-      matchPercentage: profile.careerAnalyses[0].matchPercentage,
-      missingSkills: profile.careerAnalyses[0].missingSkills,
-      analyzedAt: profile.careerAnalyses[0].createdAt,
+    targetCareer: profile?.targetCareer?.title ?? profile?.targetDomain ?? null,
+    careerAnalysis: currentAnalysis ? {
+      role: currentAnalysis.careerRole.title,
+      matchPercentage: currentAnalysis.matchPercentage,
+      missingSkills: currentAnalysis.missingSkills,
+      analyzedAt: currentAnalysis.createdAt,
     } : null,
     readiness: {
       overallScore: readiness.overallScore,

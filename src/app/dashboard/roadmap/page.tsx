@@ -60,7 +60,7 @@ function SourceBadge({ source }: { source: TaskSource }) {
   const meta = SOURCE_META[source] ?? SOURCE_META["CAREER_GAP"];
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold tracking-wide ${meta.className}`}
+      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-bold tracking-wide ${meta.className}`}
     >
       {meta.label}
     </span>

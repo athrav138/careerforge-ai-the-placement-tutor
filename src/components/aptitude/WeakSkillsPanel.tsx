@@ -57,7 +57,7 @@ export default function WeakSkillsPanel() {
       case "high":
         return "border-amber-500/30 bg-amber-500/10 text-amber-400";
       default:
-        return "border-[#00f0ff]/30 bg-[#00f0ff]/10 text-[#00f0ff]";
+        return "border-[#4dd4df]/30 bg-[#4dd4df]/10 text-[#4dd4df]";
     }
   };
 
@@ -65,12 +65,12 @@ export default function WeakSkillsPanel() {
     <Panel className="p-6 rounded-2xl mb-6">
       <div className="mb-5 flex items-center justify-between">
         <div>
-          <div className="text-xs tracking-widest text-[#00f0ff] font-mono font-semibold">APTITUDE GAPS</div>
+          <div className="text-xs tracking-widest text-[#4dd4df] font-mono font-semibold">APTITUDE GAPS</div>
           <h2 className="mt-2 text-lg font-black text-white">Weak Skills Detected</h2>
         </div>
         <Link
           href="/dashboard/aptitude"
-          className="text-xs text-[#00f0ff] hover:underline flex items-center gap-1 font-mono"
+          className="text-xs text-[#4dd4df] hover:underline flex items-center gap-1 font-mono"
         >
           <span>Practice All</span>
           <ArrowRight size={14} />
@@ -87,7 +87,7 @@ export default function WeakSkillsPanel() {
               <div className="flex items-center justify-between gap-2 mb-2">
                 <span className="text-sm font-bold text-white truncate">{item.skill}</span>
                 <span
-                  className={`rounded-full border px-2.5 py-0.5 text-[10px] font-mono uppercase ${getPriorityStyle(
+                  className={`rounded-full border px-2.5 py-0.5 text-[11px] font-mono uppercase ${getPriorityStyle(
                     item.priority
                   )}`}
                 >
@@ -100,7 +100,7 @@ export default function WeakSkillsPanel() {
             </div>
             <Link
               href={`/dashboard/aptitude`}
-              className="mt-3 inline-flex items-center gap-1.5 text-xs text-[#00f0ff] hover:text-cyan-300 font-semibold"
+              className="mt-3 inline-flex items-center gap-1.5 text-xs text-[#4dd4df] hover:text-cyan-300 font-semibold"
             >
               <BrainCircuit size={13} />
               <span>Launch Targeted Drill</span>

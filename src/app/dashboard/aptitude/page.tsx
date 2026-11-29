@@ -484,7 +484,7 @@ export default function Aptitude() {
                       aria-current={isCurrent ? "step" : undefined}
                       className={`relative flex h-10 items-center justify-center rounded-lg border text-sm font-semibold ${
                         isCurrent
-                          ? "border-cyan bg-cyan text-white"
+                          ? "border-cyan bg-cyan text-slate-950"
                           : isAnswered
                             ? "border-green-200 bg-green-50 text-green-700"
                             : "border-line bg-white text-muted hover:border-cyan/40"

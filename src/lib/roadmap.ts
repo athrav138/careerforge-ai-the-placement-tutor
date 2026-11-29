@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { isForCurrentCareer } from "@/lib/readiness-calculation";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -174,9 +175,9 @@ export async function recalculateRoadmap(roadmapId: string) {
 
 // ─── Public: get roadmap ──────────────────────────────────────────────────────
 
-export async function getStudentRoadmap(studentProfileId: string) {
+export async function getStudentRoadmap(studentProfileId: string, careerRoleId?: string) {
   return prisma.learningRoadmap.findFirst({
-    where: { studentProfileId },
+    where: { studentProfileId, ...(careerRoleId ? { careerRoleId } : {}) },
     orderBy: { updatedAt: "desc" },
     include: {
       careerRole: { select: { id: true, title: true } },
@@ -195,15 +196,12 @@ export async function collectUnifiedGaps(studentProfileId: string): Promise<GapE
     where: { id: studentProfileId },
     select: {
       targetCareer: { select: { id: true } },
-      careerAnalyses: {
-        orderBy: { createdAt: "desc" },
-        take: 1,
-        select: { missingSkills: true },
-      },
+      careerAnalyses: { orderBy: { createdAt: "desc" }, take: 1, select: { careerRoleId: true, missingSkills: true } },
     },
   });
 
-  const careerMissing = profile?.careerAnalyses[0]?.missingSkills ?? [];
+  const latestAnalysis = profile?.careerAnalyses[0];
+  const careerMissing = isForCurrentCareer(profile?.targetCareer?.id ?? null, latestAnalysis?.careerRoleId ?? null) ? latestAnalysis!.missingSkills : [];
   for (const skill of careerMissing) {
     const name = normalize(skill);
     if (name) entries.push({ skillName: name, source: "CAREER_GAP", priority: "MEDIUM" });
@@ -276,7 +274,7 @@ export async function generateRoadmap(studentProfileId: string) {
       where: { studentProfileId, careerRoleId: career.id },
       orderBy: { updatedAt: "desc" },
     });
-    if (existing) return getStudentRoadmap(studentProfileId);
+    if (existing) return getStudentRoadmap(studentProfileId, career.id);
     return prisma.learningRoadmap.create({
       data: {
         studentProfileId,
@@ -302,7 +300,7 @@ export async function generateRoadmap(studentProfileId: string) {
 
   if (existing) {
     // Roadmap already exists — return it without overwriting completed tasks
-    return getStudentRoadmap(studentProfileId);
+    return getStudentRoadmap(studentProfileId, career.id);
   }
 
   // Create a brand-new roadmap with tasks from all gap sources
@@ -331,11 +329,21 @@ export async function generateRoadmap(studentProfileId: string) {
  * Completed tasks are left untouched.
  */
 export async function refreshRoadmapWithNewGaps(studentProfileId: string) {
+  const profile = await prisma.studentProfile.findUnique({
+    where: { id: studentProfileId },
+    select: {
+      targetCareer: { select: { id: true, title: true } },
+      careerAnalyses: { orderBy: { createdAt: "desc" }, take: 1, select: { careerRoleId: true } },
+    },
+  });
+  const career = profile?.targetCareer;
+  const latestAnalysis = profile?.careerAnalyses[0];
+  if (!career || !isForCurrentCareer(career.id, latestAnalysis?.careerRoleId ?? null)) return null;
+
   const roadmap = await prisma.learningRoadmap.findFirst({
-    where: { studentProfileId },
+    where: { studentProfileId, careerRoleId: career.id },
     orderBy: { updatedAt: "desc" },
     include: {
-      careerRole: { select: { id: true, title: true } },
       tasks: { select: { title: true, status: true, source: true } },
     },
   });
@@ -351,7 +359,7 @@ export async function refreshRoadmapWithNewGaps(studentProfileId: string) {
 
   const newTaskData = [];
   for (const gap of gaps) {
-    const candidateTasks = tasksForGap(gap, roadmap.careerRole.title);
+    const candidateTasks = tasksForGap(gap, career.title);
     for (const task of candidateTasks) {
       if (!existingTitles.has(normalize(task.title))) {
         newTaskData.push({ ...task, roadmapId: roadmap.id });
@@ -362,10 +370,10 @@ export async function refreshRoadmapWithNewGaps(studentProfileId: string) {
   if (newTaskData.length === 0) {
     // Nothing new to add — still recalculate progress in case statuses changed
     await recalculateRoadmap(roadmap.id);
-    return getStudentRoadmap(studentProfileId);
+    return getStudentRoadmap(studentProfileId, career.id);
   }
 
   await prisma.roadmapTask.createMany({ data: newTaskData });
   await recalculateRoadmap(roadmap.id);
-  return getStudentRoadmap(studentProfileId);
+  return getStudentRoadmap(studentProfileId, career.id);
 }

@@ -21,6 +21,8 @@ export default function Onboarding() {
   useEffect(() => {
     getSession().then((session) => {
       if (!session) router.replace("/login");
+    }).catch(() => {
+      console.warn("Onboarding session verification is temporarily unavailable.");
     });
   }, [router]);
 
@@ -31,13 +33,13 @@ export default function Onboarding() {
         <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
           <div>
             <SectionLabel>ONBOARDING</SectionLabel>
-            <h1 className="mb-4 text-4xl font-black tracking-tight text-ink md:text-5xl">Tell us about your path.</h1>
+            <h1 className="mb-4 text-4xl font-bold tracking-tight text-ink md:text-5xl">Build your student profile.</h1>
             <p className="leading-relaxed text-muted">These details help CareerForge AI recommend roles, skill gaps, projects, and interview practice.</p>
             <div className="mt-8 grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
               {onboardingHighlights.map((item) => {
                 const Icon = item.icon;
                 return (
-                  <div key={item.label} className="flex items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 shadow-sm">
+                  <div key={item.label} className="flex items-center gap-3 rounded-2xl border border-line bg-[#142238] px-4 py-3">
                     <Icon size={17} className="text-cyan" />
                     <span className="text-sm font-semibold text-muted">{item.label}</span>
                   </div>

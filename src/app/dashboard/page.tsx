@@ -32,27 +32,28 @@ const actions = [
 ];
 
 const quickLinks = [
-  { href: "/dashboard/placement-preparation", label: "PLACEMENT PLAN", title: "Review your next best actions", icon: Compass },
-  { href: "/dashboard/career", label: "CAREER MATCH", title: "Strong fit detected", icon: BriefcaseBusiness },
-  { href: "/dashboard/skills", label: "TOP GAP", title: "Review your saved skills", icon: Target },
-  { href: "/dashboard/interview", label: "INTERVIEW PREP", title: "Start your first mock round", icon: Mic },
-  { href: "/dashboard/github", label: "GITHUB", title: "Connect your portfolio", icon: Code2 },
-  { href: "/dashboard/linkedin", label: "LINKEDIN", title: "Import your profile", icon: Briefcase },
+  { href: "/dashboard/placement-preparation", label: "PREPARATION", title: "Review your next steps", icon: Compass },
+  { href: "/dashboard/career", label: "CAREER FIT", title: "Explore roles against your profile", icon: BriefcaseBusiness },
+  { href: "/dashboard/skills", label: "SKILLS", title: "Review skills saved to your profile", icon: Target },
+  { href: "/dashboard/interview", label: "INTERVIEW PRACTICE", title: "Explore mock interview practice", icon: Mic },
+  { href: "/dashboard/github", label: "GITHUB", title: "View GitHub profile insights", icon: Code2 },
+  { href: "/dashboard/linkedin", label: "LINKEDIN", title: "Review LinkedIn profile insights", icon: Briefcase },
 ];
 
 type Readiness = {
   overallScore: number;
   weakSkillCount: number;
+  weakSkillCountAvailable: boolean;
   metrics: {
-    career: { score: number; explanation: string };
-    skills: { score: number; explanation: string };
-    resume: { score: number; explanation: string };
-    aptitude: { score: number; explanation: string };
-    interview: { score: number; explanation: string };
-    learning: { score: number; explanation: string };
-    projects: { score: number; explanation: string };
-    github: { score: number; explanation: string };
-    linkedin: { score: number; explanation: string };
+    career: { score: number; available: boolean; explanation: string };
+    skills: { score: number; available: boolean; explanation: string };
+    resume: { score: number; available: boolean; explanation: string };
+    aptitude: { score: number; available: boolean; explanation: string };
+    interview: { score: number; available: boolean; explanation: string };
+    learning: { score: number; available: boolean; explanation: string };
+    projects: { score: number; available: boolean; explanation: string };
+    github: { score: number; available: boolean; explanation: string };
+    linkedin: { score: number; available: boolean; explanation: string };
   };
   recommendations: { id: string; title: string; detail: string; href: string }[];
 };
@@ -84,6 +85,8 @@ export default function Dashboard() {
       if (session) {
         setUserName(session.name);
       }
+    }).catch(() => {
+      console.warn("Dashboard session details are temporarily unavailable.");
     });
     fetch("/api/profile", { cache: "no-store" })
       .then((response) => response.json())
@@ -111,10 +114,6 @@ export default function Dashboard() {
   }, []);
 
   const careerFit = summary?.careerFit ?? 0;
-  const skillsScore = summary?.analysis
-    ? Math.round((summary.analysis.matchedSkills.length / Math.max(1, summary.analysis.matchedSkills.length + summary.analysis.missingSkills.length)) * 100)
-    : Math.min(95, summary ? summary.skillCount * 10 : 0);
-
   const dashboardActions = summary?.analysis?.recommendations.length
     ? summary.analysis.recommendations.slice(0, 3).map((recommendation) => ({
         title: recommendation,
@@ -125,10 +124,10 @@ export default function Dashboard() {
     : actions;
 
   const readinessStats = [
-    { label: "Readiness Index", value: readiness ? `${readiness.overallScore}%` : "--", detail: "Weighted placement preparation score", icon: Target, accent: "cyan" as const },
-    { label: "Resume ATS Match", value: readiness ? `${readiness.metrics.resume.score}%` : "--", detail: readiness?.metrics.resume.explanation ?? "Add a resume to calculate", icon: FileText, accent: "forge" as const },
-    { label: "Aptitude Mastery", value: readiness ? `${readiness.metrics.aptitude.score}%` : "--", detail: readiness?.metrics.aptitude.explanation ?? "Complete an assessment to calculate", icon: LineChart, accent: "success" as const },
-    { label: "Weak Skills", value: readiness ? String(readiness.weakSkillCount) : "--", detail: "Skills currently marked weak or critical", icon: BarChart3, accent: "warning" as const },
+    { label: "Readiness Index", value: readiness ? `${readiness.overallScore}%` : "--", detail: "Weighted score; unmeasured areas count as 0", icon: Target, accent: "cyan" as const },
+    { label: "Resume ATS Match", value: readiness?.metrics.resume.available ? `${readiness.metrics.resume.score}%` : "Not measured", detail: readiness?.metrics.resume.explanation ?? "Add a resume to calculate", icon: FileText, accent: "forge" as const },
+    { label: "Aptitude Mastery", value: readiness?.metrics.aptitude.available ? `${readiness.metrics.aptitude.score}%` : "Not measured", detail: readiness?.metrics.aptitude.explanation ?? "Complete an assessment to calculate", icon: LineChart, accent: "success" as const },
+    { label: "Weak Skills", value: readiness?.weakSkillCountAvailable ? String(readiness.weakSkillCount) : "Not measured", detail: readiness?.weakSkillCountAvailable ? "Skills currently marked weak or critical" : "Complete a skill assessment to measure", icon: BarChart3, accent: "warning" as const },
   ];
 
   const actionableItems = readiness?.recommendations.length
@@ -150,12 +149,12 @@ export default function Dashboard() {
       <Panel className="mb-6 rounded-2xl p-6">
         <div className="mb-5 flex items-center justify-between">
           <div>
-            <div className="text-xs tracking-widest text-[#00f0ff] font-mono font-semibold">APTITUDE PERFORMANCE</div>
-            <h2 className="mt-2 text-xl font-black text-white">Assessment Telemetry</h2>
+          <div className="text-xs font-semibold uppercase tracking-[0.12em] text-[#79d8e3]">Aptitude practice</div>
+            <h2 className="mt-2 text-xl font-bold tracking-tight text-white">Assessment progress</h2>
           </div>
           <Link
             href="/dashboard/aptitude"
-            className="text-xs text-[#00f0ff] hover:underline flex items-center gap-1 font-mono font-semibold"
+            className="flex items-center gap-1 text-sm font-semibold text-[#79d8e3] hover:text-white"
           >
             <span>Launch Tests</span>
             <ArrowRight size={14} />
@@ -197,7 +196,7 @@ export default function Dashboard() {
       {/* Professional Evidence (GitHub & LinkedIn) */}
       <Panel className="mb-6 rounded-2xl p-6">
         <div className="mb-5">
-          <div className="text-xs tracking-widest text-[#00f0ff] font-mono font-semibold">PROFESSIONAL EVIDENCE</div>
+          <div className="text-xs tracking-widest text-[#4dd4df] font-mono font-semibold">PROFESSIONAL EVIDENCE</div>
           <h2 className="mt-2 text-xl font-black text-white">Connected Portfolios & Profiles</h2>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -227,7 +226,7 @@ export default function Dashboard() {
             </p>
             <Link
               href="/dashboard/github"
-              className="inline-flex items-center gap-2 text-xs font-mono font-semibold text-[#00f0ff] hover:underline"
+              className="inline-flex items-center gap-2 text-xs font-mono font-semibold text-[#4dd4df] hover:underline"
             >
               <span>{professionalConnections.github ? "View GitHub Telemetry" : "Connect GitHub"}</span>
               <ArrowRight size={14} />
@@ -260,7 +259,7 @@ export default function Dashboard() {
             </p>
             <Link
               href="/dashboard/linkedin"
-              className="inline-flex items-center gap-2 text-xs font-mono font-semibold text-[#00f0ff] hover:underline"
+              className="inline-flex items-center gap-2 text-xs font-mono font-semibold text-[#4dd4df] hover:underline"
             >
               <span>{professionalConnections.linkedin ? "View LinkedIn Details" : "Import LinkedIn"}</span>
               <ArrowRight size={14} />
@@ -275,23 +274,23 @@ export default function Dashboard() {
       <Panel className="p-6 mb-6 rounded-2xl">
         <div className="mb-6 flex items-center justify-between gap-3 border-b border-white/10 pb-4">
           <div>
-            <div className="text-xs tracking-widest text-[#00f0ff] font-mono font-semibold">COMPONENT SCORES</div>
+            <div className="text-xs tracking-widest text-[#4dd4df] font-mono font-semibold">COMPONENT SCORES</div>
             <h2 className="mt-2 text-xl font-black text-white">Full Preparation Breakdown</h2>
           </div>
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#00f0ff]/30 bg-[#00f0ff]/10 text-[#00f0ff] shadow-[0_0_15px_rgba(0,240,255,0.2)]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#4dd4df]/30 bg-[#4dd4df]/10 text-[#4dd4df] shadow-[0_0_15px_rgba(77,212,223,0.2)]">
             <BrainCircuit size={20} />
           </div>
         </div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          <ScoreBar label="Career Match" value={readiness?.metrics.career.score ?? careerFit} accent="#00f0ff" />
-          <ScoreBar label="Resume ATS" value={readiness?.metrics.resume.score ?? 0} accent="#3b82f6" />
-          <ScoreBar label="Technical Skills" value={readiness?.metrics.skills.score ?? skillsScore} accent="#10b981" />
-          <ScoreBar label="Interview Confidence" value={readiness?.metrics.interview.score ?? 0} accent="#f59e0b" />
-          <ScoreBar label="Aptitude Mastery" value={readiness?.metrics.aptitude.score ?? aptitudeSummary?.latestScore ?? 0} accent="#8b5cf6" />
-          <ScoreBar label="Roadmap Progress" value={readiness?.metrics.learning.score ?? roadmap?.progress ?? 0} accent="#00f0ff" />
-          <ScoreBar label="Engineering Projects" value={readiness?.metrics.projects.score ?? 0} accent="#ec4899" />
-          <ScoreBar label="GitHub Contributions" value={readiness?.metrics.github.score ?? 0} accent="#06b6d4" />
-          <ScoreBar label="LinkedIn Endorsements" value={readiness?.metrics.linkedin.score ?? 0} accent="#0284c7" />
+          <ScoreBar label="Career Match" value={readiness?.metrics.career.available ? readiness.metrics.career.score : null} accent="#4dd4df" />
+          <ScoreBar label="Resume ATS" value={readiness?.metrics.resume.available ? readiness.metrics.resume.score : null} accent="#3b82f6" />
+          <ScoreBar label="Technical Skills" value={readiness?.metrics.skills.available ? readiness.metrics.skills.score : null} accent="#10b981" />
+          <ScoreBar label="Interview Confidence" value={readiness?.metrics.interview.available ? readiness.metrics.interview.score : null} accent="#f59e0b" />
+          <ScoreBar label="Aptitude Mastery" value={readiness?.metrics.aptitude.available ? readiness.metrics.aptitude.score : aptitudeSummary?.latestScore ?? null} accent="#8b5cf6" />
+          <ScoreBar label="Roadmap Progress" value={readiness?.metrics.learning.available ? readiness.metrics.learning.score : roadmap?.progress ?? null} accent="#4dd4df" />
+          <ScoreBar label="Engineering Projects" value={readiness?.metrics.projects.available ? readiness.metrics.projects.score : null} accent="#ec4899" />
+          <ScoreBar label="GitHub Contributions" value={readiness?.metrics.github.available ? readiness.metrics.github.score : null} accent="#06b6d4" />
+          <ScoreBar label="LinkedIn Profile" value={readiness?.metrics.linkedin.available ? readiness.metrics.linkedin.score : null} accent="#0284c7" />
         </div>
       </Panel>
 
@@ -299,7 +298,7 @@ export default function Dashboard() {
       <Panel className="p-6 mb-6 rounded-2xl">
         <div className="mb-5 flex items-center justify-between">
           <div>
-            <div className="text-xs tracking-widest text-[#00f0ff] font-mono font-semibold">RECOMMENDED ACTIONS</div>
+            <div className="text-xs tracking-widest text-[#4dd4df] font-mono font-semibold">RECOMMENDED ACTIONS</div>
             <h2 className="mt-2 text-xl font-black text-white">Next Best Moves</h2>
           </div>
           <CheckCircle2 size={22} className="text-emerald-400" />
@@ -311,13 +310,13 @@ export default function Dashboard() {
               <Link
                 key={action.title}
                 href={action.href}
-                className="group rounded-2xl border border-white/10 bg-white/5 p-5 transition-all duration-200 hover:-translate-y-1 hover:border-[#00f0ff]/40 hover:bg-white/[0.08] hover:shadow-[0_0_20px_rgba(0,240,255,0.12)]"
+                className="group rounded-2xl border border-white/10 bg-white/5 p-5 transition-all duration-200 hover:-translate-y-1 hover:border-[#4dd4df]/40 hover:bg-white/[0.08] hover:shadow-[0_0_20px_rgba(77,212,223,0.12)]"
               >
                 <div className="mb-4 flex items-center justify-between">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#00f0ff]/30 bg-[#00f0ff]/10 text-[#00f0ff]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#4dd4df]/30 bg-[#4dd4df]/10 text-[#4dd4df]">
                     <Icon size={18} />
                   </div>
-                  <ArrowRight size={16} className="text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-[#00f0ff]" />
+                  <ArrowRight size={16} className="text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-[#4dd4df]" />
                 </div>
                 <h3 className="font-bold text-white text-base">{action.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-slate-300">{action.body}</p>
@@ -333,8 +332,8 @@ export default function Dashboard() {
           const Icon = item.icon;
           return (
             <Link key={item.href} href={item.href}>
-              <Panel className="rounded-2xl p-5 transition-all duration-200 hover:-translate-y-1 hover:border-[#00f0ff]/40 hover:shadow-[0_0_20px_rgba(0,240,255,0.12)]">
-                <Icon size={18} className="mb-3 text-[#00f0ff]" />
+              <Panel className="rounded-2xl p-5 transition-all duration-200 hover:-translate-y-1 hover:border-[#4dd4df]/40 hover:shadow-[0_0_20px_rgba(77,212,223,0.12)]">
+                <Icon size={18} className="mb-3 text-[#4dd4df]" />
                 <div className="text-xs text-slate-400 font-mono mb-1">{item.label}</div>
                 <div className="font-bold text-white text-sm">
                   {item.label === "CAREER MATCH" && summary ? `${careerFit}% fit for ${summary.analysis?.career ?? "your profile"}` : item.label === "TOP GAP" && summary ? summary.analysis?.missingSkills[0] ?? `${summary.skillCount} saved skills` : item.title}

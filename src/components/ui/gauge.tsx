@@ -1,5 +1,9 @@
-export default function Gauge({ value }: { value: number }) {
-  const safeValue = Math.min(100, Math.max(0, isNaN(value) ? 0 : value));
+import { useId } from "react";
+
+export default function Gauge({ value }: { value: number | null }) {
+  const chartId = `readiness-gauge-${useId().replace(/:/g, "")}`;
+  const available = value !== null && Number.isFinite(value);
+  const safeValue = available ? Math.min(100, Math.max(0, value)) : 0;
   const cx = 160;
   const cy = 200;
   const r = 120;
@@ -10,17 +14,18 @@ export default function Gauge({ value }: { value: number }) {
   const ey = cy - r * Math.sin(rad);
 
   return (
-    <svg viewBox="0 0 320 260" className="w-full max-w-sm mx-auto">
+    <svg role="img" aria-label={available ? `Placement readiness: ${safeValue} out of 100` : "Placement readiness has not been measured"} viewBox="0 0 320 260" className="mx-auto w-full max-w-sm">
       <defs>
-        <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+        <linearGradient id={`${chartId}-gradient`} x1="0%" y1="0%" x2="100%" y2="0%">
           <stop offset="0%" stopColor="#2563EB" />
-          <stop offset="50%" stopColor="#00f0ff" />
+          <stop offset="50%" stopColor="#4dd4df" />
           <stop offset="100%" stopColor="#10B981" />
         </linearGradient>
-        <filter id="gaugeGlow" x="-20%" y="-20%" width="140%" height="140%">
-          <feDropShadow dx="0" dy="0" stdDeviation="4" floodColor="#00f0ff" floodOpacity="0.4" />
+        <filter id={`${chartId}-glow`} x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="0" stdDeviation="4" floodColor="#4dd4df" floodOpacity="0.4" />
         </filter>
       </defs>
+      {available && <>
       <path
         d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`}
         fill="none"
@@ -31,14 +36,15 @@ export default function Gauge({ value }: { value: number }) {
       <path
         d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${ex} ${ey}`}
         fill="none"
-        stroke="url(#gaugeGradient)"
+        stroke={`url(#${chartId}-gradient)`}
         strokeWidth="14"
         strokeLinecap="round"
-        filter="url(#gaugeGlow)"
+        filter={`url(#${chartId}-glow)`}
       />
-      <line x1={cx} y1={cy} x2={ex} y2={ey} stroke="#00f0ff" strokeWidth="2.5" opacity="0.9" />
-      <circle cx={cx} cy={cy} r="6" fill="#00f0ff" />
-      <circle cx={cx} cy={cy} r="2" fill="#05050a" />
+      </>}
+      {available && <><line x1={cx} y1={cy} x2={ex} y2={ey} stroke="#4dd4df" strokeWidth="2.5" opacity="0.9" />
+      <circle cx={cx} cy={cy} r="6" fill="#4dd4df" />
+      <circle cx={cx} cy={cy} r="2" fill="#08111f" /></>}
       <text
         x={cx}
         y={cy - 34}
@@ -48,25 +54,25 @@ export default function Gauge({ value }: { value: number }) {
         fontWeight="800"
         fontFamily="ui-monospace, monospace"
       >
-        {safeValue}
+        {available ? safeValue : "—"}
       </text>
       <text
         x={cx}
         y={cy - 8}
         textAnchor="middle"
-        fill="#00f0ff"
+        fill="#4dd4df"
         fontSize="11"
         letterSpacing="2"
         fontWeight="600"
         fontFamily="ui-monospace, monospace"
       >
-        PLACEMENT READY
+        {available ? "PLACEMENT READY" : "NOT MEASURED"}
       </text>
       <text
         x={cx - r}
         y={cy + 24}
         textAnchor="middle"
-        fill="#94a3b8"
+        fill="#b2bfd0"
         fontSize="10"
         fontFamily="ui-monospace, monospace"
       >
@@ -76,7 +82,7 @@ export default function Gauge({ value }: { value: number }) {
         x={cx + r}
         y={cy + 24}
         textAnchor="middle"
-        fill="#94a3b8"
+        fill="#b2bfd0"
         fontSize="10"
         fontFamily="ui-monospace, monospace"
       >

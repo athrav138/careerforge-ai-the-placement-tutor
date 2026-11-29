@@ -30,22 +30,39 @@ export default function PlacementTrackingPage() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState("");
 
+  const fetchApplications = useCallback(async (signal?: AbortSignal) => {
+    const response = await fetch("/api/applications", { cache: "no-store", signal });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error ?? "Unable to load your applications.");
+    return (data.applications ?? []) as Application[];
+  }, []);
+
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch("/api/applications", { cache: "no-store" });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error ?? "Unable to load your applications.");
-      setApplications(data.applications ?? []);
+      setApplications(await fetchApplications());
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Unable to load your applications.");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [fetchApplications]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchApplications(controller.signal)
+      .then((data) => setApplications(data))
+      .catch((requestError: unknown) => {
+        if (!controller.signal.aborted) {
+          setError(requestError instanceof Error ? requestError.message : "Unable to load your applications.");
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [fetchApplications]);
 
   const counts = useMemo(() => Object.fromEntries(statuses.map((status) => [
     status,
