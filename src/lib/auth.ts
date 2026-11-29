@@ -17,12 +17,13 @@ export async function getSession(): Promise<UserSession | null> {
       credentials: "include",
       cache: "no-store",
     });
-    if (!response.ok) return null;
+    if (response.status === 401) return null;
+    if (!response.ok) throw new Error("Unable to verify your session. Please try again.");
 
     const data = (await response.json()) as { user?: UserSession | null };
     return data.user ?? null;
   } catch {
-    return null;
+    throw new Error("Unable to verify your session. Please try again.");
   }
 }
 

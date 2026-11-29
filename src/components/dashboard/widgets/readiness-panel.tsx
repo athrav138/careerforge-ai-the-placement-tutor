@@ -5,13 +5,14 @@ import ScoreBar from "@/components/ui/score-bar";
 type ReadinessPanelProps = {
   readiness: {
     overallScore: number;
+    overallScoreAvailable?: boolean;
     metrics: {
-      career: { score: number };
-      skills: { score: number };
-      resume: { score: number };
-      aptitude: { score: number };
-      interview: { score: number };
-      learning: { score: number };
+      career: { score: number; available: boolean };
+      skills: { score: number; available: boolean };
+      resume: { score: number; available: boolean };
+      aptitude: { score: number; available: boolean };
+      interview: { score: number; available: boolean };
+      learning: { score: number; available: boolean };
     };
   } | null;
 };
@@ -22,24 +23,24 @@ export default function ReadinessPanel({ readiness }: ReadinessPanelProps) {
     <Panel className="rounded-2xl p-6">
       <div className="mb-4 flex items-start justify-between gap-4">
         <div>
-          <div className="text-xs tracking-[0.2em] text-[#00f0ff] font-mono font-semibold">PLACEMENT READINESS</div>
-          <h2 className="mt-2 text-xl font-black text-white">Momentum Snapshot</h2>
+          <div className="text-xs font-semibold uppercase tracking-[0.12em] text-[#79d8e3]">Placement readiness</div>
+          <h2 className="mt-2 text-xl font-bold tracking-tight text-white">Your current readiness</h2>
         </div>
-        <div className="rounded-full border border-[#00f0ff]/30 bg-[#00f0ff]/10 px-3 py-1 text-xs font-semibold text-[#00f0ff] font-mono shadow-[0_0_12px_rgba(0,240,255,0.2)]">
-          Live AI Index
+        <div className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-slate-300">
+          Unmeasured areas count as 0
         </div>
       </div>
       <div className="flex flex-col md:flex-row items-center gap-6">
         <div className="flex-1">
-          <Gauge value={readiness?.overallScore ?? 0} />
+          <Gauge value={readiness ? readiness.overallScore : null} />
         </div>
         <div className="flex-1 w-full space-y-3.5">
-          <ScoreBar label="Career Match" value={metrics?.career.score ?? 0} accent="#00f0ff" />
-          <ScoreBar label="Technical Skills" value={metrics?.skills.score ?? 0} accent="#10b981" />
-          <ScoreBar label="Resume ATS" value={metrics?.resume.score ?? 0} accent="#3b82f6" />
-          <ScoreBar label="Aptitude Mastery" value={metrics?.aptitude.score ?? 0} accent="#8b5cf6" />
-          <ScoreBar label="Interview Confidence" value={metrics?.interview.score ?? 0} accent="#f59e0b" />
-          <ScoreBar label="Learning Progress" value={metrics?.learning.score ?? 0} accent="#00f0ff" />
+          <ScoreBar label="Career Match" value={metrics?.career.available ? metrics.career.score : null} accent="#4dd4df" />
+          <ScoreBar label="Technical Skills" value={metrics?.skills.available ? metrics.skills.score : null} accent="#10b981" />
+          <ScoreBar label="Resume ATS" value={metrics?.resume.available ? metrics.resume.score : null} accent="#3b82f6" />
+          <ScoreBar label="Aptitude Mastery" value={metrics?.aptitude.available ? metrics.aptitude.score : null} accent="#8b5cf6" />
+          <ScoreBar label="Interview Confidence" value={metrics?.interview.available ? metrics.interview.score : null} accent="#f59e0b" />
+          <ScoreBar label="Learning Progress" value={metrics?.learning.available ? metrics.learning.score : null} accent="#4dd4df" />
         </div>
       </div>
     </Panel>

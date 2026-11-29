@@ -14,6 +14,10 @@ type MetricKey = keyof typeof READINESS_WEIGHTS;
 type ScoredMetric = { score: number; available: boolean };
 type ReadinessMetric = ScoredMetric & { explanation: string };
 
+export function isForCurrentCareer(targetCareerId: string | null, recordCareerId: string | null): boolean {
+  return targetCareerId !== null && recordCareerId === targetCareerId;
+}
+
 export function calculateGitHubReadiness(
   connected: boolean,
   repositoryCount: number,

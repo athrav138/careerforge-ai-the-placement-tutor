@@ -1,10 +1,4 @@
-function CornerMark({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} width="14" height="14">
-      <path d="M1 8V1H8" stroke="#00f0ff" strokeWidth="1.5" fill="none" opacity="0.75" />
-    </svg>
-  );
-}
+import { useId } from "react";
 
 export default function Panel({
   children,
@@ -15,27 +9,17 @@ export default function Panel({
   className?: string;
   title?: string;
 }) {
+  const titleId = `panel-title-${useId().replace(/:/g, "")}`;
+  const surface = `relative rounded-2xl border border-white/10 bg-[#101c2d]/90 text-slate-100 shadow-[0_16px_40px_rgba(2,8,23,0.24)] ${className}`;
+
+  if (!title) return <div className={surface}>{children}</div>;
+
   return (
-    <div className={`relative overflow-hidden border border-white/10 bg-[#0c1322]/85 backdrop-blur-md text-slate-100 shadow-[0_8px_32px_rgba(0,0,0,0.45)] ${className}`}>
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#00f0ff]/30 to-transparent" />
-      <div className="absolute -top-px -left-px">
-        <CornerMark />
-      </div>
-      <div className="absolute -top-px -right-px rotate-90">
-        <CornerMark />
-      </div>
-      <div className="absolute -bottom-px -left-px -rotate-90">
-        <CornerMark />
-      </div>
-      <div className="absolute -bottom-px -right-px rotate-180">
-        <CornerMark />
-      </div>
-      {title && (
-        <h2 className="border-b border-white/10 px-5 py-4 text-base font-semibold text-white">
-          {title}
-        </h2>
-      )}
+    <section className={surface} aria-labelledby={titleId}>
+      <h2 id={titleId} className="border-b border-white/10 px-5 py-4 text-base font-semibold text-white sm:px-6">
+        {title}
+      </h2>
       {children}
-    </div>
+    </section>
   );
 }

@@ -59,35 +59,50 @@ export default function PlacementPreparationPage() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
 
+  const fetchPreparation = useCallback(async (regenerate = false, signal?: AbortSignal) => {
+    if (regenerate) {
+      const generated = await fetch("/api/action-center", { method: "POST", cache: "no-store", signal });
+      const generatedPayload = await generated.json();
+      if (!generated.ok) {
+        throw new Error(generatedPayload.error ?? "Unable to refresh preparation priorities.");
+      }
+    }
+
+    const response = await fetch("/api/placement-preparation", { cache: "no-store", signal });
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.error ?? "Unable to load placement preparation.");
+    return payload as Preparation;
+  }, []);
+
   const load = useCallback(async (refresh = false, regenerate = false) => {
     setError("");
     if (refresh) setRefreshing(true);
     else setLoading(true);
 
     try {
-      if (regenerate) {
-        const generated = await fetch("/api/action-center", { method: "POST", cache: "no-store" });
-        const generatedPayload = await generated.json();
-        if (!generated.ok) {
-          throw new Error(generatedPayload.error ?? "Unable to refresh preparation priorities.");
-        }
-      }
-
-      const response = await fetch("/api/placement-preparation", { cache: "no-store" });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error ?? "Unable to load placement preparation.");
-      setData(payload as Preparation);
+      setData(await fetchPreparation(regenerate));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to load placement preparation.");
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
+  }, [fetchPreparation]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    const controller = new AbortController();
+    fetchPreparation(false, controller.signal)
+      .then((payload) => setData(payload))
+      .catch((err: unknown) => {
+        if (!controller.signal.aborted) {
+          setError(err instanceof Error ? err.message : "Unable to load placement preparation.");
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [fetchPreparation]);
 
   return (
     <>
@@ -144,10 +159,10 @@ export default function PlacementPreparationPage() {
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className={`rounded-full border px-2 py-1 text-[10px] font-bold uppercase tracking-wider ${priorityStyle[item.priority] ?? priorityStyle.MEDIUM}`}>
+                          <span className={`rounded-full border px-2 py-1 text-[11px] font-bold uppercase tracking-wider ${priorityStyle[item.priority] ?? priorityStyle.MEDIUM}`}>
                             {item.priority} priority
                           </span>
-                          <span className="text-[10px] font-semibold uppercase tracking-wider text-muted">{item.category.replaceAll("_", " ")}</span>
+                          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">{item.category.replaceAll("_", " ")}</span>
                           {item.estimatedMinutes !== null && <span className="inline-flex items-center gap-1 text-xs text-muted"><Clock3 size={12} /> {item.estimatedMinutes} min</span>}
                         </div>
                         <h3 className="mt-2 font-bold text-white">{item.title}</h3>

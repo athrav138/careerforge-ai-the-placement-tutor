@@ -6,6 +6,8 @@ import { useSearchParams } from "next/navigation";
 import { login } from "./actions";
 import { authClient } from "@/lib/auth";
 import BrandLogo from "@/components/brand-logo";
+import AuthLoading from "@/components/auth/auth-loading";
+import ReducedMotionVideo from "@/components/ui/reduced-motion-video";
 
 function LoginForm() {
   const [loading, setLoading] = useState(false);
@@ -31,49 +33,55 @@ function LoginForm() {
   };
 
   return (
-    <div className="min-h-screen flex bg-[#05050a] text-white font-sans selection:bg-[#00f0ff]/30">
+    <div className="grid min-h-screen bg-[#08111f] text-white font-sans selection:bg-[#4dd4df]/30 lg:grid-cols-2">
       {/* Left side - Visuals */}
-      <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-black flex-col justify-center items-center">
+      <div className="relative hidden min-h-screen flex-col justify-between gap-8 overflow-hidden bg-gradient-to-br from-[#142238] via-[#101c2d] to-[#08111f] p-10 lg:flex xl:p-16">
         <div className="absolute inset-0 z-0">
-          <video
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="w-full h-full object-cover opacity-50"
-            src="/videos/career-intelligence-core.mp4"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#05050a] via-transparent to-[#05050a] opacity-80" />
+          <div aria-hidden="true" className="absolute -right-32 top-16 h-96 w-96 rounded-full bg-blue-400/[0.08] blur-3xl" />
+          <div aria-hidden="true" className="absolute -bottom-32 -left-32 h-96 w-96 rounded-full bg-[#4dd4df]/[0.06] blur-3xl" />
         </div>
-        
-        <div className="relative z-10 p-12 max-w-lg text-center">
-          <Link href="/" className="inline-block mb-8">
-            <BrandLogo className="h-12 w-36" />
+
+        <div className="relative z-10">
+          <Link href="/" className="inline-flex h-12 items-center">
+            <BrandLogo className="h-12 w-48" />
           </Link>
-          <h2 className="text-4xl font-bold mb-6">Forge Your Future.</h2>
-          <p className="text-slate-300 text-lg">
-            CareerForge AI analyzes your skills, understands your potential, and builds a personalized path from where you are to where you want to be.
-          </p>
         </div>
+        <div className="relative z-10 mx-auto w-full max-w-xl flex-1 content-center py-2">
+          <div className="mb-5 flex items-center gap-2 text-sm font-medium text-[#b7eaf0]">
+            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#79d8e3]" />
+            Resume review preview
+          </div>
+          <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-white/15 bg-[#0b1524] shadow-[0_24px_70px_rgba(2,8,23,0.45)]">
+            <ReducedMotionVideo
+              src="/videos/resume-skill-analysis.mp4"
+              disableAtMaxWidth={1023}
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-tr from-[#08111f]/20 via-transparent to-blue-200/[0.06]" />
+          </div>
+          <div className="mt-7">
+            <p className="mb-3 text-sm font-semibold uppercase tracking-[0.14em] text-[#79d8e3]">Your preparation workspace</p>
+            <h2 className="text-3xl font-semibold leading-tight tracking-tight xl:text-4xl">Build a stronger resume. Prepare smarter. Move closer to your career goals.</h2>
+            <p className="mt-4 max-w-lg text-base leading-7 text-slate-300">Get AI-powered resume insights and personalized career preparation with CareerForge AI.</p>
+          </div>
+        </div>
+        <p className="relative z-10 text-xs text-slate-400">CareerForge AI · The Placement Tutor</p>
       </div>
 
       {/* Right side - Form */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 lg:p-24 relative">
-        {/* Glow effect */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-[#00f0ff]/10 rounded-full blur-[100px] pointer-events-none" />
-
-        <div className="w-full max-w-md relative z-10">
-          <div className="lg:hidden mb-12">
+      <div className="flex min-h-screen w-full items-center justify-center overflow-y-auto px-5 py-10 sm:px-8 lg:px-12">
+        <div className="relative z-10 w-full max-w-md rounded-2xl border border-white/10 bg-[#101c2d]/80 p-6 shadow-[0_20px_55px_rgba(2,8,23,0.3)] sm:p-9">
+          <div className="mb-8 lg:hidden">
             <Link href="/" className="inline-block">
-              <BrandLogo className="h-10 w-32" />
+              <BrandLogo className="h-10 w-40" />
             </Link>
           </div>
 
-          <h1 className="text-3xl font-bold tracking-tight mb-2">Welcome Back</h1>
-          <p className="text-slate-400 mb-8">Continue your career journey.</p>
+          <h1 className="text-3xl font-semibold tracking-tight">Welcome back</h1>
+          <p className="mt-2 text-sm leading-6 text-slate-400">Sign in to continue your career preparation.</p>
 
           {(error || providerError) && (
-            <div role="alert" className="bg-red-500/10 border border-red-500/20 text-red-400 p-4 rounded-lg mb-6 text-sm">
+            <div role="alert" className="mt-5 mb-6 rounded-xl border border-red-300/20 bg-red-400/10 p-4 text-sm leading-6 text-red-100">
               {error || providerError}
             </div>
           )}
@@ -81,7 +89,7 @@ function LoginForm() {
           <button
             onClick={handleGoogleLogin}
             type="button"
-            className="w-full flex items-center justify-center gap-3 bg-[#10172a] border border-white/10 py-3 px-4 rounded-lg hover:bg-white/5 transition-colors font-medium text-white mb-6"
+            className="mt-7 mb-6 flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 font-medium text-white transition-colors hover:bg-white/[0.08]"
           >
             <svg viewBox="0 0 24 24" className="w-5 h-5" aria-hidden="true">
               <path d="M12.0003 4.75C13.7703 4.75 15.3553 5.36 16.6053 6.54998L20.0303 3.125C17.9502 1.19 15.2353 0 12.0003 0C7.31028 0 3.25527 2.69 1.28027 6.60998L5.27028 9.70498C6.21525 6.86 8.87028 4.75 12.0003 4.75Z" fill="#EA4335" />
@@ -97,7 +105,7 @@ function LoginForm() {
               <div className="w-full border-t border-white/10"></div>
             </div>
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-[#05050a] px-2 text-slate-500">Or continue with</span>
+              <span className="bg-[#08111f] px-2 text-slate-500">Or continue with</span>
             </div>
           </div>
 
@@ -108,36 +116,40 @@ function LoginForm() {
             setLoading(false);
           }} className="space-y-5">
             <div>
-              <label className="text-xs tracking-widest text-slate-400 font-mono block mb-2">EMAIL</label>
-              <input 
-                name="email" 
-                type="email" 
-                required 
-                className="w-full bg-[#10172a] border border-white/10 rounded-lg px-4 py-3 text-sm text-white focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff]/50 transition-all placeholder:text-slate-600" 
-                placeholder="you@example.com" 
+              <label htmlFor="login-email" className="mb-2 block text-sm font-medium text-slate-300">Email address</label>
+              <input
+                id="login-email"
+                name="email"
+                type="email"
+                required
+                autoComplete="email"
+                className="w-full rounded-xl border border-white/10 bg-[#0b1524] px-4 py-3 text-sm text-white transition-colors placeholder:text-slate-500 focus:border-[#79d8e3] focus:outline-none focus:ring-2 focus:ring-[#79d8e3]/20"
+                placeholder="you@example.com"
               />
             </div>
             <div>
-              <label className="text-xs tracking-widest text-slate-400 font-mono block mb-2">PASSWORD</label>
-              <input 
-                name="password" 
-                type="password" 
-                required 
-                className="w-full bg-[#10172a] border border-white/10 rounded-lg px-4 py-3 text-sm text-white focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff]/50 transition-all placeholder:text-slate-600" 
-                placeholder="Enter password" 
+              <label htmlFor="login-password" className="mb-2 block text-sm font-medium text-slate-300">Password</label>
+              <input
+                id="login-password"
+                name="password"
+                type="password"
+                required
+                autoComplete="current-password"
+                className="w-full rounded-xl border border-white/10 bg-[#0b1524] px-4 py-3 text-sm text-white transition-colors placeholder:text-slate-500 focus:border-[#79d8e3] focus:outline-none focus:ring-2 focus:ring-[#79d8e3]/20"
+                placeholder="Enter password"
               />
             </div>
-            
+
             <div className="flex justify-end">
-              <Link href="/forgot-password" className="text-sm text-[#00f0ff] hover:text-[#00f0ff]/80 transition-colors">
+              <Link href="/forgot-password" className="text-sm font-medium text-[#79d8e3] transition-colors hover:text-white">
                 Forgot password?
               </Link>
             </div>
 
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               disabled={loading}
-              className="w-full justify-center bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-medium py-3 px-4 rounded-lg transition-colors flex items-center gap-2"
+              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-500 to-[#4dd4df] px-4 py-3 font-semibold text-[#08111f] transition-all hover:brightness-105 disabled:cursor-wait disabled:opacity-60"
             >
               {loading ? "Signing in..." : "Sign In"}
             </button>
@@ -145,7 +157,7 @@ function LoginForm() {
 
           <p className="text-sm text-slate-400 text-center mt-8">
             Don&apos;t have an account?{" "}
-            <Link href="/register" className="text-[#00f0ff] hover:text-[#00f0ff]/80 transition-colors font-medium">Create account</Link>
+            <Link href="/register" className="font-semibold text-[#79d8e3] transition-colors hover:text-white">Create account</Link>
           </p>
         </div>
       </div>
@@ -154,5 +166,5 @@ function LoginForm() {
 }
 
 export default function Login() {
-  return <Suspense fallback={null}><LoginForm /></Suspense>;
+  return <Suspense fallback={<AuthLoading label="Preparing sign in…" />}><LoginForm /></Suspense>;
 }

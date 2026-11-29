@@ -15,7 +15,6 @@ const modules = [
   { n: "08", title: "Placement readiness analytics", body: "Track overall preparation using measurable performance indicators." },
   { n: "09", title: "AI career mentor", body: "Get personalized guidance based on your profile and progress." },
   { n: "10", title: "Digital portfolio", body: "Create and maintain a professional career portfolio." },
-  { n: "11", title: "Continuous AI suggestions", body: "Receive recommendations based on changing performance and learning progress." },
 ];
 
 const featureHighlights = [
@@ -32,18 +31,18 @@ export default function Features() {
         <SectionLabel>FEATURES</SectionLabel>
         <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-end">
           <div>
-            <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-4 text-ink">
-              Eleven modules. One journey.
+            <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4 text-ink">
+              Tools for your placement journey.
             </h1>
             <p className="text-muted max-w-xl">
-              Every module below shares data with the others. Nothing here is a standalone tool.
+              Work on different parts of your preparation and use your saved profile to keep your plan connected.
             </p>
           </div>
           <div className="grid grid-cols-3 gap-3">
             {featureHighlights.map((item) => {
               const Icon = item.icon;
               return (
-                <div key={item.label} className="rounded-2xl border border-line bg-white p-4 text-center shadow-sm">
+                <div key={item.label} className="rounded-2xl border border-line bg-[#142238] p-4 text-center">
                   <Icon className="mx-auto mb-2 text-cyan" size={20} />
                   <div className="text-xs font-bold text-muted">{item.label}</div>
                 </div>

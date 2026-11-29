@@ -50,13 +50,13 @@ export default function ProtectedRoute({ children }: { children: React.ReactNode
 
   if (status === "loading") {
     return (
-      <div className="min-h-screen bg-[#070b14] text-slate-100 flex items-center justify-center px-6">
-        <div className="border border-white/10 bg-[#0c1322]/85 backdrop-blur-md rounded-2xl px-6 py-5 shadow-xl flex flex-col items-center">
-          <div className="text-xs tracking-[0.2em] text-[#00f0ff] font-mono mb-2">
+      <div className="min-h-screen bg-[#0b1524] text-slate-100 flex items-center justify-center px-6">
+        <div className="border border-white/10 bg-[#101c2d]/85 backdrop-blur-md rounded-2xl px-6 py-5 shadow-xl flex flex-col items-center">
+          <div className="text-xs tracking-[0.2em] text-[#4dd4df] font-mono mb-2">
             CAREERFORGE AI
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-3.5 h-3.5 border-2 border-[#00f0ff] border-t-transparent rounded-full animate-spin" />
+            <div className="w-3.5 h-3.5 border-2 border-[#4dd4df] border-t-transparent rounded-full animate-spin" />
             <div className="font-semibold text-white text-sm">Verifying session…</div>
           </div>
         </div>

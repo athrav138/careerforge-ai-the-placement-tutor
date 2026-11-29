@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { buildReadinessHistoryWhere, filterReadinessHistory, requestReadinessAnalytics, type AnalyticsPayload } from "@/lib/readiness-analytics";
-import { calculateGitHubReadiness, calculateWeightedReadiness, READINESS_WEIGHTS } from "@/lib/readiness-calculation";
+import { calculateGitHubReadiness, calculateWeightedReadiness, isForCurrentCareer, READINESS_WEIGHTS } from "@/lib/readiness-calculation";
+import { normalizeSkillName, parseUniqueSkillNames } from "@/lib/skill-normalization";
 
 const populatedPayload: AnalyticsPayload = {
   history: [
@@ -54,6 +55,17 @@ test("GitHub score requires repository evidence and uses README and skill eviden
   expect(calculateGitHubReadiness(false, 0, 0, 0).available).toBe(false);
   expect(calculateGitHubReadiness(true, 0, 0, 0)).toMatchObject({ available: false, explanation: "No repositories are available to assess yet." });
   expect(calculateGitHubReadiness(true, 2, 1, 1)).toMatchObject({ available: true, score: 50 });
+});
+
+test("career-derived data is current only when it matches the selected role", () => {
+  expect(isForCurrentCareer("role-a", "role-a")).toBe(true);
+  expect(isForCurrentCareer("role-b", "role-a")).toBe(false);
+  expect(isForCurrentCareer(null, "role-a")).toBe(false);
+});
+
+test("skill names normalize whitespace, unicode forms, and case before de-duplication", () => {
+  expect(normalizeSkillName("  ＳＱＬ   Server ")).toBe("sql server");
+  expect(parseUniqueSkillNames("SQL, sql,  JavaScript ,JAVA SCRIPT")).toEqual(["sql", "javascript", "java script"]);
 });
 
 test("analytics request exposes API failure and succeeds when retried", async () => {

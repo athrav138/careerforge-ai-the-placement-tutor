@@ -14,14 +14,19 @@ export async function GET() {
         studentProfileId: user.studentProfileId,
       },
       orderBy: { createdAt: 'desc' },
-      include: {
-        assessment: true,
+      select: {
+        id: true,
+        status: true,
+        percentage: true,
+        correctAnswers: true,
+        incorrectAnswers: true,
+        completedAt: true,
+        assessment: { select: { title: true } },
         answers: {
-          include: {
+          select: {
+            isCorrect: true,
             question: {
-              include: {
-                skill: true,
-              },
+              select: { skill: { select: { id: true, name: true } } },
             },
           },
         },

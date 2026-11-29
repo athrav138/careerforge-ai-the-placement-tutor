@@ -8,7 +8,13 @@ export async function GET() {
     const user = await getCurrentUser();
     if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
     if (!user.studentProfileId) return NextResponse.json({ roadmap: null });
-    const roadmap = await getStudentRoadmap(user.studentProfileId);
+    const profile = await prisma.studentProfile.findUnique({
+      where: { id: user.studentProfileId },
+      select: { targetCareerId: true },
+    });
+    const roadmap = profile?.targetCareerId
+      ? await getStudentRoadmap(user.studentProfileId, profile.targetCareerId)
+      : null;
     return NextResponse.json({ roadmap });
   } catch {
     return NextResponse.json({ error: "Unable to load your roadmap." }, { status: 500 });

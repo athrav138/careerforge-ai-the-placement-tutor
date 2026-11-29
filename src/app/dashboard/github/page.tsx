@@ -224,7 +224,7 @@ export default function GitHubDashboard() {
             </div>
             <button
               onClick={() => setShowSyncModal(true)}
-              className="rounded-full bg-cyan px-6 py-2 text-sm font-semibold text-white hover:bg-cyan/90"
+              className="rounded-full bg-cyan px-6 py-2 text-sm font-semibold text-slate-950 hover:bg-cyan/90"
             >
               Connect GitHub
             </button>
@@ -273,7 +273,7 @@ export default function GitHubDashboard() {
                 <button
                   onClick={handleSync}
                   disabled={syncing}
-                  className="w-full rounded-full bg-cyan px-6 py-2 text-sm font-semibold text-white hover:bg-cyan/90 disabled:opacity-50"
+                  className="w-full rounded-full bg-cyan px-6 py-2 text-sm font-semibold text-slate-950 hover:bg-cyan/90 disabled:opacity-50"
                 >
                   {syncing ? "Connecting..." : "Connect"}
                 </button>

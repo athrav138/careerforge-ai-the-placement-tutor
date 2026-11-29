@@ -25,54 +25,49 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen flex bg-[#05050a] text-white font-sans selection:bg-[#00f0ff]/30">
+    <div className="grid min-h-screen bg-[#08111f] text-white font-sans selection:bg-[#4dd4df]/30 lg:grid-cols-2">
       {/* Left side - Visuals */}
-      <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-black flex-col justify-center items-center">
+      <div className="relative hidden min-h-screen flex-col justify-between overflow-hidden bg-gradient-to-br from-[#142238] via-[#101c2d] to-[#08111f] p-12 lg:flex xl:p-16">
         <div className="absolute inset-0 z-0">
-          <video
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="w-full h-full object-cover opacity-50"
-            src="/videos/career-intelligence-core.mp4"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#05050a] via-transparent to-[#05050a] opacity-80" />
+          <div aria-hidden="true" className="absolute -right-32 top-16 h-96 w-96 rounded-full bg-blue-400/[0.08] blur-3xl" />
         </div>
-        
-        <div className="relative z-10 p-12 max-w-lg text-center">
-          <Link href="/" className="inline-block mb-8">
-            <BrandLogo className="h-12 w-36" />
+
+        <div className="relative z-10">
+          <Link href="/" className="inline-flex h-12 items-center">
+            <BrandLogo className="h-12 w-48" />
           </Link>
-          <h2 className="text-4xl font-bold mb-6">Forge Your Future.</h2>
-          <p className="text-slate-300 text-lg">
-            Join the platform that analyzes your potential and builds a personalized path to your dream career.
-          </p>
         </div>
+        <div className="relative z-10 max-w-xl pb-8">
+          <p className="mb-4 text-sm font-semibold uppercase tracking-[0.14em] text-[#79d8e3]">Your preparation workspace</p>
+          <h2 className="text-4xl font-semibold leading-tight tracking-tight xl:text-5xl">Build clarity around your next career move.</h2>
+          <p className="mt-5 max-w-lg text-base leading-7 text-slate-300">Start with your goals and experience, then build a preparation plan around the skills you want to grow.</p>
+          <div className="mt-8 flex flex-wrap gap-2 text-sm text-slate-200">
+            {["Career direction", "Focused practice", "Visible progress"].map((item) => <span key={item} className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5">{item}</span>)}
+          </div>
+        </div>
+        <p className="relative z-10 text-xs text-slate-400">CareerForge AI · The Placement Tutor</p>
       </div>
 
       {/* Right side - Form */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 lg:p-12 relative overflow-y-auto">
+      <div className="flex min-h-screen w-full items-center justify-center overflow-y-auto px-5 py-10 sm:px-8 lg:px-12">
         {/* Glow effect */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-purple-500/10 rounded-full blur-[100px] pointer-events-none" />
-
-        <div className="w-full max-w-md relative z-10 py-12">
+        <div className="relative z-10 w-full max-w-md rounded-2xl border border-white/10 bg-[#101c2d]/80 p-6 shadow-[0_20px_55px_rgba(2,8,23,0.3)] sm:p-9">
           <div className="lg:hidden mb-8">
             <Link href="/" className="inline-block">
-              <BrandLogo className="h-10 w-32" />
+              <BrandLogo className="h-10 w-40" />
             </Link>
           </div>
 
-          <h1 className="text-3xl font-bold tracking-tight mb-2">Create Your Account</h1>
-          <p className="text-slate-400 mb-8">Start your personalized career journey.</p>
+          <h1 className="text-3xl font-semibold tracking-tight">Create your account</h1>
+          <p className="mt-2 text-sm leading-6 text-slate-400">Set up your student profile and start shaping your preparation plan.</p>
 
           {error && (
-            <div role="alert" className="bg-red-500/10 border border-red-500/20 text-red-400 p-4 rounded-lg mb-6 text-sm">
+            <div role="alert" className="mt-5 mb-6 rounded-xl border border-red-300/20 bg-red-400/10 p-4 text-sm leading-6 text-red-100">
               {error}
             </div>
           )}
           {message && (
-            <div role="status" className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 p-4 rounded-lg mb-6 text-sm">
+            <div role="status" className="mt-5 mb-6 rounded-xl border border-emerald-300/20 bg-emerald-400/10 p-4 text-sm leading-6 text-emerald-100">
               {message}
             </div>
           )}
@@ -80,7 +75,7 @@ export default function Register() {
           <button
             onClick={handleGoogleLogin}
             type="button"
-            className="w-full flex items-center justify-center gap-3 bg-[#10172a] border border-white/10 py-3 px-4 rounded-lg hover:bg-white/5 transition-colors font-medium text-white mb-6"
+            className="mt-7 mb-6 flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 font-medium text-white transition-colors hover:bg-white/[0.08]"
           >
             <svg viewBox="0 0 24 24" className="w-5 h-5" aria-hidden="true">
               <path d="M12.0003 4.75C13.7703 4.75 15.3553 5.36 16.6053 6.54998L20.0303 3.125C17.9502 1.19 15.2353 0 12.0003 0C7.31028 0 3.25527 2.69 1.28027 6.60998L5.27028 9.70498C6.21525 6.86 8.87028 4.75 12.0003 4.75Z" fill="#EA4335" />
@@ -96,11 +91,11 @@ export default function Register() {
               <div className="w-full border-t border-white/10"></div>
             </div>
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-[#05050a] px-2 text-slate-500">Or continue with</span>
+              <span className="bg-[#08111f] px-2 text-slate-500">Or continue with</span>
             </div>
           </div>
 
-          <form action={async (formData) => {
+          <form aria-busy={loading} action={async (formData) => {
             setLoading(true);
             setError("");
             setMessage("");
@@ -110,50 +105,58 @@ export default function Register() {
             setLoading(false);
           }} className="space-y-4">
             <div>
-              <label className="text-xs tracking-widest text-slate-400 font-mono block mb-2">FULL NAME</label>
-              <input 
-                name="name" 
-                type="text" 
-                required 
-                className="w-full bg-[#10172a] border border-white/10 rounded-lg px-4 py-3 text-sm text-white focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff]/50 transition-all placeholder:text-slate-600" 
-                placeholder="Full name" 
+              <label htmlFor="register-name" className="mb-2 block text-sm font-medium text-slate-300">Full name</label>
+              <input
+                id="register-name"
+                name="name"
+                type="text"
+                required
+                autoComplete="name"
+                className="w-full rounded-xl border border-white/10 bg-[#0b1524] px-4 py-3 text-sm text-white transition-colors placeholder:text-slate-500 focus:border-[#79d8e3] focus:outline-none focus:ring-2 focus:ring-[#79d8e3]/20"
+                placeholder="Full name"
               />
             </div>
             <div>
-              <label className="text-xs tracking-widest text-slate-400 font-mono block mb-2">EMAIL</label>
-              <input 
-                name="email" 
-                type="email" 
-                required 
-                className="w-full bg-[#10172a] border border-white/10 rounded-lg px-4 py-3 text-sm text-white focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff]/50 transition-all placeholder:text-slate-600" 
-                placeholder="you@example.com" 
+              <label htmlFor="register-email" className="mb-2 block text-sm font-medium text-slate-300">Email address</label>
+              <input
+                id="register-email"
+                name="email"
+                type="email"
+                required
+                autoComplete="email"
+                className="w-full rounded-xl border border-white/10 bg-[#0b1524] px-4 py-3 text-sm text-white transition-colors placeholder:text-slate-500 focus:border-[#79d8e3] focus:outline-none focus:ring-2 focus:ring-[#79d8e3]/20"
+                placeholder="you@example.com"
               />
             </div>
             <div>
-              <label className="text-xs tracking-widest text-slate-400 font-mono block mb-2">PASSWORD</label>
-              <input 
-                name="password" 
-                type="password" 
-                required 
-                className="w-full bg-[#10172a] border border-white/10 rounded-lg px-4 py-3 text-sm text-white focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff]/50 transition-all placeholder:text-slate-600" 
-                placeholder="Create password" 
+              <label htmlFor="register-password" className="mb-2 block text-sm font-medium text-slate-300">Password</label>
+              <input
+                id="register-password"
+                name="password"
+                type="password"
+                required
+                autoComplete="new-password"
+                className="w-full rounded-xl border border-white/10 bg-[#0b1524] px-4 py-3 text-sm text-white transition-colors placeholder:text-slate-500 focus:border-[#79d8e3] focus:outline-none focus:ring-2 focus:ring-[#79d8e3]/20"
+                placeholder="Create password"
               />
             </div>
             <div>
-              <label className="text-xs tracking-widest text-slate-400 font-mono block mb-2">CONFIRM PASSWORD</label>
-              <input 
-                name="confirmPassword" 
-                type="password" 
-                required 
-                className="w-full bg-[#10172a] border border-white/10 rounded-lg px-4 py-3 text-sm text-white focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff]/50 transition-all placeholder:text-slate-600" 
-                placeholder="Confirm password" 
+              <label htmlFor="register-confirm-password" className="mb-2 block text-sm font-medium text-slate-300">Confirm password</label>
+              <input
+                id="register-confirm-password"
+                name="confirmPassword"
+                type="password"
+                required
+                autoComplete="new-password"
+                className="w-full rounded-xl border border-white/10 bg-[#0b1524] px-4 py-3 text-sm text-white transition-colors placeholder:text-slate-500 focus:border-[#79d8e3] focus:outline-none focus:ring-2 focus:ring-[#79d8e3]/20"
+                placeholder="Confirm password"
               />
             </div>
 
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               disabled={loading}
-              className="w-full justify-center bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-medium py-3 px-4 rounded-lg transition-colors flex items-center gap-2 mt-4"
+              className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-500 to-[#4dd4df] px-4 py-3 font-semibold text-[#08111f] transition-all hover:brightness-105 disabled:cursor-wait disabled:opacity-60"
             >
               {loading ? "Creating account..." : "Create Account"}
             </button>
@@ -161,7 +164,7 @@ export default function Register() {
 
           <p className="text-sm text-slate-400 text-center mt-8">
             Already have an account?{" "}
-            <Link href="/login" className="text-[#00f0ff] hover:text-[#00f0ff]/80 transition-colors font-medium">Sign in</Link>
+            <Link href="/login" className="font-semibold text-[#79d8e3] transition-colors hover:text-white">Sign in</Link>
           </p>
         </div>
       </div>

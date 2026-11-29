@@ -24,23 +24,47 @@ export default function NotificationsPage() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [unreadCount, setUnreadCount] = useState(0);
 
+  const fetchNotifications = useCallback(async (signal?: AbortSignal) => {
+    const response = await fetch("/api/notifications?limit=100", { cache: "no-store", signal });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error ?? "Unable to load notifications.");
+    return {
+      notifications: (data.notifications ?? []) as NotificationItem[],
+      unreadCount: (data.unreadCount ?? 0) as number,
+    };
+  }, []);
+
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch("/api/notifications?limit=100", { cache: "no-store" });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error ?? "Unable to load notifications.");
-      setItems(data.notifications ?? []);
-      setUnreadCount(data.unreadCount ?? 0);
+      const data = await fetchNotifications();
+      setItems(data.notifications);
+      setUnreadCount(data.unreadCount);
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Unable to load notifications.");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [fetchNotifications]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchNotifications(controller.signal)
+      .then((data) => {
+        setItems(data.notifications);
+        setUnreadCount(data.unreadCount);
+      })
+      .catch((requestError: unknown) => {
+        if (!controller.signal.aborted) {
+          setError(requestError instanceof Error ? requestError.message : "Unable to load notifications.");
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [fetchNotifications]);
 
   const markRead = async (item: NotificationItem) => {
     setBusyId(item.id);
@@ -106,7 +130,7 @@ export default function NotificationsPage() {
         ) : (
           <ul className="divide-y divide-line">
             {visibleItems.map((item) => <li key={item.id} className={`flex flex-col gap-3 py-4 sm:flex-row sm:items-start sm:justify-between ${item.isRead ? "opacity-70" : ""}`}>
-              <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className={`h-2 w-2 rounded-full ${item.isRead ? "bg-slate-300" : "bg-cyan"}`} aria-hidden="true" /><h2 className="font-semibold text-ink">{item.title}</h2><span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase text-muted">{item.type}</span></div><p className="mt-1 pl-4 text-sm text-muted">{item.message}</p><time className="mt-2 block pl-4 text-xs text-muted" dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleString()}</time>{item.title === "Application updated" && <Link href="/dashboard/placement-tracking" className="mt-2 ml-4 inline-block text-xs font-semibold text-cyan hover:underline">View placement tracking</Link>}</div>
+              <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className={`h-2 w-2 rounded-full ${item.isRead ? "bg-slate-300" : "bg-cyan"}`} aria-hidden="true" /><h2 className="font-semibold text-ink">{item.title}</h2><span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold uppercase text-muted">{item.type}</span></div><p className="mt-1 pl-4 text-sm text-muted">{item.message}</p><time className="mt-2 block pl-4 text-xs text-muted" dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleString()}</time>{item.title === "Application updated" && <Link href="/dashboard/placement-tracking" className="mt-2 ml-4 inline-block text-xs font-semibold text-cyan hover:underline">View placement tracking</Link>}</div>
               <div className="flex shrink-0 gap-3 pl-4 sm:pl-0">{!item.isRead && <button type="button" onClick={() => void markRead(item)} disabled={busyId === item.id} className="text-sm font-semibold text-cyan hover:underline disabled:opacity-50">Mark read</button>}<button type="button" onClick={() => void remove(item.id)} disabled={busyId === item.id} aria-label={`Delete ${item.title}`} className="inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-rose-600 disabled:opacity-50"><Trash2 size={15} /> Delete</button></div>
             </li>)}
           </ul>

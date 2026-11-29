@@ -54,31 +54,37 @@ async function loadEvidence(studentProfileId: string): Promise<ProjectEvidence> 
     select: {
       targetCareerId: true,
       studentSkills: { select: { skill: { select: { name: true } } } },
-      careerAnalyses: { orderBy: { createdAt: "desc" }, take: 1, select: { missingSkills: true } },
       skillPerformances: {
         where: { classification: { in: ["CRITICAL", "WEAK", "DEVELOPING"] } },
         select: { skill: { select: { name: true } } },
-      },
-      resumes: {
-        where: { status: "ANALYZED" },
-        orderBy: { createdAt: "desc" },
-        take: 1,
-        select: { analysis: { select: { missingSkills: true } } },
-      },
-      learningRoadmaps: {
-        orderBy: { updatedAt: "desc" },
-        take: 1,
-        select: { tasks: { where: { category: "PROJECT" }, select: { title: true } } },
       },
     },
   });
 
   if (!profile) throw new Error("Student profile not found.");
-  const projectTaskText = profile.learningRoadmaps[0]?.tasks.map((task) => normalize(task.title)).join(" ") ?? "";
+  const [careerAnalysis, latestResume, activeRoadmap] = await Promise.all([
+    prisma.careerAnalysis.findFirst({
+      where: { studentProfileId, careerRoleId: profile.targetCareerId ?? "" },
+      orderBy: { createdAt: "desc" },
+      select: { missingSkills: true },
+    }),
+    prisma.resume.findFirst({
+      where: { studentProfileId, targetCareerId: profile.targetCareerId ?? "", status: "ANALYZED" },
+      orderBy: { createdAt: "desc" },
+      select: { analysis: { select: { missingSkills: true } } },
+    }),
+    prisma.learningRoadmap.findFirst({
+      where: { studentProfileId, careerRoleId: profile.targetCareerId ?? "" },
+      orderBy: { updatedAt: "desc" },
+      select: { tasks: { where: { category: "PROJECT" }, select: { title: true } } },
+    }),
+  ]);
+
+  const projectTaskText = activeRoadmap?.tasks.map((task) => normalize(task.title)).join(" ") ?? "";
   const knownSkills = new Set(profile.studentSkills.map(({ skill }) => normalize(skill.name)));
-  const careerGaps = new Set((profile.careerAnalyses[0]?.missingSkills ?? []).map(normalize));
+  const careerGaps = new Set((careerAnalysis?.missingSkills ?? []).map(normalize));
   const aptitudeGaps = new Set(profile.skillPerformances.map(({ skill }) => normalize(skill.name)));
-  const resumeGaps = new Set((profile.resumes[0]?.analysis?.missingSkills ?? []).map(normalize));
+  const resumeGaps = new Set((latestResume?.analysis?.missingSkills ?? []).map(normalize));
   const roadmapProjectSkills = new Set([...careerGaps, ...aptitudeGaps, ...resumeGaps].filter((skill) => projectTaskText.includes(skill)));
 
   return { careerGaps, aptitudeGaps, resumeGaps, roadmapProjectSkills, knownSkills, targetCareerId: profile.targetCareerId };
@@ -122,12 +128,7 @@ export async function refreshProjectRecommendations(studentProfileId: string) {
 }
 
 export async function getProjectRecommendations(studentProfileId: string) {
-  const existing = await prisma.projectRecommendation.findMany({
-    where: { studentProfileId },
-    include: { project: { include: { careerRole: { select: { title: true } }, skillRelations: { select: { name: true } } } } },
-    orderBy: [{ relevanceScore: "desc" }, { createdAt: "desc" }],
-  });
-  return existing.length ? existing : refreshProjectRecommendations(studentProfileId);
+  return refreshProjectRecommendations(studentProfileId);
 }
 
 export function isProjectRecommendationStatus(value: unknown): value is ProjectRecommendationStatus {

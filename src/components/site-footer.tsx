@@ -33,7 +33,7 @@ const cols = [
 
 export default function SiteFooter() {
   return (
-    <footer className="border-t border-white/10 bg-[#05050a] py-16 text-slate-300">
+    <footer className="border-t border-white/10 bg-[#08111f] py-16 text-slate-300">
       <div className="max-w-6xl mx-auto px-6">
         <div className="grid sm:grid-cols-4 gap-10 mb-12">
           <div>
@@ -41,14 +41,14 @@ export default function SiteFooter() {
             <p className="text-sm text-slate-400 mt-4 leading-relaxed max-w-[260px]">
               The intelligent placement tutor for personalized career guidance, preparation planning, and placement-readiness tracking.
             </p>
-            <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs text-emerald-400">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span>System Operational // 99.98% Uptime</span>
+            <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-slate-300">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#79d8e3]" aria-hidden="true" />
+              <span>Your career preparation, in one place</span>
             </div>
           </div>
           {cols.map((c) => (
             <div key={c.title}>
-              <div className="text-xs tracking-widest text-[#00f0ff] font-mono mb-4 font-semibold">
+              <div className="mb-4 text-xs font-semibold uppercase tracking-[0.12em] text-[#79d8e3]">
                 {c.title.toUpperCase()}
               </div>
               <ul className="space-y-2.5">
@@ -66,9 +66,9 @@ export default function SiteFooter() {
             </div>
           ))}
         </div>
-        <div className="border-t border-white/10 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400 font-mono">
+        <div className="flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-xs text-slate-400 sm:flex-row">
           <span>&copy; {new Date().getFullYear()} CareerForge AI. All rights reserved.</span>
-          <span>Intelligent Placement Platform v2.4</span>
+          <span>The Placement Tutor</span>
         </div>
       </div>
     </footer>

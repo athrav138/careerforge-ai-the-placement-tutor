@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
 import { prisma } from "@/lib/prisma";
+import { parseUniqueSkillNames } from "@/lib/skill-normalization";
 
 type ProfileInput = {
   phone?: string;
@@ -28,7 +29,7 @@ type ProfileInput = {
 };
 
 function parseSkills(value: string) {
-  return [...new Set(value.split(",").map((skill) => skill.trim()).filter(Boolean))];
+  return parseUniqueSkillNames(value);
 }
 
 function validateInput(body: ProfileInput) {

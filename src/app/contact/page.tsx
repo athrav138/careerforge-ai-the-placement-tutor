@@ -9,7 +9,7 @@ import Button from "@/components/ui/button";
 import { Mail, MessageSquare, User } from "lucide-react";
 
 const fieldClass =
-  "w-full border border-line bg-white px-4 py-3 text-sm text-ink shadow-sm transition-colors placeholder:text-slate-400 focus:outline-none focus:border-cyan focus:ring-4 focus:ring-cyan/10";
+  "w-full rounded-xl border border-line bg-[#0b1524] px-4 py-3 text-sm text-ink transition-colors placeholder:text-slate-500 focus:border-cyan focus:outline-none focus:ring-2 focus:ring-cyan/20";
 
 export default function Contact() {
   const [sent, setSent] = useState(false);
@@ -37,33 +37,33 @@ export default function Contact() {
               }}
             >
               {sent ? (
-                <p className="rounded-xl border border-success/20 bg-success/10 px-4 py-3 text-sm font-semibold text-success">
-                  Message prepared. Thanks for reaching out.
+                <p role="status" className="rounded-xl border border-warning/20 bg-warning/10 px-4 py-3 text-sm leading-6 text-amber-100">
+                  This preview form does not send or save messages yet.
                 </p>
               ) : null}
               <div>
-                <label className="text-xs tracking-widest text-muted font-mono block mb-2">NAME</label>
+                <label htmlFor="contact-name" className="mb-2 block text-sm font-medium text-slate-300">Name</label>
                 <div className="relative">
-                  <User className="absolute left-3 top-3.5 text-muted" size={16} />
-                  <input type="text" className={`${fieldClass} pl-10`} placeholder="Enter your name" />
+                  <User aria-hidden="true" className="absolute left-3 top-3.5 text-muted" size={16} />
+                  <input id="contact-name" name="name" autoComplete="name" required type="text" className={`${fieldClass} pl-10`} placeholder="Enter your name" />
                 </div>
               </div>
               <div>
-                <label className="text-xs tracking-widest text-muted font-mono block mb-2">EMAIL</label>
+                <label htmlFor="contact-email" className="mb-2 block text-sm font-medium text-slate-300">Email address</label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-3.5 text-muted" size={16} />
-                  <input type="email" className={`${fieldClass} pl-10`} placeholder="you@example.com" />
+                  <Mail aria-hidden="true" className="absolute left-3 top-3.5 text-muted" size={16} />
+                  <input id="contact-email" name="email" autoComplete="email" required type="email" className={`${fieldClass} pl-10`} placeholder="you@example.com" />
                 </div>
               </div>
               <div>
-                <label className="text-xs tracking-widest text-muted font-mono block mb-2">MESSAGE</label>
+                <label htmlFor="contact-message" className="mb-2 block text-sm font-medium text-slate-300">Message</label>
                 <div className="relative">
-                  <MessageSquare className="absolute left-3 top-3.5 text-muted" size={16} />
-                  <textarea rows={5} className={`${fieldClass} resize-none pl-10`} placeholder="Write your message" />
+                  <MessageSquare aria-hidden="true" className="absolute left-3 top-3.5 text-muted" size={16} />
+                  <textarea id="contact-message" name="message" required rows={5} className={`${fieldClass} resize-none pl-10`} placeholder="Write your message" />
                 </div>
               </div>
               <Button type="submit" className="w-full justify-center">
-                Send message
+                Prepare message
               </Button>
             </form>
           </Panel>

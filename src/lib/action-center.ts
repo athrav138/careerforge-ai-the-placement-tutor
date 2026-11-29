@@ -3,6 +3,8 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 import { calculateReadiness } from "@/lib/readiness";
 import { buildCareerActionTransaction, type ActionDraft } from "@/lib/action-center-transaction";
+import { refreshJobRecommendations } from "@/lib/jobs";
+import { refreshProjectRecommendations } from "@/lib/projects";
 
 export const ACTION_CATEGORIES = ["SKILL", "RESUME", "APTITUDE", "INTERVIEW", "ROADMAP", "PROJECT", "GITHUB", "LINKEDIN", "JOB", "APPLICATION", "PROFILE"] as const;
 export const ACTION_PRIORITIES = ["HIGH", "MEDIUM", "LOW"] as const;
@@ -12,20 +14,27 @@ function priorityFromGap(priority: string, gapLevel: string) {
 }
 
 export async function buildActionDrafts(studentProfileId: string): Promise<ActionDraft[]> {
-  const [profile, roadmap, projects, jobs, applications, resume, interviews, github, linkedin, readiness] = await Promise.all([
-    prisma.studentProfile.findUnique({
-      where: { id: studentProfileId },
-      select: {
-        targetDomain: true,
-        targetCareer: { select: { title: true } },
-        skillGaps: { include: { skill: { select: { name: true } } }, orderBy: { priority: "desc" } },
-      },
-    }),
-    prisma.learningRoadmap.findFirst({ where: { studentProfileId }, orderBy: { updatedAt: "desc" }, select: { tasks: { where: { status: { not: "COMPLETED" } }, select: { id: true, title: true, description: true, estimatedMinutes: true, priority: true } } } }),
-    prisma.projectRecommendation.findMany({ where: { studentProfileId, status: { not: "COMPLETED" } }, include: { project: { select: { title: true, description: true, estimatedDuration: true } } }, orderBy: { relevanceScore: "desc" }, take: 3 }),
+  const profile = await prisma.studentProfile.findUnique({
+    where: { id: studentProfileId },
+    select: {
+      targetDomain: true,
+      targetCareerId: true,
+      targetCareer: { select: { title: true } },
+    },
+  });
+
+  await Promise.all([
+    refreshJobRecommendations(studentProfileId),
+    refreshProjectRecommendations(studentProfileId),
+  ]);
+
+  const [roleSkillGaps, roadmap, projects, jobs, applications, resume, interviews, github, linkedin, readiness] = await Promise.all([
+    prisma.skillGap.findMany({ where: { studentProfileId, careerRoleId: profile?.targetCareerId ?? "" }, include: { skill: { select: { name: true } } }, orderBy: { priority: "desc" } }),
+    prisma.learningRoadmap.findFirst({ where: { studentProfileId, careerRoleId: profile?.targetCareerId ?? "" }, orderBy: { updatedAt: "desc" }, select: { tasks: { where: { status: { not: "COMPLETED" } }, select: { id: true, title: true, description: true, estimatedMinutes: true, priority: true } } } }),
+    prisma.projectRecommendation.findMany({ where: { studentProfileId, status: { not: "COMPLETED" }, project: { is: { OR: [{ careerRoleId: profile?.targetCareerId ?? "" }, { careerRoleId: null }] } } }, include: { project: { select: { title: true, description: true, estimatedDuration: true } } }, orderBy: { relevanceScore: "desc" }, take: 3 }),
     prisma.jobRecommendation.findMany({ where: { studentProfileId, matchScore: { gte: 70 } }, include: { job: { select: { id: true, title: true, company: true } } }, orderBy: { matchScore: "desc" }, take: 5 }),
     prisma.jobApplication.findMany({ where: { studentProfileId }, select: { jobId: true, status: true } }),
-    prisma.resume.findFirst({ where: { studentProfileId }, orderBy: { createdAt: "desc" }, select: { id: true, analysis: { select: { atsScore: true } } } }),
+    prisma.resume.findFirst({ where: { studentProfileId, targetCareerId: profile?.targetCareerId ?? "" }, orderBy: { createdAt: "desc" }, select: { id: true, analysis: { select: { atsScore: true } } } }),
     prisma.interviewSession.findMany({ where: { studentProfileId, status: "COMPLETED", score: { not: null } }, select: { score: true, technicalScore: true } }),
     prisma.gitHubConnection.findUnique({ where: { studentProfileId }, select: { repositories: { select: { id: true, name: true, hasReadme: true } } } }),
     prisma.linkedInProfile.findUnique({ where: { studentProfileId }, select: { id: true, skills: { select: { id: true } }, experience: { select: { id: true } }, education: { select: { id: true } } } }),
@@ -33,7 +42,7 @@ export async function buildActionDrafts(studentProfileId: string): Promise<Actio
   ]);
 
   const drafts: ActionDraft[] = [];
-  for (const gap of profile?.skillGaps ?? []) {
+  for (const gap of roleSkillGaps) {
     drafts.push({
       source: `SKILL_GAP:${gap.skillId}`,
       sourceId: gap.skillId,

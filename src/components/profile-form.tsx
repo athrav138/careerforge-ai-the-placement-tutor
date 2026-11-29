@@ -58,7 +58,7 @@ const emptyProfile: ProfileFormValues = {
 };
 
 const fieldClass =
-  "w-full border border-line bg-white px-4 py-3 text-sm text-ink shadow-sm transition-colors placeholder:text-slate-400 focus:outline-none focus:border-cyan focus:ring-4 focus:ring-cyan/10";
+  "w-full rounded-xl border border-line bg-[#0b1524] px-4 py-3 text-sm text-ink transition-colors placeholder:text-slate-500 focus:border-cyan focus:outline-none focus:ring-2 focus:ring-cyan/20";
 
 export default function ProfileForm({ redirectAfterSave = false }: { redirectAfterSave?: boolean }) {
   const router = useRouter();
@@ -70,7 +70,11 @@ export default function ProfileForm({ redirectAfterSave = false }: { redirectAft
   const [identity, setIdentity] = useState<{ name: string; email: string } | null>(null);
 
   useEffect(() => {
-    getSession().then((session) => setIdentity(session ? { name: session.name, email: session.email } : null));
+    getSession()
+      .then((session) => setIdentity(session ? { name: session.name, email: session.email } : null))
+      .catch(() => {
+        setError("Account details are temporarily unavailable. You can retry by refreshing this page.");
+      });
     fetch("/api/profile", { cache: "no-store" })
       .then(async (response) => {
         if (response.status === 401) {
@@ -117,8 +121,8 @@ export default function ProfileForm({ redirectAfterSave = false }: { redirectAft
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
-      {error ? <p className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p> : null}
-      <div className="text-xs tracking-widest text-cyan font-mono">PERSONAL INFORMATION</div>
+      {error ? <p role="alert" className="rounded-xl border border-rose-300/20 bg-rose-400/10 px-4 py-3 text-sm leading-6 text-rose-100">{error}</p> : null}
+      <h2 className="border-b border-line pb-2 text-sm font-semibold text-white">Personal information</h2>
       <div className="grid gap-5 md:grid-cols-2">
         <Field label="FULL NAME" value={identity?.name ?? ""} onChange={() => undefined} placeholder="Your account name" disabled />
         <Field label="EMAIL" value={identity?.email ?? ""} onChange={() => undefined} placeholder="Your account email" disabled />
@@ -130,11 +134,11 @@ export default function ProfileForm({ redirectAfterSave = false }: { redirectAft
         <Field label="GRADUATION YEAR" value={form.year} onChange={(value) => setForm({ ...form, year: value })} placeholder="e.g. 2027" />
         <Field label="CGPA" value={form.cgpa} onChange={(value) => setForm({ ...form, cgpa: value })} placeholder="0 to 10" />
       </div>
-      <div className="text-xs tracking-widest text-cyan font-mono">CAREER INFORMATION</div>
+      <h2 className="border-b border-line pb-2 text-sm font-semibold text-white">Career information</h2>
       <div className="grid gap-5 md:grid-cols-2">
         <div>
-          <label className="mb-2 block text-xs tracking-widest text-muted font-mono">TARGET JOB ROLE</label>
-          <select value={form.targetCareerId} onChange={(event) => {
+          <label htmlFor="profile-target-role" className="mb-2 block text-sm font-medium text-slate-300">Target job role</label>
+          <select id="profile-target-role" value={form.targetCareerId} onChange={(event) => {
             const role = roles.find((item) => item.id === event.target.value);
             setForm({ ...form, targetCareerId: event.target.value, targetRole: role?.title ?? "" });
           }} className={fieldClass}>
@@ -146,14 +150,14 @@ export default function ProfileForm({ redirectAfterSave = false }: { redirectAft
         <Field label="PREFERRED JOB TYPE" value={form.preferredJobType} onChange={(value) => setForm({ ...form, preferredJobType: value })} placeholder="Full-time, Internship..." />
       </div>
       <Field label="SKILLS" value={form.skills} onChange={(value) => setForm({ ...form, skills: value })} placeholder="JavaScript, SQL, Python" />
-      <div className="text-xs tracking-widest text-cyan font-mono">TECHNICAL SKILLS</div>
+      <h2 className="border-b border-line pb-2 text-sm font-semibold text-white">Technical skills</h2>
       <div className="grid gap-5 md:grid-cols-2">
         <Field label="PROGRAMMING LANGUAGES" value={form.programmingLanguages} onChange={(value) => setForm({ ...form, programmingLanguages: value })} placeholder="Python, JavaScript" />
         <Field label="FRAMEWORKS" value={form.frameworks} onChange={(value) => setForm({ ...form, frameworks: value })} placeholder="React, Next.js" />
         <Field label="DATABASES" value={form.databases} onChange={(value) => setForm({ ...form, databases: value })} placeholder="PostgreSQL, MongoDB" />
         <Field label="TOOLS & TECHNOLOGIES" value={form.tools} onChange={(value) => setForm({ ...form, tools: value })} placeholder="Docker, Git, AWS" />
       </div>
-      <div className="text-xs tracking-widest text-cyan font-mono">PROFESSIONAL INFORMATION</div>
+      <h2 className="border-b border-line pb-2 text-sm font-semibold text-white">Professional information</h2>
       <div className="grid gap-5 md:grid-cols-2">
         <Field label="CERTIFICATIONS" value={form.certifications} onChange={(value) => setForm({ ...form, certifications: value })} placeholder="Certification names" />
         <Field label="INTERNSHIP / EXPERIENCE" value={form.experience} onChange={(value) => setForm({ ...form, experience: value })} placeholder="Role, company, duration" />
@@ -163,8 +167,8 @@ export default function ProfileForm({ redirectAfterSave = false }: { redirectAft
       </div>
       <Field label="PROJECTS" value={form.projects} onChange={(value) => setForm({ ...form, projects: value })} placeholder="Project names and short descriptions" />
       <div>
-        <label className="mb-2 block text-xs tracking-widest text-muted font-mono">CAREER INTERESTS</label>
-        <textarea value={form.interests} onChange={(event) => setForm({ ...form, interests: event.target.value })} rows={4} className={`${fieldClass} resize-none`} placeholder="Describe your career interests" />
+        <label htmlFor="profile-interests" className="mb-2 block text-sm font-medium text-slate-300">Career interests</label>
+        <textarea id="profile-interests" value={form.interests} onChange={(event) => setForm({ ...form, interests: event.target.value })} rows={4} className={`${fieldClass} resize-none`} placeholder="Describe your career interests" />
       </div>
       <Button type="submit" className="justify-center" icon={false} disabled={saving}>
         {saving ? "Saving..." : "Save profile"}
@@ -174,10 +178,11 @@ export default function ProfileForm({ redirectAfterSave = false }: { redirectAft
 }
 
 function Field({ label, value, onChange, placeholder, disabled = false }: { label: string; value: string; onChange: (value: string) => void; placeholder: string; disabled?: boolean }) {
+  const id = `profile-field-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
   return (
     <div>
-      <label className="mb-2 block text-xs tracking-widest text-muted font-mono">{label}</label>
-      <input value={value} onChange={(event) => onChange(event.target.value)} disabled={disabled} className={`${fieldClass} disabled:cursor-not-allowed disabled:bg-slate-50`} placeholder={placeholder} />
+      <label htmlFor={id} className="mb-2 block text-sm font-medium text-slate-300">{label.toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase())}</label>
+      <input id={id} value={value} onChange={(event) => onChange(event.target.value)} disabled={disabled} className={`${fieldClass} disabled:cursor-not-allowed disabled:opacity-60`} placeholder={placeholder} />
     </div>
   );
 }

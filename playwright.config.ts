@@ -82,6 +82,7 @@ if (integrationEnabled) {
 const unavailableDatabaseUrl = 'postgresql://playwright:playwright@127.0.0.1:9/careerforge_test?sslmode=disable';
 const authBaseUrl = authIntegrationEnabled ? testAuthBaseUrl! : 'http://127.0.0.1:9/neondb/auth';
 const port = base.port || '3100';
+const jsonReport = process.env.PLAYWRIGHT_JSON_REPORT;
 const browserChannel = process.env.PLAYWRIGHT_CHANNEL
   ?? (process.platform === 'win32' ? 'msedge' : undefined);
 
@@ -105,7 +106,11 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: 0,
   workers: 1,
-  reporter: 'list',
+  timeout: 30_000,
+  expect: { timeout: 5_000 },
+  reporter: jsonReport
+    ? [['list'], ['json', { outputFile: jsonReport }], ['./tests/diagnostics-reporter.ts']]
+    : 'list',
   use: {
     baseURL,
     trace: 'off',
