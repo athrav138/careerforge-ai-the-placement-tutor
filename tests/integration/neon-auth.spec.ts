@@ -135,6 +135,15 @@ test.describe('Neon Auth integration', () => {
     // profile and authorization APIs, so the integration assertions run serially.
     await page.goto('/');
 
+    await expect(page.getByRole('link', { name: /go to dashboard/i })).toBeVisible();
+    await page.getByRole('link', { name: /go to dashboard/i }).click();
+    await expect(page).toHaveURL(/\/dashboard(?:\/|$)/);
+    await page.goto('/login');
+    await expect(page).toHaveURL(/\/dashboard(?:\/|$)/);
+    await page.goto('/register');
+    await expect(page).toHaveURL(/\/dashboard(?:\/|$)/);
+    await page.goto('/');
+
     const authenticated = await readAuthIdentity(page);
     expect(authenticated.status).toBe(200);
     expect(authenticated.body.user.email).toBe(firstUserEmail);
@@ -226,7 +235,8 @@ test.describe('Neon Auth integration', () => {
     }, generatedActions.body.actions[0].id);
     expect(crossUserDelete.status).toBe(403);
 
-    await page.getByRole('button', { name: /logout/i }).click();
+    await page.goto('/dashboard/settings');
+    await page.getByRole('button', { name: /^log out$/i }).click();
     await expect(page).toHaveURL(/\/$/);
   });
 

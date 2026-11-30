@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import DashboardHeader from "@/components/dashboard/header";
 import Panel from "@/components/ui/panel";
 import { Settings as SettingsIcon, SlidersHorizontal } from "lucide-react";
-import { authClient } from "@/lib/auth";
+import { clearSession } from "@/lib/auth";
 
 const groups = [
   { title: "Account", items: ["Change email", "Change password"] },
@@ -24,9 +24,8 @@ export default function Settings() {
     setLoggingOut(true);
     setLogoutError("");
     try {
-      const { error } = await authClient.signOut({});
-      if (error) throw error;
-      router.replace("/login");
+      await clearSession();
+      router.replace("/");
       router.refresh();
     } catch {
       setLogoutError("We could not end your session. Please try again.");

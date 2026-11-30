@@ -26,6 +26,7 @@ import Button from "@/components/ui/button";
 import SectionLabel from "@/components/ui/section-label";
 import JourneyMap from "@/components/dashboard/journey-map";
 import LandingCareerBackground from "@/components/landing/landing-career-background";
+import CreatorCredit from "@/components/landing/creator-credit";
 
 const valueStrip = [
   { title: "Personalized Preparation", icon: Target },
@@ -229,10 +230,10 @@ export default function Home() {
 
             <div className="flex flex-wrap items-center gap-4">
               <Button href="/register" className="!px-6 !py-3 !text-sm">
-                Start Your Placement Journey
+                Build your plan
               </Button>
               <Button href="#features" variant="secondary" icon={false} className="!px-6 !py-3 !text-sm">
-                Explore Platform <ChevronRight size={15} />
+                See how it works <ChevronRight size={15} />
               </Button>
             </div>
 
@@ -579,6 +580,7 @@ export default function Home() {
         </Panel>
       </section>
 
+      <CreatorCredit />
       <SiteFooter />
     </div>
   );

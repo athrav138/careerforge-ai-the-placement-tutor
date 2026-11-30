@@ -43,7 +43,8 @@ export default function DashboardHeader({
 
   const handleLogout = async () => {
     await clearSession();
-    router.push("/");
+    router.replace("/");
+    router.refresh();
   };
 
   return (

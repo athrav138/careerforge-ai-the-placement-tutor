@@ -5,12 +5,48 @@ test.describe('Public authentication pages', () => {
     await page.goto('/');
 
     await expect(page).toHaveTitle(/CareerForge/i);
-    await expect(page.getByRole('link', { name: /start your placement journey/i })).toBeVisible();
+    await expect(page.getByRole('link', { name: /build your plan/i })).toBeVisible();
+  });
+
+  test('homepage creator credit animates before the unchanged footer', async ({ page }) => {
+    await page.goto('/');
+
+    const credit = page.getByRole('region', { name: 'Creator credit' });
+    await expect(credit).toHaveText('Made By ATHARV SURYAVANSHI');
+    await expect(credit.locator('+ footer')).toBeVisible();
+    await expect(credit).toHaveCSS('animation-name', 'creator-credit-enter');
+
+    await page.reload();
+    await expect(page.getByRole('region', { name: 'Creator credit' })).toHaveCSS('animation-name', 'creator-credit-enter');
+  });
+
+  test('main navbar stays at the top across phone, tablet, laptop, and desktop widths', async ({ page }) => {
+    for (const viewport of [
+      { width: 390, height: 844 },
+      { width: 768, height: 1024 },
+      { width: 1280, height: 800 },
+      { width: 1440, height: 900 },
+    ]) {
+      await page.setViewportSize(viewport);
+      await page.goto('/');
+      const header = page.locator('header').first();
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      await expect.poll(async () => (await header.boundingBox())?.y).toBe(0);
+    }
+  });
+
+  test('creator credit remains visible without motion when reduced motion is preferred', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+
+    const credit = page.getByRole('region', { name: 'Creator credit' });
+    await expect(credit).toHaveText('Made By ATHARV SURYAVANSHI');
+    await expect(credit).toHaveCSS('animation-name', 'none');
   });
 
   test('registration action opens the registration page', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('link', { name: /start your placement journey/i }).click();
+    await page.getByRole('link', { name: /build your plan/i }).click();
 
     await expect(page).toHaveURL(/\/register$/);
     await expect(page.getByRole('heading', { name: /create your account/i })).toBeVisible();
