@@ -51,7 +51,7 @@ export default function Register() {
       {/* Right side - Form */}
       <div className="flex min-h-screen w-full items-center justify-center overflow-y-auto px-5 py-10 sm:px-8 lg:px-12">
         {/* Glow effect */}
-        <div className="relative z-10 w-full max-w-md rounded-2xl border border-white/10 bg-[#101c2d]/80 p-6 shadow-[0_20px_55px_rgba(2,8,23,0.3)] sm:p-9">
+        <div className="relative z-10 w-full max-w-md rounded-2xl border border-white/10 bg-[#101c2d]/80 p-5 shadow-[0_20px_55px_rgba(2,8,23,0.3)] sm:p-7">
           <div className="lg:hidden mb-8">
             <Link href="/" className="inline-block">
               <BrandLogo className="h-10 w-40" />

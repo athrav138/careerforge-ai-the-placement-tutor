@@ -24,7 +24,7 @@ export default function About() {
         <p className="text-muted leading-relaxed mb-10">
           There is no admin panel and no gatekeeping. The platform is built for students, end to end.
         </p>
-        <Panel className="rounded-2xl p-8">
+        <Panel className="rounded-2xl p-6">
           <h2 className="font-bold text-lg mb-4 text-ink">The core idea</h2>
           <p className="text-sm text-muted leading-relaxed">
             A student selects <span className="text-ink">Data Analyst</span>. CareerForge AI identifies{" "}

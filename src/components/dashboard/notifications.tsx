@@ -138,9 +138,9 @@ export default function NotificationsDropdown() {
           <div className="overflow-y-auto flex-1">
             {fetchError && <div className="p-4 text-sm text-rose-300" role="alert">{fetchError}<button onClick={() => void fetchNotifications()} className="ml-2 underline">Retry</button></div>}
             {loading && notifications.length === 0 ? (
-              <div className="p-8 text-center text-sm text-slate-400">Loading...</div>
+              <div className="p-6 text-center text-sm text-slate-400">Loading...</div>
             ) : notifications.length === 0 ? (
-              <div className="p-8 text-center text-sm text-slate-400 flex flex-col items-center">
+              <div className="p-6 text-center text-sm text-slate-400 flex flex-col items-center">
                 <Bell size={24} className="mb-2 opacity-30 text-[#4dd4df]" />
                 No notifications yet
               </div>

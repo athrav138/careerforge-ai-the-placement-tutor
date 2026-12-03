@@ -30,7 +30,7 @@ export default function HowItWorks() {
         </p>
         <div className="grid gap-4 md:grid-cols-3">
           {steps.map((s) => (
-            <Panel key={s.n} className="rounded-2xl p-6 transition-all hover:-translate-y-1 hover:border-cyan/35">
+            <Panel key={s.n} className="rounded-2xl p-5 transition-all hover:-translate-y-1 hover:border-cyan/35">
               <div className="mb-4 inline-flex rounded-full border border-forge/20 bg-forge/10 px-3 py-1 text-xs font-mono text-forge">
                 {s.n}
               </div>
@@ -39,7 +39,7 @@ export default function HowItWorks() {
             </Panel>
           ))}
         </div>
-        <Panel className="rounded-2xl p-10 text-center mt-12">
+        <Panel className="rounded-2xl p-8 text-center mt-12">
           <h2 className="text-xl font-black tracking-tight mb-3 text-ink">
             Ready to start?
           </h2>

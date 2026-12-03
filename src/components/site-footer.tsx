@@ -1,5 +1,6 @@
 import Link from "next/link";
 import BrandLogo from "@/components/brand-logo";
+import PwaInstallButton from "@/components/pwa-install-button";
 
 const cols = [
   {
@@ -45,6 +46,7 @@ export default function SiteFooter() {
               <span className="h-1.5 w-1.5 rounded-full bg-[#79d8e3]" aria-hidden="true" />
               <span>Your career preparation, in one place</span>
             </div>
+            <PwaInstallButton className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#4dd4df]/25 bg-[#4dd4df]/10 px-3 text-xs font-semibold text-[#79d8e3] transition-colors hover:bg-[#4dd4df]/15" />
           </div>
           {cols.map((c) => (
             <div key={c.title}>

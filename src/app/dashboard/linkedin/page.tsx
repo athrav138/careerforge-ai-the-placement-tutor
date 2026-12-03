@@ -299,7 +299,7 @@ export default function LinkedInDashboard() {
     return (
       <>
         <DashboardHeader title="LinkedIn Integration" subtitle="Import your LinkedIn profile to analyze your professional presence." />
-        <Panel className="rounded-2xl p-6">
+        <Panel className="rounded-2xl p-5">
           <p className="text-muted">Loading LinkedIn data...</p>
         </Panel>
       </>
@@ -310,7 +310,7 @@ export default function LinkedInDashboard() {
     return (
       <>
         <DashboardHeader title="LinkedIn Integration" subtitle="Import your LinkedIn profile to analyze your professional presence." />
-        <Panel className="rounded-2xl p-6">
+        <Panel className="rounded-2xl p-5">
           <div className="flex flex-col items-center gap-4 text-center">
             <Briefcase className="text-muted" size={48} />
             <div>
@@ -330,7 +330,7 @@ export default function LinkedInDashboard() {
 
         {showImportModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 overflow-y-auto py-8">
-            <Panel className="w-full max-w-2xl rounded-2xl p-6 my-auto">
+            <Panel className="w-full max-w-2xl rounded-2xl p-5 my-auto">
               <div className="mb-4 flex items-center justify-between">
                 <h3 className="text-lg font-black text-ink">Import LinkedIn Profile</h3>
                 <button onClick={() => { setShowImportModal(false); resetFormData(); }} className="text-muted hover:text-ink">
@@ -611,7 +611,7 @@ export default function LinkedInDashboard() {
       </div>
 
       {analytics && (
-        <Panel className="mb-4 rounded-2xl p-6">
+        <Panel className="mb-4 rounded-2xl p-5">
           <div className="mb-4">
             <div className="text-xs tracking-widest text-muted font-mono">OVERALL LINKEDIN SCORE</div>
             <div className="mt-2 flex items-baseline gap-2">
@@ -631,7 +631,7 @@ export default function LinkedInDashboard() {
       )}
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Panel className="rounded-2xl p-6">
+        <Panel className="rounded-2xl p-5">
           <div className="mb-4">
             <div className="text-xs tracking-widest text-muted font-mono">PROFILE SUMMARY</div>
             <h2 className="mt-2 text-lg font-black text-ink">Professional Presence</h2>
@@ -651,7 +651,7 @@ export default function LinkedInDashboard() {
           )}
         </Panel>
 
-        <Panel className="rounded-2xl p-6">
+        <Panel className="rounded-2xl p-5">
           <div className="mb-4">
             <div className="text-xs tracking-widest text-muted font-mono">SKILLS</div>
             <h2 className="mt-2 text-lg font-black text-ink">Professional Skills</h2>
@@ -681,7 +681,7 @@ export default function LinkedInDashboard() {
         </Panel>
       </div>
 
-      <Panel className="mt-4 rounded-2xl p-6">
+      <Panel className="mt-4 rounded-2xl p-5">
         <div className="mb-4">
           <div className="text-xs tracking-widest text-muted font-mono">EXPERIENCE</div>
           <h2 className="mt-2 text-lg font-black text-ink">Work History</h2>
@@ -726,7 +726,7 @@ export default function LinkedInDashboard() {
         </div>
       </Panel>
 
-      <Panel className="mt-4 rounded-2xl p-6">
+      <Panel className="mt-4 rounded-2xl p-5">
         <div className="mb-4">
           <div className="text-xs tracking-widest text-muted font-mono">EDUCATION</div>
           <h2 className="mt-2 text-lg font-black text-ink">Academic Background</h2>

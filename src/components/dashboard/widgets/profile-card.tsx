@@ -21,7 +21,7 @@ export default function ProfileCard() {
   if (!session) return null;
 
   return (
-    <Panel className="rounded-2xl p-6">
+    <Panel className="rounded-2xl p-5">
       <div className="mb-5 flex items-start justify-between gap-4">
         <div>
           <div className="text-xs tracking-[0.2em] text-[#4dd4df] font-mono font-semibold">STUDENT PROFILE</div>

@@ -113,7 +113,7 @@ export default function NotificationsPage() {
   return (
     <>
       <DashboardHeader title="Notifications" subtitle="Application updates and placement activity for your account." />
-      <Panel className="rounded-2xl p-5 sm:p-6">
+      <Panel className="rounded-2xl p-4 sm:p-5">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex gap-2" aria-label="Filter notifications">
             <button type="button" onClick={() => setFilter("all")} aria-pressed={filter === "all"} className="rounded-lg border border-line px-3 py-2 text-sm font-semibold text-ink aria-pressed:bg-cyan/10">All</button>

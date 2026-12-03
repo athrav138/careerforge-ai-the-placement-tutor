@@ -202,7 +202,7 @@ export default function GitHubDashboard() {
     return (
       <>
         <DashboardHeader title="GitHub Integration" subtitle="Connect your GitHub account to analyze your technical portfolio." />
-        <Panel className="rounded-2xl p-6">
+        <Panel className="rounded-2xl p-5">
           <p className="text-muted">Loading GitHub data...</p>
         </Panel>
       </>
@@ -213,7 +213,7 @@ export default function GitHubDashboard() {
     return (
       <>
         <DashboardHeader title="GitHub Integration" subtitle="Connect your GitHub account to analyze your technical portfolio." />
-        <Panel className="rounded-2xl p-6">
+        <Panel className="rounded-2xl p-5">
           <div className="flex flex-col items-center gap-4 text-center">
             <Code2 className="text-muted" size={48} />
             <div>
@@ -233,7 +233,7 @@ export default function GitHubDashboard() {
 
         {showSyncModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-            <Panel className="w-full max-w-md rounded-2xl p-6">
+            <Panel className="w-full max-w-md rounded-2xl p-5">
               <div className="mb-4 flex items-center justify-between">
                 <h3 className="text-lg font-black text-ink">Connect GitHub</h3>
                 <button onClick={() => setShowSyncModal(false)} className="text-muted hover:text-ink">
@@ -328,7 +328,7 @@ export default function GitHubDashboard() {
       </div>
 
       {analytics && (
-        <Panel className="mb-4 rounded-2xl p-6">
+        <Panel className="mb-4 rounded-2xl p-5">
           <div className="mb-4">
             <div className="text-xs tracking-widest text-muted font-mono">OVERALL GITHUB SCORE</div>
             <div className="mt-2 flex items-baseline gap-2">
@@ -346,7 +346,7 @@ export default function GitHubDashboard() {
       )}
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Panel className="rounded-2xl p-6">
+        <Panel className="rounded-2xl p-5">
           <div className="mb-4">
             <div className="text-xs tracking-widest text-muted font-mono">PORTFOLIO METRICS</div>
             <h2 className="mt-2 text-lg font-black text-ink">Your GitHub Presence</h2>
@@ -363,7 +363,7 @@ export default function GitHubDashboard() {
           </div>
         </Panel>
 
-        <Panel className="rounded-2xl p-6">
+        <Panel className="rounded-2xl p-5">
           <div className="mb-4">
             <div className="text-xs tracking-widest text-muted font-mono">DETECTED SKILLS</div>
             <h2 className="mt-2 text-lg font-black text-ink">Technical Evidence</h2>
@@ -390,7 +390,7 @@ export default function GitHubDashboard() {
         </Panel>
       </div>
 
-      <Panel className="mt-4 rounded-2xl p-6">
+      <Panel className="mt-4 rounded-2xl p-5">
         <div className="mb-4">
           <div className="text-xs tracking-widest text-muted font-mono">REPOSITORIES</div>
           <h2 className="mt-2 text-lg font-black text-ink">Your Projects</h2>

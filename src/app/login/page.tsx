@@ -9,9 +9,9 @@ export default async function LoginPage() {
   let isAuthenticated = false;
   try {
     isAuthenticated = Boolean(await getCurrentUser());
-  } catch (error) {
+  } catch {
     // Keep the sign-in form available when the auth service is temporarily unavailable.
-    console.error("Unable to check session on login page:", error);
+    console.warn("Neon Auth session check is temporarily unavailable on the login page.");
   }
 
   if (isAuthenticated) redirect("/dashboard");

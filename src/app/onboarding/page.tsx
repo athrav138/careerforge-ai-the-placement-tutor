@@ -47,7 +47,7 @@ export default function Onboarding() {
               })}
             </div>
           </div>
-          <Panel className="rounded-2xl p-8">
+          <Panel className="rounded-2xl p-6">
             <ProfileForm redirectAfterSave />
           </Panel>
         </div>

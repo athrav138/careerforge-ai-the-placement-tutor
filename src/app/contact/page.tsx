@@ -28,7 +28,7 @@ export default function Contact() {
               Questions, feedback, or partnership inquiries are welcome. Send a message and keep the conversation moving.
             </p>
           </div>
-          <Panel className="rounded-2xl p-8">
+          <Panel className="rounded-2xl p-6">
             <form
               className="space-y-5"
               onSubmit={(event) => {

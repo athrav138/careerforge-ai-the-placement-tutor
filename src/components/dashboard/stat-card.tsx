@@ -24,7 +24,7 @@ export default function StatCard({
   accent = "cyan",
 }: StatCardProps) {
   return (
-    <Panel className="h-full rounded-2xl p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-white/20 motion-reduce:transform-none">
+    <Panel className="h-full rounded-2xl p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-white/20 motion-reduce:transform-none">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div className="text-xs font-semibold tracking-wide text-slate-400">{label}</div>
         <div className={`flex h-10 w-10 items-center justify-center rounded-xl border ${accentStyles[accent]}`}>

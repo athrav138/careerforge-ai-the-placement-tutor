@@ -1,5 +1,6 @@
 "use client";
 
+import { formatScore } from "@/lib/format-score";
 import { useState, useEffect, useCallback } from "react";
 import DashboardHeader from "@/components/dashboard/header";
 import Panel from "@/components/ui/panel";
@@ -137,7 +138,7 @@ export default function ResumeAnalyzerPage() {
           
           <div className="lg:col-span-1 space-y-6">
             <Panel title="Upload Resume">
-              <div className="flex flex-col items-center justify-center p-8 border-2 border-dashed border-neutral-300 rounded-lg bg-neutral-50 hover:bg-neutral-100 transition">
+              <div className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-neutral-300 rounded-lg bg-neutral-50 hover:bg-neutral-100 transition">
                 <Upload className="h-8 w-8 text-neutral-400 mb-4" />
                 <p className="text-sm text-neutral-600 text-center mb-4">
                   Drag & Drop Resume<br />
@@ -176,7 +177,7 @@ export default function ResumeAnalyzerPage() {
 
           <div className="lg:col-span-2 space-y-6">
             {!activeResume ? (
-              <div className="bg-white rounded-xl border border-neutral-200 p-12 text-center flex flex-col items-center">
+              <div className="bg-white rounded-xl border border-neutral-200 p-8 text-center flex flex-col items-center">
                 <FileText className="h-12 w-12 text-neutral-300 mb-4" />
                 <h3 className="text-lg font-medium text-neutral-900">Upload your resume to begin analysis</h3>
                 <p className="text-sm text-neutral-500 mt-2">Get career-specific feedback and improve your ATS score.</p>
@@ -215,18 +216,18 @@ export default function ResumeAnalyzerPage() {
                   <>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <Panel title="CareerForge Resume Score">
-                        <div className="flex flex-col items-center justify-center p-6">
+                        <div className="flex flex-col items-center justify-center p-5">
                           <div className="text-5xl font-bold text-neutral-900 mb-2">
                             {activeResume.analysis.atsScore} <span className="text-xl text-neutral-400 font-normal">/ 100</span>
                           </div>
                           <p className="text-sm text-neutral-500 text-center mt-2">
-                            Career Match: {activeResume.analysis.atsScore}%
+                            Career Match: {formatScore(activeResume.analysis.atsScore)}%
                           </p>
                         </div>
                       </Panel>
 
                       <Panel title="Resume Sections">
-                        <div className="flex flex-col items-center justify-center p-6">
+                        <div className="flex flex-col items-center justify-center p-5">
                           <div className="text-5xl font-bold text-neutral-900 mb-2">
                             {activeResume.analysis.sectionScore} <span className="text-xl text-neutral-400 font-normal">/ 100</span>
                           </div>

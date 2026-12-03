@@ -7,6 +7,7 @@ import Button from "@/components/ui/button";
 import { Loader2, ArrowLeft, CheckCircle2, XCircle, BrainCircuit } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import ScoreBar from "@/components/ui/score-bar";
+import { formatScore } from "@/lib/format-score";
 
 export default function InterviewResult() {
   const { id } = useParams<{ id: string }>();
@@ -46,10 +47,10 @@ export default function InterviewResult() {
       />
 
       <div className="grid md:grid-cols-[1fr_2fr] gap-6 mb-8">
-        <Panel className="p-6 rounded-2xl flex flex-col items-center justify-center text-center">
+        <Panel className="p-5 rounded-2xl flex flex-col items-center justify-center text-center">
           <div className="text-xs font-mono text-muted tracking-widest mb-4">OVERALL SCORE</div>
           <div className={`text-6xl font-black ${scoreColor} mb-2`}>
-            {result.score?.toFixed(1)}%
+            {result.score == null ? "—" : `${formatScore(result.score)}%`}
           </div>
           <div className="text-sm text-muted">
             Target Role: <span className="font-semibold text-ink">{result.targetRole}</span>
@@ -59,7 +60,7 @@ export default function InterviewResult() {
           </div>
         </Panel>
 
-        <Panel className="p-6 rounded-2xl">
+        <Panel className="p-5 rounded-2xl">
           <div className="text-xs font-mono text-muted tracking-widest mb-6">CATEGORY PERFORMANCE</div>
           <div className="grid sm:grid-cols-2 gap-6">
             <ScoreBar label="Technical" value={result.technicalScore || 0} accent="#2563EB" />
@@ -70,7 +71,7 @@ export default function InterviewResult() {
         </Panel>
       </div>
 
-      <Panel className="p-6 rounded-2xl mb-8">
+      <Panel className="p-5 rounded-2xl mb-8">
         <div className="flex items-center gap-3 mb-6">
           <BrainCircuit className="text-cyan" size={24} />
           <h2 className="text-xl font-black text-ink">Detailed Evaluation</h2>
@@ -79,9 +80,9 @@ export default function InterviewResult() {
         <div className="space-y-6">
           {result.answers.map((ans: any, idx: number) => {
             const ev = ans.evaluation;
-            const qScore = ev ? ev.score.toFixed(0) : 0;
+            const qScore = ev ? formatScore(ev.score) : "0.00";
             return (
-              <div key={ans.id} className="border border-line rounded-xl p-5 bg-slate-50/50">
+              <div key={ans.id} className="border border-line rounded-xl p-4 bg-slate-50/50">
                 <div className="flex items-start justify-between mb-3">
                   <div className="font-bold text-ink text-lg">Q{idx + 1}: {ans.questionText}</div>
                   <div className="flex items-center gap-2 bg-white px-3 py-1 rounded-lg border border-line shrink-0 ml-4">

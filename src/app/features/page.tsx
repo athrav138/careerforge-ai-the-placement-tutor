@@ -53,7 +53,7 @@ export default function Features() {
 
         <div className="mt-12 grid md:grid-cols-2 gap-5">
           {modules.map((m) => (
-            <Panel key={m.n} className="group rounded-2xl p-6 transition-all hover:-translate-y-1 hover:border-cyan/35">
+            <Panel key={m.n} className="group rounded-2xl p-5 transition-all hover:-translate-y-1 hover:border-cyan/35">
               <div className="mb-4 flex items-center justify-between">
                 <div className="text-xs text-forge font-mono">{m.n}</div>
                 <CheckCircle2 size={16} className="text-success opacity-70" />

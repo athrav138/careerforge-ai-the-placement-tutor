@@ -1,6 +1,6 @@
 import { useId } from "react";
 
-export default function BrandLogo({ className = "" }: { className?: string }) {
+export default function BrandLogo({ className = "", markOnly = false }: { className?: string; markOnly?: boolean }) {
   const gradientId = `careerforge-mark-${useId().replace(/:/g, "")}`;
   return (
     <span
@@ -11,7 +11,7 @@ export default function BrandLogo({ className = "" }: { className?: string }) {
       <svg
         viewBox="0 0 52 52"
         aria-hidden="true"
-        className="h-full w-auto max-w-[38%] shrink-0"
+        className={`h-full w-auto shrink-0 ${markOnly ? "" : "max-w-[38%]"}`}
         fill="none"
       >
         <defs>
@@ -25,14 +25,16 @@ export default function BrandLogo({ className = "" }: { className?: string }) {
         <circle cx="14.7" cy="17" r="2.3" fill="#4DD4DF" />
         <circle cx="14.7" cy="35" r="2.3" fill="#60A5FA" />
       </svg>
-      <span className="flex min-w-0 flex-col justify-center leading-none">
-        <span className="whitespace-nowrap text-[0.68rem] font-bold tracking-[-0.035em] text-slate-50 sm:text-[0.76rem]">
-          CareerForge <span className="text-[#60a5fa]">AI</span>
+      {!markOnly && (
+        <span className="flex min-w-0 flex-col justify-center leading-none">
+          <span className="whitespace-nowrap text-[0.68rem] font-bold tracking-[-0.035em] text-slate-50 sm:text-[0.76rem]">
+            CareerForge <span className="text-[#60a5fa]">AI</span>
+          </span>
+          <span className="mt-1 whitespace-nowrap text-[0.43rem] font-semibold uppercase tracking-[0.14em] text-slate-400 sm:text-[0.48rem]">
+            The Placement Tutor
+          </span>
         </span>
-        <span className="mt-1 whitespace-nowrap text-[0.43rem] font-semibold uppercase tracking-[0.14em] text-slate-400 sm:text-[0.48rem]">
-          The Placement Tutor
-        </span>
-      </span>
+      )}
     </span>
   );
 }

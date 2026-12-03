@@ -2,6 +2,11 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
 import { prisma } from "@/lib/prisma";
 
+function normalizePercentage(value: number) {
+  const bounded = Math.max(0, Math.min(100, value));
+  return Math.round(bounded * 100) / 100;
+}
+
 export async function GET() {
   const user = await getCurrentUser();
   if (!user || !user.studentProfileId) {
@@ -52,10 +57,10 @@ export async function GET() {
     }
 
     const latestAssessment = completedAttempts[0];
-    const latestScore = latestAssessment.percentage || 0;
+    const latestScore = normalizePercentage(latestAssessment.percentage || 0);
     
-    const averageScore = Math.round(
-      completedAttempts.reduce((sum, attempt) => sum + (attempt.percentage || 0), 0) / testsCompleted
+    const averageScore = normalizePercentage(
+      completedAttempts.reduce((sum, attempt) => sum + (attempt.percentage || 0), 0) / testsCompleted,
     );
     
     const totalCorrect = completedAttempts.reduce((sum, attempt) => sum + (attempt.correctAnswers || 0), 0);

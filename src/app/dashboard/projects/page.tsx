@@ -1,5 +1,6 @@
 "use client";
 
+import { formatScore } from "@/lib/format-score";
 import { useEffect, useState } from "react";
 import DashboardHeader from "@/components/dashboard/header";
 import Panel from "@/components/ui/panel";
@@ -92,15 +93,15 @@ export default function Projects() {
         <Button onClick={() => void loadRecommendations(true)} disabled={refreshing} icon={false} variant="secondary"><RefreshCw size={15} className={refreshing ? "animate-spin" : ""} /> Refresh</Button>
       </div>
       {error && <p className="mb-5 text-sm text-red-600" role="alert">{error}</p>}
-      {loading ? <Panel className="rounded-xl p-6 text-sm text-muted">Loading your project recommendations.</Panel> : recommendations.length ? (
+      {loading ? <Panel className="rounded-xl p-5 text-sm text-muted">Loading your project recommendations.</Panel> : recommendations.length ? (
         <div className="grid gap-5 lg:grid-cols-2">
           {recommendations.map((recommendation) => {
             const project = recommendation.project;
             const updating = updatingId === recommendation.id;
-            return <Panel key={recommendation.id} className="rounded-xl p-5">
+            return <Panel key={recommendation.id} className="rounded-xl p-4">
               <div className="mb-5 flex items-start justify-between gap-4">
                 <div className="flex items-center gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-cyan/20 bg-cyan/10 text-cyan"><Lightbulb size={18} /></div><div><div className="text-xs font-mono tracking-widest text-muted">{project.difficulty} · {project.careerRole?.title ?? "Career project"}</div><h2 className="mt-1 font-bold text-ink">{project.title}</h2></div></div>
-                <div className="shrink-0 text-right"><div className="text-xs font-mono text-muted">MATCH</div><div className="text-xl font-black text-cyan">{recommendation.relevanceScore}%</div></div>
+                <div className="shrink-0 text-right"><div className="text-xs font-mono text-muted">MATCH</div><div className="text-xl font-black text-cyan">{formatScore(recommendation.relevanceScore)}%</div></div>
               </div>
               <p className="text-sm leading-relaxed text-muted">{project.description}</p>
               <p className="mt-4 border-l-2 border-cyan pl-3 text-sm leading-relaxed text-ink">{recommendation.reason}</p>
@@ -113,7 +114,7 @@ export default function Projects() {
             </Panel>;
           })}
         </div>
-      ) : <Panel className="rounded-xl p-6"><Star className="mb-3 text-warning" size={20} /><h2 className="font-bold text-ink">No catalog matches yet</h2><p className="mt-2 text-sm text-muted">Choose a target career and run career analysis, then refresh project recommendations.</p></Panel>}
+      ) : <Panel className="rounded-xl p-5"><Star className="mb-3 text-warning" size={20} /><h2 className="font-bold text-ink">No catalog matches yet</h2><p className="mt-2 text-sm text-muted">Choose a target career and run career analysis, then refresh project recommendations.</p></Panel>}
     </>
   );
 }

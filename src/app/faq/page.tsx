@@ -26,7 +26,7 @@ export default function FAQ() {
         </p>
         <div className="grid gap-4">
           {faqs.map((f) => (
-            <Panel key={f.q} className="rounded-2xl p-6 transition-all hover:border-cyan/35">
+            <Panel key={f.q} className="rounded-2xl p-5 transition-all hover:border-cyan/35">
               <h3 className="font-bold text-base mb-2 text-ink">{f.q}</h3>
               <p className="text-sm text-muted leading-relaxed">{f.a}</p>
             </Panel>

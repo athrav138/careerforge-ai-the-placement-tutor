@@ -7,6 +7,7 @@ import { AlertCircle, ArrowLeft, CheckCircle2, Clock3, Trophy, XCircle } from "l
 import DashboardHeader from "@/components/dashboard/header";
 import Panel from "@/components/ui/panel";
 import StatCard from "@/components/dashboard/stat-card";
+import { formatScore } from "@/lib/format-score";
 import WeakSkillsPanel from "@/components/aptitude/WeakSkillsPanel";
 
 type AssessmentResult = {
@@ -130,7 +131,7 @@ export default function AssessmentResultPage() {
     return (
       <>
         <DashboardHeader title="Assessment Results" subtitle="Loading your performance..." />
-        <Panel className="rounded-2xl p-8 text-center text-sm text-muted">
+        <Panel className="rounded-2xl p-6 text-center text-sm text-muted">
           Loading assessment results...
         </Panel>
       </>
@@ -173,7 +174,7 @@ export default function AssessmentResultPage() {
       <div className="grid sm:grid-cols-4 gap-4 mb-6">
         <StatCard
           label="Overall Score"
-          value={`${assessmentResult.score}%`}
+          value={`${formatScore(assessmentResult.score)}%`}
           detail="Total performance"
           icon={Trophy}
           accent={scoreColor as any}
@@ -187,7 +188,7 @@ export default function AssessmentResultPage() {
         />
         <StatCard
           label="Accuracy"
-          value={`${assessmentResult.percentage.toFixed(1)}%`}
+          value={`${formatScore(assessmentResult.percentage)}%`}
           detail="Answer accuracy rate"
           icon={Clock3}
           accent="forge"
@@ -201,7 +202,7 @@ export default function AssessmentResultPage() {
         />
       </div>
 
-      <Panel className="rounded-2xl p-6 mb-6">
+      <Panel className="rounded-2xl p-5 mb-6">
         <div className="text-xs tracking-widest text-muted font-mono mb-4">PERFORMANCE INTERPRETATION</div>
         <p className="text-sm text-ink">{getScoreInterpretation(assessmentResult.score)}</p>
       </Panel>
@@ -209,28 +210,28 @@ export default function AssessmentResultPage() {
       <WeakSkillsPanel />
 
       <div className="grid md:grid-cols-2 gap-5 mb-6">
-        <Panel className="rounded-2xl p-6">
+        <Panel className="rounded-2xl p-5">
           <div className="text-xs tracking-widest text-muted font-mono mb-4">CATEGORY PERFORMANCE</div>
           <div className="space-y-3">
             {assessmentResult.categoryPerformance.map((cat) => (
               <div key={cat.category} className="flex items-center justify-between">
                 <span className="text-sm text-ink">{labelFor(cat.category)}</span>
                 <span className="text-sm font-semibold text-ink">
-                  {cat.correct}/{cat.total} ({cat.percentage}%)
+                  {cat.correct}/{cat.total} ({formatScore(cat.percentage)}%)
                 </span>
               </div>
             ))}
           </div>
         </Panel>
 
-        <Panel className="rounded-2xl p-6">
+        <Panel className="rounded-2xl p-5">
           <div className="text-xs tracking-widest text-muted font-mono mb-4">DIFFICULTY PERFORMANCE</div>
           <div className="space-y-3">
             {assessmentResult.difficultyPerformance.map((diff) => (
               <div key={diff.difficulty} className="flex items-center justify-between">
                 <span className="text-sm text-ink">{labelFor(diff.difficulty)}</span>
                 <span className="text-sm font-semibold text-ink">
-                  {diff.correct}/{diff.total} ({diff.percentage}%)
+                  {diff.correct}/{diff.total} ({formatScore(diff.percentage)}%)
                 </span>
               </div>
             ))}
@@ -238,7 +239,7 @@ export default function AssessmentResultPage() {
         </Panel>
       </div>
 
-      <Panel className="rounded-2xl p-6 mb-6">
+      <Panel className="rounded-2xl p-5 mb-6">
         <div className="text-xs tracking-widest text-muted font-mono mb-4">DETAILED ANSWER REVIEW</div>
         <div className="space-y-4">
           {answers.map((answer, index) => (

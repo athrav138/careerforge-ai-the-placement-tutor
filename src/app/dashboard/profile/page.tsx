@@ -20,7 +20,7 @@ export default function Profile() {
           {cards.map((card) => {
             const Icon = card.icon;
             return (
-              <Panel key={card.title} className="rounded-2xl p-6 transition-all hover:-translate-y-1 hover:border-cyan/35">
+              <Panel key={card.title} className="rounded-2xl p-5 transition-all hover:-translate-y-1 hover:border-cyan/35">
                 <Icon size={21} className="mb-4 text-cyan" />
                 <div className="mb-3 text-xs tracking-widest text-muted font-mono">{card.title.toUpperCase()}</div>
                 <p className="text-sm leading-relaxed text-muted">{card.body}</p>
@@ -28,7 +28,7 @@ export default function Profile() {
             );
           })}
         </div>
-        <Panel className="rounded-2xl p-8">
+        <Panel className="rounded-2xl p-6">
           <ProfileForm />
         </Panel>
       </div>

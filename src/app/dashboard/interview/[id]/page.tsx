@@ -154,7 +154,7 @@ export default function ActiveInterview() {
         subtitle="Take your time and answer as comprehensively as you would in a real interview." 
       />
 
-      <Panel className="max-w-3xl mx-auto p-6 md:p-8 rounded-2xl">
+      <Panel className="max-w-3xl mx-auto p-5 md:p-6 rounded-2xl">
         <div className="flex items-center justify-between mb-6">
           <div className="text-sm font-bold text-cyan tracking-widest font-mono">
             QUESTION {currentIdx + 1} OF {session.numQuestions}

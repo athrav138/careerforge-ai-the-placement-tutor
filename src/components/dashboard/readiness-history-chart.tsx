@@ -10,6 +10,7 @@ import {
   YAxis,
 } from "recharts";
 import type { ReadinessSnapshot } from "@/lib/readiness-analytics";
+import { formatScore } from "@/lib/format-score";
 
 export default function ReadinessHistoryChart({ history }: { history: ReadinessSnapshot[] }) {
   const accessibleSummary = history
@@ -36,7 +37,7 @@ export default function ReadinessHistoryChart({ history }: { history: ReadinessS
           <YAxis domain={[0, 100]} unit="%" stroke="#94a3b8" width={48} />
           <Tooltip
             labelFormatter={(value) => new Date(String(value)).toLocaleDateString()}
-            formatter={(value) => [`${value}%`, "Recorded readiness"]}
+            formatter={(value) => [`${formatScore(Number(value))}%`, "Recorded readiness"]}
             contentStyle={{ background: "#101a2b", border: "1px solid #334155", borderRadius: 12 }}
           />
           <Line

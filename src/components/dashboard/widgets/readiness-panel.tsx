@@ -20,7 +20,7 @@ type ReadinessPanelProps = {
 export default function ReadinessPanel({ readiness }: ReadinessPanelProps) {
   const metrics = readiness?.metrics;
   return (
-    <Panel className="rounded-2xl p-6">
+    <Panel className="rounded-2xl p-5">
       <div className="mb-4 flex items-start justify-between gap-4">
         <div>
           <div className="text-xs font-semibold uppercase tracking-[0.12em] text-[#79d8e3]">Placement readiness</div>

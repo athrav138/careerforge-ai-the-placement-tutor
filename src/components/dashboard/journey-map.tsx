@@ -55,7 +55,7 @@ const stages = [
 
 export default function JourneyMap() {
   return (
-    <div className="rounded-[28px] border border-line bg-slate-950 p-5 md:p-7">
+    <div className="rounded-[28px] border border-line bg-slate-950 p-4 md:p-6">
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {stages.map((stage, index) => (
           <div key={stage.title} className="flex gap-3">

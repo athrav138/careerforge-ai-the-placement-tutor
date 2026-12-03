@@ -24,6 +24,7 @@ import ProfileCard from "@/components/dashboard/widgets/profile-card";
 import ReadinessPanel from "@/components/dashboard/widgets/readiness-panel";
 import StatCard from "@/components/dashboard/stat-card";
 import WeakSkillsPanel from "@/components/aptitude/WeakSkillsPanel";
+import { formatScore } from "@/lib/format-score";
 
 const actions = [
   { title: "Complete aptitude sprint", body: "Focus on probability, time and work, and logical puzzles.", href: "/dashboard/aptitude", icon: LineChart },
@@ -124,9 +125,9 @@ export default function Dashboard() {
     : actions;
 
   const readinessStats = [
-    { label: "Readiness Index", value: readiness ? `${readiness.overallScore}%` : "--", detail: "Weighted score; unmeasured areas count as 0", icon: Target, accent: "cyan" as const },
-    { label: "Resume ATS Match", value: readiness?.metrics.resume.available ? `${readiness.metrics.resume.score}%` : "Not measured", detail: readiness?.metrics.resume.explanation ?? "Add a resume to calculate", icon: FileText, accent: "forge" as const },
-    { label: "Aptitude Mastery", value: readiness?.metrics.aptitude.available ? `${readiness.metrics.aptitude.score}%` : "Not measured", detail: readiness?.metrics.aptitude.explanation ?? "Complete an assessment to calculate", icon: LineChart, accent: "success" as const },
+    { label: "Readiness Index", value: readiness ? `${formatScore(readiness.overallScore)}%` : "--", detail: "Weighted score; unmeasured areas count as 0", icon: Target, accent: "cyan" as const },
+    { label: "Resume ATS Match", value: readiness?.metrics.resume.available ? `${formatScore(readiness.metrics.resume.score)}%` : "Not measured", detail: readiness?.metrics.resume.explanation ?? "Add a resume to calculate", icon: FileText, accent: "forge" as const },
+    { label: "Aptitude Mastery", value: readiness?.metrics.aptitude.available ? `${formatScore(readiness.metrics.aptitude.score)}%` : "Not measured", detail: readiness?.metrics.aptitude.explanation ?? "Complete an assessment to calculate", icon: LineChart, accent: "success" as const },
     { label: "Weak Skills", value: readiness?.weakSkillCountAvailable ? String(readiness.weakSkillCount) : "Not measured", detail: readiness?.weakSkillCountAvailable ? "Skills currently marked weak or critical" : "Complete a skill assessment to measure", icon: BarChart3, accent: "warning" as const },
   ];
 
@@ -146,7 +147,7 @@ export default function Dashboard() {
       </div>
 
       {/* Aptitude Performance Telemetry */}
-      <Panel className="mb-6 rounded-2xl p-6">
+      <Panel className="mb-6 rounded-2xl p-5">
         <div className="mb-5 flex items-center justify-between">
           <div>
           <div className="text-xs font-semibold uppercase tracking-[0.12em] text-[#79d8e3]">Aptitude practice</div>
@@ -164,11 +165,11 @@ export default function Dashboard() {
           {[
             {
               label: "Latest score",
-              value: aptitudeSummary?.latestScore == null ? "—" : `${aptitudeSummary.latestScore}%`,
+              value: aptitudeSummary?.latestScore == null ? "—" : `${formatScore(aptitudeSummary.latestScore)}%`,
             },
             {
               label: "Average score",
-              value: aptitudeSummary?.averageScore == null ? "—" : `${aptitudeSummary.averageScore}%`,
+              value: aptitudeSummary?.averageScore == null ? "—" : `${formatScore(aptitudeSummary.averageScore)}%`,
             },
             {
               label: "Tests completed",
@@ -176,7 +177,7 @@ export default function Dashboard() {
             },
             {
               label: "Accuracy rate",
-              value: aptitudeSummary?.accuracy == null ? "—" : `${aptitudeSummary.accuracy}%`,
+              value: aptitudeSummary?.accuracy == null ? "—" : `${formatScore(aptitudeSummary.accuracy)}%`,
             },
           ].map((item) => (
             <div key={item.label} className="rounded-xl border border-white/10 bg-white/5 p-4">
@@ -194,13 +195,13 @@ export default function Dashboard() {
       </div>
 
       {/* Professional Evidence (GitHub & LinkedIn) */}
-      <Panel className="mb-6 rounded-2xl p-6">
+      <Panel className="mb-6 rounded-2xl p-5">
         <div className="mb-5">
           <div className="text-xs tracking-widest text-[#4dd4df] font-mono font-semibold">PROFESSIONAL EVIDENCE</div>
           <h2 className="mt-2 text-xl font-black text-white">Connected Portfolios & Profiles</h2>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className={`rounded-xl border p-5 transition-all ${
+          <div className={`rounded-xl border p-4 transition-all ${
             professionalConnections.github
               ? "border-emerald-500/30 bg-emerald-500/10 shadow-[0_0_20px_rgba(16,185,129,0.15)]"
               : "border-white/10 bg-white/5"
@@ -233,7 +234,7 @@ export default function Dashboard() {
             </Link>
           </div>
 
-          <div className={`rounded-xl border p-5 transition-all ${
+          <div className={`rounded-xl border p-4 transition-all ${
             professionalConnections.linkedin
               ? "border-emerald-500/30 bg-emerald-500/10 shadow-[0_0_20px_rgba(16,185,129,0.15)]"
               : "border-white/10 bg-white/5"
@@ -271,7 +272,7 @@ export default function Dashboard() {
       <WeakSkillsPanel />
 
       {/* Component Scores Breakdown */}
-      <Panel className="p-6 mb-6 rounded-2xl">
+      <Panel className="p-5 mb-6 rounded-2xl">
         <div className="mb-6 flex items-center justify-between gap-3 border-b border-white/10 pb-4">
           <div>
             <div className="text-xs tracking-widest text-[#4dd4df] font-mono font-semibold">COMPONENT SCORES</div>
@@ -295,7 +296,7 @@ export default function Dashboard() {
       </Panel>
 
       {/* Actionable Recommendations */}
-      <Panel className="p-6 mb-6 rounded-2xl">
+      <Panel className="p-5 mb-6 rounded-2xl">
         <div className="mb-5 flex items-center justify-between">
           <div>
             <div className="text-xs tracking-widest text-[#4dd4df] font-mono font-semibold">RECOMMENDED ACTIONS</div>
@@ -310,7 +311,7 @@ export default function Dashboard() {
               <Link
                 key={action.title}
                 href={action.href}
-                className="group rounded-2xl border border-white/10 bg-white/5 p-5 transition-all duration-200 hover:-translate-y-1 hover:border-[#4dd4df]/40 hover:bg-white/[0.08] hover:shadow-[0_0_20px_rgba(77,212,223,0.12)]"
+                className="group rounded-2xl border border-white/10 bg-white/5 p-4 transition-all duration-200 hover:-translate-y-1 hover:border-[#4dd4df]/40 hover:bg-white/[0.08] hover:shadow-[0_0_20px_rgba(77,212,223,0.12)]"
               >
                 <div className="mb-4 flex items-center justify-between">
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#4dd4df]/30 bg-[#4dd4df]/10 text-[#4dd4df]">
@@ -332,11 +333,11 @@ export default function Dashboard() {
           const Icon = item.icon;
           return (
             <Link key={item.href} href={item.href}>
-              <Panel className="rounded-2xl p-5 transition-all duration-200 hover:-translate-y-1 hover:border-[#4dd4df]/40 hover:shadow-[0_0_20px_rgba(77,212,223,0.12)]">
+              <Panel className="rounded-2xl p-4 transition-all duration-200 hover:-translate-y-1 hover:border-[#4dd4df]/40 hover:shadow-[0_0_20px_rgba(77,212,223,0.12)]">
                 <Icon size={18} className="mb-3 text-[#4dd4df]" />
                 <div className="text-xs text-slate-400 font-mono mb-1">{item.label}</div>
                 <div className="font-bold text-white text-sm">
-                  {item.label === "CAREER MATCH" && summary ? `${careerFit}% fit for ${summary.analysis?.career ?? "your profile"}` : item.label === "TOP GAP" && summary ? summary.analysis?.missingSkills[0] ?? `${summary.skillCount} saved skills` : item.title}
+                  {item.label === "CAREER MATCH" && summary ? `${formatScore(careerFit)}% fit for ${summary.analysis?.career ?? "your profile"}` : item.label === "TOP GAP" && summary ? summary.analysis?.missingSkills[0] ?? `${summary.skillCount} saved skills` : item.title}
                 </div>
               </Panel>
             </Link>

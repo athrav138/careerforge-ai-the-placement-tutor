@@ -1,5 +1,6 @@
 import "server-only";
 
+import { formatScore } from "@/lib/format-score";
 import { prisma } from "@/lib/prisma";
 import { calculateReadiness } from "@/lib/readiness";
 import { buildCareerActionTransaction, type ActionDraft } from "@/lib/action-center-transaction";
@@ -66,11 +67,11 @@ export async function buildActionDrafts(studentProfileId: string): Promise<Actio
 
   const appliedJobIds = new Set(applications.filter((item) => ["APPLIED", "INTERVIEW", "OFFER"].includes(item.status)).map((item) => item.jobId));
   for (const recommendation of jobs) {
-    if (!appliedJobIds.has(recommendation.jobId)) drafts.push({ source: `JOB:${recommendation.jobId}`, sourceId: recommendation.jobId, title: `Apply to ${recommendation.job.title}`, description: `${recommendation.job.title} at ${recommendation.job.company} is a ${recommendation.matchScore}% match for your profile.`, category: "JOB", priority: recommendation.matchScore >= 85 ? "HIGH" : "MEDIUM", reason: "A strong job match has no submitted application yet.", actionUrl: "/dashboard/jobs", estimatedMinutes: 20 });
+    if (!appliedJobIds.has(recommendation.jobId)) drafts.push({ source: `JOB:${recommendation.jobId}`, sourceId: recommendation.jobId, title: `Apply to ${recommendation.job.title}`, description: `${recommendation.job.title} at ${recommendation.job.company} is a ${formatScore(recommendation.matchScore)}% match for your profile.`, category: "JOB", priority: recommendation.matchScore >= 85 ? "HIGH" : "MEDIUM", reason: "A strong job match has no submitted application yet.", actionUrl: "/dashboard/jobs", estimatedMinutes: 20 });
   }
 
   const atsScore = resume?.analysis?.atsScore;
-  if (!resume || typeof atsScore !== "number" || atsScore < 70) drafts.push({ source: `RESUME:${resume?.id ?? "MISSING"}`, sourceId: resume?.id, title: "Improve resume ATS coverage", description: typeof atsScore === "number" ? `Your latest ATS score is ${atsScore}%. Improve the resume before applying broadly.` : "Upload and analyze a resume to understand your ATS readiness.", category: "RESUME", priority: "HIGH", reason: typeof atsScore === "number" ? "Your latest ATS score is below the 70% readiness target." : "No analyzed resume is available yet.", actionUrl: "/dashboard/resume", estimatedMinutes: 30 });
+  if (!resume || typeof atsScore !== "number" || atsScore < 70) drafts.push({ source: `RESUME:${resume?.id ?? "MISSING"}`, sourceId: resume?.id, title: "Improve resume ATS coverage", description: typeof atsScore === "number" ? `Your latest ATS score is ${formatScore(atsScore)}%. Improve the resume before applying broadly.` : "Upload and analyze a resume to understand your ATS readiness.", category: "RESUME", priority: "HIGH", reason: typeof atsScore === "number" ? "Your latest ATS score is below the 70% readiness target." : "No analyzed resume is available yet.", actionUrl: "/dashboard/resume", estimatedMinutes: 30 });
 
   const interviewScores = interviews.map((item) => item.score).filter((score): score is number => score !== null);
   if (!interviewScores.length || Math.round(interviewScores.reduce((sum, score) => sum + score, 0) / interviewScores.length) < 70) drafts.push({ source: "INTERVIEW:TECHNICAL", title: "Practice a technical mock interview", description: "Complete two focused mock interviews and review the feedback after each attempt.", category: "INTERVIEW", priority: "HIGH", reason: interviewScores.length ? "Your completed interview average is below the 70% readiness target." : "No completed mock interview is available yet.", actionUrl: "/dashboard/interview", estimatedMinutes: 60 });

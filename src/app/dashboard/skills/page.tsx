@@ -26,7 +26,7 @@ export default function Skills() {
     <>
       <DashboardHeader title="Skills" subtitle="Your saved skills are shared with career recommendations and your dashboard." />
       <div className="grid gap-5 lg:grid-cols-[1.1fr_0.9fr]">
-        <Panel className="rounded-2xl p-6">
+        <Panel className="rounded-2xl p-5">
           <div className="mb-5">
             <div className="text-xs tracking-widest text-muted font-mono">SAVED SKILLS</div>
             <h2 className="mt-2 text-xl font-black text-ink">{summary ? `${summary.skillCount} skill${summary.skillCount === 1 ? "" : "s"} connected` : "Loading skills..."}</h2>
@@ -44,7 +44,7 @@ export default function Skills() {
             <p className="text-sm leading-relaxed text-muted">No skills saved yet. Add comma-separated skills from your profile to use them across the application.</p>
           )}
         </Panel>
-        <Panel className="rounded-2xl p-6">
+        <Panel className="rounded-2xl p-5">
           <div className="mb-5">
             <div className="text-xs tracking-widest text-muted font-mono">CAREER GAP ANALYSIS</div>
             <h2 className="mt-2 text-xl font-black text-ink">{summary?.analysis ? summary.analysis.career : "No analysis yet"}</h2>
@@ -64,7 +64,7 @@ export default function Skills() {
             <p className="text-sm leading-relaxed text-muted">Choose a target role and run the career analysis to generate transparent skill gaps.</p>
           )}
         </Panel>
-        <Panel className="rounded-2xl p-6">
+        <Panel className="rounded-2xl p-5">
           <Code2 className="mb-4 text-cyan" size={22} />
           <h2 className="text-lg font-black text-ink">Keep your profile current</h2>
           <p className="mt-3 text-sm leading-relaxed text-muted">Update skills from the Profile page. The same saved list powers this page, the dashboard profile, and career recommendations.</p>

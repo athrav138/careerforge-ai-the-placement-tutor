@@ -9,9 +9,9 @@ export default async function RegisterPage() {
   let isAuthenticated = false;
   try {
     isAuthenticated = Boolean(await getCurrentUser());
-  } catch (error) {
+  } catch {
     // Keep the registration form available when the auth service is temporarily unavailable.
-    console.error("Unable to check session on registration page:", error);
+    console.warn("Neon Auth session check is temporarily unavailable on the registration page.");
   }
 
   if (isAuthenticated) redirect("/dashboard");

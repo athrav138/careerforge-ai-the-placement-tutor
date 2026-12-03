@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { BrainCircuit, AlertCircle, ArrowRight } from "lucide-react";
 import Panel from "@/components/ui/panel";
+import { formatScore } from "@/lib/format-score";
 
 interface WeakSkill {
   skill: string;
@@ -39,7 +40,7 @@ export default function WeakSkillsPanel() {
 
   if (loading) {
     return (
-      <Panel className="p-6 rounded-2xl animate-pulse mb-6">
+      <Panel className="p-5 rounded-2xl animate-pulse mb-6">
         <div className="h-5 w-1/3 bg-white/10 rounded mb-4"></div>
         <div className="h-20 w-full bg-white/5 rounded"></div>
       </Panel>
@@ -62,7 +63,7 @@ export default function WeakSkillsPanel() {
   };
 
   return (
-    <Panel className="p-6 rounded-2xl mb-6">
+    <Panel className="p-5 rounded-2xl mb-6">
       <div className="mb-5 flex items-center justify-between">
         <div>
           <div className="text-xs tracking-widest text-[#4dd4df] font-mono font-semibold">APTITUDE GAPS</div>
@@ -95,7 +96,7 @@ export default function WeakSkillsPanel() {
                 </span>
               </div>
               <div className="text-xs text-slate-400">
-                Accuracy: <span className="font-mono font-bold text-white">{item.accuracy}%</span> ({item.correct}/{item.correct + item.incorrect})
+                Accuracy: <span className="font-mono font-bold text-white">{formatScore(item.accuracy)}%</span> ({item.correct}/{item.correct + item.incorrect})
               </div>
             </div>
             <Link

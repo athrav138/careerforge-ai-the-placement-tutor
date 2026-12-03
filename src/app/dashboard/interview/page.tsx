@@ -1,5 +1,6 @@
 "use client";
 
+import { formatScore } from "@/lib/format-score";
 import { useEffect, useState } from "react";
 import DashboardHeader from "@/components/dashboard/header";
 import Panel from "@/components/ui/panel";
@@ -65,7 +66,7 @@ export default function InterviewDashboard() {
       />
 
       <div className="grid md:grid-cols-2 gap-6 mb-8">
-        <Panel className="p-6 rounded-2xl">
+        <Panel className="p-5 rounded-2xl">
           <div className="flex items-center gap-3 mb-6">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan/10 text-cyan">
               <Mic size={20} />
@@ -128,7 +129,7 @@ export default function InterviewDashboard() {
           </div>
         </Panel>
 
-        <Panel className="p-6 rounded-2xl">
+        <Panel className="p-5 rounded-2xl">
           <div className="flex items-center gap-3 mb-6">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
               <BarChart3 size={20} />
@@ -159,7 +160,7 @@ export default function InterviewDashboard() {
                   </div>
                   <div>
                     {s.status === "COMPLETED" ? (
-                      <div className="text-lg font-black text-ink">{s.score?.toFixed(1)}%</div>
+                      <div className="text-lg font-black text-ink">{s.score == null ? "—" : `${formatScore(s.score)}%`}</div>
                     ) : (
                       <Button variant="secondary" onClick={() => router.push(`/dashboard/interview/${s.id}`)}>
                         Resume

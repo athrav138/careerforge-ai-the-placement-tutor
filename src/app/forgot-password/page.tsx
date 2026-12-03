@@ -12,7 +12,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#08111f] px-5 py-10 text-white sm:px-8">
-      <section className="w-full max-w-md rounded-2xl border border-white/10 bg-[#101c2d] p-6 shadow-[0_20px_55px_rgba(2,8,23,0.3)] sm:p-9">
+      <section className="w-full max-w-md rounded-2xl border border-white/10 bg-[#101c2d] p-5 shadow-[0_20px_55px_rgba(2,8,23,0.3)] sm:p-7">
         <Link href="/" aria-label="CareerForge AI home" className="inline-block">
           <BrandLogo className="h-10 w-40" />
         </Link>

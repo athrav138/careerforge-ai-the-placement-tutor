@@ -1,6 +1,7 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
+import { formatScore } from "@/lib/format-score";
 
 export const JOB_STATUSES = ["DISCOVERED", "SAVED", "APPLIED", "INTERVIEW", "OFFER", "REJECTED"] as const;
 export type JobStatus = (typeof JOB_STATUSES)[number];
@@ -115,8 +116,8 @@ function scoreJobWithSignals(
     interviewReadiness * 0.05,
   );
   const explanation = missingSkills.length
-    ? `This ${matchScore}% match aligns with ${matchedRequired.slice(0, 3).join(", ") || "your current profile"}; strengthen ${missingSkills.slice(0, 3).join(", ")} before applying.`
-    : `This ${matchScore}% match aligns with your target role and all required skills are represented in your current evidence.`;
+    ? `This ${formatScore(matchScore)}% match aligns with ${matchedRequired.slice(0, 3).join(", ") || "your current profile"}; strengthen ${missingSkills.slice(0, 3).join(", ")} before applying.`
+    : `This ${formatScore(matchScore)}% match aligns with your target role and all required skills are represented in your current evidence.`;
   return { matchScore, careerAlignment, skillCoverage, evidenceScore, resumeAlignment, projectRelevance, aptitudeReadiness, interviewReadiness, missingSkills, explanation };
 }
 

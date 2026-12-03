@@ -2,6 +2,7 @@
 const deploymentId = process.env.VERCEL_DEPLOYMENT_ID || process.env.NEXT_DEPLOYMENT_ID;
 
 const nextConfig = {
+  devIndicators: false,
   experimental: {
     agentUpgrade: 'security',
   },

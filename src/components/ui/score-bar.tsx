@@ -1,3 +1,5 @@
+import { formatScore } from "@/lib/format-score";
+
 export default function ScoreBar({
   label,
   value,
@@ -13,7 +15,7 @@ export default function ScoreBar({
     <div>
       <div className="mb-2 flex items-center justify-between gap-3 text-sm">
         <span className="font-medium text-slate-300">{label}</span>
-        <span className="shrink-0 font-semibold tabular-nums text-slate-100">{available ? `${safeValue}%` : "Not measured"}</span>
+        <span className="shrink-0 font-semibold tabular-nums text-slate-100">{available ? `${formatScore(safeValue)}%` : "Not measured"}</span>
       </div>
       <div
         role={available ? "meter" : undefined}

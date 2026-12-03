@@ -27,7 +27,7 @@ export default function Research() {
               specialized AI services, and a single readiness score that updates as each module reports back.
             </p>
           </div>
-          <Panel className="rounded-2xl p-6">
+          <Panel className="rounded-2xl p-5">
             <div className="flex items-center gap-4">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-cyan/20 bg-cyan/10 text-cyan">
                 <BrainCircuit size={24} />
@@ -42,7 +42,7 @@ export default function Research() {
 
         <div className="grid md:grid-cols-2 gap-5 my-16">
           {layers.map((l) => (
-            <Panel key={l.title} className="rounded-2xl p-6 transition-all hover:-translate-y-1 hover:border-cyan/35">
+            <Panel key={l.title} className="rounded-2xl p-5 transition-all hover:-translate-y-1 hover:border-cyan/35">
               <h3 className="font-bold text-base mb-3 text-ink">{l.title}</h3>
               <ul className="space-y-2">
                 {l.items.map((it) => (
@@ -57,7 +57,7 @@ export default function Research() {
         </div>
 
         <SectionLabel>STACK</SectionLabel>
-        <Panel className="rounded-2xl p-6">
+        <Panel className="rounded-2xl p-5">
           <div className="grid sm:grid-cols-3 gap-4 text-sm">
             <div><span className="text-muted">Frontend</span><br />Next.js, React, TypeScript, Tailwind CSS</div>
             <div><span className="text-muted">Backend</span><br />Node.js, PostgreSQL, Prisma</div>

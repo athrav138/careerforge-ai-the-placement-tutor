@@ -1,5 +1,6 @@
 "use client";
 
+import { formatScore } from "@/lib/format-score";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -123,7 +124,7 @@ export default function PlacementPreparationPage() {
         </div>
       ) : data ? (
         <>
-          <section className="mb-6 rounded-2xl border border-cyan/20 bg-gradient-to-br from-cyan/10 via-white/[0.02] to-transparent p-6 md:p-8">
+          <section className="mb-6 rounded-2xl border border-cyan/20 bg-gradient-to-br from-cyan/10 via-white/[0.02] to-transparent p-5 md:p-8">
             <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
               <div className="max-w-2xl">
                 <div className="mb-3 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-cyan">
@@ -134,7 +135,7 @@ export default function PlacementPreparationPage() {
                 </h2>
                 <p className="mt-3 max-w-xl text-sm leading-6 text-slate-300">
                   {data.careerAnalysis
-                    ? `Your latest career analysis shows a ${data.careerAnalysis.matchPercentage}% match. Use the evidence below to decide what to work on next.`
+                    ? `Your latest career analysis shows a ${formatScore(data.careerAnalysis.matchPercentage)}% match. Use the evidence below to decide what to work on next.`
                     : "Choose a target career and run a career analysis to unlock role-specific priorities. You can still use the preparation modules below."}
                 </p>
               </div>
@@ -145,17 +146,17 @@ export default function PlacementPreparationPage() {
           </section>
 
           <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <SummaryCard label="Readiness index" value={`${data.readiness.overallScore}%`} detail="Weighted from available preparation signals" />
+            <SummaryCard label="Readiness index" value={`${formatScore(data.readiness.overallScore)}%`} detail="Weighted from available preparation signals" />
             <SummaryCard label="High-priority actions" value={String(data.actions.highPriority)} detail="Open actions ranked high by existing rules" />
             <SummaryCard label="Skill gaps" value={String(data.careerAnalysis?.missingSkills.length ?? data.readiness.weakSkillCount)} detail={data.careerAnalysis ? "Missing skills in the latest target-role analysis" : "Weak or critical assessed skills"} />
-            <SummaryCard label="Roadmap progress" value={data.roadmap ? `${data.roadmap.progress}%` : "—"} detail={data.roadmap ? `${data.roadmap.completedTaskCount} completed · ${data.roadmap.openTaskCount} remaining` : "Create a roadmap to track learning"} />
+            <SummaryCard label="Roadmap progress" value={data.roadmap ? `${formatScore(data.roadmap.progress)}%` : "—"} detail={data.roadmap ? `${data.roadmap.completedTaskCount} completed · ${data.roadmap.openTaskCount} remaining` : "Create a roadmap to track learning"} />
           </div>
 
           <div className="grid gap-5 xl:grid-cols-[1.2fr_0.8fr]">
             <Panel title="Your next best actions" className="rounded-2xl">
               <div className="divide-y divide-line">
                 {data.actions.items.length ? data.actions.items.map((item) => (
-                  <div key={item.id} className="p-5">
+                  <div key={item.id} className="p-4">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
@@ -175,7 +176,7 @@ export default function PlacementPreparationPage() {
                     </div>
                   </div>
                 )) : (
-                  <div className="p-8 text-center">
+                  <div className="p-6 text-center">
                     <CheckCircle2 className="mx-auto text-cyan" size={28} />
                     <h3 className="mt-3 font-bold text-white">No open priority actions</h3>
                     <p className="mt-1 text-sm text-slate-300">Refresh priorities to recalculate actions from your latest preparation records.</p>
@@ -189,13 +190,13 @@ export default function PlacementPreparationPage() {
 
             <div className="space-y-5">
               <Panel title="Preparation evidence" className="rounded-2xl">
-                <div className="space-y-4 p-5">
+                <div className="space-y-4 p-4">
                   {Object.entries(data.readiness.metrics).map(([key, metric]) => (
                     <div key={key}>
                       <div className="flex items-start justify-between gap-3">
                         <span className="text-sm font-semibold capitalize text-white">{key.replaceAll(/([A-Z])/g, " $1")}</span>
                         <span className={`text-xs font-bold ${metric.available ? "text-cyan" : "text-slate-500"}`}>
-                          {metric.available ? `${metric.score}%` : "Not measured"}
+                          {metric.available ? `${formatScore(metric.score)}%` : "Not measured"}
                         </span>
                       </div>
                       <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10">
@@ -211,7 +212,7 @@ export default function PlacementPreparationPage() {
               </Panel>
 
               <Panel title="Role and roadmap" className="rounded-2xl">
-                <div className="space-y-4 p-5">
+                <div className="space-y-4 p-4">
                   {data.careerAnalysis ? (
                     <div>
                       <p className="text-xs uppercase tracking-wider text-muted">Latest role analysis</p>
@@ -221,7 +222,7 @@ export default function PlacementPreparationPage() {
                   ) : <p className="text-sm text-slate-300">No saved career analysis yet.</p>}
                   {data.roadmap ? (
                     <div className="rounded-xl border border-white/10 p-3">
-                      <div className="flex items-center justify-between gap-2"><span className="text-sm font-semibold text-white">{data.roadmap.title}</span><span className="text-xs text-cyan">{data.roadmap.progress}%</span></div>
+                      <div className="flex items-center justify-between gap-2"><span className="text-sm font-semibold text-white">{data.roadmap.title}</span><span className="text-xs text-cyan">{formatScore(data.roadmap.progress)}%</span></div>
                       <div className="mt-2 h-2 rounded-full bg-white/10"><div className="h-2 rounded-full bg-cyan" style={{ width: `${Math.max(0, Math.min(100, data.roadmap.progress))}%` }} /></div>
                       {data.roadmap.overdueTaskCount > 0 && <p className="mt-2 text-xs text-amber-200">{data.roadmap.overdueTaskCount} unfinished tasks are past their due date.</p>}
                     </div>
@@ -233,7 +234,7 @@ export default function PlacementPreparationPage() {
           </div>
 
           <Panel title="Continue preparation" className="mt-6 rounded-2xl">
-            <div className="grid gap-3 p-5 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-3">
               {moduleLinks.map((module) => {
                 const Icon = module.icon;
                 return (
@@ -255,7 +256,7 @@ export default function PlacementPreparationPage() {
 
 function SummaryCard({ label, value, detail }: { label: string; value: string; detail: string }) {
   return (
-    <Panel className="rounded-2xl p-5">
+    <Panel className="rounded-2xl p-4">
       <div className="text-xs font-semibold uppercase tracking-wider text-muted">{label}</div>
       <div className="mt-2 text-2xl font-black text-white">{value}</div>
       <p className="mt-1 text-xs leading-5 text-muted">{detail}</p>

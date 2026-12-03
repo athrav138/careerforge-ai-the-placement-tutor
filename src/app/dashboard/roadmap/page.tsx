@@ -1,5 +1,6 @@
 "use client";
 
+import { formatScore } from "@/lib/format-score";
 import { useEffect, useMemo, useState } from "react";
 import DashboardHeader from "@/components/dashboard/header";
 import Panel from "@/components/ui/panel";
@@ -153,7 +154,7 @@ export default function Roadmap() {
       />
 
       {/* Hero panel */}
-      <Panel className="rounded-2xl p-6 mb-6">
+      <Panel className="rounded-2xl p-5 mb-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex-1">
             <div className="text-xs tracking-widest text-muted font-mono mb-2">PERSONALISED PLAN</div>
@@ -166,7 +167,7 @@ export default function Roadmap() {
             </p>
             {roadmap && (
               <p className="mt-2 text-sm font-semibold text-cyan">
-                Target career: {roadmap.careerRole.title} · {roadmap.progress}% complete
+                Target career: {roadmap.careerRole.title} · {formatScore(roadmap.progress)}% complete
               </p>
             )}
 
@@ -206,7 +207,7 @@ export default function Roadmap() {
           <div className="mt-5">
             <div className="flex justify-between text-xs text-muted mb-1.5">
               <span>Overall progress</span>
-              <span className="font-mono font-bold">{roadmap.progress}%</span>
+              <span className="font-mono font-bold">{formatScore(roadmap.progress)}%</span>
             </div>
             <div className="h-2 w-full overflow-hidden rounded-full bg-line">
               <div
@@ -229,7 +230,7 @@ export default function Roadmap() {
       )}
 
       {loading ? (
-        <Panel className="rounded-2xl p-8 text-center text-muted">
+        <Panel className="rounded-2xl p-6 text-center text-muted">
           <Loader2 className="mx-auto animate-spin" />
         </Panel>
       ) : roadmap ? (
@@ -241,7 +242,7 @@ export default function Roadmap() {
             );
             if (criticalTasks.length === 0) return null;
             return (
-              <Panel className="rounded-2xl p-6 border-red-200 bg-red-50/30">
+              <Panel className="rounded-2xl p-5 border-red-200 bg-red-50/30">
                 <div className="mb-4 flex items-center gap-2">
                   <AlertCircle size={16} className="text-red-600" />
                   <h3 className="font-black text-red-700">Critical priorities</h3>
@@ -260,7 +261,7 @@ export default function Roadmap() {
 
           {/* Tasks grouped by category */}
           {Object.entries(groupedTasks).map(([category, tasks]) => (
-            <Panel key={category} className="rounded-2xl p-6">
+            <Panel key={category} className="rounded-2xl p-5">
               <div className="mb-4 flex items-center justify-between">
                 <h3 className="font-black text-ink">{category}</h3>
                 <span className="text-xs font-mono text-muted">
@@ -276,7 +277,7 @@ export default function Roadmap() {
           ))}
         </div>
       ) : (
-        <Panel className="rounded-2xl p-8 text-center">
+        <Panel className="rounded-2xl p-6 text-center">
           <BrainCircuit className="mx-auto mb-4 text-cyan" size={28} />
           <h3 className="font-bold text-ink">No personalised roadmap yet</h3>
           <p className="mx-auto mt-2 max-w-md text-sm text-muted">

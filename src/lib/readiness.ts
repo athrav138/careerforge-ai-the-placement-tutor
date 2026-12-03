@@ -1,5 +1,6 @@
 import "server-only";
 
+import { formatScore } from "@/lib/format-score";
 import { prisma } from "@/lib/prisma";
 import { calculateGitHubReadiness, calculateWeightedReadiness, READINESS_WEIGHTS } from "@/lib/readiness-calculation";
 
@@ -30,7 +31,6 @@ export type ReadinessProfile = {
 function clampScore(value: number) {
   return Math.max(0, Math.min(100, Math.round(value)));
 }
-
 function unavailable(explanation: string): ReadinessMetric {
   return { score: 0, available: false, explanation };
 }
@@ -124,7 +124,7 @@ export async function calculateReadiness(studentProfileId: string): Promise<Read
     ? {
         score: clampScore(careerAnalysis.matchPercentage),
         available: true,
-        explanation: `${careerAnalysis.matchPercentage}% match for ${careerAnalysis.careerRole.title}.`,
+        explanation: `${formatScore(careerAnalysis.matchPercentage)}% match for ${careerAnalysis.careerRole.title}.`,
       }
     : unavailable("Run a career analysis to measure role alignment.");
 
@@ -147,7 +147,7 @@ export async function calculateReadiness(studentProfileId: string): Promise<Read
 
   const resumeScore = resume?.analysis?.atsScore;
   const resumeMetric = typeof resumeScore === "number"
-    ? { score: clampScore(resumeScore), available: true, explanation: `Latest ATS analysis scored ${clampScore(resumeScore)}%.` }
+    ? { score: clampScore(resumeScore), available: true, explanation: `Latest ATS analysis scored ${formatScore(clampScore(resumeScore))}%.` }
     : unavailable("Upload and analyze a resume to measure ATS readiness.");
 
   const aptitudeSource = assessment?.percentage ?? legacyAptitudeAttempt?.accuracy ?? legacyAptitudeAttempt?.score;
@@ -167,7 +167,7 @@ export async function calculateReadiness(studentProfileId: string): Promise<Read
         available: true,
         explanation: roadmap?.tasks.length
           ? `${completedTasks} of ${roadmap.tasks.length} roadmap tasks completed.`
-          : `Roadmap progress is ${clampScore(roadmapScore)}%.`,
+          : `Roadmap progress is ${formatScore(clampScore(roadmapScore))}%.`,
       }
     : unavailable("Generate a learning roadmap to track completion.");
 
@@ -221,10 +221,10 @@ export async function calculateReadiness(studentProfileId: string): Promise<Read
   const recommendations: ReadinessRecommendation[] = [];
 
   if (!resumeMetric.available || resumeMetric.score < 70) {
-    recommendations.push({ id: "resume", title: "Improve resume ATS coverage", detail: resumeMetric.available ? `ATS score is ${resumeMetric.score}%; target 70% or higher.` : resumeMetric.explanation, href: "/dashboard/resume" });
+    recommendations.push({ id: "resume", title: "Improve resume ATS coverage", detail: resumeMetric.available ? `ATS score is ${formatScore(resumeMetric.score)}%; target 70% or higher.` : resumeMetric.explanation, href: "/dashboard/resume" });
   }
   if (!aptitude.available || aptitude.score < 65) {
-    recommendations.push({ id: "aptitude", title: "Practice aptitude questions", detail: aptitude.available ? `Latest aptitude score is ${aptitude.score}%; target 65% or higher.` : aptitude.explanation, href: "/dashboard/aptitude" });
+    recommendations.push({ id: "aptitude", title: "Practice aptitude questions", detail: aptitude.available ? `Latest aptitude score is ${formatScore(aptitude.score)}%; target 65% or higher.` : aptitude.explanation, href: "/dashboard/aptitude" });
   }
   if (weakSkillCount > 0 || (!skills.available || skills.score < 65)) {
     recommendations.push({ id: "skills", title: "Close technical skill gaps", detail: weakSkillCount ? `${weakSkillCount} skill${weakSkillCount === 1 ? " is" : "s are"} marked weak or critical.` : skills.explanation, href: "/dashboard/skills" });
@@ -233,16 +233,16 @@ export async function calculateReadiness(studentProfileId: string): Promise<Read
     recommendations.push({ id: "roadmap", title: "Complete learning roadmap tasks", detail: learning.explanation, href: "/dashboard/roadmap" });
   }
   if (!interview.available || interview.score < 70) {
-    recommendations.push({ id: "interview", title: "Practice a mock interview", detail: interview.available ? `Interview score is ${interview.score}%; target 70% or higher.` : interview.explanation, href: "/dashboard/interview" });
+    recommendations.push({ id: "interview", title: "Practice a mock interview", detail: interview.available ? `Interview score is ${formatScore(interview.score)}%; target 70% or higher.` : interview.explanation, href: "/dashboard/interview" });
   }
   if (careerAnalysis && careerAnalysis.missingSkills.length > 0) {
     recommendations.push({ id: "career", title: "Address target-role skill gaps", detail: `${careerAnalysis.missingSkills.length} skills are still missing for ${careerAnalysis.careerRole.title}.`, href: "/dashboard/career" });
   }
   if (!github.available || github.score < 60) {
-    recommendations.push({ id: "github", title: "Improve GitHub portfolio", detail: github.available ? `GitHub evidence score is ${github.score}%; add more repositories with READMEs.` : github.explanation, href: "/dashboard/github" });
+    recommendations.push({ id: "github", title: "Improve GitHub portfolio", detail: github.available ? `GitHub evidence score is ${formatScore(github.score)}%; add more repositories with READMEs.` : github.explanation, href: "/dashboard/github" });
   }
   if (!linkedin.available || linkedin.score < 60) {
-    recommendations.push({ id: "linkedin", title: "Complete LinkedIn profile", detail: linkedin.available ? `LinkedIn profile score is ${linkedin.score}%; add skills and experience.` : linkedin.explanation, href: "/dashboard/linkedin" });
+    recommendations.push({ id: "linkedin", title: "Complete LinkedIn profile", detail: linkedin.available ? `LinkedIn profile score is ${formatScore(linkedin.score)}%; add skills and experience.` : linkedin.explanation, href: "/dashboard/linkedin" });
   }
 
   return {

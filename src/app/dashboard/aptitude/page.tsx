@@ -15,6 +15,7 @@ import {
 import DashboardHeader from "@/components/dashboard/header";
 import Panel from "@/components/ui/panel";
 import StatCard from "@/components/dashboard/stat-card";
+import { formatScore } from "@/lib/format-score";
 
 type AssessmentCategory =
   | "QUANTITATIVE"
@@ -364,12 +365,12 @@ export default function Aptitude() {
       )}
 
       {loading ? (
-        <Panel className="rounded-2xl p-8 text-center text-sm text-muted">
+        <Panel className="rounded-2xl p-6 text-center text-sm text-muted">
           Loading your aptitude assessments...
         </Panel>
       ) : session && currentQuestion ? (
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
-          <Panel className="rounded-2xl p-5 sm:p-7">
+          <Panel className="rounded-2xl p-4 sm:p-6">
             <div className="mb-6 flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-xs font-mono tracking-widest text-muted">
@@ -464,7 +465,7 @@ export default function Aptitude() {
           </Panel>
 
           <div className="space-y-5">
-            <Panel className="rounded-2xl p-5">
+            <Panel className="rounded-2xl p-4">
               <div className="mb-4 flex items-center justify-between">
                 <h3 className="font-bold text-ink">Question Navigator</h3>
                 <span className="text-xs text-muted">
@@ -511,7 +512,7 @@ export default function Aptitude() {
               </div>
             </Panel>
 
-            <Panel className="rounded-2xl p-5">
+            <Panel className="rounded-2xl p-4">
               <p className="text-sm text-muted">
                 Your answers are saved as you go. You can revisit any question before submitting.
               </p>
@@ -528,7 +529,7 @@ export default function Aptitude() {
         </div>
       ) : (
         <div className="space-y-6">
-          <Panel className="rounded-2xl p-5 sm:p-7">
+          <Panel className="rounded-2xl p-4 sm:p-6">
             <div className="mb-5 flex items-center gap-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-cyan/20 bg-cyan/10 text-cyan">
                 <Brain className="h-5 w-5" />
@@ -604,14 +605,14 @@ export default function Aptitude() {
             {[
               {
                 label: "Latest Aptitude Score",
-                value: summary?.latestScore == null ? "—" : `${summary.latestScore}%`,
+                value: summary?.latestScore == null ? "—" : `${formatScore(summary.latestScore)}%`,
                 detail: "Most recent assessment",
                 icon: Trophy,
                 accent: "cyan" as const,
               },
               {
                 label: "Average Score",
-                value: summary?.averageScore == null ? "—" : `${summary.averageScore}%`,
+                value: summary?.averageScore == null ? "—" : `${formatScore(summary.averageScore)}%`,
                 detail: "Across completed tests",
                 icon: CheckCircle2,
                 accent: "success" as const,
@@ -625,7 +626,7 @@ export default function Aptitude() {
               },
               {
                 label: "Accuracy",
-                value: summary?.accuracy == null ? "—" : `${summary.accuracy}%`,
+                value: summary?.accuracy == null ? "—" : `${formatScore(summary.accuracy)}%`,
                 detail: "Correct answers / attempted",
                 icon: Clock3,
                 accent: "warning" as const,
@@ -635,13 +636,13 @@ export default function Aptitude() {
             ))}
           </div>
 
-          <Panel className="rounded-2xl p-5 sm:p-6">
+          <Panel className="rounded-2xl p-4 sm:p-5">
             <div className="mb-4">
               <p className="text-xs font-mono tracking-widest text-muted">ASSESSMENT HISTORY</p>
               <h2 className="mt-1 text-lg font-black text-ink">Previous Assessments</h2>
             </div>
             {history.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-line p-6 text-center text-sm text-muted">
+              <p className="rounded-xl border border-dashed border-line p-5 text-center text-sm text-muted">
                 No assessments completed yet.
               </p>
             ) : (
@@ -661,7 +662,7 @@ export default function Aptitude() {
                       </p>
                     </div>
                     <span className="font-mono text-xl font-black text-cyan">
-                      {Math.round(attempt.percentage)}%
+                      {formatScore(attempt.percentage)}%
                     </span>
                   </Link>
                 ))}
