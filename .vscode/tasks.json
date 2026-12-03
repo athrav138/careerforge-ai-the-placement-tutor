@@ -397,6 +397,13 @@
 			"command": "node .tmp-interview-evaluation-check.mjs cmuji5xl20001ih34kmdq5zal",
 			"isBackground": false,
 			"problemMatcher": []
+		},
+		{
+			"label": "download-career-hero-image",
+			"type": "shell",
+			"command": "node scripts/download-career-hero-image.cjs",
+			"isBackground": false,
+			"problemMatcher": []
 		}
 	]
 }
