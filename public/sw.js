@@ -1,5 +1,4 @@
-const CACHE_NAME = "careerforge-pwa-v2";
-const STATIC_CACHE = "careerforge-static-v2";
+const STATIC_CACHE = "careerforge-static-v3";
 const PRECACHE = ["/offline.html", "/pwa/icon-192x192.png"];
 
 self.addEventListener("install", (event) => {
@@ -7,7 +6,6 @@ self.addEventListener("install", (event) => {
     caches
       .open(STATIC_CACHE)
       .then((cache) => cache.addAll(PRECACHE))
-      .then(() => self.skipWaiting())
   );
 });
 
@@ -21,7 +19,6 @@ self.addEventListener("activate", (event) => {
             .filter(
               (key) =>
                 key.startsWith("careerforge-") &&
-                key !== CACHE_NAME &&
                 key !== STATIC_CACHE
             )
             .map((key) => caches.delete(key))

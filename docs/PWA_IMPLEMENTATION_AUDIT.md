@@ -38,16 +38,16 @@ The regular icons use controlled rounded/background treatment. The maskable vers
 The worker:
 
 - Pre-caches only `/offline.html` and the 192px icon.
-- Uses a named, versioned static cache.
+- Uses a named, versioned static cache (`careerforge-static-v3`).
 - Deletes obsolete CareerForge caches during activation.
-- Uses `skipWaiting` only after an update is available and the user chooses Refresh.
+- Keeps an updated worker waiting until the user chooses Refresh; only the `SKIP_WAITING` message advances it.
 - Uses `clients.claim()` after activation.
 
 ## Caching strategy
 
 Caching is deliberately conservative:
 
-- Cached: Next.js versioned `_next/static` assets, PWA icons, and existing brand assets.
+- Cached: the offline page and base 192px icon are pre-cached; requested PWA icons and existing brand assets are cached on use.
 - Offline fallback: navigation requests fall back to `offline.html` only.
 - Never cached: `/api/*`, `/api/auth/*`, Neon/Auth routes, authenticated responses, dashboard responses, resume uploads/downloads, profile data, interview responses, or AI responses.
 - Non-GET requests, authenticated headers, private API traffic, and user-specific routes are not handled by the static cache.
@@ -76,7 +76,7 @@ For Android, the dialog recommends using Install app or Add to Home screen from 
 
 ## iOS instructions
 
-For iPadOS/iOS in Safari, the dialog provides: Share → Add to Home Screen → confirm name → Add. The application does not attempt to call the unavailable Chromium install prompt API.
+For iPadOS/iOS in Safari, the dialog provides: Share → Add to Home Screen → confirm name → Add. The application does not attempt to call the unavailable Chromium install prompt API. Desktop-class iPadOS Safari can use a macOS-style user agent, so the provider also detects touch-capable `MacIntel` devices and shows the iOS instructions. See [WebKit's Safari 13 iPadOS notes](https://webkit.org/blog/9674/new-webkit-features-in-safari-13/).
 
 ## Windows and macOS support
 
@@ -105,14 +105,23 @@ No authentication tokens, cookies, student profile data, resume documents, or pr
 
 ## Verification results
 
-Static implementation checks to be run:
+Production browser verification was run against a local Next.js 16.4.6 build on `http://127.0.0.1:3201`, using Microsoft Edge through Playwright. The local server received placeholder loopback Auth/database settings; no Neon service or credentials were used.
 
-- TypeScript
-- ESLint
-- `git diff --check`
-- Next.js production build
+| Check | Result |
+| --- | --- |
+| Production build | Pass; TypeScript completed and 82 static pages generated. |
+| Manifest | Pass; HTTP 200, standalone display, root scope/start URL, colors, and manifest link verified. |
+| Icons | Pass; all four 192px/512px regular and maskable PNGs returned HTTP 200 with dimensions matching the manifest. |
+| Service worker | Pass; `/sw.js` returned JavaScript, registered at `/` and reached `activated`/controlled page state. |
+| Service worker update | Pass; a new worker remained `waiting` while the old worker controlled the page. The Refresh action advanced it, activated it, and reloaded the page. |
+| Offline behavior | Pass; offline navigation displayed the dedicated fallback page. API and auth paths are not put in the worker cache. |
+| Authentication navigation | Pass; unauthenticated `/dashboard` redirected to `/login` online. The offline test returned the offline page rather than private dashboard content. |
+| Install guidance | Pass in desktop Edge and Android/iOS/macOS user-agent emulation; each showed its platform-specific instructions. |
+| Desktop-class iPadOS guidance | Pass with a macOS-style Safari user agent plus iPad touch capability; the UI showed Add to Home Screen instructions. |
+| Standalone detection | Pass for an emulated `display-mode: standalone` signal. This does not demonstrate a native installed app. |
+| Real installation | Not verified on a physical Android/iOS device or through a native Windows/desktop install flow. Browser and device installation checks remain necessary. |
 
-Browser installation itself was not demonstrated in this implementation pass and remains browser-verification work. Native install eligibility can only be confirmed in a compatible browser over HTTPS (or localhost).
+The production build passed after the service-worker update fix. The browser matrix used Edge on Windows; Android Chrome, iOS Safari, and macOS were user-agent/viewport simulations in Edge, not native browser/device runs. Native install eligibility and opening from an installed icon still require real browser/device verification over HTTPS (or localhost).
 
 ## Remaining browser-specific limitations
 

@@ -125,10 +125,12 @@ export default function PwaInstallProvider({ children }: { children: ReactNode }
     }
   };
 
-  const ua = typeof navigator === "undefined" ? "" : navigator.userAgent;
-  const isIOS = /iPad|iPhone|iPod/.test(ua);
+  const nav = typeof navigator === "undefined" ? null : navigator;
+  const ua = nav?.userAgent ?? "";
+  const isIPadOS = nav?.platform === "MacIntel" && (nav.maxTouchPoints ?? 0) > 1;
+  const isIOS = /iPad|iPhone|iPod/.test(ua) || isIPadOS;
   const isAndroid = /Android/.test(ua);
-  const isMac = /Macintosh/.test(ua);
+  const isMac = /Macintosh/.test(ua) && !isIPadOS;
   const isWindows = /Windows/.test(ua);
 
   let instructions = "";
