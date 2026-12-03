@@ -128,3 +128,14 @@ No viewport was actually rendered at 320, 375, 430, 768, 1024, 1366, 1440, or 19
 - Runtime verification of authentication, protected routing, connected data, AI, uploads, integrations, and error/retry states is incomplete.
 - Contrast ratios have not been measured with a browser-based tool.
 - Some route-specific content may need layout adjustments discovered only at actual target widths. No such fixes should be claimed until visual QA identifies them.
+
+## Browser visual verification update — 2026-12-03
+
+This update supersedes the earlier statements above that browser-based review was unavailable. Browser review is now available for public and account pages; the dashboard still requires an authorized authenticated test session.
+
+- Captured full-page Edge screenshots at 390×844 (mobile), 768×1024 (tablet), and 1440×900 (desktop) for `/`, `/features`, `/about`, `/contact`, `/login`, `/register`, and `/forgot-password` (21 screenshots total). The captures are local, ignored QA artifacts under `test-results/ui-visual-qa-20261203/` and are not part of the repository change.
+- All seven pages returned HTTP 200, had a visible primary heading, showed no horizontal overflow at the tested widths, and produced no uncaught browser page errors.
+- Visual inspection of the landing page, features page, login, registration, and contact page showed readable responsive layouts with no obvious clipping. The account forms remain within the viewport width; the contact form and footer stack cleanly on mobile.
+- Mobile interaction check passed: the navigation opens, exposes the Login link, closes on Escape, and login email/password controls are visible. No form was submitted and no live authentication or database service was exercised.
+- Checked `/dashboard`, `/dashboard/career`, `/dashboard/resume`, `/dashboard/aptitude`, `/dashboard/interview`, `/dashboard/projects`, `/dashboard/roadmap`, `/dashboard/jobs`, `/dashboard/analytics`, and `/dashboard/settings` at the same three viewport sizes. Each redirected to Login as expected for an unauthenticated session. Therefore, dashboard module visuals and authenticated flows remain unverified in the browser; no test identity/session was available.
+- No visual defect requiring a code change was identified in the public/account pages reviewed. This pass does not establish native PWA installation, live-service behavior, accessibility conformance, or screen-by-screen correctness of the dashboard modules.
