@@ -17,6 +17,8 @@ export default function Settings() {
   const [email, setEmail] = useState("");
   const [preferences, setPreferences] = useState(initialPreferences);
   const [loading, setLoading] = useState(true);
+  const [preferencesWritable, setPreferencesWritable] = useState(true);
+  const [settingsNotice, setSettingsNotice] = useState("");
   const [working, setWorking] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -26,13 +28,17 @@ export default function Settings() {
     let active = true;
     Promise.all([
       getSession(),
-      fetch("/api/profile", { credentials: "include", cache: "no-store" }),
+      fetch("/api/profile/preferences", { credentials: "include", cache: "no-store" }),
     ]).then(async ([session, response]) => {
-      if (!response.ok) throw new Error("Could not load your saved settings.");
-      const data = await response.json() as { profile?: { settings?: Preferences } };
+      const data = await response.json().catch(() => ({})) as { error?: string; settings?: Preferences; writable?: boolean };
+      if (!response.ok) throw new Error(data.error ?? "Could not load your saved settings.");
       if (!active) return;
       setEmail(session?.email ?? "");
-      setPreferences({ ...initialPreferences, ...data.profile?.settings });
+      setPreferences({ ...initialPreferences, ...data.settings });
+      setPreferencesWritable(data.writable !== false);
+      setSettingsNotice(data.writable === false
+        ? "Saved preferences are temporarily unavailable because the account database needs a schema update. Defaults are shown, and changes are disabled until it is updated."
+        : "");
     }).catch((cause: unknown) => {
       if (active) setError(cause instanceof Error ? cause.message : "Could not load your settings.");
     }).finally(() => { if (active) setLoading(false); });
@@ -124,13 +130,14 @@ export default function Settings() {
       </Panel>
       <Panel className="rounded-2xl p-5">
         <div className="mb-4 flex items-center gap-2"><SlidersHorizontal size={17} className="text-cyan" /><h2 className="font-bold text-ink">AI preferences</h2></div>
-        <Preference label="Mentor tone" value={preferences.mentorTone} disabled={Boolean(working)} onChange={(value) => void savePreference("mentorTone", value)} options={[["SUPPORTIVE", "Supportive"], ["DIRECT", "Direct"], ["DETAILED", "Detailed"]]} />
-        <Preference label="Recommendation refresh preference" value={preferences.recommendationFrequency} disabled={Boolean(working)} onChange={(value) => void savePreference("recommendationFrequency", value)} options={[["DAILY", "Daily"], ["WEEKLY", "Weekly"], ["MONTHLY", "Monthly"]]} />
+        <Preference label="Mentor tone" value={preferences.mentorTone} disabled={Boolean(working) || !preferencesWritable} onChange={(value) => void savePreference("mentorTone", value)} options={[["SUPPORTIVE", "Supportive"], ["DIRECT", "Direct"], ["DETAILED", "Detailed"]]} />
+        <Preference label="Recommendation refresh preference" value={preferences.recommendationFrequency} disabled={Boolean(working) || !preferencesWritable} onChange={(value) => void savePreference("recommendationFrequency", value)} options={[["DAILY", "Daily"], ["WEEKLY", "Weekly"], ["MONTHLY", "Monthly"]]} />
+        {settingsNotice && <p className="mb-3 text-sm text-amber-200" role="status">{settingsNotice}</p>}
         <p className="mt-2 text-xs text-slate-400">Saved as your preference. Automatic scheduled refresh is not currently available.</p>
       </Panel>
       <Panel className="rounded-2xl p-5">
         <div className="mb-4 flex items-center gap-2"><SlidersHorizontal size={17} className="text-cyan" /><h2 className="font-bold text-ink">Privacy & data</h2></div>
-        <Preference label="Portfolio visibility preference" value={preferences.portfolioVisibility} disabled={Boolean(working)} onChange={(value) => void savePreference("portfolioVisibility", value)} options={[["PRIVATE", "Private"], ["PUBLIC", "Public"]]} />
+        <Preference label="Portfolio visibility preference" value={preferences.portfolioVisibility} disabled={Boolean(working) || !preferencesWritable} onChange={(value) => void savePreference("portfolioVisibility", value)} options={[["PRIVATE", "Private"], ["PUBLIC", "Public"]]} />
         <p className="mt-2 text-xs text-slate-400">This preference is saved to your profile. CareerForge does not currently provide a public portfolio page.</p>
         <button type="button" onClick={() => void exportData()} disabled={Boolean(working)} className="mt-5 rounded-lg border border-white/15 px-4 py-2 text-sm font-semibold text-slate-100 disabled:opacity-50">{working === "export" ? "Preparing export…" : "Download my data"}</button>
       </Panel>
