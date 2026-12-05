@@ -11,11 +11,29 @@ export async function GET() {
 
     const connection = await prisma.gitHubConnection.findUnique({
       where: { studentProfileId: user.studentProfileId },
-      include: {
-        repositories: true,
+      select: {
+        repositories: {
+          select: {
+            pushedAt: true,
+            hasReadme: true,
+            hasLicense: true,
+            readmeLength: true,
+            stars: true,
+            forks: true,
+            primaryLanguage: true,
+            createdAt: true,
+          },
+        },
         skillEvidence: {
-          include: {
-            skill: true,
+          select: {
+            confidence: true,
+            evidenceCount: true,
+            skill: {
+              select: {
+                name: true,
+                category: true,
+              },
+            },
           },
         },
       },
@@ -65,7 +83,8 @@ export async function GET() {
 
     // Technical Skills
     const skillBreakdown = skills.reduce((acc, skill) => {
-      const category = skill.skill.category;
+      if (!skill.skill) return acc;
+      const category = skill.skill.category ?? "Uncategorized";
       if (!acc[category]) acc[category] = [];
       acc[category].push({
         name: skill.skill.name,
