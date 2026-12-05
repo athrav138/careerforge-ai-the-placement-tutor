@@ -8,7 +8,7 @@ const original = readFileSync(join(migrations, "20260809173538_init", "migration
 const phaseFour = readFileSync(join(migrations, "20260926150140_phase4_assessment_engine", "migration.sql"), "utf8");
 const schema = readFileSync(join(root, "prisma", "schema.prisma"), "utf8");
 const forwardPlan = readFileSync(join(root, "docs", "RESUME_ANALYSIS_FORWARD_MIGRATION_PLAN.md"), "utf8");
-const proposedSql = forwardPlan.match(/```sql\n([\s\S]*?)```/)?.[1] ?? "";
+const proposedSql = forwardPlan.match(/```sql\r?\n([\s\S]*?)```/)?.[1] ?? "";
 const model = schema.match(/model ResumeAnalysis \{[\s\S]*?\n\}/)?.[0] ?? "";
 
 test("initial ResumeAnalysis records are linked to one resume with cascading deletion", () => {
