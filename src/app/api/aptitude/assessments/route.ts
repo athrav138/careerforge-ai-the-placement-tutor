@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
 import { prisma } from "@/lib/prisma";
-import { QuestionCategory, QuestionDifficulty } from "@prisma/client";
+import { Prisma, QuestionCategory, QuestionDifficulty } from "@prisma/client";
 
 export async function POST(request: Request) {
   const user = await getCurrentUser();
@@ -25,14 +25,17 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Duration must be between 5 and 180 minutes." }, { status: 400 });
     }
 
-    // Build where clause for question selection
-    const where: any = {};
-    if (category && Object.values(QuestionCategory).includes(category as QuestionCategory)) {
-      where.category = category as QuestionCategory;
+    if (category && !Object.values(QuestionCategory).includes(category as QuestionCategory)) {
+      return NextResponse.json({ error: "Choose a valid aptitude category." }, { status: 400 });
     }
-    if (difficulty && Object.values(QuestionDifficulty).includes(difficulty as QuestionDifficulty)) {
-      where.difficulty = difficulty as QuestionDifficulty;
+    if (difficulty && !Object.values(QuestionDifficulty).includes(difficulty as QuestionDifficulty)) {
+      return NextResponse.json({ error: "Choose a valid question difficulty." }, { status: 400 });
     }
+
+    const where: Prisma.QuestionWhereInput = {
+      ...(category ? { category: category as QuestionCategory } : {}),
+      ...(difficulty ? { difficulty: difficulty as QuestionDifficulty } : {}),
+    };
 
     // Select questions
     const questions = await prisma.question.findMany({
@@ -59,7 +62,36 @@ export async function POST(request: Request) {
     });
 
     if (questions.length === 0) {
-      return NextResponse.json({ error: "No questions found matching the criteria." }, { status: 404 });
+      const availableGroups = await prisma.question.groupBy({
+        by: ["category", "difficulty"],
+        _count: { _all: true },
+        orderBy: [{ category: "asc" }, { difficulty: "asc" }],
+      });
+
+      if (availableGroups.length === 0) {
+        return NextResponse.json(
+          { error: "The aptitude question bank is empty. Questions must be initialized before practice can start." },
+          { status: 503 },
+        );
+      }
+
+      const available = availableGroups
+        .map(({ category: availableCategory, difficulty: availableDifficulty, _count }) =>
+          `${availableCategory} (${availableDifficulty}: ${_count._all})`,
+        )
+        .join(", ");
+
+      return NextResponse.json(
+        {
+          error: `No questions are available for the selected criteria. Available question groups: ${available}.`,
+          availableGroups: availableGroups.map(({ category: availableCategory, difficulty: availableDifficulty, _count }) => ({
+            category: availableCategory,
+            difficulty: availableDifficulty,
+            count: _count._all,
+          })),
+        },
+        { status: 404 },
+      );
     }
 
     // Determine assessment title
