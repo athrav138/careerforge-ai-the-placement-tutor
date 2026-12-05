@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
-import { calculateReadiness, storeDailyReadinessSnapshot } from "@/lib/readiness";
+import { calculateReadiness } from "@/lib/readiness";
 
 export async function GET() {
   const user = await getCurrentUser();
@@ -10,9 +10,11 @@ export async function GET() {
 
   try {
     const readiness = await calculateReadiness(user.studentProfileId);
-    await storeDailyReadinessSnapshot(user.studentProfileId, readiness);
     return NextResponse.json({
       overallScore: readiness.overallScore,
+      overallScoreAvailable: readiness.overallScoreAvailable,
+      coverage: readiness.coverage,
+      category: readiness.category,
       resumeScore: readiness.metrics.resume.score,
       aptitudeScore: readiness.metrics.aptitude.score,
       interviewScore: readiness.metrics.interview.score,

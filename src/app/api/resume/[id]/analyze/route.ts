@@ -14,11 +14,15 @@ export async function POST(req: Request, context: { params: Promise<{ id: string
 
     const resume = await prisma.resume.findUnique({
       where: { id: resumeId },
-      include: {
+      select: {
+        id: true,
+        studentProfileId: true,
+        extractedText: true,
         targetCareer: {
-          include: {
-            skillRelations: true,
-          }
+          select: {
+            title: true,
+            skillRelations: { select: { name: true } },
+          },
         },
       },
     });
@@ -41,7 +45,7 @@ export async function POST(req: Request, context: { params: Promise<{ id: string
     const requiredSkills = resume.targetCareer.skillRelations.map(s => s.name);
     
     // Also fetch all available skills for keyword detection
-    const allSkills = await prisma.skill.findMany();
+    const allSkills = await prisma.skill.findMany({ select: { name: true } });
     
     const matchedSkills: string[] = [];
     const missingSkills: string[] = [];
@@ -54,9 +58,11 @@ export async function POST(req: Request, context: { params: Promise<{ id: string
       }
     }
 
+    const detectedSkillSet = new Set(detectedSkills);
+
     // Determine match vs missing for required skills
     for (const reqSkill of requiredSkills) {
-      if (detectedSkills.includes(reqSkill)) {
+      if (detectedSkillSet.has(reqSkill)) {
         matchedSkills.push(reqSkill);
       } else {
         missingSkills.push(reqSkill);

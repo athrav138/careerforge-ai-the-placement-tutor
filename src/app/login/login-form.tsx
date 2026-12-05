@@ -33,7 +33,7 @@ function LoginForm() {
   };
 
   return (
-    <div className="grid min-h-screen bg-[#08111f] text-white font-sans selection:bg-[#4dd4df]/30 lg:grid-cols-2">
+    <main className="grid min-h-screen bg-[#08111f] text-white font-sans selection:bg-[#4dd4df]/30 lg:grid-cols-2">
       {/* Left side - Visuals */}
       <div className="relative hidden min-h-screen flex-col justify-between gap-8 overflow-hidden bg-gradient-to-br from-[#142238] via-[#101c2d] to-[#08111f] p-10 lg:flex xl:p-16">
         <div className="absolute inset-0 z-0">
@@ -161,7 +161,7 @@ function LoginForm() {
           </p>
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 

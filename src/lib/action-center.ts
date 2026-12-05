@@ -4,14 +4,41 @@ import { formatScore } from "@/lib/format-score";
 import { prisma } from "@/lib/prisma";
 import { calculateReadiness } from "@/lib/readiness";
 import { buildCareerActionTransaction, type ActionDraft } from "@/lib/action-center-transaction";
-import { refreshJobRecommendations } from "@/lib/jobs";
 import { refreshProjectRecommendations } from "@/lib/projects";
+import { roadmapActionPriority, selectPreferredRoadmap, summarizeRoadmapTasks } from "@/lib/placement-preparation-logic";
+import { getCurrentSkillGapAnalysis } from "@/lib/skill-gap-service";
+import { isMissingSchemaError, warnLegacyFallback } from "@/lib/schema-compat";
 
-export const ACTION_CATEGORIES = ["SKILL", "RESUME", "APTITUDE", "INTERVIEW", "ROADMAP", "PROJECT", "GITHUB", "LINKEDIN", "JOB", "APPLICATION", "PROFILE"] as const;
+export const ACTION_CATEGORIES = ["SKILL", "RESUME", "APTITUDE", "INTERVIEW", "ROADMAP", "PROJECT", "GITHUB", "LINKEDIN", "PROFILE"] as const;
 export const ACTION_PRIORITIES = ["HIGH", "MEDIUM", "LOW"] as const;
 
-function priorityFromGap(priority: string, gapLevel: string) {
-  return priority === "HIGH" || ["CRITICAL", "HIGH"].includes(gapLevel) ? "HIGH" : gapLevel === "MEDIUM" ? "MEDIUM" : "LOW";
+async function readOptionalActionSource<T>(
+  studentProfileId: string,
+  category: string,
+  read: () => Promise<T>,
+  fallback: T,
+): Promise<{ value: T; retained: ActionDraft[] }> {
+  try {
+    return { value: await read(), retained: [] };
+  } catch (error) {
+    if (!isMissingSchemaError(error)) throw error;
+    warnLegacyFallback(`action-center/${category.toLowerCase()}`, error);
+    const saved = await prisma.careerAction.findMany({
+      where: { studentProfileId, category, completed: false },
+      select: {
+        source: true,
+        sourceId: true,
+        title: true,
+        description: true,
+        category: true,
+        priority: true,
+        reason: true,
+        actionUrl: true,
+        estimatedMinutes: true,
+      },
+    });
+    return { value: fallback, retained: saved };
+  }
 }
 
 export async function buildActionDrafts(studentProfileId: string): Promise<ActionDraft[]> {
@@ -24,17 +51,18 @@ export async function buildActionDrafts(studentProfileId: string): Promise<Actio
     },
   });
 
-  await Promise.all([
-    refreshJobRecommendations(studentProfileId),
-    refreshProjectRecommendations(studentProfileId),
-  ]);
+  try {
+    await refreshProjectRecommendations(studentProfileId);
+  } catch {
+    console.warn("Action generation is using saved project recommendations after a refresh failure.");
+  }
 
-  const [roleSkillGaps, roadmap, projects, jobs, applications, resume, interviews, github, linkedin, readiness] = await Promise.all([
-    prisma.skillGap.findMany({ where: { studentProfileId, careerRoleId: profile?.targetCareerId ?? "" }, include: { skill: { select: { name: true } } }, orderBy: { priority: "desc" } }),
-    prisma.learningRoadmap.findFirst({ where: { studentProfileId, careerRoleId: profile?.targetCareerId ?? "" }, orderBy: { updatedAt: "desc" }, select: { tasks: { where: { status: { not: "COMPLETED" } }, select: { id: true, title: true, description: true, estimatedMinutes: true, priority: true } } } }),
-    prisma.projectRecommendation.findMany({ where: { studentProfileId, status: { not: "COMPLETED" }, project: { is: { OR: [{ careerRoleId: profile?.targetCareerId ?? "" }, { careerRoleId: null }] } } }, include: { project: { select: { title: true, description: true, estimatedDuration: true } } }, orderBy: { relevanceScore: "desc" }, take: 3 }),
-    prisma.jobRecommendation.findMany({ where: { studentProfileId, matchScore: { gte: 70 } }, include: { job: { select: { id: true, title: true, company: true } } }, orderBy: { matchScore: "desc" }, take: 5 }),
-    prisma.jobApplication.findMany({ where: { studentProfileId }, select: { jobId: true, status: true } }),
+  const [skillAnalysis, projectRecommendations, inProgressRoadmap, notStartedRoadmap, latestRoadmap, resume, interviews, github, linkedin, readiness] = await Promise.all([
+    readOptionalActionSource(studentProfileId, "SKILL", () => getCurrentSkillGapAnalysis(studentProfileId), null),
+    readOptionalActionSource(studentProfileId, "PROJECT", () => prisma.projectRecommendation.findMany({ where: { studentProfileId, status: { not: "COMPLETED" }, project: { is: { OR: [{ careerRoleId: profile?.targetCareerId ?? "" }, { careerRoleId: null }] } } }, include: { project: { select: { title: true, description: true, estimatedDuration: true } } }, orderBy: { relevanceScore: "desc" }, take: 3 }), []),
+    prisma.learningRoadmap.findFirst({ where: { studentProfileId, careerRoleId: profile?.targetCareerId ?? "", status: "IN_PROGRESS" }, orderBy: { updatedAt: "desc" }, select: { status: true, updatedAt: true, tasks: { select: { id: true, title: true, description: true, category: true, source: true, skillId: true, status: true, dueDate: true, estimatedMinutes: true, priority: true } } } }),
+    prisma.learningRoadmap.findFirst({ where: { studentProfileId, careerRoleId: profile?.targetCareerId ?? "", status: "NOT_STARTED" }, orderBy: { updatedAt: "desc" }, select: { status: true, updatedAt: true, tasks: { select: { id: true, title: true, description: true, category: true, source: true, skillId: true, status: true, dueDate: true, estimatedMinutes: true, priority: true } } } }),
+    prisma.learningRoadmap.findFirst({ where: { studentProfileId, careerRoleId: profile?.targetCareerId ?? "" }, orderBy: { updatedAt: "desc" }, select: { status: true, updatedAt: true, tasks: { select: { id: true, title: true, description: true, category: true, source: true, skillId: true, status: true, dueDate: true, estimatedMinutes: true, priority: true } } } }),
     prisma.resume.findFirst({ where: { studentProfileId, targetCareerId: profile?.targetCareerId ?? "" }, orderBy: { createdAt: "desc" }, select: { id: true, analysis: { select: { atsScore: true } } } }),
     prisma.interviewSession.findMany({ where: { studentProfileId, status: "COMPLETED", score: { not: null } }, select: { score: true, technicalScore: true } }),
     prisma.gitHubConnection.findUnique({ where: { studentProfileId }, select: { repositories: { select: { id: true, name: true, hasReadme: true } } } }),
@@ -42,32 +70,38 @@ export async function buildActionDrafts(studentProfileId: string): Promise<Actio
     calculateReadiness(studentProfileId),
   ]);
 
+  const roadmap = selectPreferredRoadmap(
+    [inProgressRoadmap, notStartedRoadmap, latestRoadmap].filter((item) => item !== null),
+  );
+  const uniqueRoadmapTasks = roadmap ? summarizeRoadmapTasks(roadmap.tasks).tasks : [];
+
   const drafts: ActionDraft[] = [];
-  for (const gap of roleSkillGaps) {
+  for (const gap of skillAnalysis.value?.result.skills.filter((skill) => skill.required && skill.severity !== "NONE") ?? []) {
+    const priority = gap.priority === "ASSESSMENT_NEEDED" ? "HIGH" : gap.priority;
     drafts.push({
       source: `SKILL_GAP:${gap.skillId}`,
       sourceId: gap.skillId,
-      title: `Close your ${gap.skill.name} skill gap`,
-      description: `${gap.skill.name} is still missing for your target career. Build evidence through practice and projects.`,
+      title: gap.assessed ? `Improve ${gap.name} for your target career` : `Assess ${gap.name} for your target career`,
+      description: gap.assessed
+        ? `Your measured score is ${Math.round(gap.measuredScore ?? 0)}%; the role requirement is ${gap.requiredScore ?? "not specified"}%.`
+        : `Your role analysis requires ${gap.name}, but there is no assessment evidence yet. Measure your current proficiency first.`,
       category: "SKILL",
-      priority: priorityFromGap(gap.priority, gap.gapLevel) as ActionDraft["priority"],
-      reason: `Your ${profile.targetCareer?.title ?? profile.targetDomain ?? "target career"} identifies ${gap.skill.name} as a ${gap.gapLevel.toLowerCase()} gap.`,
+      priority: priority as ActionDraft["priority"],
+      reason: gap.assessed
+        ? `${gap.name} is ${gap.severity.toLowerCase()} by the shared proficiency-gap rules.`
+        : `${gap.name} is unverified, so an assessment is needed before the system can confirm a proficiency gap.`,
       actionUrl: "/dashboard/skills",
       estimatedMinutes: 45,
     });
   }
 
-  for (const task of roadmap?.tasks ?? []) {
-    drafts.push({ source: `ROADMAP:${task.id}`, sourceId: task.id, title: `Complete ${task.title}`, description: task.description ?? "Continue the next task in your learning roadmap.", category: "ROADMAP", priority: task.priority === "CRITICAL" || task.priority === "HIGH" ? "HIGH" : "MEDIUM", reason: "This task is unfinished in your active learning roadmap.", actionUrl: "/dashboard/roadmap", estimatedMinutes: task.estimatedMinutes ?? 30 });
+  for (const task of uniqueRoadmapTasks.filter((item) => item.status !== "COMPLETED")) {
+    const details = roadmap?.tasks.find((candidate) => candidate.id === task.id);
+    drafts.push({ source: `ROADMAP:${task.id}`, sourceId: task.id, title: `Complete ${task.title}`, description: details?.description ?? "Continue the next task in your learning roadmap.", category: "ROADMAP", priority: roadmapActionPriority(details?.priority ?? "MEDIUM"), reason: "This task is unfinished in your active learning roadmap.", actionUrl: "/dashboard/roadmap", estimatedMinutes: details?.estimatedMinutes ?? 30 });
   }
 
-  for (const project of projects) {
+  for (const project of projectRecommendations.value) {
     drafts.push({ source: `PROJECT:${project.id}`, sourceId: project.id, title: `Build ${project.project.title}`, description: project.project.description ?? "Complete this project to strengthen your portfolio evidence.", category: "PROJECT", priority: "MEDIUM", reason: "This project is recommended for your career profile and is not yet completed.", actionUrl: "/dashboard/projects", estimatedMinutes: (project.project.estimatedDuration ?? 4) * 60 });
-  }
-
-  const appliedJobIds = new Set(applications.filter((item) => ["APPLIED", "INTERVIEW", "OFFER"].includes(item.status)).map((item) => item.jobId));
-  for (const recommendation of jobs) {
-    if (!appliedJobIds.has(recommendation.jobId)) drafts.push({ source: `JOB:${recommendation.jobId}`, sourceId: recommendation.jobId, title: `Apply to ${recommendation.job.title}`, description: `${recommendation.job.title} at ${recommendation.job.company} is a ${formatScore(recommendation.matchScore)}% match for your profile.`, category: "JOB", priority: recommendation.matchScore >= 85 ? "HIGH" : "MEDIUM", reason: "A strong job match has no submitted application yet.", actionUrl: "/dashboard/jobs", estimatedMinutes: 20 });
   }
 
   const atsScore = resume?.analysis?.atsScore;
@@ -83,6 +117,8 @@ export async function buildActionDrafts(studentProfileId: string): Promise<Actio
   const linkedinComplete = linkedin && linkedin.skills.length > 0 && linkedin.experience.length > 0 && linkedin.education.length > 0;
   if (!linkedinComplete) drafts.push({ source: "LINKEDIN:PROFILE_COMPLETION", sourceId: linkedin?.id, title: "Complete your LinkedIn profile", description: "Add the missing profile evidence that helps recruiters understand your skills and experience.", category: "LINKEDIN", priority: "LOW", reason: linkedin ? "Your LinkedIn profile is missing skills, experience, or education evidence." : "No LinkedIn profile has been imported yet.", actionUrl: "/dashboard/linkedin", estimatedMinutes: 20 });
 
+  drafts.push(...skillAnalysis.retained, ...projectRecommendations.retained);
+
   return drafts;
 }
 
@@ -96,6 +132,6 @@ export async function generateActions(studentProfileId: string) {
 }
 
 export async function getActionCenter(studentProfileId: string) {
-  const [actions, readiness] = await Promise.all([prisma.careerAction.findMany({ where: { studentProfileId }, orderBy: [{ completed: "asc" }, { priority: "asc" }, { updatedAt: "desc" }] }), calculateReadiness(studentProfileId)]);
+  const [actions, readiness] = await Promise.all([prisma.careerAction.findMany({ where: { studentProfileId, category: { notIn: ["JOB", "APPLICATION"] } }, orderBy: [{ completed: "asc" }, { priority: "asc" }, { updatedAt: "desc" }] }), calculateReadiness(studentProfileId)]);
   return { actions, readiness };
 }

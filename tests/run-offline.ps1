@@ -51,7 +51,7 @@ $port = Get-FreeLoopbackPort
 $serverUrl = "http://127.0.0.1:$port"
 $startedAt = [DateTimeOffset]::Now
 
-foreach ($name in @('DATABASE_URL','DIRECT_URL','NEON_AUTH_BASE_URL','NEON_AUTH_COOKIE_SECRET','NEXT_PUBLIC_SITE_URL','PLAYWRIGHT_BASE_URL','GEMINI_API_KEY','SESSION_SECRET','PLAYWRIGHT_EXTERNAL_SERVER','PLAYWRIGHT_DIAGNOSTICS','PLAYWRIGHT_JSON_REPORT')) {
+foreach ($name in @('DATABASE_URL','DIRECT_URL','NEON_AUTH_BASE_URL','NEON_AUTH_COOKIE_SECRET','NEXT_PUBLIC_SITE_URL','PLAYWRIGHT_BASE_URL','GEMINI_API_KEY','SESSION_SECRET','PLAYWRIGHT_EXTERNAL_SERVER','PLAYWRIGHT_DIAGNOSTICS','PLAYWRIGHT_JSON_REPORT','DASHBOARD_FIXTURE_ENABLED')) {
   $oldEnv[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
 }
 
@@ -72,6 +72,7 @@ try {
   $env:PLAYWRIGHT_EXTERNAL_SERVER = 'true'
   $env:PLAYWRIGHT_DIAGNOSTICS = 'true'
   $env:PLAYWRIGHT_JSON_REPORT = Join-Path $reportDir 'results.json'
+  $env:DASHBOARD_FIXTURE_ENABLED = '1'
 
   New-Item -ItemType Directory -Force -Path $reportDir | Out-Null
   $nextCli = Join-Path $projectRoot 'node_modules/next/dist/bin/next'

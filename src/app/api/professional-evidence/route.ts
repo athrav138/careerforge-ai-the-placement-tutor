@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
-import { generateProfessionalEvidence, getProfessionalEvidence } from "@/lib/professional-evidence";
+import { buildProfessionalEvidence, generateProfessionalEvidence, getProfessionalEvidence } from "@/lib/professional-evidence";
 
 export async function GET() {
   try {
@@ -16,8 +16,8 @@ export async function GET() {
       return NextResponse.json(existingEvidence);
     }
 
-    // Generate new evidence if none exists
-    const newEvidence = await generateProfessionalEvidence(user.studentProfileId);
+    // Compute an ephemeral view when no snapshot exists; GET must not persist it.
+    const newEvidence = await buildProfessionalEvidence(user.studentProfileId);
     return NextResponse.json(newEvidence);
   } catch (error) {
     console.error("Professional evidence error:", error);

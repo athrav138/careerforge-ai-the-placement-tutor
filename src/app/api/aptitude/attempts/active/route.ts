@@ -70,8 +70,7 @@ export async function GET() {
     const remainingMs = Math.max(0, durationMs - elapsedMs);
 
     if (remainingMs <= 0) {
-      // Auto-submit expired assessment
-      await submitExpiredAssessment(attempt);
+      // Finalization is performed by the explicit POST submit endpoint.
       return NextResponse.json({ 
         attempt: null,
         expiredAttemptId: attempt.id,
@@ -114,76 +113,5 @@ export async function GET() {
   } catch (error) {
     console.error("Error retrieving active attempt:", error);
     return NextResponse.json({ error: "Failed to retrieve active attempt." }, { status: 500 });
-  }
-}
-
-async function submitExpiredAssessment(attempt: any) {
-  try {
-    // Get all questions in the assessment
-    const assessmentQuestions = await prisma.assessmentQuestion.findMany({
-      where: { assessmentId: attempt.assessmentId },
-      include: {
-        question: true,
-      },
-    });
-
-    // Get user's answers
-    const userAnswers = await prisma.assessmentAnswer.findMany({
-      where: { attemptId: attempt.id },
-    });
-
-    const answerMap = new Map(
-      userAnswers.map(a => [a.questionId, a.selectedAnswer])
-    );
-
-    let correctCount = 0;
-    let incorrectCount = 0;
-    let unansweredCount = 0;
-
-    // Calculate score
-    for (const aq of assessmentQuestions) {
-      const userAnswer = answerMap.get(aq.questionId);
-      if (!userAnswer) {
-        unansweredCount++;
-      } else if (userAnswer === aq.question.correctAnswer) {
-        correctCount++;
-        await prisma.assessmentAnswer.updateMany({
-          where: {
-            attemptId: attempt.id,
-            questionId: aq.questionId,
-          },
-          data: { isCorrect: true },
-        });
-      } else {
-        incorrectCount++;
-        await prisma.assessmentAnswer.updateMany({
-          where: {
-            attemptId: attempt.id,
-            questionId: aq.questionId,
-          },
-          data: { isCorrect: false },
-        });
-      }
-    }
-
-    const totalQuestions = assessmentQuestions.length;
-    const percentage = totalQuestions > 0 ? (correctCount / totalQuestions) * 100 : 0;
-    const score = Math.round(percentage);
-
-    // Update attempt
-    await prisma.assessmentAttempt.update({
-      where: { id: attempt.id },
-      data: {
-        status: 'COMPLETED',
-        completedAt: new Date(),
-        score,
-        percentage,
-        correctAnswers: correctCount,
-        incorrectAnswers: incorrectCount,
-        unanswered: unansweredCount,
-      },
-    });
-  } catch (error) {
-    console.error("Error auto-submitting assessment:", error);
   }
 }

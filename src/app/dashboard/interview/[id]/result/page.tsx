@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import DashboardHeader from "@/components/dashboard/header";
 import Panel from "@/components/ui/panel";
 import Button from "@/components/ui/button";
-import { Loader2, ArrowLeft, CheckCircle2, XCircle, BrainCircuit } from "lucide-react";
+import { Loader2, ArrowLeft, CheckCircle2, XCircle, BrainCircuit, AlertCircle, RefreshCw } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import ScoreBar from "@/components/ui/score-bar";
 import { formatScore } from "@/lib/format-score";
@@ -14,27 +14,56 @@ export default function InterviewResult() {
   const router = useRouter();
   const [result, setResult] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  useEffect(() => {
-    fetch(`/api/interview/sessions/${id}/result`)
-      .then(res => res.json())
-      .then(data => {
-        if (data.success && data.result) {
-          setResult(data.result);
-        } else {
-          router.replace("/dashboard/interview");
-        }
-      })
-      .catch(() => router.replace("/dashboard/interview"))
-      .finally(() => setLoading(false));
+  const loadResult = useCallback(async (signal?: AbortSignal) => {
+    setLoading(true);
+    setError("");
+    try {
+      const response = await fetch(`/api/interview/sessions/${id}/result`, { cache: "no-store", signal });
+      const data = await response.json();
+      if (response.status === 400) {
+        router.replace(`/dashboard/interview/${id}`);
+        return;
+      }
+      if (response.status === 404) {
+        router.replace("/dashboard/interview");
+        return;
+      }
+      if (!response.ok || !data.success || !data.result) throw new Error(data.error || "Unable to load interview results.");
+      setResult(data.result);
+    } catch (loadError) {
+      if (!signal?.aborted) setError(loadError instanceof Error ? loadError.message : "Unable to load interview results.");
+    } finally {
+      if (!signal?.aborted) setLoading(false);
+    }
   }, [id, router]);
 
-  if (loading || !result) {
+  useEffect(() => {
+    const controller = new AbortController();
+    void Promise.resolve().then(() => loadResult(controller.signal));
+    return () => controller.abort();
+  }, [loadResult]);
+
+  if (loading) {
     return (
       <div className="flex justify-center items-center h-64">
         <Loader2 className="animate-spin text-cyan" size={32} />
       </div>
     );
+  }
+
+  if (error || !result) {
+    return <>
+      <DashboardHeader title="Interview Results" subtitle="Your results could not be loaded." />
+      <Panel className="rounded-2xl p-5">
+        <div role="alert" className="flex items-start gap-2 text-sm text-rose-700"><AlertCircle size={17} className="mt-0.5 shrink-0" /><p>{error || "No completed result is available for this session."}</p></div>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <Button variant="secondary" onClick={() => void loadResult()}><RefreshCw size={15} className="mr-2" /> Retry</Button>
+          <Button variant="secondary" onClick={() => router.push("/dashboard/interview")}><ArrowLeft size={15} className="mr-2" /> Back to Interviews</Button>
+        </div>
+      </Panel>
+    </>;
   }
 
   const scoreColor = result.score >= 80 ? "text-green-500" : result.score >= 60 ? "text-amber-500" : "text-red-500";

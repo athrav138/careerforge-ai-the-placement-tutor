@@ -5,7 +5,7 @@ import SectionLabel from "@/components/ui/section-label";
 import { BarChart3, Bot, BriefcaseBusiness, CheckCircle2 } from "lucide-react";
 
 const modules = [
-  { n: "01", title: "AI career recommendation", body: "Find suitable career roles based on your profile, skills, interests, education, and goals." },
+  { n: "01", title: "Career recommendations", body: "Compare career roles with the profile and skills you have saved." },
   { n: "02", title: "Skill gap analyzer", body: "Compare current competencies with the skills required for the selected career." },
   { n: "03", title: "Personalized learning roadmap", body: "Generate a structured learning path based on identified skill gaps." },
   { n: "04", title: "Resume analyzer", body: "Analyze resume content, structure, keywords, and ATS compatibility." },
@@ -27,6 +27,7 @@ export default function Features() {
   return (
     <>
       <SiteNav />
+      <main>
       <section className="max-w-6xl mx-auto px-6 pt-16 pb-24">
         <SectionLabel>FEATURES</SectionLabel>
         <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-end">
@@ -58,12 +59,13 @@ export default function Features() {
                 <div className="text-xs text-forge font-mono">{m.n}</div>
                 <CheckCircle2 size={16} className="text-success opacity-70" />
               </div>
-              <h3 className="font-bold text-base mb-2 text-ink">{m.title}</h3>
+              <h2 className="font-bold text-base mb-2 text-ink">{m.title}</h2>
               <p className="text-sm leading-relaxed text-muted">{m.body}</p>
             </Panel>
           ))}
         </div>
       </section>
+      </main>
       <SiteFooter />
     </>
   );

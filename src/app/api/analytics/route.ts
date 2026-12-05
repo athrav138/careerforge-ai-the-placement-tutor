@@ -2,7 +2,7 @@ import "server-only";
 
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth-server";
-import { calculateReadiness, storeDailyReadinessSnapshot } from "@/lib/readiness";
+import { calculateReadiness } from "@/lib/readiness";
 
 type MetricKey = keyof typeof READINESS_WEIGHTS;
 
@@ -240,9 +240,6 @@ export async function GET() {
         }),
       ]),
     ]);
-
-    // Store today's snapshot if it doesn't exist
-    await storeDailyReadinessSnapshot(user.studentProfileId, readiness);
 
     // Calculate readiness change from historical snapshots
     let readinessChange: number | null = null;

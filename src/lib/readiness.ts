@@ -2,7 +2,8 @@ import "server-only";
 
 import { formatScore } from "@/lib/format-score";
 import { prisma } from "@/lib/prisma";
-import { calculateGitHubReadiness, calculateWeightedReadiness, READINESS_WEIGHTS } from "@/lib/readiness-calculation";
+import { calculateCareerSkillCoverage, calculateGitHubReadiness, calculateReadinessCoverage, calculateWeightedReadiness, getReadinessCategory, READINESS_WEIGHTS } from "@/lib/readiness-calculation";
+import { selectPreferredRoadmap, summarizeRoadmapTasks } from "@/lib/placement-preparation-logic";
 
 type MetricKey = keyof typeof READINESS_WEIGHTS;
 
@@ -21,6 +22,9 @@ export type ReadinessRecommendation = {
 
 export type ReadinessProfile = {
   overallScore: number;
+  overallScoreAvailable: boolean;
+  coverage: number;
+  category: string;
   metrics: Record<MetricKey, ReadinessMetric>;
   weakSkillCount: number;
   weakSkillCountAvailable: boolean;
@@ -48,7 +52,7 @@ export async function calculateReadiness(studentProfileId: string): Promise<Read
   });
   const targetCareerId = profile?.targetCareerId ?? null;
 
-  const [latestCareerAnalysis, resume, assessment, legacyAptitudeAttempt, skillPerformances, roadmap, interviewStats, projectStats, githubConnection, githubRepositoryCount, linkedinProfile] =
+  const [latestCareerAnalysis, resume, assessment, legacyAptitudeAttempt, skillPerformances, inProgressRoadmap, notStartedRoadmap, latestRoadmap, interviewStats, projectStats, githubConnection, githubRepositoryCount, linkedinProfile] =
     await Promise.all([
       prisma.careerAnalysis.findFirst({
         where: { studentProfileId, careerRoleId: targetCareerId ?? "" },
@@ -75,9 +79,31 @@ export async function calculateReadiness(studentProfileId: string): Promise<Read
         select: { accuracy: true, classification: true },
       }),
       prisma.learningRoadmap.findFirst({
+        where: { studentProfileId, careerRoleId: targetCareerId ?? "", status: "IN_PROGRESS" },
+        orderBy: { updatedAt: "desc" },
+        select: {
+          status: true,
+          updatedAt: true,
+          tasks: { select: { id: true, title: true, category: true, source: true, skillId: true, status: true, dueDate: true } },
+        },
+      }),
+      prisma.learningRoadmap.findFirst({
+        where: { studentProfileId, careerRoleId: targetCareerId ?? "", status: "NOT_STARTED" },
+        orderBy: { updatedAt: "desc" },
+        select: {
+          status: true,
+          updatedAt: true,
+          tasks: { select: { id: true, title: true, category: true, source: true, skillId: true, status: true, dueDate: true } },
+        },
+      }),
+      prisma.learningRoadmap.findFirst({
         where: { studentProfileId, careerRoleId: targetCareerId ?? "" },
         orderBy: { updatedAt: "desc" },
-        select: { progress: true, tasks: { select: { status: true } } },
+        select: {
+          status: true,
+          updatedAt: true,
+          tasks: { select: { id: true, title: true, category: true, source: true, skillId: true, status: true, dueDate: true } },
+        },
       }),
       prisma.interviewSession.aggregate({
         where: { studentProfileId, status: "COMPLETED", score: { not: null } },
@@ -118,6 +144,11 @@ export async function calculateReadiness(studentProfileId: string): Promise<Read
       }),
     ]);
 
+  const roadmap = selectPreferredRoadmap(
+    [inProgressRoadmap, notStartedRoadmap, latestRoadmap].filter((item) => item !== null),
+  );
+  const roadmapSummary = roadmap ? summarizeRoadmapTasks(roadmap.tasks) : null;
+
   const careerAnalysis = targetCareerId ? latestCareerAnalysis : null;
 
   const career = careerAnalysis
@@ -129,7 +160,7 @@ export async function calculateReadiness(studentProfileId: string): Promise<Read
     : unavailable("Run a career analysis to measure role alignment.");
 
   const skillCoverage = careerAnalysis
-    ? (careerAnalysis.matchedSkills.length / Math.max(1, careerAnalysis.matchedSkills.length + careerAnalysis.missingSkills.length)) * 100
+    ? calculateCareerSkillCoverage(careerAnalysis.matchedSkills.length, careerAnalysis.missingSkills.length)
     : null;
   const skills = skillPerformances.length
     ? {
@@ -155,21 +186,15 @@ export async function calculateReadiness(studentProfileId: string): Promise<Read
     ? { score: clampScore(aptitudeSource), available: true, explanation: "Based on the latest completed aptitude attempt." }
     : unavailable("Complete an aptitude assessment to measure problem-solving performance.");
 
-  const completedTasks = roadmap?.tasks.filter((task) => task.status === "COMPLETED").length ?? 0;
-  const roadmapScore = roadmap
-    ? roadmap.tasks.length
-      ? (completedTasks / roadmap.tasks.length) * 100
-      : roadmap.progress
-    : null;
-  const learning = roadmapScore !== null
+  const learning = roadmapSummary?.progress !== null && roadmapSummary
     ? {
-        score: clampScore(roadmapScore),
+        score: clampScore(roadmapSummary.progress),
         available: true,
-        explanation: roadmap?.tasks.length
-          ? `${completedTasks} of ${roadmap.tasks.length} roadmap tasks completed.`
-          : `Roadmap progress is ${formatScore(clampScore(roadmapScore))}%.`,
+        explanation: `${roadmapSummary.completedTaskCount} of ${roadmapSummary.totalTaskCount} eligible roadmap tasks completed.`,
       }
-    : unavailable("Generate a learning roadmap to track completion.");
+    : unavailable(roadmap
+      ? "The selected roadmap has no eligible tasks to measure yet."
+      : "Generate a learning roadmap to track completion.");
 
   const interview = interviewStats._count._all > 0 && interviewStats._avg.score !== null
     ? {
@@ -217,6 +242,7 @@ export async function calculateReadiness(studentProfileId: string): Promise<Read
 
   const metrics = { career, skills, resume: resumeMetric, aptitude, interview, learning, projects, github, linkedin };
   const overallScore = calculateWeightedReadiness(metrics);
+  const coverage = calculateReadinessCoverage(metrics);
   const weakSkillCount = skillPerformances.filter((skill) => ["CRITICAL", "WEAK"].includes(skill.classification)).length;
   const recommendations: ReadinessRecommendation[] = [];
 
@@ -247,6 +273,9 @@ export async function calculateReadiness(studentProfileId: string): Promise<Read
 
   return {
     overallScore,
+    overallScoreAvailable: coverage > 0,
+    coverage,
+    category: getReadinessCategory(overallScore, coverage),
     metrics,
     weakSkillCount,
     weakSkillCountAvailable: skillPerformances.length > 0,
@@ -256,16 +285,15 @@ export async function calculateReadiness(studentProfileId: string): Promise<Read
 }
 
 export async function storeDailyReadinessSnapshot(studentProfileId: string, readiness: ReadinessProfile) {
-  const today = startOfToday();
-  const existing = await prisma.readinessScore.findFirst({
-    where: { studentProfileId, createdAt: { gte: today } },
-    orderBy: { createdAt: "desc" },
-  });
-  if (existing) return existing;
-
-  return prisma.readinessScore.create({
-    data: {
-      studentProfileId,
+  return prisma.$transaction(async (tx) => {
+    // Serialize snapshot creation per student so concurrent POST retries cannot
+    // create duplicate same-day rows even though the schema has no day key.
+    await tx.$queryRaw`SELECT "id" FROM "StudentProfile" WHERE "id" = ${studentProfileId} FOR UPDATE`;
+    const existing = await tx.readinessScore.findFirst({
+      where: { studentProfileId, createdAt: { gte: startOfToday() } },
+      orderBy: { createdAt: "desc" },
+    });
+    const data = {
       overallScore: readiness.overallScore,
       careerScore: readiness.metrics.career.score,
       skillScore: readiness.metrics.skills.score,
@@ -277,6 +305,8 @@ export async function storeDailyReadinessSnapshot(studentProfileId: string, read
       githubScore: readiness.metrics.github.score,
       linkedinScore: readiness.metrics.linkedin.score,
       weakSkillCount: readiness.weakSkillCount,
-    },
+    };
+    if (existing) return tx.readinessScore.update({ where: { id: existing.id }, data });
+    return tx.readinessScore.create({ data: { studentProfileId, ...data } });
   });
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { formatScore } from "@/lib/format-score";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import DashboardHeader from "@/components/dashboard/header";
 import Panel from "@/components/ui/panel";
 import Button from "@/components/ui/button";
@@ -37,15 +37,15 @@ type Roadmap = {
 const SOURCE_META: Record<TaskSource, { label: string; className: string }> = {
   APTITUDE_WEAK: {
     label: "Aptitude gap",
-    className: "bg-red-50 text-red-700 border-red-200",
+    className: "border-rose-300/25 bg-rose-400/10 text-rose-200",
   },
   CAREER_GAP: {
     label: "Career gap",
-    className: "bg-blue-50 text-blue-700 border-blue-200",
+    className: "border-sky-300/25 bg-sky-400/10 text-sky-100",
   },
   RESUME_GAP: {
     label: "Resume gap",
-    className: "bg-amber-50 text-amber-700 border-amber-200",
+    className: "border-amber-300/25 bg-amber-300/10 text-amber-100",
   },
 };
 
@@ -77,18 +77,27 @@ export default function Roadmap() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    let cancelled = false;
-    fetch("/api/roadmap", { cache: "no-store" })
-      .then(async (response) => {
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || "Unable to load roadmap.");
-        if (!cancelled) setRoadmap(data.roadmap);
-      })
-      .catch((requestError: Error) => { if (!cancelled) setError(requestError.message); })
-      .finally(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; };
+  const loadRoadmap = useCallback(async (signal?: AbortSignal) => {
+    setLoading(true);
+    setError("");
+    try {
+      const response = await fetch("/api/roadmap", { cache: "no-store", signal });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Unable to load roadmap.");
+      setRoadmap(data.roadmap ?? null);
+    } catch (loadError) {
+      if (signal?.aborted) return;
+      setError(loadError instanceof Error ? loadError.message : "Unable to load roadmap.");
+    } finally {
+      if (!signal?.aborted) setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void Promise.resolve().then(() => loadRoadmap(controller.signal));
+    return () => controller.abort();
+  }, [loadRoadmap]);
 
   // Group tasks by category, preserve priority ordering within each group
   const groupedTasks = useMemo(
@@ -103,45 +112,52 @@ export default function Roadmap() {
   const generate = async () => {
     setBusy(true);
     setError("");
-    const res = await fetch("/api/roadmap", { method: "POST" });
-    const data = await res.json();
-    if (!res.ok) setError(data.error || "Unable to generate roadmap.");
-    else setRoadmap(data.roadmap);
-    setBusy(false);
+    try {
+      const res = await fetch("/api/roadmap", { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Unable to generate roadmap.");
+      setRoadmap(data.roadmap);
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "Unable to generate roadmap.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   const refresh = async () => {
     setRefreshing(true);
     setError("");
-    const res = await fetch("/api/roadmap/refresh", { method: "POST" });
-    const data = await res.json();
-    if (!res.ok) setError(data.error || "Unable to refresh roadmap.");
-    else setRoadmap(data.roadmap);
-    setRefreshing(false);
+    try {
+      const res = await fetch("/api/roadmap/refresh", { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Unable to refresh roadmap.");
+      setRoadmap(data.roadmap);
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "Unable to refresh roadmap.");
+    } finally {
+      setRefreshing(false);
+    }
   };
 
   const updateTask = async (task: Task) => {
     const status = task.status === "COMPLETED" ? "IN_PROGRESS" : "COMPLETED";
-    const res = await fetch(`/api/roadmap/tasks/${task.id}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      setError(data.error || "Unable to update task.");
-      return;
+    try {
+      const res = await fetch(`/api/roadmap/tasks/${task.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Unable to update task.");
+      setRoadmap((current) => current ? {
+        ...current,
+        progress: data.progress,
+        status: data.status,
+        tasks: current.tasks.map((t) => (t.id === task.id ? { ...t, status } : t)),
+      } : current);
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "Unable to update task.");
     }
-    setRoadmap((current) =>
-      current
-        ? {
-            ...current,
-            progress: data.progress,
-            status: data.status,
-            tasks: current.tasks.map((t) => (t.id === task.id ? { ...t, status } : t)),
-          }
-        : current,
-    );
   };
 
   // ── Render ────────────────────────────────────────────────────────────────
@@ -157,16 +173,16 @@ export default function Roadmap() {
       <Panel className="rounded-2xl p-5 mb-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex-1">
-            <div className="text-xs tracking-widest text-muted font-mono mb-2">PERSONALISED PLAN</div>
-            <h2 className="text-2xl font-black text-ink">
+            <div className="mb-2 text-xs font-semibold tracking-[0.16em] text-cyan">PERSONALISED PLAN</div>
+            <h2 className="text-2xl font-black leading-tight text-white sm:text-3xl">
               {roadmap?.title ?? "Turn your skill gaps into a plan"}
             </h2>
-            <p className="mt-2 text-sm text-muted">
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">
               {roadmap?.description ??
                 "Run a career analysis to generate a roadmap from your missing skills."}
             </p>
             {roadmap && (
-              <p className="mt-2 text-sm font-semibold text-cyan">
+              <p className="mt-3 inline-flex flex-wrap items-center gap-1.5 rounded-lg border border-cyan/20 bg-cyan/5 px-3 py-2 text-sm font-semibold text-cyan">
                 Target career: {roadmap.careerRole.title} · {formatScore(roadmap.progress)}% complete
               </p>
             )}
@@ -174,7 +190,7 @@ export default function Roadmap() {
             {/* Source legend */}
             {roadmap && (
               <div className="mt-4 flex flex-wrap gap-2">
-                <span className="text-xs text-muted font-medium mr-1">Task sources:</span>
+                <span className="mr-1 text-xs font-medium text-slate-300">Task sources:</span>
                 {(["CAREER_GAP", "APTITUDE_WEAK", "RESUME_GAP"] as TaskSource[]).map((s) => (
                   <SourceBadge key={s} source={s} />
                 ))}
@@ -226,6 +242,7 @@ export default function Roadmap() {
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{error}</span>
+          <button type="button" onClick={() => void loadRoadmap()} className="ml-auto font-semibold underline">Retry</button>
         </div>
       )}
 
@@ -242,11 +259,11 @@ export default function Roadmap() {
             );
             if (criticalTasks.length === 0) return null;
             return (
-              <Panel className="rounded-2xl p-5 border-red-200 bg-red-50/30">
+              <Panel className="rounded-2xl border-rose-400/25 bg-rose-400/[0.06] p-5">
                 <div className="mb-4 flex items-center gap-2">
-                  <AlertCircle size={16} className="text-red-600" />
-                  <h3 className="font-black text-red-700">Critical priorities</h3>
-                  <span className="text-xs font-mono text-red-500">
+                  <AlertCircle size={16} className="text-rose-300" />
+                  <h3 className="font-black text-rose-100">Critical priorities</h3>
+                  <span className="text-xs font-mono text-rose-200">
                     {criticalTasks.length} task{criticalTasks.length !== 1 ? "s" : ""}
                   </span>
                 </div>
@@ -263,7 +280,7 @@ export default function Roadmap() {
           {Object.entries(groupedTasks).map(([category, tasks]) => (
             <Panel key={category} className="rounded-2xl p-5">
               <div className="mb-4 flex items-center justify-between">
-                <h3 className="font-black text-ink">{category}</h3>
+                <h3 className="font-black capitalize text-white">{category.replaceAll("_", " ").toLowerCase()}</h3>
                 <span className="text-xs font-mono text-muted">
                   {tasks.filter((t) => t.status === "COMPLETED").length}/{tasks.length} complete
                 </span>
@@ -308,18 +325,20 @@ function TaskRow({
     <button
       type="button"
       onClick={() => onToggle(task)}
-      className="flex w-full items-start gap-3 rounded-xl border border-line bg-slate-50/70 p-4 text-left transition hover:border-cyan/40 hover:bg-white"
+      className="group flex w-full items-start gap-4 rounded-xl border border-white/10 bg-[#142238] p-4 text-left transition-colors hover:border-cyan/40 hover:bg-[#192b44] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan/70"
+      aria-label={`${task.status === "COMPLETED" ? "Reopen" : "Complete"} task: ${task.title}`}
+      aria-pressed={task.status === "COMPLETED"}
     >
       {task.status === "COMPLETED" ? (
         <CheckCircle2 size={19} className="mt-0.5 shrink-0 text-success" />
       ) : (
-        <Circle size={19} className="mt-0.5 shrink-0 text-muted" />
+        <Circle size={19} className="mt-0.5 shrink-0 text-slate-400 transition-colors group-hover:text-cyan" />
       )}
 
       <span className="flex-1 min-w-0">
         <span
           className={`block text-sm font-semibold ${
-            task.status === "COMPLETED" ? "text-muted line-through" : "text-ink"
+            task.status === "COMPLETED" ? "text-slate-300 line-through" : "text-white"
           }`}
         >
           {/* Priority dot */}
@@ -330,7 +349,7 @@ function TaskRow({
         </span>
 
         {task.description && (
-          <span className="mt-1 block text-xs text-muted">{task.description}</span>
+          <span className="mt-1.5 block text-sm leading-6 text-slate-300">{task.description}</span>
         )}
 
         {/* Source badge — only on non-completed tasks */}
@@ -339,6 +358,9 @@ function TaskRow({
             <SourceBadge source={task.source ?? "CAREER_GAP"} />
           </span>
         )}
+      </span>
+      <span className={`mt-0.5 shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${task.status === "COMPLETED" ? "border-emerald-300/25 bg-emerald-300/10 text-emerald-200" : "border-white/10 bg-white/[0.04] text-slate-300 group-hover:border-cyan/30 group-hover:text-cyan-100"}`}>
+        {task.status === "COMPLETED" ? "Completed" : "Mark complete"}
       </span>
     </button>
   );

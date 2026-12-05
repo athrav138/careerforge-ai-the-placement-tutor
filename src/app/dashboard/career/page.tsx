@@ -19,17 +19,31 @@ export default function Career() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let active = true;
     Promise.all([
-      fetch("/api/career/roles", { cache: "no-store" }).then((response) => response.json()),
-      fetch("/api/profile", { cache: "no-store" }).then((response) => response.json()),
+      fetch("/api/career/roles", { cache: "no-store" }),
+      fetch("/api/profile", { cache: "no-store" }),
     ])
-      .then(([roleData, profileData]: [{ roles?: Role[] }, { profile?: { targetCareerId?: string }; summary?: { analysis?: Analysis | null } }]) => {
+      .then(async ([rolesResponse, profileResponse]) => {
+        const [roleData, profileData] = await Promise.all([
+          rolesResponse.json() as Promise<{ roles?: Role[]; error?: string }>,
+          profileResponse.json() as Promise<{ profile?: { targetCareerId?: string }; summary?: { analysis?: Analysis | null }; error?: string }>,
+        ]);
+        if (!rolesResponse.ok) throw new Error(roleData.error ?? "Unable to load career roles.");
+        if (!profileResponse.ok) throw new Error(profileData.error ?? "Unable to load your saved profile.");
+        return [roleData, profileData] as const;
+      })
+      .then(([roleData, profileData]) => {
+        if (!active) return;
         setRoles(roleData.roles ?? []);
         setSelectedRole(profileData.profile?.targetCareerId ?? "");
         setAnalysis(profileData.summary?.analysis ?? null);
       })
-      .catch(() => setError("Unable to load career roles."))
-      .finally(() => setLoading(false));
+      .catch((loadError: unknown) => {
+        if (active) setError(loadError instanceof Error ? loadError.message : "Unable to load career data.");
+      })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, []);
 
   const analyze = async () => {

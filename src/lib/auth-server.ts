@@ -45,9 +45,14 @@ type NeonIdentity = {
 export async function syncNeonAuthUser(authUser: NeonIdentity): Promise<void> {
   const linkedUser = await prisma.user.findUnique({
     where: { neonAuthUserId: authUser.id },
-    select: { id: true },
+    select: { id: true, email: true },
   });
-  if (linkedUser) return;
+  if (linkedUser) {
+    if (authUser.emailVerified && linkedUser.email !== authUser.email) {
+      await prisma.user.update({ where: { id: linkedUser.id }, data: { email: authUser.email } });
+    }
+    return;
+  }
 
   const existingUser = await prisma.user.findUnique({
     where: { email: authUser.email },

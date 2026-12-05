@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
 import { prisma } from "@/lib/prisma";
-import { collectUnifiedGaps, refreshRoadmapWithNewGaps } from "@/lib/roadmap";
 
 export async function POST(req: Request, context: { params: Promise<{ id: string }> }) {
   const params = await context.params;
@@ -106,46 +105,51 @@ export async function POST(req: Request, context: { params: Promise<{ id: string
       }
     });
 
-    // Roadmap Integration
-    if (weakSkillsToFlag.length > 0) {
-      // Find the active roadmap
-      const roadmap = await prisma.learningRoadmap.findFirst({
-        where: { studentProfileId: user.studentProfileId },
-        orderBy: { updatedAt: "desc" }
-      });
-
-      if (roadmap) {
-        // Fetch the skill names
-        const skills = await prisma.skill.findMany({
-          where: { id: { in: weakSkillsToFlag } }
+    // Roadmap updates are supplementary. The interview result is already saved,
+    // so an unavailable roadmap must not make a completed interview look failed.
+    try {
+      if (weakSkillsToFlag.length > 0) {
+        // Find the active roadmap
+        const roadmap = await prisma.learningRoadmap.findFirst({
+          where: { studentProfileId: user.studentProfileId },
+          orderBy: { updatedAt: "desc" }
         });
 
-        const newTasks = skills.map(s => ({
-          roadmapId: roadmap.id,
-          title: `Review interview feedback: ${s.name}`,
-          description: `Your recent interview identified ${s.name} as a weak area. Review the concepts and practice.`,
-          category: "PRACTICE",
-          difficulty: "MEDIUM",
-          estimatedMinutes: 60,
-          source: "APTITUDE_WEAK", // We can use APTITUDE_WEAK or CAREER_GAP as an existing source, or add INTERVIEW_GAP if we updated the schema. Schema doesn't have INTERVIEW_GAP, so reusing CAREER_GAP.
-          priority: "HIGH",
-          skillId: s.id
-        }));
+        if (roadmap) {
+          // Fetch the skill names
+          const skills = await prisma.skill.findMany({
+            where: { id: { in: weakSkillsToFlag } }
+          });
 
-        // Insert tasks
-        await prisma.roadmapTask.createMany({
-          data: newTasks.map(t => ({ ...t, source: "CAREER_GAP" }))
-        });
+          const newTasks = skills.map(s => ({
+            roadmapId: roadmap.id,
+            title: `Review interview feedback: ${s.name}`,
+            description: `Your recent interview identified ${s.name} as a weak area. Review the concepts and practice.`,
+            category: "PRACTICE",
+            difficulty: "MEDIUM",
+            estimatedMinutes: 60,
+            source: "CAREER_GAP",
+            priority: "HIGH",
+            skillId: s.id
+          }));
 
-        // Recalculate roadmap progress
-        const tasks = await prisma.roadmapTask.findMany({ where: { roadmapId: roadmap.id } });
-        const completed = tasks.filter(t => t.status === "COMPLETED").length;
-        const progress = tasks.length ? Math.round((completed / tasks.length) * 100) : 0;
-        await prisma.learningRoadmap.update({
-          where: { id: roadmap.id },
-          data: { progress, status: progress === 100 ? "COMPLETED" : "IN_PROGRESS" }
-        });
+          if (newTasks.length) {
+            // Insert tasks
+            await prisma.roadmapTask.createMany({ data: newTasks });
+
+            // Recalculate roadmap progress
+            const tasks = await prisma.roadmapTask.findMany({ where: { roadmapId: roadmap.id } });
+            const completed = tasks.filter(t => t.status === "COMPLETED").length;
+            const progress = tasks.length ? Math.round((completed / tasks.length) * 100) : 0;
+            await prisma.learningRoadmap.update({
+              where: { id: roadmap.id },
+              data: { progress, status: progress === 100 ? "COMPLETED" : "IN_PROGRESS" }
+            });
+          }
+        }
       }
+    } catch (integrationError) {
+      console.error("Interview completed; roadmap update was skipped:", integrationError);
     }
 
     return NextResponse.json({ success: true, session: updatedSession });

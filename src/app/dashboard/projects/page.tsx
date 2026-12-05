@@ -29,6 +29,7 @@ const statusLabel = { RECOMMENDED: "Recommended", IN_PROGRESS: "In progress", CO
 
 export default function Projects() {
   const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
+  const [legacySchema, setLegacySchema] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
@@ -44,7 +45,8 @@ export default function Projects() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Unable to load project recommendations.");
-      setRecommendations(data.recommendations);
+      setRecommendations(data.recommendations ?? []);
+      setLegacySchema(data.schemaCompatibility === "legacy-read-only");
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Unable to load project recommendations.");
     } finally {
@@ -59,7 +61,10 @@ export default function Projects() {
       .then(async (response) => {
         const data = await response.json();
         if (!response.ok) throw new Error(data.error ?? "Unable to load project recommendations.");
-        if (!cancelled) setRecommendations(data.recommendations);
+        if (!cancelled) {
+          setRecommendations(data.recommendations ?? []);
+          setLegacySchema(data.schemaCompatibility === "legacy-read-only");
+        }
       })
       .catch((requestError) => { if (!cancelled) setError(requestError instanceof Error ? requestError.message : "Unable to load project recommendations."); })
       .finally(() => { if (!cancelled) setLoading(false); });
@@ -90,8 +95,9 @@ export default function Projects() {
       <DashboardHeader title="Recommended projects" subtitle="Evidence-building projects ranked from your career, skills, aptitude, resume, and roadmap data." />
       <div className="mb-6 flex items-center justify-between gap-4">
         <p className="text-sm text-muted">Each score is a transparent match score, not an AI-generated label.</p>
-        <Button onClick={() => void loadRecommendations(true)} disabled={refreshing} icon={false} variant="secondary"><RefreshCw size={15} className={refreshing ? "animate-spin" : ""} /> Refresh</Button>
+        <Button onClick={() => void loadRecommendations(true)} disabled={refreshing || legacySchema} icon={false} variant="secondary"><RefreshCw size={15} className={refreshing ? "animate-spin" : ""} /> Refresh</Button>
       </div>
+      {legacySchema && <p role="status" className="mb-5 rounded-xl border border-amber-300/25 bg-amber-300/10 px-4 py-3 text-sm text-amber-100">Showing saved recommendations from the available database schema. Progress updates and refresh are unavailable until the project progress schema is applied.</p>}
       {error && <p className="mb-5 text-sm text-red-600" role="alert">{error}</p>}
       {loading ? <Panel className="rounded-xl p-5 text-sm text-muted">Loading your project recommendations.</Panel> : recommendations.length ? (
         <div className="grid gap-5 lg:grid-cols-2">
@@ -107,8 +113,9 @@ export default function Projects() {
               <p className="mt-4 border-l-2 border-cyan pl-3 text-sm leading-relaxed text-ink">{recommendation.reason}</p>
               <div className="mt-5 grid gap-4 sm:grid-cols-2"><div><div className="text-xs font-semibold text-muted">TECHNOLOGIES</div><p className="mt-1 text-sm text-ink">{project.technologies.join(", ")}</p></div><div><div className="text-xs font-semibold text-muted">SKILLS ADDRESSED</div><p className="mt-1 text-sm capitalize text-ink">{project.skillRelations.map((skill) => skill.name).join(", ")}</p></div></div>
               <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4"><div className="flex items-center gap-2 text-xs font-semibold text-muted"><Clock3 size={14} /> {project.estimatedDuration ?? "Flexible"} {project.estimatedDuration ? "hours" : "duration"}<span className="ml-2 rounded-full border border-line px-2 py-1">{statusLabel[recommendation.status]}</span></div>
-                {recommendation.status === "RECOMMENDED" && <Button icon={false} onClick={() => void updateStatus(recommendation.id, "IN_PROGRESS")} disabled={updating}>Start project</Button>}
-                {recommendation.status === "IN_PROGRESS" && <Button icon={false} onClick={() => void updateStatus(recommendation.id, "COMPLETED")} disabled={updating}><CheckCircle2 size={15} /> Mark completed</Button>}
+                {!legacySchema && recommendation.status === "RECOMMENDED" && <Button icon={false} onClick={() => void updateStatus(recommendation.id, "IN_PROGRESS")} disabled={updating}>Start project</Button>}
+                {!legacySchema && recommendation.status === "IN_PROGRESS" && <Button icon={false} onClick={() => void updateStatus(recommendation.id, "COMPLETED")} disabled={updating}><CheckCircle2 size={15} /> Mark completed</Button>}
+                {legacySchema && <span className="text-xs font-medium text-amber-100">Progress tracking unavailable</span>}
                 {recommendation.status === "COMPLETED" && <div className="flex items-center gap-2 text-sm font-semibold text-success"><CheckCircle2 size={16} /> Portfolio evidence saved</div>}
               </div>
             </Panel>;

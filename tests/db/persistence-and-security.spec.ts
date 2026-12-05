@@ -15,8 +15,6 @@ test.describe('Phase 4: Database Persistence & Cross-User Security', () => {
   let testSkillId: string;
   let targetProjectId: string;
   let createdProjectId: string | undefined;
-  let targetJobId: string;
-  let createdJobId: string | undefined;
   let targetQuestionId: string;
   let createdQuestionId: string | undefined;
   let roadmapAId: string;
@@ -80,22 +78,6 @@ test.describe('Phase 4: Database Persistence & Cross-User Security', () => {
       });
       targetProjectId = createdProject.id;
       createdProjectId = createdProject.id;
-    }
-
-    const job = await prisma.jobOpportunity.findFirst({ select: { id: true } });
-    if (job) {
-      targetJobId = job.id;
-    } else {
-      const createdJob = await prisma.jobOpportunity.create({
-        data: {
-          title: 'Synthetic persistence test job',
-          company: 'CareerForge Test Fixture',
-          applicationUrl: 'https://example.invalid/test-only',
-          source: 'SYNTHETIC_TEST',
-        },
-      });
-      targetJobId = createdJob.id;
-      createdJobId = createdJob.id;
     }
 
     const question = await prisma.question.findFirst({ select: { id: true } });
@@ -171,7 +153,6 @@ test.describe('Phase 4: Database Persistence & Cross-User Security', () => {
         ...(createdRoleId ? [prisma.careerRole.deleteMany({ where: { id: createdRoleId } })] : []),
         ...(createdSkillId ? [prisma.skill.deleteMany({ where: { id: createdSkillId } })] : []),
         ...(createdProjectId ? [prisma.project.deleteMany({ where: { id: createdProjectId } })] : []),
-        ...(createdJobId ? [prisma.jobOpportunity.deleteMany({ where: { id: createdJobId } })] : []),
         ...(createdQuestionId ? [prisma.question.deleteMany({ where: { id: createdQuestionId } })] : []),
       ];
       if (cleanup.length > 0) await prisma.$transaction(cleanup);
@@ -198,11 +179,6 @@ test.describe('Phase 4: Database Persistence & Cross-User Security', () => {
       if (createdProjectId) {
         const remainingProject = await prisma.project.findUnique({ where: { id: createdProjectId } });
         expect(remainingProject).toBeNull();
-      }
-
-      if (createdJobId) {
-        const remainingJob = await prisma.jobOpportunity.findUnique({ where: { id: createdJobId } });
-        expect(remainingJob).toBeNull();
       }
 
       if (createdQuestionId) {
@@ -542,7 +518,7 @@ test.describe('Phase 4: Database Persistence & Cross-User Security', () => {
     expect(persisted?.summary).toBe('Synthetic test progress.');
   });
 
-  test('4.10 Readiness, mentor, and notification persistence', async () => {
+  test('4.10 Readiness and mentor persistence', async () => {
     const readiness = await prisma.readinessScore.create({
       data: {
         studentProfileId: profileAId,
@@ -563,30 +539,13 @@ test.describe('Phase 4: Database Persistence & Cross-User Security', () => {
       },
       include: { messages: true },
     });
-    const notification = await prisma.notification.create({
-      data: {
-        studentProfileId: profileAId,
-        title: 'Synthetic test notification',
-        message: 'Temporary database persistence fixture.',
-        type: 'INFO',
-      },
-    });
-
     expect(conversation.messages).toHaveLength(1);
-    const [storedReadiness, storedConversation, storedNotification] = await Promise.all([
+    const [storedReadiness, storedConversation] = await Promise.all([
       prisma.readinessScore.findUnique({ where: { id: readiness.id } }),
       prisma.mentorConversation.findUnique({ where: { id: conversation.id }, include: { messages: true } }),
-      prisma.notification.findUnique({ where: { id: notification.id } }),
     ]);
     expect(storedReadiness?.overallScore).toBe(68);
     expect(storedConversation?.messages[0].content).toBe('Synthetic test message.');
-    expect(storedNotification?.studentProfileId).toBe(profileAId);
-
-    const updated = await prisma.notification.update({
-      where: { id: notification.id },
-      data: { isRead: true },
-    });
-    expect(updated.isRead).toBe(true);
   });
 
   test('4.11 LinkedIn profile and child record persistence', async () => {
@@ -653,44 +612,6 @@ test.describe('Phase 4: Database Persistence & Cross-User Security', () => {
       data: { accuracy: 80, correctAnswers: 4 },
     });
     expect(updated.correctAnswers).toBe(4);
-  });
-
-  test('4.13 Job recommendation and saved application persistence', async () => {
-    const recommendation = await prisma.jobRecommendation.create({
-      data: {
-        studentProfileId: profileAId,
-        jobId: targetJobId,
-        matchScore: 70,
-        careerAlignment: 75,
-        skillCoverage: 65,
-        evidenceScore: 70,
-        resumeAlignment: 70,
-        projectRelevance: 75,
-        aptitudeReadiness: 60,
-        interviewReadiness: 65,
-        explanation: 'Synthetic database test recommendation.',
-      },
-    });
-    const application = await prisma.jobApplication.create({
-      data: {
-        studentProfileId: profileAId,
-        jobId: targetJobId,
-        status: 'SAVED',
-        notes: 'Synthetic test only; no external submission.',
-      },
-    });
-    const [storedRecommendation, storedApplication] = await Promise.all([
-      prisma.jobRecommendation.findUnique({ where: { id: recommendation.id } }),
-      prisma.jobApplication.findUnique({ where: { id: application.id } }),
-    ]);
-    expect(storedRecommendation?.studentProfileId).toBe(profileAId);
-    expect(storedApplication?.status).toBe('SAVED');
-
-    const updated = await prisma.jobApplication.update({
-      where: { id: application.id },
-      data: { notes: 'Updated synthetic test note.' },
-    });
-    expect(updated.notes).toBe('Updated synthetic test note.');
   });
 
   test('4.14 Cross-User Data Isolation: User B Cannot Query User A Roadmaps', async () => {

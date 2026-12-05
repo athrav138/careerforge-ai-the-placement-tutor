@@ -195,6 +195,14 @@ export default function Aptitude() {
         }
         if (!mounted) return;
         if (activeData.expiredAttemptId) {
+          const submitResponse = await fetch(`/api/aptitude/attempts/${activeData.expiredAttemptId}/submit`, {
+            method: "POST",
+          });
+          const submitData = await submitResponse.json();
+          if (!submitResponse.ok) {
+            throw new Error(errorMessage(submitData, "Unable to finalize the expired assessment."));
+          }
+          if (!mounted) return;
           router.replace(`/dashboard/aptitude/results/${activeData.expiredAttemptId}`);
           return;
         }

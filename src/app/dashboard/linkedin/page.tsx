@@ -91,6 +91,17 @@ type ImportFormData = {
   }>;
 };
 
+async function readApiError(response: Response, fallback: string) {
+  try {
+    const payload = (await response.json()) as { error?: unknown; message?: unknown };
+    if (typeof payload.error === "string" && payload.error.trim()) return payload.error;
+    if (typeof payload.message === "string" && payload.message.trim()) return payload.message;
+  } catch {
+    // Keep the endpoint-specific fallback when the server did not return JSON.
+  }
+  return fallback;
+}
+
 export default function LinkedInDashboard() {
   const [profile, setProfile] = useState<LinkedInProfile | null>(null);
   const [analytics, setAnalytics] = useState<LinkedInAnalytics | null>(null);
@@ -126,9 +137,8 @@ export default function LinkedInDashboard() {
         return;
       }
 
-      if (!profileRes.ok || !analyticsRes.ok) {
-        throw new Error("Failed to load LinkedIn data");
-      }
+      if (!profileRes.ok) throw new Error(await readApiError(profileRes, "Failed to load LinkedIn profile."));
+      if (!analyticsRes.ok) throw new Error(await readApiError(analyticsRes, "Failed to load LinkedIn analytics."));
 
       const [profileData, analyticsData] = await Promise.all([
         profileRes.json(),
@@ -158,7 +168,8 @@ export default function LinkedInDashboard() {
           setAnalytics(null);
           return;
         }
-        if (!profileResponse.ok || !analyticsResponse.ok) throw new Error("Failed to load LinkedIn data");
+        if (!profileResponse.ok) throw new Error(await readApiError(profileResponse, "Failed to load LinkedIn profile."));
+        if (!analyticsResponse.ok) throw new Error(await readApiError(analyticsResponse, "Failed to load LinkedIn analytics."));
         const [profileData, analyticsData] = await Promise.all([profileResponse.json(), analyticsResponse.json()]);
         if (!cancelled) {
           setProfile(profileData);
@@ -312,6 +323,21 @@ export default function LinkedInDashboard() {
         <DashboardHeader title="LinkedIn Integration" subtitle="Import your LinkedIn profile to analyze your professional presence." />
         <Panel className="rounded-2xl p-5">
           <div className="flex flex-col items-center gap-4 text-center">
+            {error && (
+              <div className="w-full rounded-xl border border-red-200 bg-red-50 p-4 text-left" role="alert">
+                <div className="flex items-start gap-2 text-sm text-red-700">
+                  <AlertCircle size={16} className="mt-0.5 shrink-0" />
+                  <span>{error}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void loadLinkedInData()}
+                  className="mt-3 inline-flex items-center gap-2 rounded-lg border border-red-200 px-3 py-1.5 text-sm font-semibold text-red-700 hover:bg-red-100"
+                >
+                  <RefreshCw size={15} /> Retry
+                </button>
+              </div>
+            )}
             <Briefcase className="text-muted" size={48} />
             <div>
               <h2 className="text-xl font-black text-ink">Import LinkedIn Profile</h2>

@@ -1,5 +1,17 @@
 import { prisma } from "@/lib/prisma";
-import { isForCurrentCareer } from "@/lib/readiness-calculation";
+import { getCurrentSkillGapAnalysis } from "@/lib/skill-gap-service";
+import { getSkillLearningPriorities } from "@/lib/skill-gap-analysis";
+import { resolveSkills } from "@/lib/skill-resolver";
+import { isMissingSchemaError, warnLegacyFallback } from "@/lib/schema-compat";
+import {
+  existingTaskKeys,
+  formatResourceLine,
+  rankResources,
+  taskKeyFor,
+  topoOrderGaps,
+  type PrerequisiteEdge,
+  type ResourceMeta,
+} from "@/lib/roadmap-planning";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -13,6 +25,8 @@ export type TaskPriority = "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";
 
 interface GapEntry {
   skillName: string;      // normalised lowercase
+  skillId?: string;
+  assessmentNeeded?: boolean;
   source: TaskSource;
   priority: TaskPriority;
   accuracy?: number;      // only for aptitude entries
@@ -68,6 +82,8 @@ function mergeGaps(entries: GapEntry[]): GapEntry[] {
         : existing.priority;
     map.set(entry.skillName, {
       ...existing,
+      skillId: existing.skillId ?? entry.skillId,
+      assessmentNeeded: existing.assessmentNeeded || entry.assessmentNeeded,
       source: betterSource,
       priority: betterPriority,
     });
@@ -79,10 +95,7 @@ function mergeGaps(entries: GapEntry[]): GapEntry[] {
   );
 }
 
-function tasksForGap(
-  gap: GapEntry,
-  careerTitle: string,
-): Array<{
+type RoadmapTaskSpec = {
   title: string;
   description: string;
   category: string;
@@ -91,12 +104,48 @@ function tasksForGap(
   source: TaskSource;
   priority: TaskPriority;
   skillId: string | undefined;
-}> {
+};
+
+function tasksForGap(
+  gap: GapEntry,
+  careerTitle: string,
+  resources: ResourceMeta[] = [],
+): RoadmapTaskSpec[] {
   const skill = gap.skillName;
+
+  const withResources = (tasks: RoadmapTaskSpec[]): RoadmapTaskSpec[] => {
+    if (gap.assessmentNeeded || resources.length === 0) return tasks;
+    return [
+      ...tasks,
+      {
+        title: `Study resources: ${skill}`,
+        description: `Curated learning resources for ${skill}:\n${resources.map(formatResourceLine).join("\n")}`,
+        category: "READING",
+        difficulty: "MEDIUM",
+        estimatedMinutes: 30,
+        source: gap.source,
+        priority: gap.priority,
+        skillId: gap.skillId,
+      },
+    ];
+  };
+
+  if (gap.assessmentNeeded) {
+    return [{
+      title: `Assess your ${skill} proficiency`,
+      description: `The selected career requires ${skill}, but no assessment evidence is available. Measure your current level before treating it as a confirmed skill gap.`,
+      category: "PRACTICE",
+      difficulty: "EASY",
+      estimatedMinutes: 30,
+      source: gap.source,
+      priority: gap.priority,
+      skillId: gap.skillId,
+    }];
+  }
 
   // For CRITICAL/HIGH aptitude weaknesses, lead with targeted practice
   if (gap.source === "APTITUDE_WEAK" && (gap.priority === "CRITICAL" || gap.priority === "HIGH")) {
-    return [
+    return withResources([
       {
         title: `Learn the fundamentals: ${skill}`,
         description: `Your aptitude assessment showed a gap in ${skill}. Start with the core concepts.`,
@@ -105,7 +154,7 @@ function tasksForGap(
         estimatedMinutes: 90,
         source: gap.source,
         priority: gap.priority,
-        skillId: undefined,
+        skillId: gap.skillId,
       },
       {
         title: `Practice exercises: ${skill}`,
@@ -115,13 +164,13 @@ function tasksForGap(
         estimatedMinutes: 120,
         source: gap.source,
         priority: gap.priority,
-        skillId: undefined,
+        skillId: gap.skillId,
       },
-    ];
+    ]);
   }
 
   // Default: learn → practice → project
-  return [
+  return withResources([
     {
       title: `Learn the fundamentals: ${skill}`,
       description: `Work on ${skill} to improve your readiness for ${careerTitle}.`,
@@ -130,7 +179,7 @@ function tasksForGap(
       estimatedMinutes: 90,
       source: gap.source,
       priority: gap.priority,
-      skillId: undefined,
+      skillId: gap.skillId,
     },
     {
       title: `Practice with a guided exercise: ${skill}`,
@@ -140,7 +189,7 @@ function tasksForGap(
       estimatedMinutes: 120,
       source: gap.source,
       priority: gap.priority,
-      skillId: undefined,
+      skillId: gap.skillId,
     },
     {
       title: `Build a portfolio example: ${skill}`,
@@ -150,9 +199,9 @@ function tasksForGap(
       estimatedMinutes: 180,
       source: gap.source,
       priority: gap.priority,
-      skillId: undefined,
+      skillId: gap.skillId,
     },
-  ];
+  ]);
 }
 
 // ─── Public: recalculate progress ────────────────────────────────────────────
@@ -191,20 +240,18 @@ export async function getStudentRoadmap(studentProfileId: string, careerRoleId?:
 export async function collectUnifiedGaps(studentProfileId: string): Promise<GapEntry[]> {
   const entries: GapEntry[] = [];
 
-  // 1. Career analysis gaps
-  const profile = await prisma.studentProfile.findUnique({
-    where: { id: studentProfileId },
-    select: {
-      targetCareer: { select: { id: true } },
-      careerAnalyses: { orderBy: { createdAt: "desc" }, take: 1, select: { careerRoleId: true, missingSkills: true } },
-    },
-  });
-
-  const latestAnalysis = profile?.careerAnalyses[0];
-  const careerMissing = isForCurrentCareer(profile?.targetCareer?.id ?? null, latestAnalysis?.careerRoleId ?? null) ? latestAnalysis!.missingSkills : [];
-  for (const skill of careerMissing) {
-    const name = normalize(skill);
-    if (name) entries.push({ skillName: name, source: "CAREER_GAP", priority: "MEDIUM" });
+  // 1. Current role requirements use the shared proficiency/gap/priority service.
+  const currentSkillAnalysis = await getCurrentSkillGapAnalysis(studentProfileId);
+  const roleSkillIds = new Set<string>();
+  for (const skill of currentSkillAnalysis ? getSkillLearningPriorities(currentSkillAnalysis.result) : []) {
+    roleSkillIds.add(skill.skillId);
+    entries.push({
+      skillName: normalize(skill.name),
+      skillId: skill.skillId,
+      source: "CAREER_GAP",
+      priority: skill.priority === "ASSESSMENT_NEEDED" ? "HIGH" : skill.priority,
+      assessmentNeeded: skill.priority === "ASSESSMENT_NEEDED",
+    });
   }
 
   // 2. Aptitude weak skills (CRITICAL + WEAK + DEVELOPING)
@@ -218,6 +265,7 @@ export async function collectUnifiedGaps(studentProfileId: string): Promise<GapE
   });
 
   for (const sp of skillPerformances) {
+    if (roleSkillIds.has(sp.skillId)) continue;
     const name = normalize(sp.skill.name);
     if (name) {
       entries.push({
@@ -245,6 +293,115 @@ export async function collectUnifiedGaps(studentProfileId: string): Promise<GapE
   return mergeGaps(entries);
 }
 
+/**
+ * Attach canonical skillIds to gaps that only have names, order gaps so
+ * KB prerequisites precede dependents, and load ranked learning resources.
+ * Gap content itself still comes exclusively from the shared skill-gap
+ * service — this only sequences and annotates it.
+ */
+async function prepareGapsForRoadmap(gaps: GapEntry[]) {
+  const unresolved = gaps.filter((gap) => !gap.skillId);
+  if (unresolved.length) {
+    try {
+      const resolved = await resolveSkills(unresolved.map((gap) => gap.skillName));
+      unresolved.forEach((gap, index) => {
+        const match = resolved[index];
+        if (match) gap.skillId = match.id;
+      });
+    } catch (error) {
+      if (!isMissingSchemaError(error)) throw error;
+      warnLegacyFallback("roadmap/skill-resolve", error);
+      // aliases column may not exist before the KB migration — keep name-only gaps.
+    }
+  }
+
+  const seedIds = [...new Set(gaps.map((gap) => gap.skillId).filter((id): id is string => !!id))];
+
+  // KB tables (SkillRelation/LearningResource) may not exist on databases
+  // where the career-intelligence migration has not been applied — degrade
+  // to unordered gaps with no resource tasks instead of failing.
+  let edges: PrerequisiteEdge[] = [];
+  let resourcesBySkill = new Map<string, ResourceMeta[]>();
+  try {
+    // Walk PREREQUISITE edges (fromSkill requires toSkill) transitively so a
+    // prerequisite-of-a-prerequisite still orders correctly within the gap set.
+    const seenEdges = new Set<string>();
+    const seenNodes = new Set<string>(seedIds);
+    let frontier = seedIds;
+    for (let depth = 0; depth < 4 && frontier.length > 0; depth++) {
+      const relations = await prisma.skillRelation.findMany({
+        where: { type: "PREREQUISITE", fromSkillId: { in: frontier } },
+        select: { fromSkillId: true, toSkillId: true },
+      });
+      const next: string[] = [];
+      for (const rel of relations) {
+        const edgeKey = `${rel.fromSkillId}->${rel.toSkillId}`;
+        if (!seenEdges.has(edgeKey)) {
+          seenEdges.add(edgeKey);
+          edges.push({ dependentId: rel.fromSkillId, prerequisiteId: rel.toSkillId });
+        }
+        if (!seenNodes.has(rel.toSkillId)) {
+          seenNodes.add(rel.toSkillId);
+          next.push(rel.toSkillId);
+        }
+      }
+      frontier = next;
+    }
+
+    const relevantSkillIds = seedIds;
+    const relevantSkillIdSet = new Set(relevantSkillIds);
+    const allResources = relevantSkillIds.length > 0
+      ? await prisma.learningResource.findMany({
+          where: { skills: { some: { id: { in: relevantSkillIds } } } },
+          select: {
+            title: true,
+            url: true,
+            provider: true,
+            type: true,
+            difficulty: true,
+            language: true,
+            isFree: true,
+            source: true,
+            verificationStatus: true,
+            skills: { where: { id: { in: relevantSkillIds } }, select: { id: true } },
+          },
+        })
+      : [];
+    for (const resource of allResources) {
+      const meta: ResourceMeta = {
+        title: resource.title,
+        url: resource.url,
+        provider: resource.provider,
+        type: resource.type,
+        difficulty: resource.difficulty,
+        language: resource.language,
+        isFree: resource.isFree,
+        source: resource.source,
+        verificationStatus: resource.verificationStatus,
+      };
+      for (const skill of resource.skills) {
+        if (!relevantSkillIdSet.has(skill.id)) continue;
+        const list = resourcesBySkill.get(skill.id) ?? [];
+        list.push(meta);
+        resourcesBySkill.set(skill.id, list);
+      }
+    }
+    for (const [skillId, list] of resourcesBySkill) {
+      resourcesBySkill.set(skillId, rankResources(list).slice(0, 2));
+    }
+  } catch (error) {
+    if (!isMissingSchemaError(error)) throw error;
+    warnLegacyFallback("roadmap/knowledge-base", error);
+    edges = [];
+    resourcesBySkill = new Map();
+  }
+
+  return {
+    ordered: topoOrderGaps(gaps, edges),
+    resourcesFor: (skillId: string | undefined) => (skillId ? resourcesBySkill.get(skillId) ?? [] : []),
+  };
+}
+
 // ─── Public: generate / refresh roadmap ──────────────────────────────────────
 
 export async function generateRoadmap(studentProfileId: string) {
@@ -252,17 +409,16 @@ export async function generateRoadmap(studentProfileId: string) {
     where: { id: studentProfileId },
     select: {
       targetCareer: { select: { id: true, title: true } },
-      careerAnalyses: {
-        orderBy: { createdAt: "desc" },
-        take: 1,
-        select: { careerRoleId: true },
-      },
     },
   });
 
   const career = profile?.targetCareer;
-  const analysis = profile?.careerAnalyses[0];
-  if (!profile || !career || !analysis || analysis.careerRoleId !== career.id) {
+  const analysis = career ? await prisma.careerAnalysis.findFirst({
+    where: { studentProfileId, careerRoleId: career.id },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    select: { id: true },
+  }) : null;
+  if (!profile || !career || !analysis) {
     return null;
   }
 
@@ -303,8 +459,10 @@ export async function generateRoadmap(studentProfileId: string) {
     return getStudentRoadmap(studentProfileId, career.id);
   }
 
-  // Create a brand-new roadmap with tasks from all gap sources
-  const taskData = gaps.flatMap((gap) => tasksForGap(gap, career.title));
+  // Create a brand-new roadmap with tasks from all gap sources,
+  // sequenced by KB prerequisites and annotated with learning resources.
+  const { ordered, resourcesFor } = await prepareGapsForRoadmap(gaps);
+  const taskData = ordered.flatMap((gap) => tasksForGap(gap, career.title, resourcesFor(gap.skillId)));
 
   const roadmap = await prisma.learningRoadmap.create({
     data: {
@@ -333,35 +491,39 @@ export async function refreshRoadmapWithNewGaps(studentProfileId: string) {
     where: { id: studentProfileId },
     select: {
       targetCareer: { select: { id: true, title: true } },
-      careerAnalyses: { orderBy: { createdAt: "desc" }, take: 1, select: { careerRoleId: true } },
     },
   });
   const career = profile?.targetCareer;
-  const latestAnalysis = profile?.careerAnalyses[0];
-  if (!career || !isForCurrentCareer(career.id, latestAnalysis?.careerRoleId ?? null)) return null;
+  const latestAnalysis = career ? await prisma.careerAnalysis.findFirst({
+    where: { studentProfileId, careerRoleId: career.id },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    select: { id: true },
+  }) : null;
+  if (!career || !latestAnalysis) return null;
 
   const roadmap = await prisma.learningRoadmap.findFirst({
     where: { studentProfileId, careerRoleId: career.id },
     orderBy: { updatedAt: "desc" },
     include: {
-      tasks: { select: { title: true, status: true, source: true } },
+      tasks: { select: { title: true, status: true, source: true, category: true, skillId: true } },
     },
   });
   if (!roadmap) return null;
 
   const gaps = await collectUnifiedGaps(studentProfileId);
+  const { ordered, resourcesFor } = await prepareGapsForRoadmap(gaps);
 
-  // Build a set of skill names that already have a SKILL-category task
-  // (normalise titles to avoid case mismatches)
-  const existingTitles = new Set(
-    roadmap.tasks.map((t) => normalize(t.title))
-  );
+  // Dedupe on (skillId, category) when available, else normalised title —
+  // completed/in-progress tasks are never duplicated or reset.
+  const existingKeys = existingTaskKeys(roadmap.tasks);
 
   const newTaskData = [];
-  for (const gap of gaps) {
-    const candidateTasks = tasksForGap(gap, career.title);
+  for (const gap of ordered) {
+    const candidateTasks = tasksForGap(gap, career.title, resourcesFor(gap.skillId));
     for (const task of candidateTasks) {
-      if (!existingTitles.has(normalize(task.title))) {
+      const keys = taskKeyFor(task.skillId, task.category, task.title);
+      if (!keys.some((key) => existingKeys.has(key))) {
+        for (const key of keys) existingKeys.add(key);
         newTaskData.push({ ...task, roadmapId: roadmap.id });
       }
     }

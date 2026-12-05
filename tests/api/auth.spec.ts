@@ -8,6 +8,8 @@ const protectedRoutes = [
   '/api/roadmap',
   '/api/readiness',
   '/api/readiness/history',
+  '/api/placement-preparation',
+  '/api/action-center',
   '/api/github/profile',
   '/api/linkedin/profile',
 ];
@@ -18,15 +20,6 @@ test.describe('Offline authentication API behavior', () => {
 
     expect(response.status()).toBe(503);
     expect(await response.json()).toMatchObject({ error: 'Session verification is temporarily unavailable.' });
-  });
-
-  test('notification read updates do not treat an auth outage as unauthorized', async ({ request }) => {
-    const response = await request.put('/api/notifications/unauthenticated-test-id');
-
-    expect([500, 503]).toContain(response.status());
-
-    const unsupportedMethod = await request.patch('/api/notifications/unauthenticated-test-id');
-    expect(unsupportedMethod.status()).toBe(405);
   });
 
   for (const route of protectedRoutes) {

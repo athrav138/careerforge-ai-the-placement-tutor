@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { buildReadinessHistoryWhere, filterReadinessHistory, requestReadinessAnalytics, type AnalyticsPayload } from "@/lib/readiness-analytics";
-import { calculateGitHubReadiness, calculateWeightedReadiness, isForCurrentCareer, READINESS_WEIGHTS } from "@/lib/readiness-calculation";
+import { calculateGitHubReadiness, calculateReadinessCoverage, calculateWeightedReadiness, getReadinessCategory, isForCurrentCareer, READINESS_WEIGHTS } from "@/lib/readiness-calculation";
 import { normalizeSkillName, parseUniqueSkillNames } from "@/lib/skill-normalization";
 
 const populatedPayload: AnalyticsPayload = {
@@ -41,14 +41,29 @@ test("empty history remains empty for the first-use state", () => {
   expect(filterReadinessHistory([], Date.now() - 30 * 24 * 60 * 60 * 1000)).toEqual([]);
 });
 
-test("readiness formula uses its documented component weights and rounds the weighted total", () => {
+test("readiness formula normalizes over measured dimensions and reports coverage", () => {
   const metricKeys = Object.keys(READINESS_WEIGHTS) as (keyof typeof READINESS_WEIGHTS)[];
+  expect(READINESS_WEIGHTS).toEqual({
+    career: 12,
+    skills: 18,
+    resume: 12,
+    aptitude: 12,
+    interview: 12,
+    learning: 12,
+    projects: 8,
+    github: 7,
+    linkedin: 7,
+  });
   const allHundred = Object.fromEntries(metricKeys.map((key) => [key, { score: 100, available: true }])) as Parameters<typeof calculateWeightedReadiness>[0];
   expect(Object.values(READINESS_WEIGHTS).reduce((sum, weight) => sum + weight, 0)).toBe(100);
   expect(calculateWeightedReadiness(allHundred)).toBe(100);
 
   const careerOnly = Object.fromEntries(metricKeys.map((key) => [key, { score: key === "career" ? 55 : 0, available: key === "career" }])) as Parameters<typeof calculateWeightedReadiness>[0];
-  expect(calculateWeightedReadiness(careerOnly)).toBe(7);
+  expect(calculateWeightedReadiness(careerOnly)).toBe(55);
+  expect(calculateReadinessCoverage(careerOnly)).toBe(12);
+  expect(getReadinessCategory(55, 12)).toBe("Early estimate");
+  expect(getReadinessCategory(55, 60)).toBe("Developing");
+  expect(getReadinessCategory(90, 0)).toBe("Not measured");
 });
 
 test("GitHub score requires repository evidence and uses README and skill evidence equally", () => {
@@ -70,8 +85,10 @@ test("skill names normalize whitespace, unicode forms, and case before de-duplic
 
 test("analytics request exposes API failure and succeeds when retried", async () => {
   let calls = 0;
-  const fetcher: typeof fetch = async () => {
+  const methods: string[] = [];
+  const fetcher: typeof fetch = async (_input, init) => {
     calls += 1;
+    methods.push(init?.method ?? "GET");
     return calls === 1
       ? new Response(JSON.stringify({ error: "unavailable" }), { status: 503 })
       : new Response(JSON.stringify(populatedPayload), { status: 200, headers: { "Content-Type": "application/json" } });
@@ -79,7 +96,8 @@ test("analytics request exposes API failure and succeeds when retried", async ()
 
   await expect(requestReadinessAnalytics(fetcher)).rejects.toThrow("Analytics unavailable");
   await expect(requestReadinessAnalytics(fetcher)).resolves.toEqual(populatedPayload);
-  expect(calls).toBe(2);
+  expect(calls).toBe(3);
+  expect(methods).toEqual(["POST", "POST", "GET"]);
 });
 
 test("history query is scoped to the authenticated profile id", () => {

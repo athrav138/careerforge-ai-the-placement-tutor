@@ -1,0 +1,16 @@
+[
+  {"key":"official-docs","name":"Official Vendor Documentation","url":"https://developer.mozilla.org/en-US/","license":"CC-BY-SA-2.5 / vendor terms","attribution":"Respective vendors","notes":"Primary technical reference; URLs point to official docs"},
+  {"key":"freecodecamp","name":"freeCodeCamp Curriculum","url":"https://www.freecodecamp.org/learn","license":"BSD-3-Clause","attribution":"freeCodeCamp contributors","notes":"Open curriculum"},
+  {"key":"odin-project","name":"The Odin Project","url":"https://www.theodinproject.com/","license":"MIT","attribution":"The Odin Project","notes":"Open-source curriculum"},
+  {"key":"kaggle","name":"Kaggle Learn","url":"https://www.kaggle.com/learn","license":"Platform terms","attribution":"Kaggle / Google","notes":"Free micro-courses"},
+  {"key":"fastai","name":"fast.ai Courses","url":"https://course.fast.ai/","license":"Apache-2.0","attribution":"fast.ai","notes":"Open course materials"},
+  {"key":"huggingface","name":"Hugging Face Learn","url":"https://huggingface.co/learn","license":"Apache-2.0","attribution":"Hugging Face","notes":"Open course materials"},
+  {"key":"nptel","name":"NPTEL Courses","url":"https://nptel.ac.in/","license":"CC-BY-NC-SA","attribution":"IITs / MHRD","notes":"University lecture courses"},
+  {"key":"tryhackme","name":"TryHackMe Rooms","url":"https://tryhackme.com/","license":"Platform terms","attribution":"TryHackMe","notes":"Hands-on security labs"},
+  {"key":"owasp","name":"OWASP Projects","url":"https://owasp.org/","license":"CC-BY-SA / Apache-2.0","attribution":"OWASP Foundation","notes":"Open security standards"},
+  {"key":"mitre","name":"MITRE ATT&CK","url":"https://attack.mitre.org/","license":"Apache-2.0","attribution":"MITRE","notes":"Open threat framework"},
+  {"key":"progit","name":"Pro Git Book","url":"https://git-scm.com/book/en/v2","license":"CC-BY-NC-SA-3.0","attribution":"Scott Chacon & Ben Straub","notes":"Free book"},
+  {"key":"leetcode","name":"LeetCode Problems","url":"https://leetcode.com/","license":"Platform terms","attribution":"LeetCode","notes":"Practice platform"},
+  {"key":"coursera","name":"Coursera Courses","url":"https://www.coursera.org/","license":"Platform terms","attribution":"Coursera / partner universities","notes":"Some free audit options"},
+  {"key":"clean-code","name":"Clean Code (Robert C. Martin)","url":"https://www.oreilly.com/library/view/clean-code-a/9780136083238/","license":"Copyrighted book","attribution":"Prentice Hall","notes":"Reference only; not redistributed"}
+]

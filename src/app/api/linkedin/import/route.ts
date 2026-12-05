@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
 import { prisma } from "@/lib/prisma";
+import { ensureSkillRecords } from "@/lib/skill-resolver";
 
 export async function POST(request: Request) {
   try {
@@ -52,22 +53,15 @@ export async function POST(request: Request) {
       }
     }
 
-    // Pre-upsert Skill entries outside transaction to avoid holding transaction open
+    // Create missing skills in one batch outside the profile write transaction.
     const skillDataList = Array.from(uniqueSkillsMap.values());
-    const skillsWithIds = await Promise.all(
-      skillDataList.map(async (sData) => {
-        const skill = await prisma.skill.upsert({
-          where: { name: sData.name },
-          create: { name: sData.name, category: "PROFESSIONAL" },
-          update: {},
-        });
-        return {
-          skillId: skill.id,
-          proficiency: sData.proficiency || null,
-          endorsements: sData.endorsements || 0,
-        };
-      })
-    );
+    const skillIds = await ensureSkillRecords(skillDataList.map((skill) => skill.name), "PROFESSIONAL");
+    const skillsWithIds = skillDataList.flatMap((skill) => {
+      const skillId = skillIds.get(skill.name);
+      return skillId
+        ? [{ skillId, proficiency: skill.proficiency || null, endorsements: skill.endorsements || 0 }]
+        : [];
+    });
 
     // Process & sanitize experience items
     const cleanedExperienceList: Array<{

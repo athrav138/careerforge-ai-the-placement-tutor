@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
 import { prisma } from "@/lib/prisma";
-import { ensureCareerRoles } from "@/lib/career-roles";
 import { normalizeSkillName } from "@/lib/skill-normalization";
+import { refreshSkillGapSnapshot } from "@/lib/skill-gap-service";
+import { isMissingSchemaError, warnLegacyFallback } from "@/lib/schema-compat";
 
 type AnalyzeInput = {
   careerRoleId?: string;
@@ -25,14 +26,40 @@ export async function POST(request: Request) {
     });
     if (!profile) return NextResponse.json({ error: "Complete your profile before analyzing a career." }, { status: 400 });
 
-    const career = await prisma.careerRole.findUnique({
-      where: { id: body.careerRoleId },
-      select: { id: true, title: true, skillRelations: { select: { name: true }, orderBy: { name: "asc" } } },
-    });
+    // RoleSkill is a KB-migration relation — fall back to legacy
+    // skillRelations on databases where the migration is not applied.
+    let career;
+    try {
+      career = await prisma.careerRole.findUnique({
+        where: { id: body.careerRoleId },
+        select: {
+          id: true,
+          title: true,
+          roleSkills: { select: { skill: { select: { name: true } } }, orderBy: { skill: { name: "asc" } } },
+          skillRelations: { select: { name: true }, orderBy: { name: "asc" } },
+        },
+      });
+    } catch (error) {
+      if (!isMissingSchemaError(error)) throw error;
+      warnLegacyFallback("api/career/analyze", error);
+      career = await prisma.careerRole.findUnique({
+        where: { id: body.careerRoleId },
+        select: {
+          id: true,
+          title: true,
+          skillRelations: { select: { name: true }, orderBy: { name: "asc" } },
+        },
+      });
+      if (career) (career as { roleSkills?: { skill: { name: string } }[] }).roleSkills = [];
+    }
     if (!career) return NextResponse.json({ error: "Career role not found." }, { status: 404 });
 
     const studentSkills = new Set(profile.studentSkills.map(({ skill }) => normalizeSkillName(skill.name)));
-    const requiredSkills = career.skillRelations.map((skill) => skill.name);
+    const roleSkillNames =
+      (career as { roleSkills?: { skill: { name: string } }[] }).roleSkills ?? [];
+    const requiredSkills = roleSkillNames.length
+      ? roleSkillNames.map(({ skill }) => skill.name)
+      : career.skillRelations.map((skill) => skill.name);
     const matchedSkills = requiredSkills.filter((skill) => studentSkills.has(normalizeSkillName(skill)));
     const missingSkills = requiredSkills.filter((skill) => !studentSkills.has(normalizeSkillName(skill)));
     const matchPercentage = requiredSkills.length ? Math.round((matchedSkills.length / requiredSkills.length) * 100) : 0;
@@ -43,7 +70,7 @@ export async function POST(request: Request) {
         where: { id: profile.id },
         data: { targetCareerId: career.id, targetDomain: career.title },
       });
-      return tx.careerAnalysis.create({
+      const createdAnalysis = await tx.careerAnalysis.create({
         data: {
           studentProfileId: profile.id,
           careerRoleId: career.id,
@@ -62,7 +89,19 @@ export async function POST(request: Request) {
           createdAt: true,
         },
       });
+      return createdAnalysis;
     }, { timeout: 30000 });
+
+    // Keep the snapshot refresh outside the career-analysis transaction. A
+    // missing optional KB table can abort its PostgreSQL transaction even if
+    // the query error is caught, rolling back the saved career analysis.
+    try {
+      await refreshSkillGapSnapshot(prisma, profile.id, analysis.id);
+    } catch (snapshotError) {
+      console.warn("Career analysis saved, but skill-gap snapshot refresh failed:", snapshotError);
+      // SkillGap snapshots require the pending KB migrations; the career
+      // analysis remains available on legacy schemas.
+    }
 
     return NextResponse.json({
       analysis: {

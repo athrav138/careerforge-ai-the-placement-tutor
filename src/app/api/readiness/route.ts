@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
-import { calculateReadiness, storeDailyReadinessSnapshot } from "@/lib/readiness";
+import { calculateReadiness } from "@/lib/readiness";
 
 export async function GET() {
   const user = await getCurrentUser();
@@ -10,8 +10,7 @@ export async function GET() {
 
   try {
     const readiness = await calculateReadiness(user.studentProfileId);
-    await storeDailyReadinessSnapshot(user.studentProfileId, readiness);
-    return NextResponse.json(readiness);
+    return NextResponse.json(readiness, { headers: { "Cache-Control": "private, no-store, max-age=0" } });
   } catch (error) {
     console.error("Unable to calculate readiness:", error);
     return NextResponse.json({ error: "Unable to calculate readiness." }, { status: 500 });

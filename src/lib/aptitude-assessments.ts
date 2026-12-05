@@ -197,6 +197,10 @@ export async function finalizeLockedAttempt(
     return attempt;
   }
 
+  // Skill summary rebuilds take the same profile lock. Serialize concurrent
+  // attempt completions so a rebuild cannot miss an attempt mid-finalization.
+  await tx.$queryRaw`SELECT "id" FROM "StudentProfile" WHERE "id" = ${attempt.studentProfileId} FOR UPDATE`;
+
   const questionIds = new Set(
     attempt.assessment.questions.map(({ question }) => question.id),
   );

@@ -98,7 +98,7 @@ Job recommendation logic compares role/profile and preparation evidence, persist
 
 ### Readiness and analytics
 
-`src/lib/readiness.ts` computes nine component metrics from persisted records. `src/lib/readiness-calculation.ts` defines the aggregate weights: career 12%, skills 18%, resume 12%, aptitude 12%, interview 12%, learning 12%, projects 8%, GitHub 7%, and LinkedIn 7%. The weighted sum is rounded and bounded from 0 to 100; unavailable evidence currently contributes a score of zero. Some metrics are role-specific. A readiness snapshot is saved at most once per student per local calendar day when analytics requests it. Analytics combines current metrics with saved snapshots and selected recorded activity; it does not infer login streaks or backfill historical records.
+`src/lib/readiness.ts` computes nine component metrics from persisted records. `src/lib/readiness-calculation.ts` defines the aggregate weights: career 12%, skills 18%, resume 12%, aptitude 12%, interview 12%, learning 12%, projects 8%, GitHub 7%, and LinkedIn 7%. The weighted sum is normalized over available evidence and rounded/bounded from 0 to 100; unavailable metrics are excluded from the score and reduce coverage. Below 40% coverage the category is `Early estimate`; zero coverage is `Not measured`. Some metrics are role-specific. A readiness snapshot is saved at most once per student per local calendar day when analytics requests it. Analytics combines current metrics with saved snapshots and selected recorded activity; it does not infer login streaks or backfill historical records.
 
 Readiness and recommendation scores are heuristic preparation measures. They should not be presented as measured placement probabilities or validated employment outcomes.
 
@@ -122,7 +122,7 @@ Readiness and recommendation scores are heuristic preparation measures. They sho
 
 The profile is the ownership root for most student activity; child relations generally cascade on profile deletion. The schema also uses uniqueness constraints for identity links, one-to-one profile integrations, per-student skill/evidence rows, and per-student recommendations/applications. Arrays and JSON fields are used for structured evidence, actions, skills, and provider response data. Consult the schema for exact scalar types, relation behavior, constraints, and indexes.
 
-There are 16 checked-in SQL migration files plus the migration lock file. Migrations are part of the deployed database contract and must be reviewed and applied only against the intended environment. This cleanup did not run migrations or alter database data. `prisma/seed.mjs` supplies reference career/skill data; `prisma/verify-seed.mjs` is a focused seed verification utility.
+There are 23 checked-in SQL migration directories plus the migration lock file in this worktree. Migrations are part of the deployed database contract and must be reviewed and applied only against the intended environment. This audit did not run migrations or alter database data; the deployed migration history is unknown. `prisma/seed.mjs` supplies reference career/skill data; `prisma/verify-seed.mjs` is a focused seed verification utility.
 
 The Prisma singleton in `src/lib/prisma.ts` reuses the client during non-production hot reload and logs queries/warnings/errors in development, errors only otherwise. Database access is server-side; connection values are not client configuration.
 
@@ -198,7 +198,7 @@ The offline lifecycle/Playwright suite is not run as part of ordinary documentat
 - Resume uploads are authenticated, capped at 5 MiB, and accept PDF or DOCX according to the upload handler. Text is extracted server-side and persisted in the database; the application does not store the uploaded binary in a configured object store in that handler.
 - The service worker bypasses API, Neon Auth, non-GET, cross-origin, and Authorization-header requests. It provides an offline navigation fallback and caches selected static brand/PWA assets; it does not make private dashboard data available offline.
 - Handlers should be reviewed individually for validation, ownership checks, rate limits, and error behavior. This document does not assert unverified security controls.
-- `CREDENTIAL_SECURITY_AUDIT.md`, `CREDENTIAL_REMEDIATION.md`, and the engineering audit preserve security findings and owner follow-up. They include time-bound observations; recheck current provider and dependency state before release.
+- `docs/DEPENDENCY_SECURITY_AUDIT.md`, `docs/PRODUCTION_SECURITY_AUDIT.md`, and `docs/ENGINEERING_AUDIT.md` preserve security findings and owner follow-up. Findings are time-sensitive; recheck current provider and dependency state before release.
 
 ## 12. User interface and accessibility
 
@@ -220,7 +220,7 @@ Status below means a corresponding route, handler, or domain implementation exis
 | --- | --- | --- | --- |
 | Public site and PWA | Implemented | `src/app/page.tsx`, `src/app/manifest.ts`, `public/sw.js` | Browser and install behavior varies by platform; QA records are historical. |
 | Neon Auth and onboarding | Implemented with provider dependency | `src/lib/auth-server.ts`, `src/proxy.ts`, `src/app/api/auth/`, `src/app/onboarding/page.tsx` | Verify live provider configuration and authenticated lifecycle in a dedicated test environment. |
-| Student profile and career analysis | Implemented | `src/app/api/profile/`, `src/app/api/career/`, `src/lib/career-roles.ts` | Depends on database/reference data and live auth. |
+| Student profile and career analysis | Implemented | `src/app/api/profile/`, `src/app/api/career/`, `src/lib/skill-normalization.ts` | Depends on database/reference data and live auth. |
 | Readiness, analytics, and action center | Implemented | `src/lib/readiness.ts`, `src/app/api/analytics/`, `src/lib/action-center.ts` | Heuristic measure; current data and history vary by student. |
 | Roadmap and preparation overview | Implemented | `src/lib/placement-preparation.ts`, `src/app/api/roadmap/`, `src/app/api/placement-preparation/` | Depends on persisted profile and career analysis. |
 | Resume upload and analysis | Implemented | `src/app/api/resume/`, `src/app/dashboard/resume/page.tsx` | Parser/provider path and retention requirements need deployment review. |
@@ -236,7 +236,7 @@ Status below means a corresponding route, handler, or domain implementation exis
 
 - Historical engineering documents record dependency advisories and Neon Auth test limitations. Their package versions and provider findings are time-sensitive and must be rechecked; this cleanup does not refresh audits or change dependencies.
 - Successful offline API/browser tests do not demonstrate live sign-in, provider calls, or Neon persistence. Historical authenticated lifecycle runs are documented as incomplete/intermittent.
-- Readiness depends on recorded data; missing values can lower the aggregate because unavailable components currently score zero.
+- Readiness depends on recorded data; missing dimensions reduce evidence coverage and the score is normalized over available dimensions. The score is a heuristic, not a placement probability.
 - Resume text and metadata are stored in Prisma records. Confirm applicable retention/deletion requirements before processing real student information.
 - `prisma/schema.prisma` contains legacy/compatibility entities; do not remove them without reviewing migrations and all runtime paths.
 - `tsconfig.json` uses `strict: false`; no claim of strict TypeScript enforcement is made.
@@ -264,7 +264,7 @@ No separate product roadmap is defined by the current active route tree. Histori
 - Auth and session resolution: `src/proxy.ts`, `src/lib/auth.ts`, `src/lib/auth-server.ts`, `src/app/api/auth/`
 - Prisma data model and migrations: `prisma/schema.prisma`, `prisma/migrations/`
 - Readiness and aggregate weighting: `src/lib/readiness.ts`, `src/lib/readiness-calculation.ts`
-- Career analysis and role data: `src/app/api/career/`, `src/lib/career-roles.ts`, `src/lib/skill-normalization.ts`
+- Career analysis and role data: `src/app/api/career/`, Prisma `CareerRole`/`RoleSkill` models, `src/lib/skill-normalization.ts`
 - Placement overview and actions: `src/lib/placement-preparation.ts`, `src/lib/action-center.ts`, `src/app/api/placement-preparation/`, `src/app/api/action-center/`
 - AI: `src/lib/gemini.ts`, `src/lib/mentor/`, `src/app/api/mentor/`
 - Resume and integrations: `src/app/api/resume/`, `src/app/api/github/`, `src/app/api/linkedin/`, `src/lib/github-token-crypto.ts`

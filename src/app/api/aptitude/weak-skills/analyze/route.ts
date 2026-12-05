@@ -1,8 +1,10 @@
+import { AssessmentStatus } from "@prisma/client";
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth-server";
+import { aggregateCompletedSkillAttempts, getAttemptAnalysisAccess } from "@/lib/skill-performance-aggregation";
+import { prisma } from "@/lib/prisma";
+import { refreshSkillGapSnapshot } from "@/lib/skill-gap-service";
 
-// Utility to calculate classification
 function getClassification(accuracy: number): string {
   if (accuracy >= 80) return "STRONG";
   if (accuracy >= 60) return "DEVELOPING";
@@ -10,9 +12,8 @@ function getClassification(accuracy: number): string {
   return "CRITICAL";
 }
 
-// Utility to calculate priority
-function getPriority(accuracy: number, careerRelevance: string = "MEDIUM"): string {
-  if (careerRelevance === "HIGH" && accuracy < 60) return "CRITICAL";
+function getPriority(accuracy: number, careerRelevance: boolean): string {
+  if (careerRelevance && accuracy < 60) return "CRITICAL";
   if (accuracy < 40) return "CRITICAL";
   if (accuracy < 60) return "HIGH";
   if (accuracy < 70) return "MEDIUM";
@@ -20,124 +21,141 @@ function getPriority(accuracy: number, careerRelevance: string = "MEDIUM"): stri
   return "NONE";
 }
 
-export async function POST(req: Request) {
+export async function POST(request: Request) {
   try {
     const user = await getCurrentUser();
-    if (!user || !user.studentProfileId) {
+    if (!user?.studentProfileId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const studentProfileId = user.studentProfileId;
-
-    const { attemptId } = await req.json();
-    if (!attemptId) {
+    const body = (await request.json()) as { attemptId?: unknown };
+    if (typeof body.attemptId !== "string" || !body.attemptId.trim()) {
       return NextResponse.json({ error: "attemptId is required" }, { status: 400 });
     }
 
-    // Fetch the assessment attempt
     const attempt = await prisma.assessmentAttempt.findUnique({
-      where: { id: attemptId },
-      include: {
-        answers: {
-          include: {
-            question: {
-              include: {
-                skill: true
-              }
-            }
-          }
-        },
-        studentProfile: {
-          include: {
-            targetCareer: true
-          }
-        }
-      }
+      where: { id: body.attemptId },
+      select: { id: true, studentProfileId: true, status: true },
     });
-
-    if (!attempt) {
-      return NextResponse.json({ error: "Assessment attempt not found" }, { status: 404 });
-    }
-
-    if (attempt.studentProfileId !== studentProfileId) {
+    const accessError = getAttemptAnalysisAccess(attempt, user.studentProfileId);
+    if (accessError === "NOT_FOUND") return NextResponse.json({ error: "Assessment attempt not found" }, { status: 404 });
+    if (accessError === "FORBIDDEN") {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
-
-    if (attempt.status !== "COMPLETED") {
+    if (accessError === "INCOMPLETE") {
       return NextResponse.json({ error: "Assessment is not completed" }, { status: 400 });
     }
 
-    // Group answers by skill
-    const skillStats: Record<string, { total: number, attempted: number, correct: number }> = {};
+    const results = await prisma.$transaction(async (tx) => {
+      // Serialize summary rebuilds for this student so concurrent retries cannot race.
+      await tx.$queryRaw`SELECT "id" FROM "StudentProfile" WHERE "id" = ${user.studentProfileId} FOR UPDATE`;
 
-    for (const answer of attempt.answers) {
-      const skillId = answer.question.skillId;
-      if (!skillId) continue; // Skip questions without a mapped skill
+      const [profile, attempts] = await Promise.all([
+        tx.studentProfile.findUnique({
+          where: { id: user.studentProfileId },
+          select: { targetCareer: { select: { requiredSkills: true } } },
+        }),
+        tx.assessmentAttempt.findMany({
+          where: { studentProfileId: user.studentProfileId, status: AssessmentStatus.COMPLETED },
+          select: {
+            id: true,
+            completedAt: true,
+            createdAt: true,
+            assessment: {
+              select: {
+                questions: {
+                  select: { questionId: true, question: { select: { skillId: true } } },
+                },
+              },
+            },
+            answers: {
+              select: {
+                questionId: true,
+                isCorrect: true,
+                question: { select: { skillId: true } },
+              },
+            },
+          },
+        }),
+      ]);
 
-      if (!skillStats[skillId]) {
-        skillStats[skillId] = { total: 0, attempted: 0, correct: 0 };
-      }
+      const summaries = aggregateCompletedSkillAttempts(attempts.map((completedAttempt) => ({
+        id: completedAttempt.id,
+        completedAt: completedAttempt.completedAt,
+        createdAt: completedAttempt.createdAt,
+        questions: completedAttempt.assessment.questions.map(({ questionId, question }) => ({
+          id: questionId,
+          skillId: question.skillId,
+        })),
+        answers: completedAttempt.answers.map((answer) => ({
+          questionId: answer.questionId,
+          skillId: answer.question.skillId,
+          isCorrect: answer.isCorrect,
+        })),
+      })));
 
-      skillStats[skillId].total += 1;
-      skillStats[skillId].attempted += 1; // Since it's in answers, it was attempted
-      if (answer.isCorrect) {
-        skillStats[skillId].correct += 1;
-      }
-    }
+      const requiredSkillIds = new Set(profile?.targetCareer?.requiredSkills ?? []);
+      const skillIdsWithEvidence = summaries.map(({ skillId }) => skillId);
 
-    // Process each skill
-    const results = [];
-    const targetCareer = attempt.studentProfile.targetCareer;
-    
-    for (const skillId of Object.keys(skillStats)) {
-      const stats = skillStats[skillId];
-      const incorrect = stats.attempted - stats.correct;
-      const accuracy = (stats.correct / stats.attempted) * 100;
-      
-      const classification = getClassification(accuracy);
-      
-      // Check career relevance
-      let careerRelevance = "LOW";
-      if (targetCareer && targetCareer.requiredSkills.includes(skillId)) {
-        careerRelevance = "HIGH";
-      }
-      
-      const priority = getPriority(accuracy, careerRelevance);
-
-      // Upsert SkillPerformance
-      const performance = await prisma.skillPerformance.upsert({
-        where: {
-          studentProfileId_skillId: {
-            studentProfileId,
-            skillId: skillId,
-          }
-        },
-        update: {
-          totalQuestions: stats.total,
-          attemptedQuestions: stats.attempted,
-          correctAnswers: stats.correct,
-          incorrectAnswers: incorrect,
-          accuracy: accuracy,
-          classification: classification,
-          priority: priority,
-          assessmentCount: { increment: 1 },
-          lastAssessedAt: new Date()
-        },
-        create: {
-          studentProfileId,
-          skillId: skillId,
-          totalQuestions: stats.total,
-          attemptedQuestions: stats.attempted,
-          correctAnswers: stats.correct,
-          incorrectAnswers: incorrect,
-          accuracy: accuracy,
-          classification: classification,
-          priority: priority,
-          assessmentCount: 1,
-        }
+      const existing = await tx.skillPerformance.findMany({
+        where: { studentProfileId: user.studentProfileId },
+        select: { skillId: true },
       });
-      
-      results.push(performance);
+      const staleSkillIds = existing
+        .map(({ skillId }) => skillId)
+        .filter((skillId) => !skillIdsWithEvidence.includes(skillId));
+      if (staleSkillIds.length) {
+        await tx.skillPerformance.deleteMany({
+          where: { studentProfileId: user.studentProfileId, skillId: { in: staleSkillIds } },
+        });
+      }
+
+      const rebuilt = [];
+      for (const summary of summaries) {
+        const classification = getClassification(summary.accuracy);
+        const priority = getPriority(summary.accuracy, requiredSkillIds.has(summary.skillId));
+        rebuilt.push(await tx.skillPerformance.upsert({
+          where: {
+            studentProfileId_skillId: {
+              studentProfileId: user.studentProfileId,
+              skillId: summary.skillId,
+            },
+          },
+          update: {
+            totalQuestions: summary.totalQuestions,
+            attemptedQuestions: summary.attemptedQuestions,
+            correctAnswers: summary.correctAnswers,
+            incorrectAnswers: summary.incorrectAnswers,
+            accuracy: summary.accuracy,
+            classification,
+            priority,
+            assessmentCount: summary.assessmentCount,
+            lastAssessedAt: summary.lastAssessedAt,
+          },
+          create: {
+            studentProfileId: user.studentProfileId,
+            skillId: summary.skillId,
+            totalQuestions: summary.totalQuestions,
+            attemptedQuestions: summary.attemptedQuestions,
+            correctAnswers: summary.correctAnswers,
+            incorrectAnswers: summary.incorrectAnswers,
+            accuracy: summary.accuracy,
+            classification,
+            priority,
+            assessmentCount: summary.assessmentCount,
+            lastAssessedAt: summary.lastAssessedAt,
+          },
+        }));
+      }
+      return rebuilt;
+    }, { timeout: 30000 });
+
+    // Snapshot refresh runs outside the transaction — a missing optional KB
+    // table must not abort the performance rebuild.
+    try {
+      await refreshSkillGapSnapshot(prisma, user.studentProfileId);
+    } catch (snapshotError) {
+      console.warn("Skill-gap snapshot refresh failed:", snapshotError);
     }
 
     return NextResponse.json({ success: true, results });

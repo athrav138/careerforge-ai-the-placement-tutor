@@ -1,0 +1,4935 @@
+[
+ {
+  "key": "personal-portfolio-site",
+  "title": "Personal Portfolio Website",
+  "description": "A responsive portfolio site showcasing projects and skills.",
+  "category": "FRONTEND",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 20,
+  "roles": [
+   {
+    "key": "frontend-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "fullstack-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "html",
+   "css",
+   "javascript",
+   "responsive-design"
+  ],
+  "outcomes": [
+   "Responsive layout",
+   "Working contact form",
+   "Deployed live site"
+  ],
+  "prerequisites": [
+   "html",
+   "css",
+   "javascript"
+  ],
+  "portfolioValue": 3,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "react-task-manager",
+  "title": "React Task Manager",
+  "description": "Task management app with CRUD operations and local state.",
+  "category": "FRONTEND",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 25,
+  "roles": [
+   {
+    "key": "frontend-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "fullstack-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "react",
+   "javascript",
+   "css",
+   "state-management"
+  ],
+  "outcomes": [
+   "Add/edit/delete tasks",
+   "Persistent state",
+   "Responsive UI"
+  ],
+  "prerequisites": [
+   "javascript",
+   "html",
+   "css"
+  ],
+  "portfolioValue": 3,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "accessibility-audit-tool",
+  "title": "Accessibility Audit Tool",
+  "description": "Tool that audits web pages for WCAG compliance issues.",
+  "category": "FRONTEND",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 30,
+  "roles": [
+   {
+    "key": "frontend-developer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "javascript",
+   "accessibility",
+   "html",
+   "css"
+  ],
+  "outcomes": [
+   "WCAG checklist",
+   "Issue reporting",
+   "Fixes documented"
+  ],
+  "prerequisites": [
+   "javascript",
+   "html"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "rest-api-crud",
+  "title": "REST API CRUD Service",
+  "description": "Backend API with full CRUD operations and authentication.",
+  "category": "BACKEND",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 30,
+  "roles": [
+   {
+    "key": "backend-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "api-developer",
+    "isPrimary": false
+   },
+   {
+    "key": "ai-engineer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "fastapi",
+   "postgresql",
+   "rest-api",
+   "authentication"
+  ],
+  "outcomes": [
+   "CRUD endpoints",
+   "JWT auth",
+   "API docs"
+  ],
+  "prerequisites": [
+   "python",
+   "sql",
+   "rest-api"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "blog-platform",
+  "title": "Full-Stack Blog Platform",
+  "description": "Blog with user auth, posts, comments, and admin panel.",
+  "category": "FULLSTACK",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 60,
+  "roles": [
+   {
+    "key": "fullstack-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "backend-developer",
+    "isPrimary": false
+   },
+   {
+    "key": "frontend-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "react",
+   "nodejs",
+   "express",
+   "postgresql",
+   "rest-api",
+   "authentication"
+  ],
+  "outcomes": [
+   "User registration/login",
+   "Post CRUD",
+   "Comment system"
+  ],
+  "prerequisites": [
+   "javascript",
+   "html",
+   "css",
+   "sql"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "e-commerce-api",
+  "title": "E-Commerce API",
+  "description": "Product catalog API with orders, payments stub, and inventory.",
+  "category": "BACKEND",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 50,
+  "roles": [
+   {
+    "key": "backend-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "api-developer",
+    "isPrimary": false
+   },
+   {
+    "key": "database-developer",
+    "isPrimary": false
+   },
+   {
+    "key": "blockchain-developer",
+    "isPrimary": false
+   },
+   {
+    "key": "application-developer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "python",
+   "django",
+   "postgresql",
+   "rest-api",
+   "database-design"
+  ],
+  "outcomes": [
+   "Product catalog",
+   "Order management",
+   "Inventory tracking"
+  ],
+  "prerequisites": [
+   "python",
+   "sql",
+   "database-design"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "graphql-api",
+  "title": "GraphQL API",
+  "description": "GraphQL API demonstrating queries, mutations, and subscriptions.",
+  "category": "BACKEND",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 35,
+  "roles": [
+   {
+    "key": "api-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "backend-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "nodejs",
+   "graphql",
+   "typescript",
+   "postgresql"
+  ],
+  "outcomes": [
+   "GraphQL schema",
+   "Queries/mutations",
+   "Subscriptions"
+  ],
+  "prerequisites": [
+   "javascript",
+   "sql"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "chat-application",
+  "title": "Real-Time Chat App",
+  "description": "WebSocket-based chat with rooms and message history.",
+  "category": "FULLSTACK",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 40,
+  "roles": [
+   {
+    "key": "fullstack-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "backend-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "react",
+   "nodejs",
+   "websockets",
+   "postgresql",
+   "javascript"
+  ],
+  "outcomes": [
+   "Real-time messaging",
+   "Chat rooms",
+   "Message persistence"
+  ],
+  "prerequisites": [
+   "javascript",
+   "nodejs",
+   "sql"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "url-shortener",
+  "title": "URL Shortener Service",
+  "description": "URL shortening service with analytics and custom aliases.",
+  "category": "BACKEND",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 20,
+  "roles": [
+   {
+    "key": "backend-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "ai-application-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "fastapi",
+   "redis",
+   "rest-api"
+  ],
+  "outcomes": [
+   "Short URL generation",
+   "Click analytics",
+   "REST API"
+  ],
+  "prerequisites": [
+   "python",
+   "rest-api"
+  ],
+  "portfolioValue": 3,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "todo-microservices",
+  "title": "Microservices Todo App",
+  "description": "Todo app split into independent microservices with API gateway.",
+  "category": "BACKEND",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 80,
+  "roles": [
+   {
+    "key": "backend-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "devops-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "software-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "system-architect",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "nodejs",
+   "microservices",
+   "docker",
+   "kubernetes",
+   "rest-api",
+   "postgresql"
+  ],
+  "outcomes": [
+   "Independent services",
+   "API gateway",
+   "Containerized deployment"
+  ],
+  "prerequisites": [
+   "javascript",
+   "nodejs",
+   "docker",
+   "sql"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "expense-tracker",
+  "title": "Expense Tracker App",
+  "description": "Personal finance app with categorization, budgets, and reports.",
+  "category": "FULLSTACK",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 35,
+  "roles": [
+   {
+    "key": "fullstack-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "frontend-developer",
+    "isPrimary": false
+   },
+   {
+    "key": "api-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "react",
+   "python",
+   "django",
+   "postgresql",
+   "rest-api"
+  ],
+  "outcomes": [
+   "Expense CRUD",
+   "Budget tracking",
+   "Reports dashboard"
+  ],
+  "prerequisites": [
+   "javascript",
+   "python",
+   "sql"
+  ],
+  "portfolioValue": 3,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "weather-dashboard",
+  "title": "Weather Dashboard",
+  "description": "Dashboard displaying weather data from a public API.",
+  "category": "FULLSTACK",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 25,
+  "roles": [
+   {
+    "key": "frontend-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "fullstack-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "react",
+   "javascript",
+   "css",
+   "rest-api",
+   "data-visualization"
+  ],
+  "outcomes": [
+   "Current weather display",
+   "Forecast charts",
+   "Location search"
+  ],
+  "prerequisites": [
+   "javascript",
+   "html",
+   "css"
+  ],
+  "portfolioValue": 3,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "quiz-app",
+  "title": "Interactive Quiz App",
+  "description": "Timed quiz application with scoring and leaderboard.",
+  "category": "FULLSTACK",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 30,
+  "roles": [
+   {
+    "key": "fullstack-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "frontend-developer",
+    "isPrimary": false
+   },
+   {
+    "key": "backend-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "react",
+   "javascript",
+   "nodejs",
+   "express",
+   "postgresql"
+  ],
+  "outcomes": [
+   "Question engine",
+   "Timer",
+   "Leaderboard"
+  ],
+  "prerequisites": [
+   "javascript",
+   "nodejs",
+   "sql"
+  ],
+  "portfolioValue": 3,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "recipe-finder",
+  "title": "Recipe Finder App",
+  "description": "Recipe search and filtering app with meal planning.",
+  "category": "FULLSTACK",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 30,
+  "roles": [
+   {
+    "key": "fullstack-developer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "react",
+   "python",
+   "flask",
+   "postgresql",
+   "rest-api"
+  ],
+  "outcomes": [
+   "Recipe search",
+   "Filtering",
+   "Favorites"
+  ],
+  "prerequisites": [
+   "python",
+   "javascript",
+   "sql"
+  ],
+  "portfolioValue": 3,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "job-board",
+  "title": "Job Board Platform",
+  "description": "Job posting and application platform with employer dashboard.",
+  "category": "FULLSTACK",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 70,
+  "roles": [
+   {
+    "key": "fullstack-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "backend-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "react",
+   "nodejs",
+   "express",
+   "postgresql",
+   "authentication",
+   "rest-api"
+  ],
+  "outcomes": [
+   "Job postings",
+   "Application tracking",
+   "Employer dashboard"
+  ],
+  "prerequisites": [
+   "javascript",
+   "nodejs",
+   "sql"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "social-media-app",
+  "title": "Social Media App",
+  "description": "Social platform with posts, follows, likes, and feeds.",
+  "category": "FULLSTACK",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 100,
+  "roles": [
+   {
+    "key": "fullstack-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "backend-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "react",
+   "nodejs",
+   "postgresql",
+   "redis",
+   "websockets",
+   "authentication"
+  ],
+  "outcomes": [
+   "User profiles",
+   "Feed algorithm",
+   "Real-time notifications"
+  ],
+  "prerequisites": [
+   "javascript",
+   "nodejs",
+   "sql",
+   "redis"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "flutter-todo-app",
+  "title": "Flutter Todo App",
+  "description": "Cross-platform mobile todo app built with Flutter.",
+  "category": "MOBILE",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 25,
+  "roles": [
+   {
+    "key": "mobile-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "android-developer",
+    "isPrimary": false
+   },
+   {
+    "key": "ios-developer",
+    "isPrimary": false
+   },
+   {
+    "key": "flutter-developer",
+    "isPrimary": false
+   },
+   {
+    "key": "react-native-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "dart",
+   "flutter",
+   "rest-api"
+  ],
+  "outcomes": [
+   "Cross-platform app",
+   "CRUD operations",
+   "Local storage"
+  ],
+  "prerequisites": [
+   "dart",
+   "flutter"
+  ],
+  "portfolioValue": 3,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "android-news-app",
+  "title": "Android News App",
+  "description": "Native Android app displaying news from an API.",
+  "category": "MOBILE",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 40,
+  "roles": [
+   {
+    "key": "mobile-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "android-developer",
+    "isPrimary": false
+   },
+   {
+    "key": "ios-developer",
+    "isPrimary": false
+   },
+   {
+    "key": "react-native-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "kotlin",
+   "android",
+   "rest-api",
+   "json-parsing"
+  ],
+  "outcomes": [
+   "Native Android app",
+   "News feed",
+   "Offline caching"
+  ],
+  "prerequisites": [
+   "kotlin",
+   "android"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "ios-fitness-tracker",
+  "title": "iOS Fitness Tracker",
+  "description": "iOS app tracking workouts and health metrics.",
+  "category": "MOBILE",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 60,
+  "roles": [
+   {
+    "key": "mobile-developer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "swift",
+   "ios",
+   "healthkit",
+   "core-data"
+  ],
+  "outcomes": [
+   "Workout logging",
+   "Health integration",
+   "Statistics dashboard"
+  ],
+  "prerequisites": [
+   "swift",
+   "ios"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "sales-dashboard",
+  "title": "Sales Analytics Dashboard",
+  "description": "Interactive dashboard visualizing sales data and KPIs.",
+  "category": "ANALYTICS",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 25,
+  "roles": [
+   {
+    "key": "data-analyst",
+    "isPrimary": true
+   },
+   {
+    "key": "data-visualization-specialist",
+    "isPrimary": false
+   },
+   {
+    "key": "bi-developer",
+    "isPrimary": false
+   },
+   {
+    "key": "business-analyst",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "excel",
+   "sql",
+   "data-visualization",
+   "dashboard-development"
+  ],
+  "outcomes": [
+   "Sales KPIs",
+   "Interactive charts",
+   "Trend analysis"
+  ],
+  "prerequisites": [
+   "excel",
+   "sql"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "customer-churn-analysis",
+  "title": "Customer Churn Analysis",
+  "description": "Analysis predicting which customers are likely to churn.",
+  "category": "DATA_SCIENCE",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 40,
+  "roles": [
+   {
+    "key": "data-scientist",
+    "isPrimary": true
+   },
+   {
+    "key": "data-analyst",
+    "isPrimary": false
+   },
+   {
+    "key": "product-analyst",
+    "isPrimary": false
+   },
+   {
+    "key": "statistical-analyst",
+    "isPrimary": false
+   },
+   {
+    "key": "applied-data-scientist",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "pandas",
+   "scikit-learn",
+   "statistics",
+   "data-visualization"
+  ],
+  "outcomes": [
+   "Churn model",
+   "Feature analysis",
+   "Business recommendations"
+  ],
+  "prerequisites": [
+   "python",
+   "statistics",
+   "pandas"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "sentiment-analysis",
+  "title": "Sentiment Analysis Pipeline",
+  "description": "NLP pipeline analyzing sentiment in reviews and social media.",
+  "category": "AI_ML",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 35,
+  "roles": [
+   {
+    "key": "data-scientist",
+    "isPrimary": true
+   },
+   {
+    "key": "ai-engineer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "nlp",
+   "scikit-learn",
+   "pandas",
+   "data-cleaning"
+  ],
+  "outcomes": [
+   "Sentiment classifier",
+   "Preprocessing pipeline",
+   "Evaluation metrics"
+  ],
+  "prerequisites": [
+   "python",
+   "ml-fundamentals"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "image-classifier",
+  "title": "Image Classification Model",
+  "description": "CNN-based image classifier for object recognition.",
+  "category": "AI_ML",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 40,
+  "roles": [
+   {
+    "key": "data-scientist",
+    "isPrimary": true
+   },
+   {
+    "key": "machine-learning-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "ai-researcher",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "pytorch",
+   "deep-learning",
+   "computer-vision",
+   "data-preprocessing"
+  ],
+  "outcomes": [
+   "Trained CNN model",
+   "Accuracy metrics",
+   "Inference demo"
+  ],
+  "prerequisites": [
+   "python",
+   "deep-learning"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "recommendation-system",
+  "title": "Movie Recommendation System",
+  "description": "Collaborative filtering recommendation engine.",
+  "category": "AI_ML",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 35,
+  "roles": [
+   {
+    "key": "data-scientist",
+    "isPrimary": true
+   },
+   {
+    "key": "ai-engineer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "scikit-learn",
+   "pandas",
+   "recommendation-systems"
+  ],
+  "outcomes": [
+   "Recommendation model",
+   "Evaluation metrics",
+   "User interface"
+  ],
+  "prerequisites": [
+   "python",
+   "ml-fundamentals"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "fraud-detection",
+  "title": "Fraud Detection System",
+  "description": "ML system detecting fraudulent transactions.",
+  "category": "AI_ML",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 50,
+  "roles": [
+   {
+    "key": "data-scientist",
+    "isPrimary": true
+   },
+   {
+    "key": "machine-learning-engineer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "scikit-learn",
+   "pandas",
+   "model-evaluation",
+   "anomaly-detection"
+  ],
+  "outcomes": [
+   "Fraud classifier",
+   "Imbalanced data handling",
+   "Risk scoring"
+  ],
+  "prerequisites": [
+   "python",
+   "ml-fundamentals",
+   "statistics"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "chatbot",
+  "title": "AI Chatbot",
+  "description": "Conversational chatbot powered by an LLM API.",
+  "category": "AI_ML",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 30,
+  "roles": [
+   {
+    "key": "ai-engineer",
+    "isPrimary": true
+   },
+   {
+    "key": "fullstack-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "openai-api",
+   "prompt-engineering",
+   "fastapi",
+   "react"
+  ],
+  "outcomes": [
+   "Chat interface",
+   "LLM integration",
+   "Conversation history"
+  ],
+  "prerequisites": [
+   "python",
+   "llm",
+   "rest-api"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "rag-assistant",
+  "title": "RAG Document Assistant",
+  "description": "Retrieval-augmented generation assistant for documents.",
+  "category": "AI_ML",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 50,
+  "roles": [
+   {
+    "key": "ai-engineer",
+    "isPrimary": true
+   },
+   {
+    "key": "applied-ai-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "generative-ai-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "nlp-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "computer-vision-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "deep-learning-engineer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "rag",
+   "vector-databases",
+   "openai-api",
+   "langchain",
+   "fastapi"
+  ],
+  "outcomes": [
+   "Document ingestion",
+   "Vector search",
+   "Grounded answers"
+  ],
+  "prerequisites": [
+   "python",
+   "llm",
+   "vector-databases"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "llm-finetuning",
+  "title": "LLM Fine-Tuning Project",
+  "description": "Fine-tune an LLM on domain-specific data.",
+  "category": "AI_ML",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 60,
+  "roles": [
+   {
+    "key": "machine-learning-engineer",
+    "isPrimary": true
+   },
+   {
+    "key": "ai-researcher",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "pytorch",
+   "fine-tuning",
+   "llm",
+   "huggingface"
+  ],
+  "outcomes": [
+   "Fine-tuned model",
+   "Evaluation results",
+   "Deployment guide"
+  ],
+  "prerequisites": [
+   "python",
+   "deep-learning",
+   "llm"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "sales-forecasting",
+  "title": "Sales Forecasting Model",
+  "description": "Time series model forecasting sales trends.",
+  "category": "DATA_SCIENCE",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 35,
+  "roles": [
+   {
+    "key": "data-scientist",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "python",
+   "pandas",
+   "scikit-learn",
+   "time-series",
+   "statistics"
+  ],
+  "outcomes": [
+   "Forecast model",
+   "Accuracy metrics",
+   "Visualization"
+  ],
+  "prerequisites": [
+   "python",
+   "statistics",
+   "pandas"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "etl-pipeline",
+  "title": "ETL Data Pipeline",
+  "description": "End-to-end ETL pipeline extracting, transforming, and loading data.",
+  "category": "DATA_ENGINEERING",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 40,
+  "roles": [
+   {
+    "key": "data-engineer",
+    "isPrimary": true
+   },
+   {
+    "key": "etl-developer",
+    "isPrimary": false
+   },
+   {
+    "key": "analytics-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "big-data-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "database-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "database-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "etl",
+   "pandas",
+   "postgresql",
+   "airflow"
+  ],
+  "outcomes": [
+   "Working pipeline",
+   "Data warehouse",
+   "Automated scheduling"
+  ],
+  "prerequisites": [
+   "python",
+   "sql",
+   "etl"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "data-warehouse",
+  "title": "Data Warehouse Setup",
+  "description": "Design and populate a data warehouse with dimensional models.",
+  "category": "DATA_ENGINEERING",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 60,
+  "roles": [
+   {
+    "key": "data-engineer",
+    "isPrimary": true
+   },
+   {
+    "key": "database-administrator",
+    "isPrimary": false
+   },
+   {
+    "key": "analytics-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "big-data-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "database-developer",
+    "isPrimary": false
+   },
+   {
+    "key": "database-engineer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "sql",
+   "postgresql",
+   "data-warehousing",
+   "database-design",
+   "etl"
+  ],
+  "outcomes": [
+   "Star schema",
+   "ETL processes",
+   "Analytics queries"
+  ],
+  "prerequisites": [
+   "sql",
+   "database-design"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "kafka-streaming",
+  "title": "Real-Time Streaming Pipeline",
+  "description": "Stream processing pipeline using Kafka and Spark.",
+  "category": "DATA_ENGINEERING",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 50,
+  "roles": [
+   {
+    "key": "data-engineer",
+    "isPrimary": true
+   },
+   {
+    "key": "analytics-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "big-data-engineer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "kafka",
+   "spark",
+   "stream-processing",
+   "etl"
+  ],
+  "outcomes": [
+   "Streaming ingestion",
+   "Real-time processing",
+   "Monitoring"
+  ],
+  "prerequisites": [
+   "python",
+   "etl",
+   "kafka"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "dockerized-app",
+  "title": "Dockerized Application",
+  "description": "Containerize a full-stack application with Docker Compose.",
+  "category": "DEVOPS",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 25,
+  "roles": [
+   {
+    "key": "devops-engineer",
+    "isPrimary": true
+   },
+   {
+    "key": "fullstack-developer",
+    "isPrimary": false
+   },
+   {
+    "key": "cloud-architect",
+    "isPrimary": false
+   },
+   {
+    "key": "cloud-developer",
+    "isPrimary": false
+   },
+   {
+    "key": "platform-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "infrastructure-engineer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "docker",
+   "docker-compose",
+   "linux",
+   "git",
+   "cicd"
+  ],
+  "outcomes": [
+   "Dockerfiles",
+   "Compose setup",
+   "CI pipeline"
+  ],
+  "prerequisites": [
+   "docker",
+   "linux",
+   "git"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "k8s-deployment",
+  "title": "Kubernetes Deployment",
+  "description": "Deploy a microservices app on Kubernetes with ingress and monitoring.",
+  "category": "DEVOPS",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 60,
+  "roles": [
+   {
+    "key": "devops-engineer",
+    "isPrimary": true
+   },
+   {
+    "key": "cloud-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "mlops-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "cloud-architect",
+    "isPrimary": false
+   },
+   {
+    "key": "cloud-developer",
+    "isPrimary": false
+   },
+   {
+    "key": "platform-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "infrastructure-engineer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "kubernetes",
+   "docker",
+   "helm",
+   "monitoring",
+   "aws"
+  ],
+  "outcomes": [
+   "K8s manifests",
+   "Ingress config",
+   "Monitoring setup"
+  ],
+  "prerequisites": [
+   "docker",
+   "kubernetes",
+   "linux"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "terraform-infra",
+  "title": "Terraform Infrastructure",
+  "description": "Provision cloud infrastructure using Terraform IaC.",
+  "category": "CLOUD",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 35,
+  "roles": [
+   {
+    "key": "cloud-engineer",
+    "isPrimary": true
+   },
+   {
+    "key": "devops-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "cloud-architect",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "terraform",
+   "aws",
+   "iac",
+   "cloud-computing",
+   "linux"
+  ],
+  "outcomes": [
+   "Terraform modules",
+   "Provisioned infra",
+   "State management"
+  ],
+  "prerequisites": [
+   "aws",
+   "iac",
+   "linux"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "cicd-pipeline",
+  "title": "CI/CD Pipeline",
+  "description": "Automated build-test-deploy pipeline with GitHub Actions.",
+  "category": "DEVOPS",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 30,
+  "roles": [
+   {
+    "key": "devops-engineer",
+    "isPrimary": true
+   },
+   {
+    "key": "cloud-developer",
+    "isPrimary": false
+   },
+   {
+    "key": "platform-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "infrastructure-engineer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "github-actions",
+   "cicd",
+   "git",
+   "docker",
+   "bash"
+  ],
+  "outcomes": [
+   "Pipeline config",
+   "Automated tests",
+   "Deployment automation"
+  ],
+  "prerequisites": [
+   "git",
+   "docker",
+   "cicd"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "serverless-api",
+  "title": "Serverless API",
+  "description": "Serverless backend using AWS Lambda and API Gateway.",
+  "category": "CLOUD",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 30,
+  "roles": [
+   {
+    "key": "cloud-engineer",
+    "isPrimary": true
+   },
+   {
+    "key": "backend-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "aws",
+   "serverless",
+   "python",
+   "rest-api",
+   "iam"
+  ],
+  "outcomes": [
+   "Lambda functions",
+   "API Gateway",
+   "IAM roles"
+  ],
+  "prerequisites": [
+   "aws",
+   "python",
+   "rest-api"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "monitoring-stack",
+  "title": "Monitoring and Alerting Stack",
+  "description": "Set up Prometheus + Grafana monitoring for applications.",
+  "category": "DEVOPS",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 30,
+  "roles": [
+   {
+    "key": "sre",
+    "isPrimary": true
+   },
+   {
+    "key": "devops-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "mlops-engineer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "prometheus",
+   "grafana",
+   "monitoring",
+   "docker",
+   "kubernetes"
+  ],
+  "outcomes": [
+   "Metrics collection",
+   "Dashboards",
+   "Alerting rules"
+  ],
+  "prerequisites": [
+   "docker",
+   "monitoring",
+   "linux"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "vulnerability-scanner",
+  "title": "Vulnerability Scanner",
+  "description": "Tool that scans web apps for OWASP Top 10 vulnerabilities.",
+  "category": "CYBERSECURITY",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 60,
+  "roles": [
+   {
+    "key": "security-engineer",
+    "isPrimary": true
+   },
+   {
+    "key": "penetration-tester",
+    "isPrimary": false
+   },
+   {
+    "key": "cybersecurity-analyst",
+    "isPrimary": false
+   },
+   {
+    "key": "information-security-analyst",
+    "isPrimary": false
+   },
+   {
+    "key": "vulnerability-assessment-analyst",
+    "isPrimary": false
+   },
+   {
+    "key": "application-security-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "network-security-engineer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "owasp",
+   "web-app-security",
+   "linux",
+   "networking-fundamentals"
+  ],
+  "outcomes": [
+   "Scanner tool",
+   "Vulnerability reports",
+   "Remediation guidance"
+  ],
+  "prerequisites": [
+   "python",
+   "linux",
+   "owasp"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "siem-lab",
+  "title": "SIEM Lab Setup",
+  "description": "Deploy and configure a SIEM for log analysis and alerting.",
+  "category": "CYBERSECURITY",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 50,
+  "roles": [
+   {
+    "key": "soc-analyst",
+    "isPrimary": true
+   },
+   {
+    "key": "security-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "network-administrator",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "siem",
+   "linux",
+   "log-management",
+   "network-security",
+   "docker"
+  ],
+  "outcomes": [
+   "SIEM deployment",
+   "Log ingestion",
+   "Detection rules"
+  ],
+  "prerequisites": [
+   "linux",
+   "siem",
+   "network-security"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "network-topology",
+  "title": "Network Topology Simulator",
+  "description": "Simulate and analyze network topologies and traffic flows.",
+  "category": "NETWORKING",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 40,
+  "roles": [
+   {
+    "key": "network-engineer",
+    "isPrimary": true
+   },
+   {
+    "key": "cybersecurity-analyst",
+    "isPrimary": false
+   },
+   {
+    "key": "information-security-analyst",
+    "isPrimary": false
+   },
+   {
+    "key": "network-administrator",
+    "isPrimary": false
+   },
+   {
+    "key": "network-security-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "linux-system-administrator",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "networking-fundamentals",
+   "tcp-ip",
+   "subnetting",
+   "python",
+   "network-monitoring"
+  ],
+  "outcomes": [
+   "Topology diagrams",
+   "Traffic analysis",
+   "Performance metrics"
+  ],
+  "prerequisites": [
+   "networking-fundamentals",
+   "tcp-ip"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "linux-hardening",
+  "title": "Linux System Hardening",
+  "description": "Harden a Linux server following CIS benchmarks.",
+  "category": "CYBERSECURITY",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 35,
+  "roles": [
+   {
+    "key": "security-engineer",
+    "isPrimary": true
+   },
+   {
+    "key": "system-administrator",
+    "isPrimary": false
+   },
+   {
+    "key": "network-administrator",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "linux-security",
+   "linux-admin",
+   "firewall-config",
+   "compliance",
+   "bash"
+  ],
+  "outcomes": [
+   "Hardened config",
+   "CIS compliance report",
+   "Audit logs"
+  ],
+  "prerequisites": [
+   "linux",
+   "linux-admin"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "embedded-weather-station",
+  "title": "IoT Weather Station",
+  "description": "IoT weather station with sensors and data dashboard.",
+  "category": "EMBEDDED",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 70,
+  "roles": [
+   {
+    "key": "embedded-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "iot-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "embedded-systems-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "iot-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "c",
+   "embedded-systems",
+   "iot",
+   "sensor-integration",
+   "mqtt",
+   "python"
+  ],
+  "outcomes": [
+   "Sensor firmware",
+   "Data transmission",
+   "Dashboard"
+  ],
+  "prerequisites": [
+   "c",
+   "embedded-systems"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "api-documentation-site",
+  "title": "API Documentation Site",
+  "description": "Interactive API documentation with examples and testing.",
+  "category": "BACKEND",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 20,
+  "roles": [
+   {
+    "key": "api-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "technical-writer",
+    "isPrimary": false
+   },
+   {
+    "key": "frontend-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "api-documentation",
+   "rest-api",
+   "markdown",
+   "html",
+   "css"
+  ],
+  "outcomes": [
+   "API docs",
+   "Code examples",
+   "Interactive testing"
+  ],
+  "prerequisites": [
+   "rest-api",
+   "markdown"
+  ],
+  "portfolioValue": 3,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "test-automation-suite",
+  "title": "Test Automation Suite",
+  "description": "Automated test suite for a web application.",
+  "category": "TESTING",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 40,
+  "roles": [
+   {
+    "key": "qa-engineer",
+    "isPrimary": true
+   },
+   {
+    "key": "software-test-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "automation-test-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "performance-test-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "software-engineer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "automation-testing",
+   "selenium",
+   "python",
+   "api-testing",
+   "cicd"
+  ],
+  "outcomes": [
+   "Test framework",
+   "Automated tests",
+   "CI integration"
+  ],
+  "prerequisites": [
+   "python",
+   "manual-testing"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "load-testing-tool",
+  "title": "Load Testing Tool",
+  "description": "Tool for load testing web applications and APIs.",
+  "category": "TESTING",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 50,
+  "roles": [
+   {
+    "key": "qa-engineer",
+    "isPrimary": true
+   },
+   {
+    "key": "backend-developer",
+    "isPrimary": false
+   },
+   {
+    "key": "performance-test-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "software-test-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "automation-test-engineer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "performance-testing",
+   "api-testing",
+   "linux",
+   "docker"
+  ],
+  "outcomes": [
+   "Load generator",
+   "Metrics collection",
+   "Performance reports"
+  ],
+  "prerequisites": [
+   "python",
+   "api-testing",
+   "linux"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "system-design-doc",
+  "title": "System Design Document",
+  "description": "Design document for a scalable distributed system.",
+  "category": "SYSTEM_DESIGN",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 30,
+  "roles": [
+   {
+    "key": "backend-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "system-architect",
+    "isPrimary": false
+   },
+   {
+    "key": "software-architect",
+    "isPrimary": false
+   },
+   {
+    "key": "software-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "technical-writer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "system-design",
+   "distributed-systems",
+   "microservices",
+   "database-design",
+   "documentation"
+  ],
+  "outcomes": [
+   "Architecture diagrams",
+   "Scalability analysis",
+   "Trade-off documentation"
+  ],
+  "prerequisites": [
+   "system-design",
+   "database-design"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "VERIFIED",
+  "source": "Curated"
+ },
+ {
+  "key": "student-performance-analysis",
+  "title": "Student Performance Analysis",
+  "description": "Student Performance Analysis — curated portfolio project for analytics skill development.",
+  "category": "ANALYTICS",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 20,
+  "roles": [
+   {
+    "key": "data-analyst",
+    "isPrimary": true
+   },
+   {
+    "key": "product-analyst",
+    "isPrimary": false
+   },
+   {
+    "key": "data-scientist",
+    "isPrimary": false
+   },
+   {
+    "key": "data-visualization-specialist",
+    "isPrimary": false
+   },
+   {
+    "key": "statistical-analyst",
+    "isPrimary": false
+   },
+   {
+    "key": "applied-data-scientist",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "sql",
+   "excel",
+   "python",
+   "data-visualization",
+   "statistics"
+  ],
+  "outcomes": [
+   "Cleaned dataset",
+   "Performance metrics dashboard",
+   "Insights report"
+  ],
+  "prerequisites": [
+   "excel",
+   "sql"
+  ],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "ecommerce-sales-analysis",
+  "title": "E-commerce Sales Analysis",
+  "description": "E-commerce Sales Analysis — curated portfolio project for analytics skill development.",
+  "category": "ANALYTICS",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 25,
+  "roles": [
+   {
+    "key": "data-analyst",
+    "isPrimary": true
+   },
+   {
+    "key": "bi-developer",
+    "isPrimary": false
+   },
+   {
+    "key": "product-analyst",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "sql",
+   "excel",
+   "pandas",
+   "data-visualization",
+   "business-intelligence"
+  ],
+  "outcomes": [
+   "Sales trend analysis",
+   "Category breakdown",
+   "SQL query set"
+  ],
+  "prerequisites": [
+   "excel",
+   "sql"
+  ],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "hr-analytics-dashboard",
+  "title": "HR Analytics Dashboard",
+  "description": "HR Analytics Dashboard — curated portfolio project for analytics skill development.",
+  "category": "ANALYTICS",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 35,
+  "roles": [
+   {
+    "key": "bi-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "data-analyst",
+    "isPrimary": false
+   },
+   {
+    "key": "data-visualization-specialist",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "sql",
+   "powerbi",
+   "data-visualization",
+   "statistics",
+   "python"
+  ],
+  "outcomes": [
+   "Attrition overview",
+   "Department metrics",
+   "Interactive dashboard"
+  ],
+  "prerequisites": [
+   "sql",
+   "powerbi"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "marketing-campaign-analysis",
+  "title": "Marketing Campaign Analysis",
+  "description": "Marketing Campaign Analysis — curated portfolio project for analytics skill development.",
+  "category": "ANALYTICS",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 30,
+  "roles": [
+   {
+    "key": "data-analyst",
+    "isPrimary": true
+   },
+   {
+    "key": "product-analyst",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "sql",
+   "excel",
+   "statistics",
+   "data-visualization",
+   "a-b-testing"
+  ],
+  "outcomes": [
+   "Campaign ROI analysis",
+   "A/B test report",
+   "Visualization deck"
+  ],
+  "prerequisites": [
+   "sql",
+   "excel"
+  ],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "inventory-analysis",
+  "title": "Inventory Analysis",
+  "description": "Inventory Analysis — curated portfolio project for analytics skill development.",
+  "category": "ANALYTICS",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 20,
+  "roles": [
+   {
+    "key": "data-analyst",
+    "isPrimary": true
+   },
+   {
+    "key": "data-visualization-specialist",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "excel",
+   "sql",
+   "data-cleaning",
+   "data-visualization"
+  ],
+  "outcomes": [
+   "Stock turnover metrics",
+   "Reorder recommendations",
+   "Cleaned inventory dataset"
+  ],
+  "prerequisites": [
+   "excel",
+   "sql"
+  ],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "business-kpi-dashboard",
+  "title": "Business KPI Dashboard",
+  "description": "Business KPI Dashboard — curated portfolio project for analytics skill development.",
+  "category": "ANALYTICS",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 30,
+  "roles": [
+   {
+    "key": "bi-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "data-visualization-specialist",
+    "isPrimary": false
+   },
+   {
+    "key": "business-analyst",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "sql",
+   "powerbi",
+   "dashboard-development",
+   "data-visualization",
+   "kpi-definition"
+  ],
+  "outcomes": [
+   "KPI definitions",
+   "Live dashboard",
+   "Executive summary"
+  ],
+  "prerequisites": [
+   "sql",
+   "powerbi"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "house-price-prediction",
+  "title": "House Price Prediction",
+  "description": "House Price Prediction — curated portfolio project for data science skill development.",
+  "category": "DATA_SCIENCE",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 35,
+  "roles": [
+   {
+    "key": "data-scientist",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "python",
+   "pandas",
+   "scikit-learn",
+   "regression",
+   "model-evaluation"
+  ],
+  "outcomes": [
+   "Trained regression model",
+   "RMSE metrics",
+   "Feature analysis"
+  ],
+  "prerequisites": [
+   "python",
+   "scikit-learn"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "loan-approval-prediction",
+  "title": "Loan Approval Prediction",
+  "description": "Loan Approval Prediction — curated portfolio project for data science skill development.",
+  "category": "DATA_SCIENCE",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 35,
+  "roles": [
+   {
+    "key": "data-scientist",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "python",
+   "pandas",
+   "scikit-learn",
+   "classification",
+   "model-evaluation"
+  ],
+  "outcomes": [
+   "Classification model",
+   "Precision/recall report",
+   "Risk insights"
+  ],
+  "prerequisites": [
+   "python",
+   "scikit-learn"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "employee-attrition-prediction",
+  "title": "Employee Attrition Prediction",
+  "description": "Employee Attrition Prediction — curated portfolio project for data science skill development.",
+  "category": "DATA_SCIENCE",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 35,
+  "roles": [
+   {
+    "key": "data-scientist",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "python",
+   "pandas",
+   "scikit-learn",
+   "classification",
+   "statistics"
+  ],
+  "outcomes": [
+   "Attrition classifier",
+   "Feature importance",
+   "Business recommendations"
+  ],
+  "prerequisites": [
+   "python",
+   "ml-fundamentals"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "customer-segmentation",
+  "title": "Customer Segmentation",
+  "description": "Customer Segmentation — curated portfolio project for data science skill development.",
+  "category": "DATA_SCIENCE",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 30,
+  "roles": [
+   {
+    "key": "data-scientist",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "python",
+   "pandas",
+   "scikit-learn",
+   "clustering",
+   "data-visualization"
+  ],
+  "outcomes": [
+   "Segment clusters",
+   "Customer personas",
+   "Visualization report"
+  ],
+  "prerequisites": [
+   "python",
+   "clustering"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "credit-risk-analysis",
+  "title": "Credit Risk Analysis",
+  "description": "Credit Risk Analysis — curated portfolio project for data science skill development.",
+  "category": "DATA_SCIENCE",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 45,
+  "roles": [
+   {
+    "key": "data-scientist",
+    "isPrimary": true
+   },
+   {
+    "key": "ai-researcher",
+    "isPrimary": false
+   },
+   {
+    "key": "product-analyst",
+    "isPrimary": false
+   },
+   {
+    "key": "statistical-analyst",
+    "isPrimary": false
+   },
+   {
+    "key": "applied-data-scientist",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "pandas",
+   "scikit-learn",
+   "classification",
+   "model-evaluation",
+   "statistics"
+  ],
+  "outcomes": [
+   "Risk model",
+   "ROC analysis",
+   "Mitigation strategies"
+  ],
+  "prerequisites": [
+   "python",
+   "ml-fundamentals",
+   "statistics"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "student-performance-prediction",
+  "title": "Student Performance Prediction",
+  "description": "Student Performance Prediction — curated portfolio project for data science skill development.",
+  "category": "DATA_SCIENCE",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 30,
+  "roles": [
+   {
+    "key": "data-scientist",
+    "isPrimary": true
+   },
+   {
+    "key": "data-analyst",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "pandas",
+   "scikit-learn",
+   "regression",
+   "statistics"
+  ],
+  "outcomes": [
+   "Prediction model",
+   "Accuracy report",
+   "Feature insights"
+  ],
+  "prerequisites": [
+   "python",
+   "statistics"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "loan-default-prediction",
+  "title": "Loan Default Prediction",
+  "description": "Loan Default Prediction — curated portfolio project for data science skill development.",
+  "category": "DATA_SCIENCE",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 45,
+  "roles": [
+   {
+    "key": "data-scientist",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "python",
+   "pandas",
+   "scikit-learn",
+   "classification",
+   "model-evaluation"
+  ],
+  "outcomes": [
+   "Default classifier",
+   "Calibration analysis",
+   "Risk scoring"
+  ],
+  "prerequisites": [
+   "python",
+   "ml-fundamentals"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "spam-detection",
+  "title": "Spam Detection",
+  "description": "Spam Detection — curated portfolio project for ai ml skill development.",
+  "category": "AI_ML",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 25,
+  "roles": [
+   {
+    "key": "data-scientist",
+    "isPrimary": true
+   },
+   {
+    "key": "ai-engineer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "scikit-learn",
+   "nlp",
+   "text-processing",
+   "classification"
+  ],
+  "outcomes": [
+   "Spam classifier",
+   "Precision/recall",
+   "Dataset pipeline"
+  ],
+  "prerequisites": [
+   "python",
+   "nlp"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "time-series-forecasting",
+  "title": "Time Series Forecasting",
+  "description": "Time Series Forecasting — curated portfolio project for data science skill development.",
+  "category": "DATA_SCIENCE",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 35,
+  "roles": [
+   {
+    "key": "data-scientist",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "python",
+   "pandas",
+   "time-series",
+   "scikit-learn",
+   "matplotlib"
+  ],
+  "outcomes": [
+   "Forecast model",
+   "Backtesting results",
+   "Visualization"
+  ],
+  "prerequisites": [
+   "python",
+   "time-series"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "anomaly-detection-system",
+  "title": "Anomaly Detection System",
+  "description": "Anomaly Detection System — curated portfolio project for ai ml skill development.",
+  "category": "AI_ML",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 35,
+  "roles": [
+   {
+    "key": "data-scientist",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "python",
+   "pandas",
+   "scikit-learn",
+   "anomaly-detection",
+   "numpy"
+  ],
+  "outcomes": [
+   "Anomaly detector",
+   "Threshold tuning",
+   "Alert examples"
+  ],
+  "prerequisites": [
+   "python",
+   "ml-fundamentals"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "model-deployment-api",
+  "title": "Model Deployment API",
+  "description": "Model Deployment API — curated portfolio project for ai ml skill development.",
+  "category": "AI_ML",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 50,
+  "roles": [
+   {
+    "key": "machine-learning-engineer",
+    "isPrimary": true
+   },
+   {
+    "key": "mlops-engineer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "fastapi",
+   "scikit-learn",
+   "docker",
+   "model-deployment"
+  ],
+  "outcomes": [
+   "REST inference API",
+   "Docker image",
+   "Load test results"
+  ],
+  "prerequisites": [
+   "python",
+   "fastapi",
+   "docker"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "api-based-data-ingestion",
+  "title": "API-Based Data Ingestion System",
+  "description": "API-Based Data Ingestion System — curated portfolio project for data engineering skill development.",
+  "category": "DATA_ENGINEERING",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 35,
+  "roles": [
+   {
+    "key": "data-engineer",
+    "isPrimary": true
+   },
+   {
+    "key": "etl-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "requests",
+   "pandas",
+   "etl",
+   "airflow"
+  ],
+  "outcomes": [
+   "Scheduled ingestion",
+   "Raw data store",
+   "Error handling"
+  ],
+  "prerequisites": [
+   "python",
+   "etl"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "real-time-data-processing",
+  "title": "Real-Time Data Processing Pipeline",
+  "description": "Real-Time Data Processing Pipeline — curated portfolio project for data engineering skill development.",
+  "category": "DATA_ENGINEERING",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 50,
+  "roles": [
+   {
+    "key": "data-engineer",
+    "isPrimary": true
+   },
+   {
+    "key": "big-data-engineer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "kafka",
+   "spark",
+   "stream-processing",
+   "pandas"
+  ],
+  "outcomes": [
+   "Streaming ingestion",
+   "Real-time aggregation",
+   "Latency metrics"
+  ],
+  "prerequisites": [
+   "python",
+   "kafka"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "batch-data-processing",
+  "title": "Batch Data Processing System",
+  "description": "Batch Data Processing System — curated portfolio project for data engineering skill development.",
+  "category": "DATA_ENGINEERING",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 35,
+  "roles": [
+   {
+    "key": "data-engineer",
+    "isPrimary": true
+   },
+   {
+    "key": "etl-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "spark",
+   "etl",
+   "pandas",
+   "airflow"
+  ],
+  "outcomes": [
+   "Batch jobs",
+   "Processed output",
+   "Orchestration DAG"
+  ],
+  "prerequisites": [
+   "python",
+   "etl"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "streaming-analytics-pipeline",
+  "title": "Streaming Analytics Pipeline",
+  "description": "Streaming Analytics Pipeline — curated portfolio project for data engineering skill development.",
+  "category": "DATA_ENGINEERING",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 50,
+  "roles": [
+   {
+    "key": "data-engineer",
+    "isPrimary": true
+   },
+   {
+    "key": "analytics-engineer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "kafka",
+   "spark-streaming",
+   "stream-processing",
+   "dbt"
+  ],
+  "outcomes": [
+   "Streaming analytics",
+   "Windowed aggregations",
+   "Monitoring"
+  ],
+  "prerequisites": [
+   "python",
+   "kafka",
+   "stream-processing"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "data-quality-monitoring",
+  "title": "Data Quality Monitoring System",
+  "description": "Data Quality Monitoring System — curated portfolio project for data engineering skill development.",
+  "category": "DATA_ENGINEERING",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 35,
+  "roles": [
+   {
+    "key": "data-engineer",
+    "isPrimary": true
+   },
+   {
+    "key": "analytics-engineer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "sql",
+   "great-expectations",
+   "airflow",
+   "data-quality"
+  ],
+  "outcomes": [
+   "DQ checks",
+   "Alerting",
+   "Quality dashboard"
+  ],
+  "prerequisites": [
+   "python",
+   "sql"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "cloud-data-pipeline",
+  "title": "Cloud Data Pipeline",
+  "description": "Cloud Data Pipeline — curated portfolio project for data engineering skill development.",
+  "category": "DATA_ENGINEERING",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 50,
+  "roles": [
+   {
+    "key": "data-engineer",
+    "isPrimary": true
+   },
+   {
+    "key": "cloud-engineer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "aws",
+   "s3",
+   "lambda",
+   "airflow",
+   "dbt"
+  ],
+  "outcomes": [
+   "Cloud-native pipeline",
+   "Serverless transforms",
+   "Cost report"
+  ],
+  "prerequisites": [
+   "python",
+   "aws",
+   "etl"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "automated-data-transformation",
+  "title": "Automated Data Transformation",
+  "description": "Automated Data Transformation — curated portfolio project for data engineering skill development.",
+  "category": "DATA_ENGINEERING",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 30,
+  "roles": [
+   {
+    "key": "etl-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "data-engineer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "dbt",
+   "sql",
+   "airflow",
+   "pandas"
+  ],
+  "outcomes": [
+   "Transform models",
+   "Automated tests",
+   "Documentation"
+  ],
+  "prerequisites": [
+   "sql",
+   "dbt"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "log-analytics-pipeline",
+  "title": "Log Analytics Pipeline",
+  "description": "Log Analytics Pipeline — curated portfolio project for data engineering skill development.",
+  "category": "DATA_ENGINEERING",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 45,
+  "roles": [
+   {
+    "key": "data-engineer",
+    "isPrimary": true
+   },
+   {
+    "key": "security-analyst",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "elasticsearch",
+   "kibana",
+   "log-analysis",
+   "airflow"
+  ],
+  "outcomes": [
+   "Log ingestion",
+   "Parsed fields",
+   "Search dashboards"
+  ],
+  "prerequisites": [
+   "python",
+   "log-analysis"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "ai-resume-analyzer",
+  "title": "AI Resume Analyzer",
+  "description": "AI Resume Analyzer — curated portfolio project for ai ml skill development.",
+  "category": "AI_ML",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 40,
+  "roles": [
+   {
+    "key": "ai-engineer",
+    "isPrimary": true
+   },
+   {
+    "key": "ai-application-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "nlp",
+   "llm",
+   "openai-api",
+   "fastapi",
+   "pandas"
+  ],
+  "outcomes": [
+   "Resume parser",
+   "Skill extraction",
+   "Match scoring"
+  ],
+  "prerequisites": [
+   "python",
+   "nlp",
+   "llm"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "ai-career-recommendation",
+  "title": "AI Career Recommendation Assistant",
+  "description": "AI Career Recommendation Assistant — curated portfolio project for ai ml skill development.",
+  "category": "AI_ML",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 40,
+  "roles": [
+   {
+    "key": "ai-engineer",
+    "isPrimary": true
+   },
+   {
+    "key": "applied-ai-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "generative-ai-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "nlp-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "computer-vision-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "deep-learning-engineer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "llm",
+   "rag",
+   "vector-databases",
+   "fastapi"
+  ],
+  "outcomes": [
+   "RAG recommender",
+   "Career matching",
+   "Explanation output"
+  ],
+  "prerequisites": [
+   "python",
+   "rag",
+   "llm"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "ai-job-description-analyzer",
+  "title": "AI Job Description Analyzer",
+  "description": "AI Job Description Analyzer — curated portfolio project for ai ml skill development.",
+  "category": "AI_ML",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 35,
+  "roles": [
+   {
+    "key": "ai-engineer",
+    "isPrimary": true
+   },
+   {
+    "key": "ai-application-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "nlp",
+   "llm",
+   "openai-api",
+   "pandas"
+  ],
+  "outcomes": [
+   "JD parser",
+   "Skill extraction",
+   "Match report"
+  ],
+  "prerequisites": [
+   "python",
+   "nlp"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "ai-skill-gap-analyzer",
+  "title": "AI Skill Gap Analyzer",
+  "description": "AI Skill Gap Analyzer — curated portfolio project for ai ml skill development.",
+  "category": "AI_ML",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 50,
+  "roles": [
+   {
+    "key": "ai-engineer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "python",
+   "llm",
+   "rag",
+   "vector-databases",
+   "fastapi",
+   "pandas"
+  ],
+  "outcomes": [
+   "Gap analysis engine",
+   "Roadmap suggestions",
+   "Confidence scores"
+  ],
+  "prerequisites": [
+   "python",
+   "rag",
+   "llm"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "ai-document-qa",
+  "title": "AI Document Question Answering",
+  "description": "AI Document Question Answering — curated portfolio project for ai ml skill development.",
+  "category": "AI_ML",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 40,
+  "roles": [
+   {
+    "key": "ai-engineer",
+    "isPrimary": true
+   },
+   {
+    "key": "nlp-engineer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "rag",
+   "vector-databases",
+   "llm",
+   "openai-api"
+  ],
+  "outcomes": [
+   "Doc ingestion",
+   "QA interface",
+   "Citation support"
+  ],
+  "prerequisites": [
+   "python",
+   "rag",
+   "llm"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "ai-interview-assistant",
+  "title": "AI Interview Assistant",
+  "description": "AI Interview Assistant — curated portfolio project for ai ml skill development.",
+  "category": "AI_ML",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 40,
+  "roles": [
+   {
+    "key": "ai-engineer",
+    "isPrimary": true
+   },
+   {
+    "key": "ai-application-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "llm",
+   "prompt-engineering",
+   "speech-recognition",
+   "fastapi",
+   "react"
+  ],
+  "outcomes": [
+   "Mock interview",
+   "Feedback scoring",
+   "Speech interface"
+  ],
+  "prerequisites": [
+   "python",
+   "llm"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "ai-study-assistant",
+  "title": "AI Study Assistant",
+  "description": "AI Study Assistant — curated portfolio project for ai ml skill development.",
+  "category": "AI_ML",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 30,
+  "roles": [
+   {
+    "key": "ai-engineer",
+    "isPrimary": true
+   },
+   {
+    "key": "ai-application-developer",
+    "isPrimary": false
+   },
+   {
+    "key": "applied-ai-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "generative-ai-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "nlp-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "computer-vision-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "deep-learning-engineer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "llm",
+   "openai-api",
+   "react",
+   "fastapi"
+  ],
+  "outcomes": [
+   "Study chat",
+   "Flashcard generation",
+   "Quiz mode"
+  ],
+  "prerequisites": [
+   "python",
+   "llm"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "model-monitoring-system",
+  "title": "Model Monitoring System",
+  "description": "Model Monitoring System — curated portfolio project for ai ml skill development.",
+  "category": "AI_ML",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 50,
+  "roles": [
+   {
+    "key": "mlops-engineer",
+    "isPrimary": true
+   },
+   {
+    "key": "machine-learning-engineer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "mlflow",
+   "model-monitoring",
+   "data-drift",
+   "docker",
+   "prometheus"
+  ],
+  "outcomes": [
+   "Drift dashboards",
+   "Alerting",
+   "Model registry"
+  ],
+  "prerequisites": [
+   "python",
+   "mlops",
+   "docker"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "authentication-api",
+  "title": "Authentication API",
+  "description": "Authentication API — curated portfolio project for backend skill development.",
+  "category": "BACKEND",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 25,
+  "roles": [
+   {
+    "key": "backend-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "api-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "nodejs",
+   "express",
+   "jwt",
+   "bcrypt",
+   "postgresql",
+   "rest-api"
+  ],
+  "outcomes": [
+   "Register/login endpoints",
+   "JWT refresh",
+   "Password hashing"
+  ],
+  "prerequisites": [
+   "nodejs",
+   "sql"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "job-application-api",
+  "title": "Job Application REST API",
+  "description": "Job Application REST API — curated portfolio project for backend skill development.",
+  "category": "BACKEND",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 35,
+  "roles": [
+   {
+    "key": "api-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "backend-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "nodejs",
+   "express",
+   "postgresql",
+   "rest-api",
+   "authentication",
+   "authorization"
+  ],
+  "outcomes": [
+   "CRUD endpoints",
+   "Role-based access",
+   "Pagination"
+  ],
+  "prerequisites": [
+   "nodejs",
+   "sql"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "inventory-management-api",
+  "title": "Inventory Management API",
+  "description": "Inventory Management API — curated portfolio project for backend skill development.",
+  "category": "BACKEND",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 35,
+  "roles": [
+   {
+    "key": "backend-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "api-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "django",
+   "postgresql",
+   "rest-api",
+   "authentication"
+  ],
+  "outcomes": [
+   "Product CRUD",
+   "Stock tracking",
+   "Order endpoints"
+  ],
+  "prerequisites": [
+   "python",
+   "sql"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "notification-service",
+  "title": "Notification Service",
+  "description": "Notification Service — curated portfolio project for backend skill development.",
+  "category": "BACKEND",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 30,
+  "roles": [
+   {
+    "key": "backend-developer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "nodejs",
+   "express",
+   "redis",
+   "websockets",
+   "postgresql"
+  ],
+  "outcomes": [
+   "Email/SMS/push",
+   "Queue processing",
+   "WebSocket alerts"
+  ],
+  "prerequisites": [
+   "nodejs",
+   "redis"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "file-management-api",
+  "title": "File Management API",
+  "description": "File Management API — curated portfolio project for backend skill development.",
+  "category": "BACKEND",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 30,
+  "roles": [
+   {
+    "key": "backend-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "api-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "fastapi",
+   "s3",
+   "postgresql",
+   "rest-api"
+  ],
+  "outcomes": [
+   "Upload/download",
+   "Presigned URLs",
+   "Metadata DB"
+  ],
+  "prerequisites": [
+   "python",
+   "fastapi"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "rbac-system",
+  "title": "Role-Based Access Control System",
+  "description": "Role-Based Access Control System — curated portfolio project for backend skill development.",
+  "category": "BACKEND",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 35,
+  "roles": [
+   {
+    "key": "backend-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "api-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "nodejs",
+   "express",
+   "postgresql",
+   "authorization",
+   "authentication",
+   "jwt"
+  ],
+  "outcomes": [
+   "RBAC middleware",
+   "Permission checks",
+   "Audit log"
+  ],
+  "prerequisites": [
+   "nodejs",
+   "sql"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "api-rate-limiting",
+  "title": "API Rate Limiting System",
+  "description": "API Rate Limiting System — curated portfolio project for backend skill development.",
+  "category": "BACKEND",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 30,
+  "roles": [
+   {
+    "key": "backend-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "api-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "nodejs",
+   "express",
+   "redis",
+   "rate-limiting",
+   "rest-api"
+  ],
+  "outcomes": [
+   "Rate limiter",
+   "Sliding window",
+   "429 responses"
+  ],
+  "prerequisites": [
+   "nodejs",
+   "redis"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "payment-integration-sandbox",
+  "title": "Payment Integration Sandbox",
+  "description": "Payment Integration Sandbox — curated portfolio project for backend skill development.",
+  "category": "BACKEND",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 40,
+  "roles": [
+   {
+    "key": "backend-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "blockchain-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "nodejs",
+   "express",
+   "payment-gateways",
+   "postgresql",
+   "webhooks"
+  ],
+  "outcomes": [
+   "Payment flow",
+   "Webhook handling",
+   "Sandbox testing"
+  ],
+  "prerequisites": [
+   "nodejs",
+   "sql"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "job-portal",
+  "title": "Job Portal Platform",
+  "description": "Job Portal Platform — curated portfolio project for fullstack skill development.",
+  "category": "FULLSTACK",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 60,
+  "roles": [
+   {
+    "key": "fullstack-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "backend-developer",
+    "isPrimary": false
+   },
+   {
+    "key": "frontend-developer",
+    "isPrimary": false
+   },
+   {
+    "key": "application-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "react",
+   "nodejs",
+   "express",
+   "postgresql",
+   "authentication",
+   "rest-api"
+  ],
+  "outcomes": [
+   "Job postings",
+   "Applications",
+   "Employer dashboard"
+  ],
+  "prerequisites": [
+   "javascript",
+   "sql"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "placement-management-portal",
+  "title": "Student Placement Management Portal",
+  "description": "Student Placement Management Portal — curated portfolio project for fullstack skill development.",
+  "category": "FULLSTACK",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 80,
+  "roles": [
+   {
+    "key": "fullstack-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "backend-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "react",
+   "nodejs",
+   "express",
+   "postgresql",
+   "authentication",
+   "rest-api",
+   "redis"
+  ],
+  "outcomes": [
+   "Student profiles",
+   "Drive management",
+   "Placement reports"
+  ],
+  "prerequisites": [
+   "javascript",
+   "nodejs",
+   "sql"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "learning-management-system",
+  "title": "Learning Management System",
+  "description": "Learning Management System — curated portfolio project for fullstack skill development.",
+  "category": "FULLSTACK",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 60,
+  "roles": [
+   {
+    "key": "fullstack-developer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "react",
+   "nodejs",
+   "express",
+   "postgresql",
+   "rest-api",
+   "authentication"
+  ],
+  "outcomes": [
+   "Course CRUD",
+   "Enrollments",
+   "Progress tracking"
+  ],
+  "prerequisites": [
+   "javascript",
+   "nodejs",
+   "sql"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "online-examination-platform",
+  "title": "Online Examination Platform",
+  "description": "Online Examination Platform — curated portfolio project for fullstack skill development.",
+  "category": "FULLSTACK",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 60,
+  "roles": [
+   {
+    "key": "fullstack-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "qa-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "software-test-engineer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "react",
+   "nodejs",
+   "express",
+   "postgresql",
+   "authentication",
+   "timer"
+  ],
+  "outcomes": [
+   "Exam engine",
+   "Timer enforcement",
+   "Results & analytics"
+  ],
+  "prerequisites": [
+   "javascript",
+   "nodejs",
+   "sql"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "resume-builder",
+  "title": "Resume Builder App",
+  "description": "Resume Builder App — curated portfolio project for fullstack skill development.",
+  "category": "FULLSTACK",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 30,
+  "roles": [
+   {
+    "key": "fullstack-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "frontend-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "react",
+   "nodejs",
+   "express",
+   "postgresql",
+   "rest-api"
+  ],
+  "outcomes": [
+   "Template editor",
+   "PDF export",
+   "Profile storage"
+  ],
+  "prerequisites": [
+   "javascript",
+   "sql"
+  ],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "college-admission-portal",
+  "title": "College Admission Portal",
+  "description": "College Admission Portal — curated portfolio project for fullstack skill development.",
+  "category": "FULLSTACK",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 55,
+  "roles": [
+   {
+    "key": "fullstack-developer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "react",
+   "nodejs",
+   "express",
+   "postgresql",
+   "authentication",
+   "rest-api"
+  ],
+  "outcomes": [
+   "Application forms",
+   "Document upload",
+   "Status tracking"
+  ],
+  "prerequisites": [
+   "javascript",
+   "nodejs",
+   "sql"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "ecommerce-application",
+  "title": "E-Commerce Application",
+  "description": "E-Commerce Application — curated portfolio project for fullstack skill development.",
+  "category": "FULLSTACK",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 65,
+  "roles": [
+   {
+    "key": "fullstack-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "backend-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "react",
+   "nodejs",
+   "express",
+   "postgresql",
+   "payment-gateways",
+   "rest-api"
+  ],
+  "outcomes": [
+   "Product catalog",
+   "Cart",
+   "Checkout flow"
+  ],
+  "prerequisites": [
+   "javascript",
+   "nodejs",
+   "sql"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "task-management-system",
+  "title": "Task Management System",
+  "description": "Task Management System — curated portfolio project for fullstack skill development.",
+  "category": "FULLSTACK",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 30,
+  "roles": [
+   {
+    "key": "fullstack-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "frontend-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "react",
+   "nodejs",
+   "express",
+   "postgresql",
+   "rest-api"
+  ],
+  "outcomes": [
+   "Task CRUD",
+   "Kanban board",
+   "Team collaboration"
+  ],
+  "prerequisites": [
+   "javascript",
+   "sql"
+  ],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "career-guidance-platform",
+  "title": "Career Guidance Platform",
+  "description": "Career Guidance Platform — curated portfolio project for fullstack skill development.",
+  "category": "FULLSTACK",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 55,
+  "roles": [
+   {
+    "key": "fullstack-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "ai-engineer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "react",
+   "nodejs",
+   "express",
+   "postgresql",
+   "llm",
+   "rest-api"
+  ],
+  "outcomes": [
+   "Career quiz",
+   "AI recommendations",
+   "Roadmap view"
+  ],
+  "prerequisites": [
+   "javascript",
+   "nodejs",
+   "sql"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "project-collaboration-platform",
+  "title": "Project Collaboration Platform",
+  "description": "Project Collaboration Platform — curated portfolio project for fullstack skill development.",
+  "category": "FULLSTACK",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 70,
+  "roles": [
+   {
+    "key": "fullstack-developer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "react",
+   "nodejs",
+   "express",
+   "postgresql",
+   "websockets",
+   "redis"
+  ],
+  "outcomes": [
+   "Real-time collaboration",
+   "Task boards",
+   "File sharing"
+  ],
+  "prerequisites": [
+   "javascript",
+   "nodejs",
+   "sql"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "network-traffic-analysis",
+  "title": "Network Traffic Analysis",
+  "description": "Network Traffic Analysis — curated portfolio project for cybersecurity skill development.",
+  "category": "CYBERSECURITY",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 50,
+  "roles": [
+   {
+    "key": "security-analyst",
+    "isPrimary": true
+   },
+   {
+    "key": "network-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "penetration-tester",
+    "isPrimary": false
+   },
+   {
+    "key": "linux-system-administrator",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "wireshark",
+   "tcpdump",
+   "tcp-ip",
+   "networking-fundamentals",
+   "python",
+   "linux"
+  ],
+  "outcomes": [
+   "Traffic captures",
+   "Protocol analysis",
+   "Anomaly detection"
+  ],
+  "prerequisites": [
+   "networking-fundamentals",
+   "linux"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "security-log-analyzer",
+  "title": "Security Log Analyzer",
+  "description": "Security Log Analyzer — curated portfolio project for cybersecurity skill development.",
+  "category": "CYBERSECURITY",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 40,
+  "roles": [
+   {
+    "key": "soc-analyst",
+    "isPrimary": true
+   },
+   {
+    "key": "security-engineer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "siem",
+   "log-analysis",
+   "linux",
+   "regex"
+  ],
+  "outcomes": [
+   "Log parser",
+   "Correlation rules",
+   "Alert dashboard"
+  ],
+  "prerequisites": [
+   "python",
+   "linux"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "vulnerability-assessment-lab",
+  "title": "Vulnerability Assessment Lab",
+  "description": "Vulnerability Assessment Lab — curated portfolio project for cybersecurity skill development.",
+  "category": "CYBERSECURITY",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 40,
+  "roles": [
+   {
+    "key": "penetration-tester",
+    "isPrimary": true
+   },
+   {
+    "key": "security-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "security-analyst",
+    "isPrimary": false
+   },
+   {
+    "key": "vulnerability-assessment-analyst",
+    "isPrimary": false
+   },
+   {
+    "key": "performance-test-engineer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "nmap",
+   "linux",
+   "vulnerability-assessment",
+   "python",
+   "documentation"
+  ],
+  "outcomes": [
+   "Scan reports",
+   "Risk ratings",
+   "Remediation plan"
+  ],
+  "prerequisites": [
+   "linux",
+   "vulnerability-assessment"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "password-security-analyzer",
+  "title": "Password Security Analyzer",
+  "description": "Password Security Analyzer — curated portfolio project for cybersecurity skill development.",
+  "category": "CYBERSECURITY",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 25,
+  "roles": [
+   {
+    "key": "security-engineer",
+    "isPrimary": true
+   },
+   {
+    "key": "penetration-tester",
+    "isPrimary": false
+   },
+   {
+    "key": "information-security-analyst",
+    "isPrimary": false
+   },
+   {
+    "key": "network-security-engineer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "hashing",
+   "cryptography",
+   "linux"
+  ],
+  "outcomes": [
+   "Hash analysis",
+   "Strength checker",
+   "Report"
+  ],
+  "prerequisites": [
+   "python",
+   "cryptography"
+  ],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "web-security-testing-lab",
+  "title": "Web Security Testing Lab",
+  "description": "Web Security Testing Lab — curated portfolio project for cybersecurity skill development.",
+  "category": "CYBERSECURITY",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 40,
+  "roles": [
+   {
+    "key": "penetration-tester",
+    "isPrimary": true
+   },
+   {
+    "key": "application-security-engineer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "owasp",
+   "burp-suite",
+   "python",
+   "linux",
+   "web-app-security"
+  ],
+  "outcomes": [
+   "Vuln findings",
+   "Proof-of-concept",
+   "Remediation guide"
+  ],
+  "prerequisites": [
+   "linux",
+   "owasp"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "intrusion-detection-prototype",
+  "title": "Intrusion Detection Prototype",
+  "description": "Intrusion Detection Prototype — curated portfolio project for cybersecurity skill development.",
+  "category": "CYBERSECURITY",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 50,
+  "roles": [
+   {
+    "key": "soc-analyst",
+    "isPrimary": true
+   },
+   {
+    "key": "security-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "cybersecurity-analyst",
+    "isPrimary": false
+   },
+   {
+    "key": "vulnerability-assessment-analyst",
+    "isPrimary": false
+   },
+   {
+    "key": "application-security-engineer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "siem",
+   "machine-learning",
+   "network-security",
+   "linux"
+  ],
+  "outcomes": [
+   "IDS prototype",
+   "Detection rules",
+   "False-positive analysis"
+  ],
+  "prerequisites": [
+   "python",
+   "linux",
+   "network-security"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "file-integrity-monitoring",
+  "title": "File Integrity Monitoring System",
+  "description": "File Integrity Monitoring System — curated portfolio project for cybersecurity skill development.",
+  "category": "CYBERSECURITY",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 35,
+  "roles": [
+   {
+    "key": "security-engineer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "python",
+   "linux",
+   "hashing",
+   "audit-logging"
+  ],
+  "outcomes": [
+   "FIM agent",
+   "Change alerts",
+   "Baseline reports"
+  ],
+  "prerequisites": [
+   "python",
+   "linux"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "phishing-url-classification",
+  "title": "Phishing URL Classification",
+  "description": "Phishing URL Classification — curated portfolio project for cybersecurity skill development.",
+  "category": "CYBERSECURITY",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 35,
+  "roles": [
+   {
+    "key": "security-analyst",
+    "isPrimary": true
+   },
+   {
+    "key": "data-scientist",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "scikit-learn",
+   "nlp",
+   "url-features",
+   "pandas"
+  ],
+  "outcomes": [
+   "URL classifier",
+   "Feature extraction",
+   "Evaluation metrics"
+  ],
+  "prerequisites": [
+   "python",
+   "ml-fundamentals"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "containerized-web-app",
+  "title": "Containerized Web Application",
+  "description": "Containerized Web Application — curated portfolio project for devops skill development.",
+  "category": "DEVOPS",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 25,
+  "roles": [
+   {
+    "key": "devops-engineer",
+    "isPrimary": true
+   },
+   {
+    "key": "cloud-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "docker",
+   "docker-compose",
+   "nginx",
+   "linux",
+   "cicd"
+  ],
+  "outcomes": [
+   "Dockerfiles",
+   "Compose stack",
+   "CI build"
+  ],
+  "prerequisites": [
+   "docker",
+   "linux"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "automated-cicd-pipeline",
+  "title": "Automated CI/CD Pipeline",
+  "description": "Automated CI/CD Pipeline — curated portfolio project for devops skill development.",
+  "category": "DEVOPS",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 30,
+  "roles": [
+   {
+    "key": "devops-engineer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "github-actions",
+   "cicd",
+   "docker",
+   "git",
+   "bash"
+  ],
+  "outcomes": [
+   "Pipeline config",
+   "Auto tests",
+   "Auto deploy"
+  ],
+  "prerequisites": [
+   "git",
+   "docker"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "cloud-based-deployment",
+  "title": "Cloud-Based Application Deployment",
+  "description": "Cloud-Based Application Deployment — curated portfolio project for devops skill development.",
+  "category": "DEVOPS",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 35,
+  "roles": [
+   {
+    "key": "cloud-engineer",
+    "isPrimary": true
+   },
+   {
+    "key": "cloud-developer",
+    "isPrimary": false
+   },
+   {
+    "key": "devops-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "sre",
+    "isPrimary": false
+   },
+   {
+    "key": "mlops-engineer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "aws",
+   "docker",
+   "cicd",
+   "monitoring",
+   "terraform"
+  ],
+  "outcomes": [
+   "Deployed app",
+   "CI/CD",
+   "Monitoring dashboards"
+  ],
+  "prerequisites": [
+   "aws",
+   "docker"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "container-monitoring-system",
+  "title": "Container Monitoring System",
+  "description": "Container Monitoring System — curated portfolio project for devops skill development.",
+  "category": "DEVOPS",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 35,
+  "roles": [
+   {
+    "key": "devops-engineer",
+    "isPrimary": true
+   },
+   {
+    "key": "sre",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "prometheus",
+   "grafana",
+   "docker",
+   "kubernetes",
+   "monitoring"
+  ],
+  "outcomes": [
+   "Metrics pipeline",
+   "Dashboards",
+   "Alert rules"
+  ],
+  "prerequisites": [
+   "docker",
+   "monitoring"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "infrastructure-automation-lab",
+  "title": "Infrastructure Automation Lab",
+  "description": "Infrastructure Automation Lab — curated portfolio project for devops skill development.",
+  "category": "DEVOPS",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 35,
+  "roles": [
+   {
+    "key": "cloud-engineer",
+    "isPrimary": true
+   },
+   {
+    "key": "devops-engineer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "terraform",
+   "aws",
+   "ansible",
+   "linux",
+   "bash"
+  ],
+  "outcomes": [
+   "IaC modules",
+   "Provisioned infra",
+   "Runbooks"
+  ],
+  "prerequisites": [
+   "terraform",
+   "linux"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "microservices-deployment",
+  "title": "Microservices Deployment",
+  "description": "Microservices Deployment — curated portfolio project for devops skill development.",
+  "category": "DEVOPS",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 60,
+  "roles": [
+   {
+    "key": "devops-engineer",
+    "isPrimary": true
+   },
+   {
+    "key": "backend-developer",
+    "isPrimary": false
+   },
+   {
+    "key": "cloud-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "system-architect",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "kubernetes",
+   "docker",
+   "helm",
+   "istio",
+   "monitoring",
+   "aws"
+  ],
+  "outcomes": [
+   "K8s deployment",
+   "Service mesh",
+   "Observability"
+  ],
+  "prerequisites": [
+   "kubernetes",
+   "docker"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "backup-recovery-automation",
+  "title": "Backup and Recovery Automation",
+  "description": "Backup and Recovery Automation — curated portfolio project for devops skill development.",
+  "category": "DEVOPS",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 30,
+  "roles": [
+   {
+    "key": "devops-engineer",
+    "isPrimary": true
+   },
+   {
+    "key": "sre",
+    "isPrimary": false
+   },
+   {
+    "key": "system-administrator",
+    "isPrimary": false
+   },
+   {
+    "key": "linux-system-administrator",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "bash",
+   "aws",
+   "linux",
+   "backup-recovery",
+   "cron"
+  ],
+  "outcomes": [
+   "Backup scripts",
+   "Restore test",
+   "Alerting"
+  ],
+  "prerequisites": [
+   "linux",
+   "bash"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "student-career-tracker",
+  "title": "Student Career Tracker App",
+  "description": "Student Career Tracker App — curated portfolio project for mobile skill development.",
+  "category": "MOBILE",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 30,
+  "roles": [
+   {
+    "key": "mobile-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "flutter-developer",
+    "isPrimary": false
+   },
+   {
+    "key": "android-developer",
+    "isPrimary": false
+   },
+   {
+    "key": "ios-developer",
+    "isPrimary": false
+   },
+   {
+    "key": "react-native-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "flutter",
+   "dart",
+   "firebase",
+   "rest-api"
+  ],
+  "outcomes": [
+   "Cross-platform app",
+   "Profile tracking",
+   "Placement timeline"
+  ],
+  "prerequisites": [
+   "flutter",
+   "dart"
+  ],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "attendance-management-app",
+  "title": "Attendance Management App",
+  "description": "Attendance Management App — curated portfolio project for mobile skill development.",
+  "category": "MOBILE",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 35,
+  "roles": [
+   {
+    "key": "android-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "mobile-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "kotlin",
+   "android",
+   "firebase",
+   "rest-api"
+  ],
+  "outcomes": [
+   "QR attendance",
+   "Reports",
+   "Admin panel"
+  ],
+  "prerequisites": [
+   "kotlin",
+   "android"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "personal-finance-tracker",
+  "title": "Personal Finance Tracker",
+  "description": "Personal Finance Tracker — curated portfolio project for mobile skill development.",
+  "category": "MOBILE",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 25,
+  "roles": [
+   {
+    "key": "flutter-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "mobile-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "flutter",
+   "dart",
+   "sqflite",
+   "charts"
+  ],
+  "outcomes": [
+   "Expense tracking",
+   "Budgets",
+   "Reports"
+  ],
+  "prerequisites": [
+   "flutter",
+   "dart"
+  ],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "mobile-job-search-app",
+  "title": "Mobile Job Search App",
+  "description": "Mobile Job Search App — curated portfolio project for mobile skill development.",
+  "category": "MOBILE",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 40,
+  "roles": [
+   {
+    "key": "react-native-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "mobile-developer",
+    "isPrimary": false
+   },
+   {
+    "key": "blockchain-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "react-native",
+   "javascript",
+   "rest-api",
+   "typescript",
+   "firebase"
+  ],
+  "outcomes": [
+   "Job search",
+   "Saved listings",
+   "Application tracking"
+  ],
+  "prerequisites": [
+   "javascript",
+   "react-native"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "iot-smart-monitoring",
+  "title": "IoT Smart Monitoring System",
+  "description": "IoT Smart Monitoring System — curated portfolio project for embedded skill development.",
+  "category": "EMBEDDED",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 60,
+  "roles": [
+   {
+    "key": "iot-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "embedded-developer",
+    "isPrimary": false
+   },
+   {
+    "key": "iot-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "embedded-systems-engineer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "iot",
+   "embedded-systems",
+   "mqtt",
+   "sensor-integration",
+   "python",
+   "c"
+  ],
+  "outcomes": [
+   "Sensor nodes",
+   "MQTT broker",
+   "Dashboard"
+  ],
+  "prerequisites": [
+   "embedded-systems",
+   "mqtt"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "smart-agriculture-monitoring",
+  "title": "Smart Agriculture Monitoring Prototype",
+  "description": "Smart Agriculture Monitoring Prototype — curated portfolio project for embedded skill development.",
+  "category": "EMBEDDED",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 60,
+  "roles": [
+   {
+    "key": "iot-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "embedded-developer",
+    "isPrimary": false
+   },
+   {
+    "key": "iot-engineer",
+    "isPrimary": false
+   },
+   {
+    "key": "embedded-systems-engineer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "iot",
+   "embedded-systems",
+   "sensor-integration",
+   "mqtt",
+   "python",
+   "solar"
+  ],
+  "outcomes": [
+   "Field sensors",
+   "Irrigation control",
+   "Data dashboard"
+  ],
+  "prerequisites": [
+   "embedded-systems",
+   "sensor-integration"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "robotics-simulation",
+  "title": "Robotics Simulation Project",
+  "description": "Robotics Simulation Project — curated portfolio project for emerging skill development.",
+  "category": "EMERGING",
+  "difficulty": "ADVANCED",
+  "estimatedHours": "senior",
+  "roles": [
+   {
+    "key": "embedded-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "ai-researcher",
+    "isPrimary": false
+   },
+   {
+    "key": "ar-vr-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "python",
+   "robotics",
+   "simulation",
+   "computer-vision",
+   "matplotlib"
+  ],
+  "outcomes": [
+   "Simulated robot",
+   "Path planning",
+   "Performance metrics"
+  ],
+  "prerequisites": [
+   "python",
+   "simulation"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ },
+ {
+  "key": "flutter-learning-app",
+  "title": "Flutter Learning Application",
+  "description": "Flutter Learning Application — curated portfolio project for mobile skill development.",
+  "category": "MOBILE",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 35,
+  "roles": [
+   {
+    "key": "flutter-developer",
+    "isPrimary": true
+   },
+   {
+    "key": "ar-vr-developer",
+    "isPrimary": false
+   }
+  ],
+  "skills": [
+   "flutter",
+   "dart",
+   "firebase",
+   "riverpod"
+  ],
+  "outcomes": [
+   "Course player",
+   "Progress tracking",
+   "Offline mode"
+  ],
+  "prerequisites": [
+   "flutter",
+   "dart"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "Curated"
+ }
+]

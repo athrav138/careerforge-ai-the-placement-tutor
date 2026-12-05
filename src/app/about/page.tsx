@@ -7,6 +7,7 @@ export default function About() {
   return (
     <>
       <SiteNav />
+      <main>
       <section className="max-w-4xl mx-auto px-6 pt-16 pb-24">
         <SectionLabel>ABOUT</SectionLabel>
         <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-6 text-ink">
@@ -34,6 +35,7 @@ export default function About() {
           </p>
         </Panel>
       </section>
+      </main>
       <SiteFooter />
     </>
   );

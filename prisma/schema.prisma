@@ -56,6 +56,9 @@ model StudentProfile {
   github            String?
   linkedin          String?
   portfolio         String?
+  mentorTone        String  @default("SUPPORTIVE")
+  recommendationFrequency String @default("WEEKLY")
+  portfolioVisibility String @default("PRIVATE")
   targetCareerId    String?
   profileCompletion Int     @default(0)
   createdAt         DateTime @default(now())
@@ -72,7 +75,6 @@ model StudentProfile {
   projectRecommendations  ProjectRecommendation[]
   readinessScores         ReadinessScore[]
   mentorConversations     MentorConversation[]
-  notifications           Notification[]
   targetCareer            CareerRole?            @relation(fields: [targetCareerId], references: [id], onDelete: SetNull)
   careerAnalyses          CareerAnalysis[]
   assessmentAttempts     AssessmentAttempt[]
@@ -80,8 +82,6 @@ model StudentProfile {
   githubConnection       GitHubConnection?
   linkedinProfile        LinkedInProfile?
   professionalEvidence    ProfessionalEvidence[]
-  jobRecommendations      JobRecommendation[]
-  jobApplications         JobApplication[]
   careerActions           CareerAction[]
 
   @@index([userId])
@@ -97,11 +97,20 @@ model Skill {
   id        String   @id @default(cuid())
   name      String   @unique
   category  String
+  description String?
+  aliases   String[] @default([])
+  isTechnical Boolean?
+  parentSkillId String?
   createdAt DateTime @default(now())
 
+  parentSkill     Skill?            @relation("SkillHierarchy", fields: [parentSkillId], references: [id], onDelete: SetNull)
+  childSkills     Skill[]           @relation("SkillHierarchy")
   studentSkills StudentSkill[]
   skillGaps     SkillGap[]
   careerRoles   CareerRole[]          @relation("CareerRoleRequiredSkills")
+  roleSkills    RoleSkill[]
+  skillRelationsFrom SkillRelation[] @relation("SkillRelationFrom")
+  skillRelationsTo   SkillRelation[] @relation("SkillRelationTo")
   projects      Project[]             @relation("ProjectRequiredSkills")
   questions     Question[]
   interviewQuestions InterviewQuestion[]
@@ -109,15 +118,33 @@ model Skill {
   githubSkillEvidence GitHubSkillEvidence[]
   linkedinSkills LinkedInSkill[]
   professionalEvidence ProfessionalEvidence[]
+  learningResources LearningResource[]
 
   @@index([category])
+  @@index([parentSkillId])
+}
+
+model SkillRelation {
+  id         String   @id @default(cuid())
+  fromSkillId String
+  toSkillId   String
+  type        String   // PREREQUISITE, RELATED, ALTERNATIVE, EXTENSION, COMPLEMENTARY
+  createdAt   DateTime @default(now())
+
+  fromSkill Skill @relation("SkillRelationFrom", fields: [fromSkillId], references: [id], onDelete: Cascade)
+  toSkill   Skill @relation("SkillRelationTo", fields: [toSkillId], references: [id], onDelete: Cascade)
+
+  @@unique([fromSkillId, toSkillId, type])
+  @@index([fromSkillId])
+  @@index([toSkillId])
+  @@index([type])
 }
 
 model StudentSkill {
   id               String   @id @default(cuid())
   studentProfileId String
   skillId          String
-  level            String   // BEGINNER, INTERMEDIATE, ADVANCED, EXPERT
+  level            String?  // Optional student-declared level; never inferred from profile skill membership.
   yearsOfExperience Float?
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
@@ -143,14 +170,27 @@ model CareerRole {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
+  canonicalKey        String?   @unique
+  family              String?
+  alternativeTitles   String[]  @default([])
+  shortDescription    String?
+  responsibilities    String[]  @default([])
+  entryLevelSuitability String? // ENTRY_LEVEL, INTERNSHIP, JUNIOR, MID, SENIOR
+  experienceLevel     String?
+  source              String?
+  sourceRef           String?
+  verifiedAt          DateTime?
+
   careerRecommendations CareerRecommendation[]
   skillGaps             SkillGap[]
   learningRoadmaps      LearningRoadmap[]
   skillRelations        Skill[]               @relation("CareerRoleRequiredSkills")
+  roleSkills            RoleSkill[]
   targetProfiles        StudentProfile[]
   analyses              CareerAnalysis[]
   resumes               Resume[]
   recommendedProjects   Project[]                  @relation("ProjectTargetCareer")
+  projectRoles          ProjectRole[]
   interviewQuestions    InterviewQuestion[]
 
   @@index([domain])
@@ -168,9 +208,35 @@ model CareerAnalysis {
 
   studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
   careerRole     CareerRole     @relation(fields: [careerRoleId], references: [id], onDelete: Cascade)
+  skillGaps      SkillGap[]
 
   @@index([studentProfileId, createdAt])
+  @@index([studentProfileId, careerRoleId, createdAt], map: "CareerAnalysis_profile_role_created_idx")
   @@index([careerRoleId])
+}
+
+model RoleSkill {
+  id                 String   @id @default(cuid())
+  careerRoleId       String
+  skillId            String
+  importance         String   // ESSENTIAL, IMPORTANT, OPTIONAL
+  requiredProficiency String  // BEGINNER, BASIC, INTERMEDIATE, ADVANCED
+  requiredScore      Float?
+  mandatory          Boolean  @default(false)
+  reason             String?
+  source             String?
+  confidence         Float?
+  verifiedAt         DateTime?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  careerRole CareerRole @relation(fields: [careerRoleId], references: [id], onDelete: Cascade)
+  skill      Skill      @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@unique([careerRoleId, skillId])
+  @@index([careerRoleId])
+  @@index([skillId])
+  @@index([importance])
 }
 
 model CareerRecommendation {
@@ -197,19 +263,26 @@ model SkillGap {
   id               String   @id @default(cuid())
   studentProfileId String
   careerRoleId     String
+  careerAnalysisId String?
   skillId          String
   currentLevel     String
   requiredLevel    String
-  gapLevel         String   // LOW, MEDIUM, HIGH, CRITICAL
-  priority         String   // LOW, MEDIUM, HIGH
+  gapLevel         String   // UNVERIFIED, NONE, LOW, MEDIUM, HIGH (legacy values retained)
+  priority         String   // ASSESSMENT_NEEDED, HIGH, MEDIUM, LOW (legacy values retained)
+  currentScore     Float?
+  requiredScore    Float?
+  gapPoints        Float?
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 
   studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
   careerRole     CareerRole     @relation(fields: [careerRoleId], references: [id], onDelete: Cascade)
+  careerAnalysis CareerAnalysis? @relation(fields: [careerAnalysisId], references: [id], onDelete: SetNull)
   skill          Skill          @relation(fields: [skillId], references: [id], onDelete: Cascade)
 
-  @@unique([studentProfileId, careerRoleId, skillId])
+  // Nullable only for preserved legacy records without a matching analysis.
+  // All new gap records must be written with a careerAnalysisId.
+  @@unique([careerAnalysisId, skillId])
   @@index([studentProfileId])
   @@index([careerRoleId])
   @@index([skillId])
@@ -240,6 +313,7 @@ model LearningRoadmap {
   @@index([studentProfileId])
   @@index([careerRoleId])
   @@index([status])
+  @@index([studentProfileId, careerRoleId, status, updatedAt], map: "LearningRoadmap_profile_role_status_updated_idx")
 }
 
 model RoadmapTask {
@@ -290,6 +364,7 @@ model Resume {
 
   @@index([studentProfileId])
   @@index([targetCareerId])
+  @@index([studentProfileId, targetCareerId, createdAt], map: "Resume_profile_targetCareer_created_idx")
 }
 
 model ResumeAnalysis {
@@ -304,7 +379,7 @@ model ResumeAnalysis {
   educationSummary  String?
   experienceSummary String?
   projectSummary    String?
-  sectionScore      Int      // 0-100
+  sectionScore      Int?     // NULL for legacy analyses not scored with the current section rubric
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
@@ -412,6 +487,7 @@ model AssessmentAttempt {
   @@index([studentProfileId])
   @@index([status])
   @@index([createdAt])
+  @@index([studentProfileId, status, completedAt], map: "AssessmentAttempt_profile_status_completed_idx")
 }
 
 model AssessmentAnswer {
@@ -568,7 +644,7 @@ model Project {
   careerRoleId      String?
   title             String
   description       String?
-  difficulty        String   // EASY, MEDIUM, HARD
+  difficulty        String   // BEGINNER, INTERMEDIATE, ADVANCED, EXPERT (legacy: EASY, MEDIUM, HARD)
   domain            String
   technologies      String[] // Array of technology names
   requiredSkills    String[] // Array of skill IDs
@@ -576,13 +652,94 @@ model Project {
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
+  canonicalKey       String?  @unique
+  shortDescription   String?
+  learningOutcomes   String[] @default([])
+  prerequisiteSkillIds String[] @default([])
+  category           String?
+  portfolioValue     String?
+  repoUrl            String?
+  docsUrl            String?
+  datasetUrl         String?
+  source             String?
+  verificationStatus String?  // CURATED_CONCEPT, VERIFIED_EXTERNAL, UNVERIFIED
+
   recommendations ProjectRecommendation[]
   skillRelations  Skill[]               @relation("ProjectRequiredSkills")
   careerRole      CareerRole?           @relation("ProjectTargetCareer", fields: [careerRoleId], references: [id], onDelete: SetNull)
+  projectRoles    ProjectRole[]
 
   @@index([domain])
   @@index([difficulty])
   @@index([careerRoleId])
+  @@index([category])
+}
+
+model ProjectRole {
+  id           String   @id @default(cuid())
+  projectId    String
+  careerRoleId String
+  isPrimary    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  project    Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  careerRole CareerRole @relation(fields: [careerRoleId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, careerRoleId])
+  @@index([projectId])
+  @@index([careerRoleId])
+}
+
+model LearningResource {
+  id           String   @id @default(cuid())
+  title        String
+  provider     String?
+  url          String
+  type         String   // COURSE, DOCUMENTATION, TUTORIAL, ARTICLE, DATASET, BOOK
+  difficulty   String?  // BEGINNER, INTERMEDIATE, ADVANCED
+  durationMinutes Int?
+  language     String?
+  isFree       Boolean?
+  outcomes     String[] @default([])
+  source       String?
+  verificationStatus String?
+  lastVerifiedAt DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  skills Skill[]
+
+  @@index([type])
+  @@index([difficulty])
+}
+
+model DataSource {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  url         String?
+  license     String?
+  attribution String?
+  notes       String?
+  createdAt   DateTime @default(now())
+
+  imports DatasetImport[]
+}
+
+model DatasetImport {
+  id           String   @id @default(cuid())
+  dataSourceId String?
+  entityType   String
+  batchKey     String
+  dryRun       Boolean  @default(false)
+  recordCount  Int      @default(0)
+  status       String   // SUCCESS, FAILED, DRY_RUN
+  ranAt        DateTime @default(now())
+  details      Json?
+
+  dataSource DataSource? @relation(fields: [dataSourceId], references: [id], onDelete: SetNull)
+
+  @@index([entityType])
+  @@index([batchKey])
 }
 
 model ProjectRecommendation {
@@ -607,6 +764,7 @@ model ProjectRecommendation {
   @@index([studentProfileId])
   @@index([projectId])
   @@index([status])
+  @@index([studentProfileId, status, relevanceScore], map: "ProjectRecommendation_profile_status_relevance_idx")
 }
 
 // ============================================================
@@ -665,26 +823,6 @@ model MentorMessage {
   conversation MentorConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
 
   @@index([conversationId])
-  @@index([createdAt])
-}
-
-// ============================================================
-// NOTIFICATIONS
-// ============================================================
-
-model Notification {
-  id               String   @id @default(cuid())
-  studentProfileId String
-  title            String
-  message          String
-  type             String   // INFO, SUCCESS, WARNING, ALERT
-  isRead           Boolean  @default(false)
-  createdAt        DateTime @default(now())
-
-  studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
-
-  @@index([studentProfileId])
-  @@index([isRead])
   @@index([createdAt])
 }
 
@@ -891,82 +1029,6 @@ model ProfessionalEvidence {
   @@index([skillId])
   @@index([source])
   @@index([confidence])
-}
-
-// ============================================================
-// JOB MATCHING & APPLICATIONS (PHASE 4.11)
-// ============================================================
-
-model JobOpportunity {
-  id               String   @id @default(cuid())
-  title            String
-  company          String
-  location         String?
-  workMode         String?
-  description      String?
-  requiredSkills   String[] @default([])
-  preferredSkills  String[] @default([])
-  experienceLevel  String?
-  salaryRange      String?
-  deadline         DateTime?
-  applicationUrl   String
-  source           String?
-  isActive         Boolean  @default(true)
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
-
-  recommendations JobRecommendation[]
-  applications    JobApplication[]
-
-  @@index([company])
-  @@index([isActive])
-  @@index([deadline])
-}
-
-model JobRecommendation {
-  id                String   @id @default(cuid())
-  studentProfileId  String
-  jobId             String
-  matchScore        Int
-  careerAlignment   Int
-  skillCoverage     Int
-  evidenceScore     Int
-  resumeAlignment   Int
-  projectRelevance  Int
-  aptitudeReadiness Int
-  interviewReadiness Int
-  missingSkills     String[] @default([])
-  explanation       String
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
-
-  studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
-  job            JobOpportunity @relation(fields: [jobId], references: [id], onDelete: Cascade)
-
-  @@unique([studentProfileId, jobId])
-  @@index([studentProfileId, matchScore])
-  @@index([jobId])
-}
-
-model JobApplication {
-  id              String   @id @default(cuid())
-  studentProfileId String
-  jobId           String
-  status          String   @default("SAVED")
-  appliedAt       DateTime?
-  notes           String?
-  interviewDate   DateTime?
-  interviewNotes  String?
-  followUpDate    DateTime?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-
-  studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
-  job            JobOpportunity @relation(fields: [jobId], references: [id], onDelete: Cascade)
-
-  @@unique([studentProfileId, jobId])
-  @@index([studentProfileId, status])
-  @@index([jobId])
 }
 
 // ============================================================

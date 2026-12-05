@@ -15,6 +15,8 @@ export function filterReadinessHistory(history: ReadinessSnapshot[], cutoff: num
 }
 
 export async function requestReadinessAnalytics(fetcher: typeof fetch = fetch): Promise<AnalyticsPayload> {
+  const snapshotResponse = await fetcher("/api/readiness/snapshot", { method: "POST", cache: "no-store" });
+  if (!snapshotResponse.ok) throw new Error("Analytics unavailable");
   const response = await fetcher("/api/readiness/history", { cache: "no-store" });
   if (!response.ok) throw new Error("Analytics unavailable");
   return response.json() as Promise<AnalyticsPayload>;

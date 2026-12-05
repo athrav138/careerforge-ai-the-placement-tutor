@@ -6,7 +6,7 @@ import Button from "@/components/ui/button";
 
 const steps = [
   { n: "01", title: "Create your profile", body: "Education, skills, projects, certifications, target role, and timeline." },
-  { n: "02", title: "AI profile analysis", body: "CareerForge AI reads your profile and builds a baseline picture of where you stand." },
+  { n: "02", title: "Review your profile", body: "Use your saved profile and selected target role as the starting point for preparation." },
   { n: "03", title: "Choose a career path", body: "Pick from ranked recommendations, or explore roles you had not considered." },
   { n: "04", title: "Skill gap analysis", body: "See exactly which skills are missing for your target role, ranked by priority." },
   { n: "05", title: "Personalized roadmap", body: "Follow a phased learning plan built from your specific gaps." },
@@ -20,6 +20,7 @@ export default function HowItWorks() {
   return (
     <>
       <SiteNav />
+      <main>
       <section className="max-w-5xl mx-auto px-6 pt-16 pb-24">
         <SectionLabel>HOW IT WORKS</SectionLabel>
         <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-4 text-ink">
@@ -34,7 +35,7 @@ export default function HowItWorks() {
               <div className="mb-4 inline-flex rounded-full border border-forge/20 bg-forge/10 px-3 py-1 text-xs font-mono text-forge">
                 {s.n}
               </div>
-              <h3 className="font-bold text-base mb-2 text-ink">{s.title}</h3>
+              <h2 className="font-bold text-base mb-2 text-ink">{s.title}</h2>
               <p className="text-sm text-muted leading-relaxed">{s.body}</p>
             </Panel>
           ))}
@@ -49,6 +50,7 @@ export default function HowItWorks() {
           <Button href="/register" className="mx-auto">Get started</Button>
         </Panel>
       </section>
+      </main>
       <SiteFooter />
     </>
   );

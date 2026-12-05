@@ -42,7 +42,7 @@ export interface ProfessionalEvidenceProfile {
   computedAt: string;
 }
 
-export async function generateProfessionalEvidence(
+export async function buildProfessionalEvidence(
   studentProfileId: string
 ): Promise<ProfessionalEvidenceProfile> {
   // Fetch all data sources in parallel
@@ -248,18 +248,31 @@ export async function generateProfessionalEvidence(
     interview: skillEvidenceArray.filter(e => e.details.interview).length,
   };
 
-  // Store professional evidence in database
-  const evidenceRecords = skillEvidenceArray.flatMap((evidence) =>
-    evidence.sources.map((source) => ({
+  return {
+    studentProfileId,
+    totalSkills: skillEvidenceArray.length,
+    skillEvidence: skillEvidenceArray,
+    evidenceStrength,
+    sourceCoverage,
+    computedAt: new Date().toISOString(),
+  };
+}
+
+export async function generateProfessionalEvidence(
+  studentProfileId: string
+): Promise<ProfessionalEvidenceProfile> {
+  const evidence = await buildProfessionalEvidence(studentProfileId);
+  const evidenceRecords = evidence.skillEvidence.flatMap((skillEvidence) =>
+    skillEvidence.sources.map((source) => ({
       studentProfileId,
-      skillId: evidence.skillId,
+      skillId: skillEvidence.skillId,
       source,
       sourceReference: null,
-      evidenceType: evidence.confidence === "HIGH" ? "DIRECT" : evidence.confidence === "MEDIUM" ? "INDIRECT" : "INFERRED",
-      confidence: evidence.confidence,
+      evidenceType: skillEvidence.confidence === "HIGH" ? "DIRECT" : skillEvidence.confidence === "MEDIUM" ? "INDIRECT" : "INFERRED",
+      confidence: skillEvidence.confidence,
       metadata: {
-        evidenceCount: evidence.evidenceCount,
-        allSources: evidence.sources,
+        evidenceCount: skillEvidence.evidenceCount,
+        allSources: skillEvidence.sources,
       },
     })),
   );
@@ -270,15 +283,7 @@ export async function generateProfessionalEvidence(
       ? [prisma.professionalEvidence.createMany({ data: evidenceRecords })]
       : []),
   ]);
-
-  return {
-    studentProfileId,
-    totalSkills: skillEvidenceArray.length,
-    skillEvidence: skillEvidenceArray,
-    evidenceStrength,
-    sourceCoverage,
-    computedAt: new Date().toISOString(),
-  };
+  return evidence;
 }
 
 export async function getProfessionalEvidence(

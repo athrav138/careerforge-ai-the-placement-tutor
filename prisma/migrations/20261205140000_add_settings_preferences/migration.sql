@@ -1,0 +1,4 @@
+ALTER TABLE "StudentProfile"
+  ADD COLUMN "mentorTone" TEXT NOT NULL DEFAULT 'SUPPORTIVE',
+  ADD COLUMN "recommendationFrequency" TEXT NOT NULL DEFAULT 'WEEKLY',
+  ADD COLUMN "portfolioVisibility" TEXT NOT NULL DEFAULT 'PRIVATE';

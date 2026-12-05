@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { clearSession, getSession, type UserSession } from "@/lib/auth";
 import {
   Activity,
   Award,
   BarChart3,
-  Bell,
   BookOpenCheck,
   BriefcaseBusiness,
   Calculator,
@@ -16,13 +17,13 @@ import {
   FileText,
   FolderKanban,
   LayoutDashboard,
+  LogOut,
   Map,
   Menu,
   Mic,
   Settings,
   Sparkles,
   Target,
-  UserRound,
   X,
   Bot,
 } from "lucide-react";
@@ -64,28 +65,52 @@ const groups = [
       { href: "/dashboard/linkedin", label: "LinkedIn profile", icon: BriefcaseBusiness },
     ],
   },
-  {
-    label: "Opportunities",
-    items: [
-      { href: "/dashboard/jobs", label: "Job matching", icon: BriefcaseBusiness },
-      { href: "/dashboard/placement-tracking", label: "Applications", icon: Target },
-      { href: "/dashboard/action-center", label: "Action center", icon: Activity },
-      { href: "/dashboard/notifications", label: "Notifications", icon: Bell },
-    ],
-  },
 ];
 
 const accountLinks = [
-  { href: "/dashboard/profile", label: "Student profile", icon: UserRound },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
 ];
 
 export default function Sidebar() {
+  const router = useRouter();
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [desktopCollapsed, setDesktopCollapsed] = useState(false);
+  const [session, setSession] = useState<UserSession | null>(null);
+  const [loggingOut, setLoggingOut] = useState(false);
   const mobileToggleRef = useRef<HTMLButtonElement>(null);
   const mobileNavRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    getSession()
+      .then((user) => { if (active) setSession(user); })
+      .catch(() => { if (active) setSession(null); });
+    return () => { active = false; };
+  }, []);
+
+  const initials = session?.name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase() || "ST";
+
+  const handleLogout = async () => {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    try {
+      await clearSession();
+      setMobileOpen(false);
+      router.replace("/");
+      router.refresh();
+    } catch (error) {
+      console.error("Unable to log out of CareerForge AI:", error);
+      setLoggingOut(false);
+    }
+  };
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -179,6 +204,37 @@ export default function Sidebar() {
     </>
   );
 
+  const renderAccount = (collapsed = false, closeAfterNavigate = false) => (
+    <div className={`shrink-0 border-t border-white/10 p-3 ${collapsed ? "px-2" : ""}`}>
+      <Link
+        href="/dashboard/profile"
+        title={collapsed ? (session?.name || "Student profile") : undefined}
+        aria-label={`Open student profile for ${session?.name || "your account"}`}
+        className={`group mb-2 flex min-w-0 items-center rounded-xl p-2 transition-colors hover:bg-white/[0.06] ${collapsed ? "justify-center" : "gap-3"}`}
+        onClick={closeAfterNavigate ? () => setMobileOpen(false) : undefined}
+      >
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-300/20 bg-cyan-300/10 text-xs font-bold text-cyan-100" aria-hidden="true">
+          {initials}
+        </span>
+        <span className={collapsed ? "sr-only" : "min-w-0 flex-1"}>
+          <span className="block truncate text-sm font-semibold text-slate-100">{session?.name || "Student profile"}</span>
+          {!collapsed && <span className="block truncate text-xs text-slate-500">{session?.email || "Manage your account"}</span>}
+        </span>
+      </Link>
+      <button
+        type="button"
+        onClick={() => { void handleLogout(); }}
+        disabled={loggingOut}
+        title={collapsed ? "Log out" : undefined}
+        aria-label="Log out of CareerForge AI"
+        className={`flex min-h-10 w-full items-center rounded-xl border border-white/10 text-sm font-medium text-slate-400 transition-colors hover:border-rose-300/20 hover:bg-rose-300/5 hover:text-rose-100 disabled:cursor-wait disabled:opacity-60 ${collapsed ? "justify-center px-0" : "gap-2.5 px-3"}`}
+      >
+        <LogOut size={16} aria-hidden="true" />
+        <span className={collapsed ? "sr-only" : undefined}>{loggingOut ? "Logging out…" : "Log out"}</span>
+      </button>
+    </div>
+  );
+
   return (
     <>
       <div className="fixed inset-x-0 top-0 z-40 flex h-[4.5rem] items-center justify-between border-b border-white/10 bg-[#0b1524]/95 px-4 backdrop-blur-xl md:hidden">
@@ -218,12 +274,7 @@ export default function Sidebar() {
         <nav id="dashboard-sidebar-navigation" aria-label="Student dashboard" className={`flex-1 overflow-y-auto py-5 ${desktopCollapsed ? "px-2" : "px-3"}`}>
           {renderLinks(false, desktopCollapsed)}
         </nav>
-        <div title={desktopCollapsed ? "Your preparation workspace" : undefined} className={`flex min-h-12 shrink-0 items-center border-t border-white/10 py-3 text-[0.68rem] text-slate-500 ${desktopCollapsed ? "justify-center px-2" : "px-5"}`}>
-          <span className={desktopCollapsed ? "h-1.5 w-1.5 rounded-full bg-emerald-400" : "flex items-center gap-2"}>
-            {!desktopCollapsed && <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />}
-            {!desktopCollapsed && "Your preparation workspace"}
-          </span>
-        </div>
+        {renderAccount(desktopCollapsed)}
       </aside>
 
       {mobileOpen && (
@@ -252,6 +303,7 @@ export default function Sidebar() {
             <nav aria-label="Student dashboard" className="flex-1 overflow-y-auto px-3 py-5" id="dashboard-mobile-navigation">
               {renderLinks(true)}
             </nav>
+            {renderAccount(false, true)}
           </aside>
         </div>
       )}

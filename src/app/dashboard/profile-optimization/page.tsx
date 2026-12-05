@@ -1,9 +1,9 @@
 "use client";
 
 import { formatScore } from "@/lib/format-score";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, CircleAlert, Sparkles } from "lucide-react";
+import { ArrowRight, CheckCircle2, CircleAlert, RefreshCw, Sparkles } from "lucide-react";
 import DashboardHeader from "@/components/dashboard/header";
 import Panel from "@/components/ui/panel";
 import ScoreBar from "@/components/ui/score-bar";
@@ -27,21 +27,31 @@ const sourceLabels: Record<string, string> = {
 export default function ProfileOptimization() {
   const [data, setData] = useState<Optimization | null>(null);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  const loadOptimization = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const response = await fetch("/api/profile/optimization", { cache: "no-store" });
+      const payload = (await response.json()) as Optimization & { error?: string };
+      if (!response.ok) throw new Error(payload.error ?? "Unable to load profile optimization.");
+      setData(payload);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Unable to load profile optimization.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    fetch("/api/profile/optimization", { cache: "no-store" })
-      .then(async (response) => {
-        const payload = (await response.json()) as Optimization & { error?: string };
-        if (!response.ok) throw new Error(payload.error ?? "Unable to load profile optimization.");
-        setData(payload);
-      })
-      .catch((reason: Error) => setError(reason.message));
-  }, []);
+    void Promise.resolve().then(loadOptimization);
+  }, [loadOptimization]);
 
   return (
     <>
       <DashboardHeader title="Profile optimization" subtitle="Align your resume, professional profiles, and evidence around the career you want next." />
-      {error ? <Panel className="rounded-2xl p-5 text-sm text-rose-700">{error}</Panel> : data ? (
+      {loading ? <Panel className="rounded-2xl p-5 text-sm text-slate-300">Loading profile optimization…</Panel> : error ? <Panel className="rounded-2xl p-5"><p className="text-sm text-rose-200" role="alert">{error}</p><button type="button" onClick={() => void loadOptimization()} className="mt-4 inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-2 text-sm font-semibold text-white hover:bg-white/5"><RefreshCw size={15} /> Try again</button></Panel> : data ? (
         <div className="space-y-5">
           <div className="grid gap-5 lg:grid-cols-[1.2fr_0.8fr]">
             <Panel className="rounded-2xl p-5">

@@ -11,6 +11,7 @@ export async function buildMentorContext(studentProfileId: string): Promise<Ment
     prisma.studentProfile.findUnique({
       where: { id: studentProfileId },
       select: {
+        mentorTone: true,
         careerGoal: true,
         targetDomain: true,
         targetCareer: { select: { title: true } },
@@ -58,6 +59,7 @@ export async function buildMentorContext(studentProfileId: string): Promise<Ment
   ];
 
   return {
+    mentorTone: profile.mentorTone === "DIRECT" || profile.mentorTone === "DETAILED" ? profile.mentorTone : "SUPPORTIVE",
     career: { title: profile.targetCareer?.title ?? profile.targetDomain ?? null, goal: profile.careerGoal, matchPercentage: analysis?.matchPercentage ?? null, missingSkills: analysis?.missingSkills ?? [] },
     resume: { atsScore: resume?.atsScore ?? null, missingSkills: resume?.missingSkills ?? [], recommendations: resume?.recommendations.slice(0, 3) ?? [] },
     aptitude: { latestScore: profile.assessmentAttempts[0]?.percentage ?? profile.aptitudeAttempts[0]?.accuracy ?? profile.aptitudeAttempts[0]?.score ?? null, weakSkills },

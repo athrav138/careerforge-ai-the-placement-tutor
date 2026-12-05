@@ -17,6 +17,7 @@ export default function Contact() {
   return (
     <>
       <SiteNav />
+      <main>
       <section className="max-w-5xl mx-auto px-6 pt-16 pb-24">
         <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
           <div>
@@ -69,6 +70,7 @@ export default function Contact() {
           </Panel>
         </div>
       </section>
+      </main>
       <SiteFooter />
     </>
   );

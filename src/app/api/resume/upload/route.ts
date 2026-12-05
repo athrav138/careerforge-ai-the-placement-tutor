@@ -1,8 +1,17 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
 import { prisma } from "@/lib/prisma";
+import { readBoundedRequestBody } from "@/lib/bounded-request-body";
+import { detectResumeFileType } from "@/lib/resume-file-type";
+import { extractSafeDocxText } from "@/lib/safe-docx";
 import pdfParse from "pdf-parse";
-import mammoth from "mammoth";
+
+export const runtime = "nodejs";
+
+const MAX_FILE_BYTES = 5 * 1024 * 1024;
+const MAX_MULTIPART_OVERHEAD_BYTES = 64 * 1024;
+const MAX_REQUEST_BYTES = MAX_FILE_BYTES + MAX_MULTIPART_OVERHEAD_BYTES;
+const MAX_EXTRACTED_TEXT_CHARACTERS = 500_000;
 
 export async function POST(req: Request) {
   try {
@@ -11,10 +20,24 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const formData = await req.formData();
-    const file = formData.get("file") as File;
+    const requestBody = await readBoundedRequestBody(req, MAX_REQUEST_BYTES);
+    if (!requestBody) {
+      return NextResponse.json({ error: "Upload request is too large or invalid." }, { status: 413 });
+    }
 
-    if (!file) {
+    const headers = new Headers(req.headers);
+    headers.delete("content-length");
+    const multipartBody = new ArrayBuffer(requestBody.byteLength);
+    new Uint8Array(multipartBody).set(requestBody);
+    let formData: FormData;
+    try {
+      formData = await new Request(req.url, { method: req.method, headers, body: multipartBody }).formData();
+    } catch {
+      return NextResponse.json({ error: "Invalid multipart upload." }, { status: 400 });
+    }
+    const file = formData.get("file");
+
+    if (!(file instanceof File)) {
       return NextResponse.json({ error: "No file uploaded" }, { status: 400 });
     }
 
@@ -22,29 +45,28 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Empty file uploaded" }, { status: 400 });
     }
 
-    if (file.size > 5 * 1024 * 1024) {
+    if (file.size > MAX_FILE_BYTES) {
       return NextResponse.json({ error: "File too large (max 5MB)" }, { status: 400 });
     }
 
-    const fileType = file.type === "application/pdf" ? "PDF" : 
-                     file.name.endsWith(".docx") ? "DOCX" : null;
+    const buffer = Buffer.from(await file.arrayBuffer());
+    const fileType = detectResumeFileType(file.name, buffer);
 
     if (!fileType) {
       return NextResponse.json({ error: "Unsupported file type. Please upload PDF or DOCX." }, { status: 400 });
     }
 
-    const arrayBuffer = await file.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
-
     let extractedText = "";
 
     try {
       if (fileType === "PDF") {
-        const data = await pdfParse(buffer);
+        const data = await pdfParse(buffer, { max: 100 });
+        if (data.numpages > 100) {
+          return NextResponse.json({ error: "Resume exceeds the 100-page limit." }, { status: 400 });
+        }
         extractedText = data.text;
       } else if (fileType === "DOCX") {
-        const result = await mammoth.extractRawText({ buffer });
-        extractedText = result.value;
+        extractedText = await extractSafeDocxText(buffer);
       }
     } catch (error) {
       console.error("Extraction error:", error);
@@ -54,6 +76,11 @@ export async function POST(req: Request) {
     if (!extractedText || extractedText.trim().length === 0) {
        return NextResponse.json({ error: "Unable to extract text from this resume. Please upload a readable PDF or DOCX file." }, { status: 400 });
     }
+    if (extractedText.length > MAX_EXTRACTED_TEXT_CHARACTERS) {
+      return NextResponse.json({ error: "Extracted resume text exceeds the supported size." }, { status: 400 });
+    }
+
+    const fileName = file.name.replace(/[\\/]/g, "_").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 255);
 
     // Determine target career from profile
     const profile = await prisma.studentProfile.findUnique({
@@ -64,7 +91,7 @@ export async function POST(req: Request) {
     const resume = await prisma.resume.create({
       data: {
         studentProfileId: user.studentProfileId,
-        fileName: file.name,
+        fileName: fileName || `resume.${fileType.toLowerCase()}`,
         fileType,
         fileSize: file.size,
         extractedText: extractedText,

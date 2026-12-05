@@ -1,11 +1,11 @@
 "use client";
 
 import { formatScore } from "@/lib/format-score";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import DashboardHeader from "@/components/dashboard/header";
 import Panel from "@/components/ui/panel";
 import Button from "@/components/ui/button";
-import { Mic, Loader2, Play, CheckCircle2, AlertCircle, BarChart3 } from "lucide-react";
+import { Mic, Loader2, Play, CheckCircle2, AlertCircle, BarChart3, RefreshCw } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 type Session = {
@@ -23,21 +23,35 @@ export default function InterviewDashboard() {
   const [loading, setLoading] = useState(true);
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState("");
+  const [historyError, setHistoryError] = useState("");
 
   const [interviewType, setInterviewType] = useState("TECHNICAL");
   const [difficulty, setDifficulty] = useState("MEDIUM");
   const [numQuestions, setNumQuestions] = useState(5);
 
-  useEffect(() => {
-    fetch("/api/interview/sessions")
-      .then(res => res.json())
-      .then(data => {
-        if (data.success) {
-          setSessions(data.sessions);
-        }
-      })
-      .finally(() => setLoading(false));
+  const loadSessions = useCallback(async (signal?: AbortSignal) => {
+    setLoading(true);
+    setHistoryError("");
+    try {
+      const response = await fetch("/api/interview/sessions", { cache: "no-store", signal });
+      const data = await response.json();
+      if (!response.ok || !data.success || !Array.isArray(data.sessions)) {
+        throw new Error(data.error || "Unable to load interview history.");
+      }
+      setSessions(data.sessions);
+    } catch (loadError) {
+      if (signal?.aborted) return;
+      setHistoryError(loadError instanceof Error ? loadError.message : "Unable to load interview history.");
+    } finally {
+      if (!signal?.aborted) setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void Promise.resolve().then(() => loadSessions(controller.signal));
+    return () => controller.abort();
+  }, [loadSessions]);
 
   const startInterview = async () => {
     setStarting(true);
@@ -137,7 +151,14 @@ export default function InterviewDashboard() {
             <h2 className="text-xl font-black text-ink">Interview History</h2>
           </div>
 
-          {loading ? (
+          {historyError ? (
+            <div className="rounded-xl border border-rose-200 bg-rose-50 p-4" role="alert">
+              <p className="text-sm text-rose-700">{historyError}</p>
+              <button type="button" onClick={() => void loadSessions()} className="mt-3 inline-flex items-center gap-2 rounded-lg border border-rose-200 px-3 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-100">
+                <RefreshCw size={15} /> Retry
+              </button>
+            </div>
+          ) : loading ? (
             <div className="py-12 flex justify-center text-muted">
               <Loader2 className="animate-spin" />
             </div>

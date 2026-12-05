@@ -1,0 +1,3666 @@
+[
+ {
+  "key": "python",
+  "name": "Python",
+  "category": "PROGRAMMING_LANGUAGES",
+  "aliases": [
+   "py"
+  ],
+  "isTechnical": true,
+  "description": "General-purpose programming language widely used in data, AI, and backend development."
+ },
+ {
+  "key": "java",
+  "name": "Java",
+  "category": "PROGRAMMING_LANGUAGES",
+  "aliases": [
+   "jdk"
+  ],
+  "isTechnical": true,
+  "description": "Object-oriented language used in enterprise and Android development."
+ },
+ {
+  "key": "javascript",
+  "name": "JavaScript",
+  "category": "PROGRAMMING_LANGUAGES",
+  "aliases": [
+   "js",
+   "java script"
+  ],
+  "isTechnical": true,
+  "description": "Web programming language for browser and Node.js runtimes."
+ },
+ {
+  "key": "typescript",
+  "name": "TypeScript",
+  "category": "PROGRAMMING_LANGUAGES",
+  "aliases": [
+   "ts"
+  ],
+  "isTechnical": true,
+  "description": "Typed superset of JavaScript for scalable applications."
+ },
+ {
+  "key": "c",
+  "name": "C",
+  "category": "PROGRAMMING_LANGUAGES",
+  "isTechnical": true,
+  "description": "Low-level systems programming language."
+ },
+ {
+  "key": "cpp",
+  "name": "C++",
+  "category": "PROGRAMMING_LANGUAGES",
+  "aliases": [
+   "c plus plus"
+  ],
+  "isTechnical": true,
+  "description": "Systems and performance-oriented language."
+ },
+ {
+  "key": "csharp",
+  "name": "C#",
+  "category": "PROGRAMMING_LANGUAGES",
+  "aliases": [
+   "c sharp",
+   ".net c#"
+  ],
+  "isTechnical": true,
+  "description": "Microsoft language for .NET and game development."
+ },
+ {
+  "key": "php",
+  "name": "PHP",
+  "category": "PROGRAMMING_LANGUAGES",
+  "isTechnical": true,
+  "description": "Server-side web scripting language."
+ },
+ {
+  "key": "go",
+  "name": "Go",
+  "category": "PROGRAMMING_LANGUAGES",
+  "aliases": [
+   "golang"
+  ],
+  "isTechnical": true,
+  "description": "Compiled systems language by Google for cloud services."
+ },
+ {
+  "key": "rust",
+  "name": "Rust",
+  "category": "PROGRAMMING_LANGUAGES",
+  "isTechnical": true,
+  "description": "Memory-safe systems language."
+ },
+ {
+  "key": "dart",
+  "name": "Dart",
+  "category": "PROGRAMMING_LANGUAGES",
+  "isTechnical": true,
+  "description": "Language for Flutter mobile apps."
+ },
+ {
+  "key": "kotlin",
+  "name": "Kotlin",
+  "category": "PROGRAMMING_LANGUAGES",
+  "isTechnical": true,
+  "description": "Modern JVM/Android language."
+ },
+ {
+  "key": "swift",
+  "name": "Swift",
+  "category": "PROGRAMMING_LANGUAGES",
+  "isTechnical": true,
+  "description": "Apple's language for iOS/macOS development."
+ },
+ {
+  "key": "r",
+  "name": "R",
+  "category": "PROGRAMMING_LANGUAGES",
+  "isTechnical": true,
+  "description": "Statistical programming language for data analysis."
+ },
+ {
+  "key": "sql",
+  "name": "SQL",
+  "category": "PROGRAMMING_LANGUAGES",
+  "aliases": [
+   "structured query language",
+   "postgres sql",
+   "mysql"
+  ],
+  "isTechnical": true,
+  "description": "Query language for relational databases."
+ },
+ {
+  "key": "html",
+  "name": "HTML",
+  "category": "FRONTEND",
+  "isTechnical": true,
+  "description": "Markup language for web pages."
+ },
+ {
+  "key": "css",
+  "name": "CSS",
+  "category": "FRONTEND",
+  "aliases": [
+   "cascading style sheets"
+  ],
+  "isTechnical": true,
+  "description": "Style sheet language for web presentation."
+ },
+ {
+  "key": "react",
+  "name": "React",
+  "category": "FRONTEND",
+  "aliases": [
+   "reactjs",
+   "react.js"
+  ],
+  "isTechnical": true,
+  "description": "JavaScript library for building user interfaces."
+ },
+ {
+  "key": "nextjs",
+  "name": "Next.js",
+  "category": "FRONTEND",
+  "aliases": [
+   "next js",
+   "next"
+  ],
+  "isTechnical": true,
+  "description": "React framework for full-stack web apps."
+ },
+ {
+  "key": "angular",
+  "name": "Angular",
+  "category": "FRONTEND",
+  "isTechnical": true,
+  "description": "TypeScript web application framework."
+ },
+ {
+  "key": "vue",
+  "name": "Vue.js",
+  "category": "FRONTEND",
+  "aliases": [
+   "vue",
+   "vuejs",
+   "vue js"
+  ],
+  "isTechnical": true,
+  "description": "Progressive JavaScript UI framework."
+ },
+ {
+  "key": "tailwind",
+  "name": "Tailwind CSS",
+  "category": "FRONTEND",
+  "aliases": [
+   "tailwindcss",
+   "tailwind css"
+  ],
+  "isTechnical": true,
+  "description": "Utility-first CSS framework."
+ },
+ {
+  "key": "responsive-design",
+  "name": "Responsive Web Design",
+  "category": "FRONTEND",
+  "isTechnical": true,
+  "description": "Designing layouts that adapt across screen sizes."
+ },
+ {
+  "key": "accessibility",
+  "name": "Accessibility (a11y)",
+  "category": "FRONTEND",
+  "aliases": [
+   "web accessibility",
+   "wcag"
+  ],
+  "isTechnical": true,
+  "description": "Making web content usable by people with disabilities."
+ },
+ {
+  "key": "state-management",
+  "name": "State Management",
+  "category": "FRONTEND",
+  "isTechnical": true,
+  "description": "Patterns for managing application state in UIs."
+ },
+ {
+  "key": "nodejs",
+  "name": "Node.js",
+  "category": "BACKEND",
+  "aliases": [
+   "node",
+   "node js",
+   "node.js runtime"
+  ],
+  "isTechnical": true,
+  "description": "JavaScript runtime for server-side applications."
+ },
+ {
+  "key": "express",
+  "name": "Express.js",
+  "category": "BACKEND",
+  "aliases": [
+   "expressjs",
+   "express js"
+  ],
+  "isTechnical": true,
+  "description": "Minimal Node.js web application framework."
+ },
+ {
+  "key": "django",
+  "name": "Django",
+  "category": "BACKEND",
+  "isTechnical": true,
+  "description": "Python web framework with ORM and admin."
+ },
+ {
+  "key": "flask",
+  "name": "Flask",
+  "category": "BACKEND",
+  "isTechnical": true,
+  "description": "Lightweight Python web framework."
+ },
+ {
+  "key": "fastapi",
+  "name": "FastAPI",
+  "category": "BACKEND",
+  "aliases": [
+   "fast api"
+  ],
+  "isTechnical": true,
+  "description": "Modern Python API framework with automatic docs."
+ },
+ {
+  "key": "spring-boot",
+  "name": "Spring Boot",
+  "category": "BACKEND",
+  "aliases": [
+   "spring",
+   "springboot"
+  ],
+  "isTechnical": true,
+  "description": "Java framework for production-ready services."
+ },
+ {
+  "key": "rest-api",
+  "name": "REST API Development",
+  "category": "BACKEND",
+  "aliases": [
+   "rest apis",
+   "rest",
+   "api development"
+  ],
+  "isTechnical": true,
+  "description": "Designing HTTP-based service interfaces."
+ },
+ {
+  "key": "graphql",
+  "name": "GraphQL",
+  "category": "BACKEND",
+  "isTechnical": true,
+  "description": "Query language and runtime for APIs."
+ },
+ {
+  "key": "authentication",
+  "name": "Authentication",
+  "category": "BACKEND",
+  "aliases": [
+   "authn"
+  ],
+  "isTechnical": true,
+  "description": "Verifying user identity in applications."
+ },
+ {
+  "key": "authorization",
+  "name": "Authorization",
+  "category": "BACKEND",
+  "aliases": [
+   "authz",
+   "rbac"
+  ],
+  "isTechnical": true,
+  "description": "Controlling access to resources after authentication."
+ },
+ {
+  "key": "microservices",
+  "name": "Microservices",
+  "category": "BACKEND",
+  "isTechnical": true,
+  "description": "Architectural style of small independent services."
+ },
+ {
+  "key": "api-security",
+  "name": "API Security",
+  "category": "BACKEND",
+  "isTechnical": true,
+  "description": "Protecting APIs against abuse and attacks."
+ },
+ {
+  "key": "postgresql",
+  "name": "PostgreSQL",
+  "category": "DATABASES",
+  "aliases": [
+   "postgres",
+   "psql"
+  ],
+  "isTechnical": true,
+  "description": "Open-source relational database."
+ },
+ {
+  "key": "mysql",
+  "name": "MySQL",
+  "category": "DATABASES",
+  "isTechnical": true,
+  "description": "Widely used open-source relational database."
+ },
+ {
+  "key": "sqlite",
+  "name": "SQLite",
+  "category": "DATABASES",
+  "isTechnical": true,
+  "description": "Embedded relational database engine."
+ },
+ {
+  "key": "mongodb",
+  "name": "MongoDB",
+  "category": "DATABASES",
+  "aliases": [
+   "mongo"
+  ],
+  "isTechnical": true,
+  "description": "Document-oriented NoSQL database."
+ },
+ {
+  "key": "redis",
+  "name": "Redis",
+  "category": "DATABASES",
+  "isTechnical": true,
+  "description": "In-memory data store used for caching and queues."
+ },
+ {
+  "key": "database-design",
+  "name": "Database Design",
+  "category": "DATABASES",
+  "isTechnical": true,
+  "description": "Modeling schemas, keys, and relationships."
+ },
+ {
+  "key": "normalization",
+  "name": "Database Normalization",
+  "category": "DATABASES",
+  "isTechnical": true,
+  "description": "Structuring tables to reduce redundancy."
+ },
+ {
+  "key": "query-optimization",
+  "name": "SQL Query Optimization",
+  "category": "DATABASES",
+  "isTechnical": true,
+  "description": "Improving query performance with indexing and rewrites."
+ },
+ {
+  "key": "indexing",
+  "name": "Database Indexing",
+  "category": "DATABASES",
+  "isTechnical": true,
+  "description": "Data structures that speed up lookups."
+ },
+ {
+  "key": "data-modeling",
+  "name": "Data Modeling",
+  "category": "DATABASES",
+  "isTechnical": true,
+  "description": "Abstract representation of data and relationships."
+ },
+ {
+  "key": "transactions",
+  "name": "Transactions",
+  "category": "DATABASES",
+  "isTechnical": true,
+  "description": "Atomic units of database work (ACID)."
+ },
+ {
+  "key": "orm",
+  "name": "ORM Concepts",
+  "category": "DATABASES",
+  "aliases": [
+   "orm",
+   "prisma",
+   "sequelize",
+   "hibernate"
+  ],
+  "isTechnical": true,
+  "description": "Object-relational mapping between code and databases."
+ },
+ {
+  "key": "excel",
+  "name": "Microsoft Excel",
+  "category": "DATA_ANALYTICS",
+  "aliases": [
+   "ms excel",
+   "advanced excel",
+   "spreadsheet"
+  ],
+  "isTechnical": true,
+  "description": "Spreadsheet tool for data cleaning, formulas, and reporting."
+ },
+ {
+  "key": "pandas",
+  "name": "Pandas",
+  "category": "DATA_ANALYTICS",
+  "isTechnical": true,
+  "description": "Python library for data manipulation and analysis."
+ },
+ {
+  "key": "numpy",
+  "name": "NumPy",
+  "category": "DATA_ANALYTICS",
+  "aliases": [
+   "numpy"
+  ],
+  "isTechnical": true,
+  "description": "Python library for numerical computing."
+ },
+ {
+  "key": "data-cleaning",
+  "name": "Data Cleaning",
+  "category": "DATA_ANALYTICS",
+  "isTechnical": true,
+  "description": "Detecting and fixing errors in datasets."
+ },
+ {
+  "key": "eda",
+  "name": "Exploratory Data Analysis",
+  "category": "DATA_ANALYTICS",
+  "aliases": [
+   "exploratory analysis"
+  ],
+  "isTechnical": true,
+  "description": "Summarizing and visualizing data to find patterns."
+ },
+ {
+  "key": "data-visualization",
+  "name": "Data Visualization",
+  "category": "DATA_ANALYTICS",
+  "isTechnical": true,
+  "description": "Presenting data graphically for insight."
+ },
+ {
+  "key": "powerbi",
+  "name": "Power BI",
+  "category": "DATA_ANALYTICS",
+  "aliases": [
+   "power bi",
+   "microsoft power bi"
+  ],
+  "isTechnical": true,
+  "description": "Microsoft BI and dashboarding platform."
+ },
+ {
+  "key": "tableau",
+  "name": "Tableau",
+  "category": "DATA_ANALYTICS",
+  "isTechnical": true,
+  "description": "Business intelligence and visualization tool."
+ },
+ {
+  "key": "matplotlib",
+  "name": "Matplotlib",
+  "category": "DATA_ANALYTICS",
+  "isTechnical": true,
+  "description": "Python plotting library."
+ },
+ {
+  "key": "statistics",
+  "name": "Statistics",
+  "category": "DATA_ANALYTICS",
+  "isTechnical": true,
+  "description": "Collection and interpretation of quantitative data."
+ },
+ {
+  "key": "business-intelligence",
+  "name": "Business Intelligence",
+  "category": "DATA_ANALYTICS",
+  "aliases": [
+   "bi"
+  ],
+  "isTechnical": true,
+  "description": "Turning raw data into business insight."
+ },
+ {
+  "key": "dashboard-development",
+  "name": "Dashboard Development",
+  "category": "DATA_ANALYTICS",
+  "isTechnical": true,
+  "description": "Building interactive reporting dashboards."
+ },
+ {
+  "key": "probability",
+  "name": "Probability",
+  "category": "DATA_SCIENCE",
+  "isTechnical": true,
+  "description": "Mathematics of chance and uncertainty."
+ },
+ {
+  "key": "descriptive-stats",
+  "name": "Descriptive Statistics",
+  "category": "DATA_SCIENCE",
+  "isTechnical": true,
+  "description": "Summaries like mean, median, and distribution."
+ },
+ {
+  "key": "inferential-stats",
+  "name": "Inferential Statistics",
+  "category": "DATA_SCIENCE",
+  "isTechnical": true,
+  "description": "Drawing conclusions about populations from samples."
+ },
+ {
+  "key": "hypothesis-testing",
+  "name": "Hypothesis Testing",
+  "category": "DATA_SCIENCE",
+  "isTechnical": true,
+  "description": "Statistical tests for validating assumptions."
+ },
+ {
+  "key": "regression",
+  "name": "Regression Analysis",
+  "category": "DATA_SCIENCE",
+  "isTechnical": true,
+  "description": "Modeling relationships between variables."
+ },
+ {
+  "key": "classification",
+  "name": "Classification",
+  "category": "DATA_SCIENCE",
+  "isTechnical": true,
+  "description": "Predicting discrete categories from data."
+ },
+ {
+  "key": "clustering",
+  "name": "Clustering",
+  "category": "DATA_SCIENCE",
+  "isTechnical": true,
+  "description": "Grouping similar data points without labels."
+ },
+ {
+  "key": "feature-engineering",
+  "name": "Feature Engineering",
+  "category": "DATA_SCIENCE",
+  "isTechnical": true,
+  "description": "Creating informative inputs for models."
+ },
+ {
+  "key": "data-preprocessing",
+  "name": "Data Preprocessing",
+  "category": "DATA_SCIENCE",
+  "isTechnical": true,
+  "description": "Transforming raw data into model-ready form."
+ },
+ {
+  "key": "model-evaluation",
+  "name": "Model Evaluation",
+  "category": "DATA_SCIENCE",
+  "isTechnical": true,
+  "description": "Measuring model quality with metrics and validation."
+ },
+ {
+  "key": "scikit-learn",
+  "name": "Scikit-learn",
+  "category": "DATA_SCIENCE",
+  "aliases": [
+   "sklearn",
+   "scikit learn"
+  ],
+  "isTechnical": true,
+  "description": "Python machine learning library."
+ },
+ {
+  "key": "predictive-modeling",
+  "name": "Predictive Modeling",
+  "category": "DATA_SCIENCE",
+  "isTechnical": true,
+  "description": "Building models that forecast outcomes."
+ },
+ {
+  "key": "time-series",
+  "name": "Time Series Analysis",
+  "category": "DATA_SCIENCE",
+  "isTechnical": true,
+  "description": "Modeling data ordered in time."
+ },
+ {
+  "key": "ai-fundamentals",
+  "name": "Artificial Intelligence Fundamentals",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Core concepts of intelligent systems."
+ },
+ {
+  "key": "ml-fundamentals",
+  "name": "Machine Learning Fundamentals",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Core concepts of learning from data."
+ },
+ {
+  "key": "supervised-learning",
+  "name": "Supervised Learning",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Learning from labeled examples."
+ },
+ {
+  "key": "unsupervised-learning",
+  "name": "Unsupervised Learning",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Finding structure in unlabeled data."
+ },
+ {
+  "key": "reinforcement-learning",
+  "name": "Reinforcement Learning",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Learning through reward signals."
+ },
+ {
+  "key": "deep-learning",
+  "name": "Deep Learning",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Multi-layer neural network techniques."
+ },
+ {
+  "key": "neural-networks",
+  "name": "Neural Networks",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Computational models inspired by the brain."
+ },
+ {
+  "key": "tensorflow",
+  "name": "TensorFlow",
+  "category": "AI_ML",
+  "aliases": [
+   "tf"
+  ],
+  "isTechnical": true,
+  "description": "Google's deep learning framework."
+ },
+ {
+  "key": "pytorch",
+  "name": "PyTorch",
+  "category": "AI_ML",
+  "aliases": [
+   "torch"
+  ],
+  "isTechnical": true,
+  "description": "Meta's deep learning framework."
+ },
+ {
+  "key": "keras",
+  "name": "Keras",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "High-level neural network API."
+ },
+ {
+  "key": "nlp",
+  "name": "Natural Language Processing",
+  "category": "AI_ML",
+  "aliases": [
+   "natural language processing",
+   "text nlp"
+  ],
+  "isTechnical": true,
+  "description": "Teaching machines to process human language."
+ },
+ {
+  "key": "computer-vision",
+  "name": "Computer Vision",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Teaching machines to interpret images/video."
+ },
+ {
+  "key": "generative-ai",
+  "name": "Generative AI",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Models that generate text, images, or code."
+ },
+ {
+  "key": "llm",
+  "name": "Large Language Models",
+  "category": "AI_ML",
+  "aliases": [
+   "llms",
+   "large language model"
+  ],
+  "isTechnical": true,
+  "description": "Transformer-based text generation models."
+ },
+ {
+  "key": "prompt-engineering",
+  "name": "Prompt Engineering",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Designing inputs that elicit better LLM outputs."
+ },
+ {
+  "key": "rag",
+  "name": "Retrieval-Augmented Generation",
+  "category": "AI_ML",
+  "aliases": [
+   "rag"
+  ],
+  "isTechnical": true,
+  "description": "LLMs grounded with retrieved documents."
+ },
+ {
+  "key": "vector-databases",
+  "name": "Vector Databases",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Stores for embedding similarity search."
+ },
+ {
+  "key": "fine-tuning",
+  "name": "Model Fine-Tuning",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Adapting pretrained models to specific tasks."
+ },
+ {
+  "key": "etl",
+  "name": "ETL",
+  "category": "DATA_ENGINEERING",
+  "aliases": [
+   "extract transform load"
+  ],
+  "isTechnical": true,
+  "description": "Extract-Transform-Load data pipelines."
+ },
+ {
+  "key": "elt",
+  "name": "ELT",
+  "category": "DATA_ENGINEERING",
+  "aliases": [
+   "extract load transform"
+  ],
+  "isTechnical": true,
+  "description": "Load-then-transform data pipelines."
+ },
+ {
+  "key": "data-pipelines",
+  "name": "Data Pipelines",
+  "category": "DATA_ENGINEERING",
+  "isTechnical": true,
+  "description": "Automated flows that move and transform data."
+ },
+ {
+  "key": "spark",
+  "name": "Apache Spark",
+  "category": "DATA_ENGINEERING",
+  "aliases": [
+   "pyspark",
+   "apache spark"
+  ],
+  "isTechnical": true,
+  "description": "Distributed big data processing engine."
+ },
+ {
+  "key": "kafka",
+  "name": "Apache Kafka",
+  "category": "DATA_ENGINEERING",
+  "isTechnical": true,
+  "description": "Distributed event streaming platform."
+ },
+ {
+  "key": "airflow",
+  "name": "Apache Airflow",
+  "category": "DATA_ENGINEERING",
+  "isTechnical": true,
+  "description": "Workflow orchestration for data pipelines."
+ },
+ {
+  "key": "data-warehousing",
+  "name": "Data Warehousing",
+  "category": "DATA_ENGINEERING",
+  "isTechnical": true,
+  "description": "Centralized storage for analytics data."
+ },
+ {
+  "key": "data-lakes",
+  "name": "Data Lakes",
+  "category": "DATA_ENGINEERING",
+  "isTechnical": true,
+  "description": "Storage for raw data at scale."
+ },
+ {
+  "key": "dbt",
+  "name": "dbt",
+  "category": "DATA_ENGINEERING",
+  "isTechnical": true,
+  "description": "SQL-based data transformation tool."
+ },
+ {
+  "key": "distributed-computing",
+  "name": "Distributed Computing",
+  "category": "DATA_ENGINEERING",
+  "isTechnical": true,
+  "description": "Processing across multiple machines."
+ },
+ {
+  "key": "batch-processing",
+  "name": "Batch Processing",
+  "category": "DATA_ENGINEERING",
+  "isTechnical": true,
+  "description": "Processing data in scheduled bulk jobs."
+ },
+ {
+  "key": "stream-processing",
+  "name": "Stream Processing",
+  "category": "DATA_ENGINEERING",
+  "isTechnical": true,
+  "description": "Processing data in real time."
+ },
+ {
+  "key": "linux",
+  "name": "Linux",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Open-source operating system used in servers and cloud."
+ },
+ {
+  "key": "git",
+  "name": "Git",
+  "category": "CLOUD_DEVOPS",
+  "aliases": [
+   "version control",
+   "git scm"
+  ],
+  "isTechnical": true,
+  "description": "Distributed version control system."
+ },
+ {
+  "key": "github",
+  "name": "GitHub",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Git hosting and collaboration platform."
+ },
+ {
+  "key": "docker",
+  "name": "Docker",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Containerization platform."
+ },
+ {
+  "key": "kubernetes",
+  "name": "Kubernetes",
+  "category": "CLOUD_DEVOPS",
+  "aliases": [
+   "k8s"
+  ],
+  "isTechnical": true,
+  "description": "Container orchestration system."
+ },
+ {
+  "key": "cicd",
+  "name": "CI/CD",
+  "category": "CLOUD_DEVOPS",
+  "aliases": [
+   "ci cd",
+   "continuous integration"
+  ],
+  "isTechnical": true,
+  "description": "Automated build, test, and deployment pipelines."
+ },
+ {
+  "key": "github-actions",
+  "name": "GitHub Actions",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "GitHub's CI/CD automation service."
+ },
+ {
+  "key": "aws",
+  "name": "AWS",
+  "category": "CLOUD_DEVOPS",
+  "aliases": [
+   "amazon web services"
+  ],
+  "isTechnical": true,
+  "description": "Amazon's cloud computing platform."
+ },
+ {
+  "key": "azure",
+  "name": "Microsoft Azure",
+  "category": "CLOUD_DEVOPS",
+  "aliases": [
+   "azure cloud"
+  ],
+  "isTechnical": true,
+  "description": "Microsoft's cloud computing platform."
+ },
+ {
+  "key": "gcp",
+  "name": "Google Cloud",
+  "category": "CLOUD_DEVOPS",
+  "aliases": [
+   "gcp",
+   "google cloud platform"
+  ],
+  "isTechnical": true,
+  "description": "Google's cloud computing platform."
+ },
+ {
+  "key": "cloud-storage",
+  "name": "Cloud Storage",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Object and block storage in cloud providers."
+ },
+ {
+  "key": "cloud-computing",
+  "name": "Cloud Computing",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "On-demand computing services over the internet."
+ },
+ {
+  "key": "iac",
+  "name": "Infrastructure as Code",
+  "category": "CLOUD_DEVOPS",
+  "aliases": [
+   "iac",
+   "terraform"
+  ],
+  "isTechnical": true,
+  "description": "Managing infrastructure with code (e.g., Terraform)."
+ },
+ {
+  "key": "monitoring",
+  "name": "Monitoring",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Observing system health and performance."
+ },
+ {
+  "key": "logging",
+  "name": "Logging",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Recording events for debugging and audit."
+ },
+ {
+  "key": "deployment",
+  "name": "Deployment",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Releasing software to environments."
+ },
+ {
+  "key": "networking-fundamentals",
+  "name": "Networking Fundamentals",
+  "category": "NETWORKING_SYSTEMS",
+  "isTechnical": true,
+  "description": "Core concepts of computer networks."
+ },
+ {
+  "key": "network-security",
+  "name": "Network Security",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Protecting network infrastructure and traffic."
+ },
+ {
+  "key": "infosec",
+  "name": "Information Security",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Protecting information confidentiality, integrity, availability."
+ },
+ {
+  "key": "cryptography",
+  "name": "Cryptography Fundamentals",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Encryption and secure communication basics."
+ },
+ {
+  "key": "vulnerability-assessment",
+  "name": "Vulnerability Assessment",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Identifying weaknesses in systems."
+ },
+ {
+  "key": "penetration-testing",
+  "name": "Penetration Testing",
+  "category": "CYBERSECURITY",
+  "aliases": [
+   "pentesting",
+   "pen test"
+  ],
+  "isTechnical": true,
+  "description": "Authorized simulated attacks to find flaws."
+ },
+ {
+  "key": "owasp",
+  "name": "OWASP",
+  "category": "CYBERSECURITY",
+  "aliases": [
+   "owasp top 10"
+  ],
+  "isTechnical": true,
+  "description": "Open web application security project standards."
+ },
+ {
+  "key": "web-app-security",
+  "name": "Web Application Security",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Securing web apps against common attacks."
+ },
+ {
+  "key": "siem",
+  "name": "SIEM",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Security information and event management."
+ },
+ {
+  "key": "security-monitoring",
+  "name": "Security Monitoring",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Watching for threats and anomalies."
+ },
+ {
+  "key": "incident-response",
+  "name": "Incident Response",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Handling and recovering from security incidents."
+ },
+ {
+  "key": "ethical-hacking",
+  "name": "Ethical Hacking",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Authorized hacking for defense."
+ },
+ {
+  "key": "linux-security",
+  "name": "Linux Security",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Hardening and auditing Linux systems."
+ },
+ {
+  "key": "data-structures",
+  "name": "Data Structures",
+  "category": "CS_FUNDAMENTALS",
+  "isTechnical": true,
+  "description": "Organizing data efficiently (arrays, trees, graphs)."
+ },
+ {
+  "key": "algorithms",
+  "name": "Algorithms",
+  "category": "CS_FUNDAMENTALS",
+  "isTechnical": true,
+  "description": "Step-by-step procedures for computation."
+ },
+ {
+  "key": "oop",
+  "name": "Object-Oriented Programming",
+  "category": "CS_FUNDAMENTALS",
+  "aliases": [
+   "oop",
+   "object oriented"
+  ],
+  "isTechnical": true,
+  "description": "Designing software with objects and classes."
+ },
+ {
+  "key": "operating-systems",
+  "name": "Operating Systems",
+  "category": "CS_FUNDAMENTALS",
+  "aliases": [
+   "os"
+  ],
+  "isTechnical": true,
+  "description": "Managing hardware and software resources."
+ },
+ {
+  "key": "computer-networks",
+  "name": "Computer Networks",
+  "category": "CS_FUNDAMENTALS",
+  "isTechnical": true,
+  "description": "Communication between connected devices."
+ },
+ {
+  "key": "dbms",
+  "name": "DBMS",
+  "category": "CS_FUNDAMENTALS",
+  "isTechnical": true,
+  "description": "Database management systems concepts."
+ },
+ {
+  "key": "software-engineering",
+  "name": "Software Engineering",
+  "category": "CS_FUNDAMENTALS",
+  "isTechnical": true,
+  "description": "Systematic development of software."
+ },
+ {
+  "key": "sdlc",
+  "name": "Software Development Life Cycle",
+  "category": "CS_FUNDAMENTALS",
+  "aliases": [
+   "sdlc"
+  ],
+  "isTechnical": true,
+  "description": "Phases of software development."
+ },
+ {
+  "key": "design-patterns",
+  "name": "Design Patterns",
+  "category": "CS_FUNDAMENTALS",
+  "isTechnical": true,
+  "description": "Reusable solutions to common design problems."
+ },
+ {
+  "key": "computer-architecture",
+  "name": "Computer Architecture",
+  "category": "CS_FUNDAMENTALS",
+  "isTechnical": true,
+  "description": "Structure and operation of computers."
+ },
+ {
+  "key": "problem-solving",
+  "name": "Problem Solving",
+  "category": "PROFESSIONAL",
+  "isTechnical": false,
+  "description": "Analyzing problems and devising solutions."
+ },
+ {
+  "key": "complexity-analysis",
+  "name": "Complexity Analysis",
+  "category": "CS_FUNDAMENTALS",
+  "isTechnical": true,
+  "description": "Analyzing algorithm time/space efficiency."
+ },
+ {
+  "key": "manual-testing",
+  "name": "Manual Testing",
+  "category": "TESTING_QA",
+  "isTechnical": true,
+  "description": "Human-executed software testing."
+ },
+ {
+  "key": "automation-testing",
+  "name": "Automation Testing",
+  "category": "TESTING_QA",
+  "isTechnical": true,
+  "description": "Scripted software testing."
+ },
+ {
+  "key": "selenium",
+  "name": "Selenium",
+  "category": "TESTING_QA",
+  "isTechnical": true,
+  "description": "Browser automation testing framework."
+ },
+ {
+  "key": "playwright",
+  "name": "Playwright",
+  "category": "TESTING_QA",
+  "isTechnical": true,
+  "description": "Cross-browser end-to-end testing framework."
+ },
+ {
+  "key": "api-testing",
+  "name": "API Testing",
+  "category": "TESTING_QA",
+  "isTechnical": true,
+  "description": "Testing service interfaces."
+ },
+ {
+  "key": "unit-testing",
+  "name": "Unit Testing",
+  "category": "TESTING_QA",
+  "isTechnical": true,
+  "description": "Testing individual components."
+ },
+ {
+  "key": "integration-testing",
+  "name": "Integration Testing",
+  "category": "TESTING_QA",
+  "isTechnical": true,
+  "description": "Testing combined components."
+ },
+ {
+  "key": "performance-testing",
+  "name": "Performance Testing",
+  "category": "TESTING_QA",
+  "isTechnical": true,
+  "description": "Measuring speed, scalability, stability."
+ },
+ {
+  "key": "test-case-design",
+  "name": "Test Case Design",
+  "category": "TESTING_QA",
+  "isTechnical": true,
+  "description": "Writing effective test scenarios."
+ },
+ {
+  "key": "debugging",
+  "name": "Debugging",
+  "category": "TESTING_QA",
+  "isTechnical": true,
+  "description": "Finding and fixing defects."
+ },
+ {
+  "key": "communication",
+  "name": "Communication",
+  "category": "PROFESSIONAL",
+  "isTechnical": false,
+  "description": "Clear exchange of information."
+ },
+ {
+  "key": "technical-communication",
+  "name": "Technical Communication",
+  "category": "PROFESSIONAL",
+  "isTechnical": false,
+  "description": "Communicating technical concepts clearly."
+ },
+ {
+  "key": "teamwork",
+  "name": "Teamwork",
+  "category": "PROFESSIONAL",
+  "isTechnical": false,
+  "description": "Collaborating effectively with others."
+ },
+ {
+  "key": "critical-thinking",
+  "name": "Critical Thinking",
+  "category": "PROFESSIONAL",
+  "isTechnical": false,
+  "description": "Evaluating information objectively."
+ },
+ {
+  "key": "analytical-thinking",
+  "name": "Analytical Thinking",
+  "category": "PROFESSIONAL",
+  "isTechnical": false,
+  "description": "Breaking problems into components."
+ },
+ {
+  "key": "time-management",
+  "name": "Time Management",
+  "category": "PROFESSIONAL",
+  "isTechnical": false,
+  "description": "Prioritizing and scheduling work."
+ },
+ {
+  "key": "presentation-skills",
+  "name": "Presentation Skills",
+  "category": "PROFESSIONAL",
+  "isTechnical": false,
+  "description": "Communicating ideas to audiences."
+ },
+ {
+  "key": "collaboration",
+  "name": "Collaboration",
+  "category": "PROFESSIONAL",
+  "isTechnical": false,
+  "description": "Working jointly toward shared goals."
+ },
+ {
+  "key": "adaptability",
+  "name": "Adaptability",
+  "category": "PROFESSIONAL",
+  "isTechnical": false,
+  "description": "Adjusting to changing conditions."
+ },
+ {
+  "key": "documentation",
+  "name": "Documentation",
+  "category": "PROFESSIONAL",
+  "isTechnical": false,
+  "description": "Writing clear technical documents."
+ },
+ {
+  "key": "flutter",
+  "name": "Flutter",
+  "category": "MOBILE",
+  "isTechnical": true,
+  "description": "Google's UI toolkit for multi-platform apps."
+ },
+ {
+  "key": "android",
+  "name": "Android Development",
+  "category": "MOBILE",
+  "aliases": [
+   "android sdk",
+   "android studio"
+  ],
+  "isTechnical": true,
+  "description": "Building apps for Android devices."
+ },
+ {
+  "key": "ios",
+  "name": "iOS Development",
+  "category": "MOBILE",
+  "aliases": [
+   "ios sdk",
+   "xcode"
+  ],
+  "isTechnical": true,
+  "description": "Building apps for Apple devices."
+ },
+ {
+  "key": "react-native",
+  "name": "React Native",
+  "category": "MOBILE",
+  "isTechnical": true,
+  "description": "JavaScript framework for native mobile apps."
+ },
+ {
+  "key": "nlp-libraries",
+  "name": "NLP Libraries (spaCy/NLTK)",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Python libraries for text processing."
+ },
+ {
+  "key": "llm-apis",
+  "name": "LLM APIs",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Integrating large language model services."
+ },
+ {
+  "key": "text-processing",
+  "name": "Text Processing",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Cleaning and transforming text data."
+ },
+ {
+  "key": "model-deployment",
+  "name": "Model Deployment",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Serving trained models in production."
+ },
+ {
+  "key": "mlops",
+  "name": "MLOps",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Operationalizing ML systems."
+ },
+ {
+  "key": "etl-tools",
+  "name": "ETL Tools",
+  "category": "DATA_ENGINEERING",
+  "isTechnical": true,
+  "description": "Tools for building ETL pipelines."
+ },
+ {
+  "key": "spark-sql",
+  "name": "Spark SQL",
+  "category": "DATA_ENGINEERING",
+  "isTechnical": true,
+  "description": "SQL interface for Apache Spark."
+ },
+ {
+  "key": "streaming",
+  "name": "Streaming Data",
+  "category": "DATA_ENGINEERING",
+  "isTechnical": true,
+  "description": "Handling continuous data flows."
+ },
+ {
+  "key": "terraform",
+  "name": "Terraform",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Infrastructure as Code tool."
+ },
+ {
+  "key": "ansible",
+  "name": "Ansible",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Configuration management and automation."
+ },
+ {
+  "key": "prometheus",
+  "name": "Prometheus",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Metrics monitoring system."
+ },
+ {
+  "key": "grafana",
+  "name": "Grafana",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Metrics visualization dashboards."
+ },
+ {
+  "key": "nginx",
+  "name": "NGINX",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Web server and reverse proxy."
+ },
+ {
+  "key": "linux-admin",
+  "name": "Linux Administration",
+  "category": "NETWORKING_SYSTEMS",
+  "isTechnical": true,
+  "description": "Managing Linux servers and services."
+ },
+ {
+  "key": "sysadmin",
+  "name": "System Administration",
+  "category": "NETWORKING_SYSTEMS",
+  "isTechnical": true,
+  "description": "Maintaining computing systems."
+ },
+ {
+  "key": "network-admin",
+  "name": "Network Administration",
+  "category": "NETWORKING_SYSTEMS",
+  "isTechnical": true,
+  "description": "Managing network infrastructure."
+ },
+ {
+  "key": "tcp-ip",
+  "name": "TCP/IP",
+  "category": "NETWORKING_SYSTEMS",
+  "isTechnical": true,
+  "description": "Core networking protocols."
+ },
+ {
+  "key": "firewalls",
+  "name": "Firewalls",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Network traffic filtering."
+ },
+ {
+  "key": "ids-ips",
+  "name": "IDS/IPS",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Intrusion detection/prevention systems."
+ },
+ {
+  "key": "malware-analysis",
+  "name": "Malware Analysis",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Analyzing malicious software."
+ },
+ {
+  "key": "soc",
+  "name": "SOC Operations",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Security operations center workflows."
+ },
+ {
+  "key": "threat-modeling",
+  "name": "Threat Modeling",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Identifying potential threats systematically."
+ },
+ {
+  "key": "secure-coding",
+  "name": "Secure Coding",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Writing code resistant to vulnerabilities."
+ },
+ {
+  "key": "qa-methodologies",
+  "name": "QA Methodologies",
+  "category": "TESTING_QA",
+  "isTechnical": true,
+  "description": "Testing strategies and processes."
+ },
+ {
+  "key": "test-automation",
+  "name": "Test Automation",
+  "category": "TESTING_QA",
+  "isTechnical": true,
+  "description": "Automating repetitive test execution."
+ },
+ {
+  "key": "cicd-testing",
+  "name": "CI/CD Testing",
+  "category": "TESTING_QA",
+  "isTechnical": true,
+  "description": "Integrating tests into pipelines."
+ },
+ {
+  "key": "agile",
+  "name": "Agile Methodologies",
+  "category": "PROFESSIONAL",
+  "isTechnical": false,
+  "description": "Iterative software development approaches."
+ },
+ {
+  "key": "git-workflow",
+  "name": "Git Workflow",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Branching and collaboration practices with Git."
+ },
+ {
+  "key": "code-review",
+  "name": "Code Review",
+  "category": "PROFESSIONAL",
+  "isTechnical": false,
+  "description": "Peer review of code changes."
+ },
+ {
+  "key": "devops-culture",
+  "name": "DevOps Culture",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": false,
+  "description": "Collaboration between dev and ops."
+ },
+ {
+  "key": "sre",
+  "name": "Site Reliability Engineering",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Reliability and scalability engineering practices."
+ },
+ {
+  "key": "load-balancing",
+  "name": "Load Balancing",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Distributing traffic across servers."
+ },
+ {
+  "key": "high-availability",
+  "name": "High Availability",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Designing systems with minimal downtime."
+ },
+ {
+  "key": "disaster-recovery",
+  "name": "Disaster Recovery",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Planning for system failures."
+ },
+ {
+  "key": "backup-recovery",
+  "name": "Backup and Recovery",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Data protection and restoration."
+ },
+ {
+  "key": "containerization",
+  "name": "Containerization",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Packaging applications with dependencies."
+ },
+ {
+  "key": "orchestration",
+  "name": "Orchestration",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Managing containerized workloads."
+ },
+ {
+  "key": "infrastructure",
+  "name": "Infrastructure Management",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Managing servers, networks, storage."
+ },
+ {
+  "key": "cloud-security",
+  "name": "Cloud Security",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Securing cloud environments."
+ },
+ {
+  "key": "iam",
+  "name": "Identity and Access Management",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Managing digital identities and permissions."
+ },
+ {
+  "key": "compliance",
+  "name": "Compliance",
+  "category": "CYBERSECURITY",
+  "isTechnical": false,
+  "description": "Adhering to security regulations."
+ },
+ {
+  "key": "risk-assessment",
+  "name": "Risk Assessment",
+  "category": "CYBERSECURITY",
+  "isTechnical": false,
+  "description": "Evaluating security risks."
+ },
+ {
+  "key": "appsec",
+  "name": "Application Security",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Securing software applications."
+ },
+ {
+  "key": "vulnerability-management",
+  "name": "Vulnerability Management",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Lifecycle of vulnerability handling."
+ },
+ {
+  "key": "system-design",
+  "name": "System Design",
+  "category": "CS_FUNDAMENTALS",
+  "isTechnical": true,
+  "description": "Designing large-scale software systems."
+ },
+ {
+  "key": "distributed-systems",
+  "name": "Distributed Systems",
+  "category": "CS_FUNDAMENTALS",
+  "isTechnical": true,
+  "description": "Systems spanning multiple computers."
+ },
+ {
+  "key": "database-admin",
+  "name": "Database Administration",
+  "category": "DATABASES",
+  "isTechnical": true,
+  "description": "Managing and maintaining databases."
+ },
+ {
+  "key": "nosql",
+  "name": "NoSQL Databases",
+  "category": "DATABASES",
+  "isTechnical": true,
+  "description": "Non-relational database systems."
+ },
+ {
+  "key": "data-warehousing-admin",
+  "name": "Data Warehouse Administration",
+  "category": "DATA_ENGINEERING",
+  "isTechnical": true,
+  "description": "Managing warehouse infrastructure."
+ },
+ {
+  "key": "etl-development",
+  "name": "ETL Development",
+  "category": "DATA_ENGINEERING",
+  "isTechnical": true,
+  "description": "Building ETL processes."
+ },
+ {
+  "key": "business-analysis",
+  "name": "Business Analysis",
+  "category": "PROFESSIONAL",
+  "isTechnical": false,
+  "description": "Identifying business needs and requirements."
+ },
+ {
+  "key": "requirements-gathering",
+  "name": "Requirements Gathering",
+  "category": "PROFESSIONAL",
+  "isTechnical": false,
+  "description": "Eliciting and documenting requirements."
+ },
+ {
+  "key": "stakeholder-management",
+  "name": "Stakeholder Management",
+  "category": "PROFESSIONAL",
+  "isTechnical": false,
+  "description": "Managing relationships with stakeholders."
+ },
+ {
+  "key": "product-thinking",
+  "name": "Product Thinking",
+  "category": "PROFESSIONAL",
+  "isTechnical": false,
+  "description": "Understanding user needs and product value."
+ },
+ {
+  "key": "sql-advanced",
+  "name": "Advanced SQL",
+  "category": "PROGRAMMING_LANGUAGES",
+  "isTechnical": true,
+  "description": "Complex queries, window functions, CTEs."
+ },
+ {
+  "key": "python-advanced",
+  "name": "Python Advanced",
+  "category": "PROGRAMMING_LANGUAGES",
+  "isTechnical": true,
+  "description": "Advanced Python patterns and libraries."
+ },
+ {
+  "key": "javascript-advanced",
+  "name": "Advanced JavaScript",
+  "category": "PROGRAMMING_LANGUAGES",
+  "isTechnical": true,
+  "description": "Closures, async, prototypes."
+ },
+ {
+  "key": "typescript-advanced",
+  "name": "Advanced TypeScript",
+  "category": "PROGRAMMING_LANGUAGES",
+  "isTechnical": true,
+  "description": "Generics, decorators, type utilities."
+ },
+ {
+  "key": "api-design",
+  "name": "API Design",
+  "category": "BACKEND",
+  "isTechnical": true,
+  "description": "Designing RESTful and GraphQL APIs."
+ },
+ {
+  "key": "websockets",
+  "name": "WebSockets",
+  "category": "BACKEND",
+  "isTechnical": true,
+  "description": "Real-time bidirectional communication."
+ },
+ {
+  "key": "oauth",
+  "name": "OAuth",
+  "category": "BACKEND",
+  "isTechnical": true,
+  "description": "Delegated authorization framework."
+ },
+ {
+  "key": "jwt",
+  "name": "JWT",
+  "category": "BACKEND",
+  "isTechnical": true,
+  "description": "JSON Web Tokens for authentication."
+ },
+ {
+  "key": "testing-methodologies",
+  "name": "Testing Methodologies",
+  "category": "TESTING_QA",
+  "isTechnical": true,
+  "description": "TDD, BDD, testing pyramids."
+ },
+ {
+  "key": "test-planning",
+  "name": "Test Planning",
+  "category": "TESTING_QA",
+  "isTechnical": true,
+  "description": "Creating test strategies and plans."
+ },
+ {
+  "key": "bug-tracking",
+  "name": "Bug Tracking",
+  "category": "TESTING_QA",
+  "isTechnical": false,
+  "description": "Managing defect reports."
+ },
+ {
+  "key": "regression-testing",
+  "name": "Regression Testing",
+  "category": "TESTING_QA",
+  "isTechnical": true,
+  "description": "Verifying existing functionality."
+ },
+ {
+  "key": "smoke-testing",
+  "name": "Smoke Testing",
+  "category": "TESTING_QA",
+  "isTechnical": true,
+  "description": "Quick sanity checks after deployment."
+ },
+ {
+  "key": "usability-testing",
+  "name": "Usability Testing",
+  "category": "TESTING_QA",
+  "isTechnical": false,
+  "description": "Evaluating user experience."
+ },
+ {
+  "key": "accessibility-testing",
+  "name": "Accessibility Testing",
+  "category": "TESTING_QA",
+  "isTechnical": true,
+  "description": "Testing for WCAG compliance."
+ },
+ {
+  "key": "security-testing",
+  "name": "Security Testing",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Testing for security vulnerabilities."
+ },
+ {
+  "key": "penetration-methodologies",
+  "name": "Penetration Testing Methodologies",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "PTES, OWASP testing guide."
+ },
+ {
+  "key": "network-protocols",
+  "name": "Network Protocols",
+  "category": "NETWORKING_SYSTEMS",
+  "isTechnical": true,
+  "description": "HTTP, DNS, DHCP, VPN."
+ },
+ {
+  "key": "subnetting",
+  "name": "Subnetting",
+  "category": "NETWORKING_SYSTEMS",
+  "isTechnical": true,
+  "description": "IP addressing and subnet design."
+ },
+ {
+  "key": "routing",
+  "name": "Routing",
+  "category": "NETWORKING_SYSTEMS",
+  "isTechnical": true,
+  "description": "Path selection for network traffic."
+ },
+ {
+  "key": "switching",
+  "name": "Switching",
+  "category": "NETWORKING_SYSTEMS",
+  "isTechnical": true,
+  "description": "Layer 2 network operations."
+ },
+ {
+  "key": "wireless-networking",
+  "name": "Wireless Networking",
+  "category": "NETWORKING_SYSTEMS",
+  "isTechnical": true,
+  "description": "WiFi and wireless security."
+ },
+ {
+  "key": "network-monitoring",
+  "name": "Network Monitoring",
+  "category": "NETWORKING_SYSTEMS",
+  "isTechnical": true,
+  "description": "SNMP, NetFlow, monitoring tools."
+ },
+ {
+  "key": "vpn",
+  "name": "VPN",
+  "category": "NETWORKING_SYSTEMS",
+  "isTechnical": true,
+  "description": "Virtual private networks."
+ },
+ {
+  "key": "dns",
+  "name": "DNS",
+  "category": "NETWORKING_SYSTEMS",
+  "isTechnical": true,
+  "description": "Domain name system."
+ },
+ {
+  "key": "dhcp",
+  "name": "DHCP",
+  "category": "NETWORKING_SYSTEMS",
+  "isTechnical": true,
+  "description": "Dynamic host configuration."
+ },
+ {
+  "key": "firewall-config",
+  "name": "Firewall Configuration",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Configuring network firewalls."
+ },
+ {
+  "key": "threat-intelligence",
+  "name": "Threat Intelligence",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Collecting and analyzing threat data."
+ },
+ {
+  "key": "phishing-awareness",
+  "name": "Phishing Awareness",
+  "category": "CYBERSECURITY",
+  "isTechnical": false,
+  "description": "Recognizing phishing attacks."
+ },
+ {
+  "key": "social-engineering",
+  "name": "Social Engineering",
+  "category": "CYBERSECURITY",
+  "isTechnical": false,
+  "description": "Psychological manipulation attacks."
+ },
+ {
+  "key": "security-policies",
+  "name": "Security Policies",
+  "category": "CYBERSECURITY",
+  "isTechnical": false,
+  "description": "Organizational security rules."
+ },
+ {
+  "key": "project-management",
+  "name": "Project Management",
+  "category": "PROFESSIONAL",
+  "isTechnical": false,
+  "description": "Planning and executing projects."
+ },
+ {
+  "key": "scrum",
+  "name": "Scrum",
+  "category": "PROFESSIONAL",
+  "isTechnical": false,
+  "description": "Agile framework for team delivery."
+ },
+ {
+  "key": "kanban",
+  "name": "Kanban",
+  "category": "PROFESSIONAL",
+  "isTechnical": false,
+  "description": "Visual workflow management."
+ },
+ {
+  "key": "mentoring",
+  "name": "Mentoring",
+  "category": "PROFESSIONAL",
+  "isTechnical": false,
+  "description": "Guiding less experienced colleagues."
+ },
+ {
+  "key": "technical-leadership",
+  "name": "Technical Leadership",
+  "category": "PROFESSIONAL",
+  "isTechnical": false,
+  "description": "Leading technical teams."
+ },
+ {
+  "key": "software-architecture",
+  "name": "Software Architecture",
+  "category": "CS_FUNDAMENTALS",
+  "isTechnical": true,
+  "description": "High-level software structure."
+ },
+ {
+  "key": "refactoring",
+  "name": "Refactoring",
+  "category": "CS_FUNDAMENTALS",
+  "isTechnical": true,
+  "description": "Improving code without changing behavior."
+ },
+ {
+  "key": "clean-code",
+  "name": "Clean Code",
+  "category": "CS_FUNDAMENTALS",
+  "isTechnical": true,
+  "description": "Writing readable, maintainable code."
+ },
+ {
+  "key": "version-control",
+  "name": "Version Control",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Managing code changes over time."
+ },
+ {
+  "key": "capacity-planning",
+  "name": "Capacity Planning",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Planning resource capacity."
+ },
+ {
+  "key": "auto-scaling",
+  "name": "Auto Scaling",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Automatic resource scaling."
+ },
+ {
+  "key": "serverless",
+  "name": "Serverless",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Function-as-a-service computing."
+ },
+ {
+  "key": "edge-computing",
+  "name": "Edge Computing",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Processing near data sources."
+ },
+ {
+  "key": "virtualization",
+  "name": "Virtualization",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "VMs and hypervisors."
+ },
+ {
+  "key": "storage-systems",
+  "name": "Storage Systems",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "SAN, NAS, object storage."
+ },
+ {
+  "key": "cloud-native",
+  "name": "Cloud Native",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Building for cloud environments."
+ },
+ {
+  "key": "data-privacy",
+  "name": "Data Privacy",
+  "category": "CYBERSECURITY",
+  "isTechnical": false,
+  "description": "Protecting personal data."
+ },
+ {
+  "key": "gdpr",
+  "name": "GDPR",
+  "category": "CYBERSECURITY",
+  "isTechnical": false,
+  "description": "EU data protection regulation."
+ },
+ {
+  "key": "security-audit",
+  "name": "Security Audit",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Auditing security controls."
+ },
+ {
+  "key": "forensics-tools",
+  "name": "Forensics Tools",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Autopsy, Volatility, Wireshark."
+ },
+ {
+  "key": "incident-management",
+  "name": "Incident Management",
+  "category": "CYBERSECURITY",
+  "isTechnical": false,
+  "description": "Managing security incidents."
+ },
+ {
+  "key": "vulnerability-scanning",
+  "name": "Vulnerability Scanning",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Automated vulnerability detection."
+ },
+ {
+  "key": "patch-management",
+  "name": "Patch Management",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Applying security updates."
+ },
+ {
+  "key": "endpoint-security",
+  "name": "Endpoint Security",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Protecting end-user devices."
+ },
+ {
+  "key": "cloud-security-tools",
+  "name": "Cloud Security Tools",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Cloud-native security tools."
+ },
+ {
+  "key": "zero-trust",
+  "name": "Zero Trust",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Never trust, always verify model."
+ },
+ {
+  "key": "secrets-management",
+  "name": "Secrets Management",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Managing credentials securely."
+ },
+ {
+  "key": "encryption",
+  "name": "Encryption",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Encrypting data at rest and in transit."
+ },
+ {
+  "key": "ssl-tls",
+  "name": "SSL/TLS",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Secure communication protocols."
+ },
+ {
+  "key": "log-management",
+  "name": "Log Management",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Collecting and analyzing logs."
+ },
+ {
+  "key": "security-operations",
+  "name": "Security Operations",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "SOC processes and workflows."
+ },
+ {
+  "key": "threat-hunting",
+  "name": "Threat Hunting",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Proactively searching for threats."
+ },
+ {
+  "key": "malware-reverse-engineering",
+  "name": "Malware Reverse Engineering",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Analyzing malware internals."
+ },
+ {
+  "key": "ai-ethics",
+  "name": "AI Ethics",
+  "category": "PROFESSIONAL",
+  "isTechnical": false,
+  "description": "Ethical considerations in AI."
+ },
+ {
+  "key": "responsible-ai",
+  "name": "Responsible AI",
+  "category": "PROFESSIONAL",
+  "isTechnical": false,
+  "description": "Building fair and transparent AI."
+ },
+ {
+  "key": "data-storytelling",
+  "name": "Data Storytelling",
+  "category": "DATA_ANALYTICS",
+  "isTechnical": false,
+  "description": "Communicating insights through narrative."
+ },
+ {
+  "key": "data-quality",
+  "name": "Data Quality",
+  "category": "DATA_ANALYTICS",
+  "isTechnical": true,
+  "description": "Ensuring data accuracy and completeness."
+ },
+ {
+  "key": "data-lineage",
+  "name": "Data Lineage",
+  "category": "DATA_ENGINEERING",
+  "isTechnical": true,
+  "description": "Tracking data origins and transformations."
+ },
+ {
+  "key": "data-catalog",
+  "name": "Data Catalog",
+  "category": "DATA_ENGINEERING",
+  "isTechnical": true,
+  "description": "Organizing and discovering datasets."
+ },
+ {
+  "key": "flink",
+  "name": "Apache Flink",
+  "category": "DATA_ENGINEERING",
+  "isTechnical": true,
+  "description": "Stream processing framework."
+ },
+ {
+  "key": "hadoop",
+  "name": "Hadoop",
+  "category": "DATA_ENGINEERING",
+  "isTechnical": true,
+  "description": "Distributed storage and processing."
+ },
+ {
+  "key": "snowflake",
+  "name": "Snowflake",
+  "category": "DATA_ENGINEERING",
+  "isTechnical": true,
+  "description": "Cloud data warehouse."
+ },
+ {
+  "key": "bigquery",
+  "name": "BigQuery",
+  "category": "DATA_ENGINEERING",
+  "isTechnical": true,
+  "description": "Google's serverless data warehouse."
+ },
+ {
+  "key": "model-monitoring",
+  "name": "Model Monitoring",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Tracking model performance over time."
+ },
+ {
+  "key": "data-drift",
+  "name": "Data Drift",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Detecting changes in input data."
+ },
+ {
+  "key": "a-b-testing",
+  "name": "A/B Testing",
+  "category": "DATA_ANALYTICS",
+  "isTechnical": true,
+  "description": "Comparing variants statistically."
+ },
+ {
+  "key": "causal-inference",
+  "name": "Causal Inference",
+  "category": "DATA_SCIENCE",
+  "isTechnical": true,
+  "description": "Determining cause and effect."
+ },
+ {
+  "key": "bayesian-stats",
+  "name": "Bayesian Statistics",
+  "category": "DATA_SCIENCE",
+  "isTechnical": true,
+  "description": "Probabilistic statistical methods."
+ },
+ {
+  "key": "time-series-forecasting",
+  "name": "Time Series Forecasting",
+  "category": "DATA_SCIENCE",
+  "isTechnical": true,
+  "description": "Predicting future values."
+ },
+ {
+  "key": "anomaly-detection",
+  "name": "Anomaly Detection",
+  "category": "DATA_SCIENCE",
+  "isTechnical": true,
+  "description": "Finding unusual patterns."
+ },
+ {
+  "key": "recommendation-systems",
+  "name": "Recommendation Systems",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Personalized content recommendations."
+ },
+ {
+  "key": "transformers",
+  "name": "Transformers",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Attention-based models."
+ },
+ {
+  "key": "attention-mechanism",
+  "name": "Attention Mechanism",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Focusing on relevant input parts."
+ },
+ {
+  "key": "embeddings",
+  "name": "Embeddings",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Vector representations of data."
+ },
+ {
+  "key": "huggingface",
+  "name": "Hugging Face",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "ML model hub and library."
+ },
+ {
+  "key": "langchain",
+  "name": "LangChain",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Framework for LLM applications."
+ },
+ {
+  "key": "openai-api",
+  "name": "OpenAI API",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Integrating OpenAI models."
+ },
+ {
+  "key": "cross-validation",
+  "name": "Cross-Validation",
+  "category": "DATA_SCIENCE",
+  "isTechnical": true,
+  "description": "Model validation technique."
+ },
+ {
+  "key": "hyperparameter-tuning",
+  "name": "Hyperparameter Tuning",
+  "category": "DATA_SCIENCE",
+  "isTechnical": true,
+  "description": "Optimizing model parameters."
+ },
+ {
+  "key": "feature-selection",
+  "name": "Feature Selection",
+  "category": "DATA_SCIENCE",
+  "isTechnical": true,
+  "description": "Choosing relevant features."
+ },
+ {
+  "key": "dimensionality-reduction",
+  "name": "Dimensionality Reduction",
+  "category": "DATA_SCIENCE",
+  "isTechnical": true,
+  "description": "Reducing feature space."
+ },
+ {
+  "key": "sql-window-functions",
+  "name": "SQL Window Functions",
+  "category": "DATABASES",
+  "isTechnical": true,
+  "description": "Advanced SQL analytics."
+ },
+ {
+  "key": "sql-joins",
+  "name": "SQL Joins",
+  "category": "DATABASES",
+  "isTechnical": true,
+  "description": "Combining tables in SQL."
+ },
+ {
+  "key": "chatbot-development",
+  "name": "Chatbot Development",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Building conversational AI."
+ },
+ {
+  "key": "image-processing",
+  "name": "Image Processing",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Manipulating digital images."
+ },
+ {
+  "key": "ocr",
+  "name": "OCR",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Optical character recognition."
+ },
+ {
+  "key": "object-detection",
+  "name": "Object Detection",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Locating objects in images."
+ },
+ {
+  "key": "explainable-ai",
+  "name": "Explainable AI",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Making AI decisions understandable."
+ },
+ {
+  "key": "technical-writing",
+  "name": "Technical Writing",
+  "category": "PROFESSIONAL",
+  "isTechnical": false,
+  "description": "Writing technical documentation."
+ },
+ {
+  "key": "api-documentation",
+  "name": "API Documentation",
+  "category": "BACKEND",
+  "isTechnical": true,
+  "description": "Documenting APIs."
+ },
+ {
+  "key": "container-security",
+  "name": "Container Security",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Securing containers."
+ },
+ {
+  "key": "kubernetes-security",
+  "name": "Kubernetes Security",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Securing Kubernetes clusters."
+ },
+ {
+  "key": "shift-left-security",
+  "name": "Shift-Left Security",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Security earlier in development."
+ },
+ {
+  "key": "devsecops",
+  "name": "DevSecOps",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Integrating security into DevOps."
+ },
+ {
+  "key": "red-teaming",
+  "name": "Red Teaming",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Simulating adversary attacks."
+ },
+ {
+  "key": "blue-teaming",
+  "name": "Blue Teaming",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Defensive security operations."
+ },
+ {
+  "key": "purple-teaming",
+  "name": "Purple Teaming",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Collaborative security testing."
+ },
+ {
+  "key": "security-awareness",
+  "name": "Security Awareness",
+  "category": "PROFESSIONAL",
+  "isTechnical": false,
+  "description": "Promoting security culture."
+ },
+ {
+  "key": "endpoint-detection",
+  "name": "Endpoint Detection and Response",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "EDR solutions."
+ },
+ {
+  "key": "penetration-reporting",
+  "name": "Penetration Testing Reporting",
+  "category": "CYBERSECURITY",
+  "isTechnical": false,
+  "description": "Documenting pentest findings."
+ },
+ {
+  "key": "chaos-engineering",
+  "name": "Chaos Engineering",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Testing system resilience."
+ },
+ {
+  "key": "error-budget",
+  "name": "Error Budget",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "SLO-based reliability management."
+ },
+ {
+  "key": "slo-sli",
+  "name": "SLO/SLI",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Service level objectives/indicators."
+ },
+ {
+  "key": "observability",
+  "name": "Observability",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Logs, metrics, traces."
+ },
+ {
+  "key": "distributed-tracing",
+  "name": "Distributed Tracing",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Tracking requests across services."
+ },
+ {
+  "key": "apm",
+  "name": "Application Performance Monitoring",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Monitoring app performance."
+ },
+ {
+  "key": "log-aggregation",
+  "name": "Log Aggregation",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Centralizing logs."
+ },
+ {
+  "key": "runbooks",
+  "name": "Runbooks",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Operational procedures."
+ },
+ {
+  "key": "deployment-strategies",
+  "name": "Deployment Strategies",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Blue-green, canary, rolling."
+ },
+ {
+  "key": "feature-flags",
+  "name": "Feature Flags",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Toggling features dynamically."
+ },
+ {
+  "key": "gitops",
+  "name": "GitOps",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Git-based infrastructure management."
+ },
+ {
+  "key": "policy-as-code",
+  "name": "Policy as Code",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Automated policy enforcement."
+ },
+ {
+  "key": "compliance-as-code",
+  "name": "Compliance as Code",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Automated compliance checks."
+ },
+ {
+  "key": "secrets-rotation",
+  "name": "Secrets Rotation",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Rotating credentials regularly."
+ },
+ {
+  "key": "certificate-management",
+  "name": "Certificate Management",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Managing SSL/TLS certificates."
+ },
+ {
+  "key": "key-management",
+  "name": "Key Management",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Managing encryption keys."
+ },
+ {
+  "key": "iso27001",
+  "name": "ISO 27001",
+  "category": "CYBERSECURITY",
+  "isTechnical": false,
+  "description": "Information security management."
+ },
+ {
+  "key": "nist",
+  "name": "NIST Framework",
+  "category": "CYBERSECURITY",
+  "isTechnical": false,
+  "description": "Cybersecurity framework."
+ },
+ {
+  "key": "mitre-attack",
+  "name": "MITRE ATT&CK",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Adversary tactics and techniques."
+ },
+ {
+  "key": "sigma-rules",
+  "name": "Sigma Rules",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Detection rule format."
+ },
+ {
+  "key": "yara-rules",
+  "name": "YARA Rules",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Malware pattern matching."
+ },
+ {
+  "key": "osquery",
+  "name": "osquery",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Endpoint visibility tool."
+ },
+ {
+  "key": "velociraptor",
+  "name": "Velociraptor",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Endpoint monitoring and forensics."
+ },
+ {
+  "key": "wazuh",
+  "name": "Wazuh",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Open-source security platform."
+ },
+ {
+  "key": "elastic-security",
+  "name": "Elastic Security",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "SIEM and EDR solution."
+ },
+ {
+  "key": "splunk",
+  "name": "Splunk",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Security analytics platform."
+ },
+ {
+  "key": "misp",
+  "name": "MISP",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Threat intelligence sharing."
+ },
+ {
+  "key": "opencti",
+  "name": "OpenCTI",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Open cyber threat intelligence."
+ },
+ {
+  "key": "maltego",
+  "name": "Maltego",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "OSINT and link analysis."
+ },
+ {
+  "key": "theharvester",
+  "name": "theHarvester",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "OSINT gathering tool."
+ },
+ {
+  "key": "recon-ng",
+  "name": "Recon-ng",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Web reconnaissance framework."
+ },
+ {
+  "key": "shodan",
+  "name": "Shodan",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Internet-connected device search."
+ },
+ {
+  "key": "censys",
+  "name": "Censys",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Internet asset discovery."
+ },
+ {
+  "key": "virustotal",
+  "name": "VirusTotal",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Malware analysis service."
+ },
+ {
+  "key": "volatility",
+  "name": "Volatility",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Memory forensics framework."
+ },
+ {
+  "key": "autopsy",
+  "name": "Autopsy",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Digital forensics platform."
+ },
+ {
+  "key": "sleuthkit",
+  "name": "Sleuth Kit",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "File system forensic tools."
+ },
+ {
+  "key": "wireshark",
+  "name": "Wireshark",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Network protocol analyzer."
+ },
+ {
+  "key": "tcpdump",
+  "name": "tcpdump",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Command-line packet analyzer."
+ },
+ {
+  "key": "zeek",
+  "name": "Zeek",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Network security monitor."
+ },
+ {
+  "key": "suricata",
+  "name": "Suricata",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "IDS/IPS and network monitor."
+ },
+ {
+  "key": "metasploit",
+  "name": "Metasploit",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Exploitation framework."
+ },
+ {
+  "key": "nmap",
+  "name": "Nmap",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Network scanner."
+ },
+ {
+  "key": "burp-suite",
+  "name": "Burp Suite",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Web application security testing."
+ },
+ {
+  "key": "nikto",
+  "name": "Nikto",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Web server scanner."
+ },
+ {
+  "key": "sqlmap",
+  "name": "SQLMap",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "SQL injection testing tool."
+ },
+ {
+  "key": "hydra",
+  "name": "Hydra",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Password cracking tool."
+ },
+ {
+  "key": "hashcat",
+  "name": "Hashcat",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Password recovery tool."
+ },
+ {
+  "key": "aircrack",
+  "name": "Aircrack-ng",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "WiFi security auditing."
+ },
+ {
+  "key": "bettercap",
+  "name": "Bettercap",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "MITM and network attacks."
+ },
+ {
+  "key": "responder",
+  "name": "Responder",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "LLMNR/NBT-NS poisoning."
+ },
+ {
+  "key": "impacket",
+  "name": "Impacket",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Network protocol library."
+ },
+ {
+  "key": "bloodhound",
+  "name": "BloodHound",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Active Directory attack paths."
+ },
+ {
+  "key": "cobalt-strike",
+  "name": "Cobalt Strike",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Adversary simulation platform."
+ },
+ {
+  "key": "nuclei",
+  "name": "Nuclei",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Vulnerability scanner."
+ },
+ {
+  "key": "trivy",
+  "name": "Trivy",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Vulnerability scanner for containers."
+ },
+ {
+  "key": "grype",
+  "name": "Grype",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Container vulnerability scanner."
+ },
+ {
+  "key": "falco",
+  "name": "Falco",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Runtime security monitoring."
+ },
+ {
+  "key": "sysdig",
+  "name": "Sysdig",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Container monitoring and security."
+ },
+ {
+  "key": "checkov",
+  "name": "Checkov",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Infrastructure as Code scanner."
+ },
+ {
+  "key": "prowler",
+  "name": "Prowler",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Cloud security assessment."
+ },
+ {
+  "key": "scout-suite",
+  "name": "Scout Suite",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Multi-cloud security auditing."
+ },
+ {
+  "key": "cloudsploit",
+  "name": "CloudSploit",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Cloud security scanning."
+ },
+ {
+  "key": "foremost",
+  "name": "Foremost",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "File carving tool."
+ },
+ {
+  "key": "live-response",
+  "name": "Live Response",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Incident response techniques."
+ },
+ {
+  "key": "memory-forensics",
+  "name": "Memory Forensics",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Analyzing RAM dumps."
+ },
+ {
+  "key": "disk-forensics",
+  "name": "Disk Forensics",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Analyzing disk images."
+ },
+ {
+  "key": "mobile-forensics",
+  "name": "Mobile Forensics",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Analyzing mobile devices."
+ },
+ {
+  "key": "chain-of-custody",
+  "name": "Chain of Custody",
+  "category": "CYBERSECURITY",
+  "isTechnical": false,
+  "description": "Evidence handling procedures."
+ },
+ {
+  "key": "hipaa",
+  "name": "HIPAA",
+  "category": "PROFESSIONAL",
+  "isTechnical": false,
+  "description": "Healthcare data protection."
+ },
+ {
+  "key": "pci-dss",
+  "name": "PCI DSS",
+  "category": "PROFESSIONAL",
+  "isTechnical": false,
+  "description": "Payment card industry standards."
+ },
+ {
+  "key": "edr-xdr",
+  "name": "EDR/XDR",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Endpoint detection and response."
+ },
+ {
+  "key": "ueba",
+  "name": "UEBA",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "User and entity behavior analytics."
+ },
+ {
+  "key": "soar",
+  "name": "SOAR",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Security orchestration and response."
+ },
+ {
+  "key": "federated-learning",
+  "name": "Federated Learning",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Distributed ML training."
+ },
+ {
+  "key": "data-augmentation",
+  "name": "Data Augmentation",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Expanding training data."
+ },
+ {
+  "key": "transfer-learning",
+  "name": "Transfer Learning",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Reusing pretrained models."
+ },
+ {
+  "key": "model-compression",
+  "name": "Model Compression",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Reducing model size."
+ },
+ {
+  "key": "edge-ai",
+  "name": "Edge AI",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "AI on edge devices."
+ },
+ {
+  "key": "d3",
+  "name": "D3.js",
+  "category": "FRONTEND",
+  "isTechnical": true,
+  "description": "Data visualization library."
+ },
+ {
+  "key": "speech-recognition",
+  "name": "Speech Recognition",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Converting speech to text."
+ },
+ {
+  "key": "speech-synthesis",
+  "name": "Speech Synthesis",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Converting text to speech."
+ },
+ {
+  "key": "sentiment-analysis",
+  "name": "Sentiment Analysis",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Analyzing sentiment."
+ },
+ {
+  "key": "text-classification",
+  "name": "Text Classification",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Categorizing text."
+ },
+ {
+  "key": "named-entity-recognition",
+  "name": "Named Entity Recognition",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Extracting entities."
+ },
+ {
+  "key": "machine-translation",
+  "name": "Machine Translation",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Translating languages."
+ },
+ {
+  "key": "summarization",
+  "name": "Text Summarization",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Summarizing text."
+ },
+ {
+  "key": "question-answering",
+  "name": "Question Answering",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Answering questions."
+ },
+ {
+  "key": "information-retrieval",
+  "name": "Information Retrieval",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Retrieving relevant documents."
+ },
+ {
+  "key": "function-calling",
+  "name": "Function Calling",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "LLM function invocation."
+ },
+ {
+  "key": "structured-output",
+  "name": "Structured Output",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "JSON/structured LLM outputs."
+ },
+ {
+  "key": "llm-evaluation",
+  "name": "LLM Evaluation",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Evaluating LLM performance."
+ },
+ {
+  "key": "feature-store",
+  "name": "Feature Store",
+  "category": "DATA_ENGINEERING",
+  "isTechnical": true,
+  "description": "Centralized feature storage."
+ },
+ {
+  "key": "experiment-tracking",
+  "name": "Experiment Tracking",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Tracking ML experiments."
+ },
+ {
+  "key": "ruby",
+  "name": "Ruby",
+  "category": "PROGRAMMING_LANGUAGES",
+  "isTechnical": true,
+  "description": "Dynamic language."
+ },
+ {
+  "key": "powershell",
+  "name": "PowerShell",
+  "category": "PROGRAMMING_LANGUAGES",
+  "isTechnical": true,
+  "description": "Microsoft scripting."
+ },
+ {
+  "key": "shell-scripting",
+  "name": "Shell Scripting",
+  "category": "PROGRAMMING_LANGUAGES",
+  "isTechnical": true,
+  "description": "Bash/Zsh scripting."
+ },
+ {
+  "key": "bash",
+  "name": "Bash",
+  "category": "PROGRAMMING_LANGUAGES",
+  "isTechnical": true,
+  "description": "Bourne Again Shell."
+ },
+ {
+  "key": "ssh",
+  "name": "SSH",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Secure shell."
+ },
+ {
+  "key": "cron",
+  "name": "Cron",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Scheduled tasks."
+ },
+ {
+  "key": "systemd",
+  "name": "Systemd",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Service management."
+ },
+ {
+  "key": "docker-compose",
+  "name": "Docker Compose",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Multi-container apps."
+ },
+ {
+  "key": "helm",
+  "name": "Helm",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Kubernetes package manager."
+ },
+ {
+  "key": "kustomize",
+  "name": "Kustomize",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Kubernetes configuration."
+ },
+ {
+  "key": "istio",
+  "name": "Istio",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Service mesh."
+ },
+ {
+  "key": "consul",
+  "name": "Consul",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Service discovery."
+ },
+ {
+  "key": "etcd",
+  "name": "etcd",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Distributed key-value store."
+ },
+ {
+  "key": "microcontrollers",
+  "name": "Microcontrollers",
+  "category": "EMBEDDED",
+  "isTechnical": true,
+  "description": "8/16/32-bit MCU programming."
+ },
+ {
+  "key": "json-parsing",
+  "name": "JSON Parsing",
+  "category": "BACKEND",
+  "isTechnical": true,
+  "description": "Parsing and handling JSON data."
+ },
+ {
+  "key": "healthkit",
+  "name": "HealthKit",
+  "category": "MOBILE",
+  "isTechnical": true,
+  "description": "Apple HealthKit integration."
+ },
+ {
+  "key": "core-data",
+  "name": "Core Data",
+  "category": "MOBILE",
+  "isTechnical": true,
+  "description": "Apple Core Data persistence."
+ },
+ {
+  "key": "research-methodology",
+  "name": "Research Methodology",
+  "category": "PROFESSIONAL",
+  "isTechnical": true,
+  "description": "Designing and conducting research."
+ },
+ {
+  "key": "mathematics",
+  "name": "Mathematics",
+  "category": "CS_FUNDAMENTALS",
+  "isTechnical": true,
+  "description": "Mathematical foundations for computing."
+ },
+ {
+  "key": "markdown",
+  "name": "Markdown",
+  "category": "PROFESSIONAL",
+  "isTechnical": true,
+  "description": "Markdown markup for documentation."
+ },
+ {
+  "key": "embedded-systems",
+  "name": "Embedded Systems",
+  "category": "EMERGING_TECH",
+  "isTechnical": true,
+  "description": "Software for dedicated hardware devices."
+ },
+ {
+  "key": "rtos",
+  "name": "RTOS",
+  "category": "EMERGING_TECH",
+  "isTechnical": true,
+  "description": "Real-time operating systems."
+ },
+ {
+  "key": "iot",
+  "name": "IoT",
+  "category": "EMERGING_TECH",
+  "isTechnical": true,
+  "description": "Internet of Things devices and systems."
+ },
+ {
+  "key": "sensor-integration",
+  "name": "Sensor Integration",
+  "category": "EMERGING_TECH",
+  "isTechnical": true,
+  "description": "Connecting physical sensors to software."
+ },
+ {
+  "key": "mqtt",
+  "name": "MQTT",
+  "category": "EMERGING_TECH",
+  "isTechnical": true,
+  "description": "Lightweight IoT messaging protocol."
+ },
+ {
+  "key": "attention-to-detail",
+  "name": "Attention to Detail",
+  "category": "PROFESSIONAL",
+  "isTechnical": true,
+  "description": "Careful, accurate work."
+ },
+ {
+  "key": "programming",
+  "name": "Programming",
+  "category": "CS_FUNDAMENTALS",
+  "isTechnical": true,
+  "description": "General programming concepts."
+ },
+ {
+  "key": "jetpack-compose",
+  "name": "Jetpack Compose",
+  "category": "MOBILE",
+  "isTechnical": true,
+  "description": "Jetpack Compose skill."
+ },
+ {
+  "key": "xcode",
+  "name": "Xcode",
+  "category": "MOBILE",
+  "isTechnical": true,
+  "description": "Xcode skill."
+ },
+ {
+  "key": "firebase",
+  "name": "Firebase",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Firebase skill."
+ },
+ {
+  "key": "scala",
+  "name": "Scala",
+  "category": "PROGRAMMING_LANGUAGES",
+  "isTechnical": true,
+  "description": "Scala skill."
+ },
+ {
+  "key": "opencv",
+  "name": "OpenCV",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "OpenCV skill."
+ },
+ {
+  "key": "jmeter",
+  "name": "Apache JMeter",
+  "category": "TESTING_QA",
+  "isTechnical": true,
+  "description": "Apache JMeter skill."
+ },
+ {
+  "key": "load-testing",
+  "name": "Load Testing",
+  "category": "TESTING_QA",
+  "isTechnical": true,
+  "description": "Load Testing skill."
+ },
+ {
+  "key": "blockchain",
+  "name": "Blockchain",
+  "category": "EMERGING_TECH",
+  "isTechnical": true,
+  "description": "Blockchain skill."
+ },
+ {
+  "key": "smart-contracts",
+  "name": "Smart Contracts",
+  "category": "EMERGING_TECH",
+  "isTechnical": true,
+  "description": "Smart Contracts skill."
+ },
+ {
+  "key": "solidity",
+  "name": "Solidity",
+  "category": "PROGRAMMING_LANGUAGES",
+  "isTechnical": true,
+  "description": "Solidity skill."
+ },
+ {
+  "key": "ar-vr",
+  "name": "AR/VR Development",
+  "category": "EMERGING_TECH",
+  "isTechnical": true,
+  "description": "AR/VR Development skill."
+ },
+ {
+  "key": "unity",
+  "name": "Unity",
+  "category": "EMERGING_TECH",
+  "isTechnical": true,
+  "description": "Unity skill."
+ },
+ {
+  "key": "3d-modeling",
+  "name": "3D Modeling",
+  "category": "EMERGING_TECH",
+  "isTechnical": true,
+  "description": "3D Modeling skill."
+ },
+ {
+  "key": "unity-development",
+  "name": "Unity Development",
+  "category": "EMERGING_TECH",
+  "isTechnical": true,
+  "description": "Unity Development skill."
+ },
+ {
+  "key": "game-development",
+  "name": "Game Development",
+  "category": "EMERGING_TECH",
+  "isTechnical": true,
+  "description": "Game Development skill."
+ },
+ {
+  "key": "kpi-definition",
+  "name": "KPI Definition",
+  "category": "DATA_ANALYTICS",
+  "isTechnical": true,
+  "description": "KPI Definition skill."
+ },
+ {
+  "key": "requests",
+  "name": "Python Requests",
+  "category": "BACKEND",
+  "isTechnical": true,
+  "description": "Python Requests skill."
+ },
+ {
+  "key": "spark-streaming",
+  "name": "Spark Streaming",
+  "category": "DATA_ENGINEERING",
+  "isTechnical": true,
+  "description": "Spark Streaming skill."
+ },
+ {
+  "key": "great-expectations",
+  "name": "Great Expectations",
+  "category": "DATA_ENGINEERING",
+  "isTechnical": true,
+  "description": "Great Expectations skill."
+ },
+ {
+  "key": "s3",
+  "name": "AWS S3",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "AWS S3 skill."
+ },
+ {
+  "key": "lambda",
+  "name": "AWS Lambda",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "AWS Lambda skill."
+ },
+ {
+  "key": "elasticsearch",
+  "name": "Elasticsearch",
+  "category": "BACKEND",
+  "isTechnical": true,
+  "description": "Elasticsearch skill."
+ },
+ {
+  "key": "kibana",
+  "name": "Kibana",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Kibana skill."
+ },
+ {
+  "key": "log-analysis",
+  "name": "Log Analysis",
+  "category": "CLOUD_DEVOPS",
+  "isTechnical": true,
+  "description": "Log Analysis skill."
+ },
+ {
+  "key": "mlflow",
+  "name": "MLflow",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "MLflow skill."
+ },
+ {
+  "key": "bcrypt",
+  "name": "Bcrypt",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Bcrypt skill."
+ },
+ {
+  "key": "rate-limiting",
+  "name": "Rate Limiting",
+  "category": "BACKEND",
+  "isTechnical": true,
+  "description": "Rate Limiting skill."
+ },
+ {
+  "key": "payment-gateways",
+  "name": "Payment Gateways",
+  "category": "BACKEND",
+  "isTechnical": true,
+  "description": "Payment Gateways skill."
+ },
+ {
+  "key": "webhooks",
+  "name": "Webhooks",
+  "category": "BACKEND",
+  "isTechnical": true,
+  "description": "Webhooks skill."
+ },
+ {
+  "key": "timer",
+  "name": "Timer Implementation",
+  "category": "TESTING_QA",
+  "isTechnical": true,
+  "description": "Timer Implementation skill."
+ },
+ {
+  "key": "regex",
+  "name": "Regular Expressions",
+  "category": "CS_FUNDAMENTALS",
+  "isTechnical": true,
+  "description": "Regular Expressions skill."
+ },
+ {
+  "key": "hashing",
+  "name": "Hashing",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Hashing skill."
+ },
+ {
+  "key": "machine-learning",
+  "name": "Machine Learning",
+  "category": "AI_ML",
+  "isTechnical": true,
+  "description": "Machine Learning skill."
+ },
+ {
+  "key": "audit-logging",
+  "name": "Audit Logging",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "Audit Logging skill."
+ },
+ {
+  "key": "url-features",
+  "name": "URL Feature Extraction",
+  "category": "CYBERSECURITY",
+  "isTechnical": true,
+  "description": "URL Feature Extraction skill."
+ },
+ {
+  "key": "sqflite",
+  "name": "SQLite (Mobile)",
+  "category": "MOBILE",
+  "isTechnical": true,
+  "description": "SQLite (Mobile) skill."
+ },
+ {
+  "key": "charts",
+  "name": "Chart Libraries",
+  "category": "FRONTEND",
+  "isTechnical": true,
+  "description": "Chart Libraries skill."
+ },
+ {
+  "key": "solar",
+  "name": "Solar/PV Systems",
+  "category": "EMERGING_TECH",
+  "isTechnical": true,
+  "description": "Solar/PV Systems skill."
+ },
+ {
+  "key": "robotics",
+  "name": "Robotics",
+  "category": "EMERGING_TECH",
+  "isTechnical": true,
+  "description": "Robotics skill."
+ },
+ {
+  "key": "simulation",
+  "name": "Simulation",
+  "category": "EMERGING_TECH",
+  "isTechnical": true,
+  "description": "Simulation skill."
+ },
+ {
+  "key": "riverpod",
+  "name": "Riverpod",
+  "category": "MOBILE",
+  "isTechnical": true,
+  "description": "Riverpod skill."
+ }
+]

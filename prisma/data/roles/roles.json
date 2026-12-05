@@ -1,0 +1,6968 @@
+[
+ {
+  "key": "frontend-developer",
+  "title": "Frontend Developer",
+  "family": "SOFTWARE_ENGINEERING",
+  "description": "Builds user-facing web interfaces with modern JavaScript frameworks.",
+  "responsibilities": [
+   "Implement responsive UI components",
+   "Optimize performance and accessibility",
+   "Integrate frontend with backend APIs"
+  ],
+  "entryLevel": true,
+  "experienceLevel": "entry",
+  "skills": [
+   {
+    "skill": "html",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core markup for web pages"
+   },
+   {
+    "skill": "css",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core styling"
+   },
+   {
+    "skill": "javascript",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Primary language"
+   },
+   {
+    "skill": "react",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Common UI library"
+   },
+   {
+    "skill": "typescript",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Typed JavaScript"
+   },
+   {
+    "skill": "responsive-design",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Multi-device layouts"
+   },
+   {
+    "skill": "accessibility",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Inclusive design"
+   },
+   {
+    "skill": "state-management",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Managing app state"
+   },
+   {
+    "skill": "git",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Version control"
+   },
+   {
+    "skill": "rest-api",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Consuming backend APIs"
+   }
+  ]
+ },
+ {
+  "key": "backend-developer",
+  "title": "Backend Developer",
+  "family": "SOFTWARE_ENGINEERING",
+  "description": "Builds server-side services, APIs, and business logic.",
+  "responsibilities": [
+   "Design and implement REST/GraphQL APIs",
+   "Model data and optimize queries",
+   "Ensure security and reliability of services"
+  ],
+  "entryLevel": true,
+  "experienceLevel": "entry",
+  "skills": [
+   {
+    "skill": "python",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Common backend language"
+   },
+   {
+    "skill": "javascript",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Node.js ecosystem"
+   },
+   {
+    "skill": "nodejs",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "JavaScript runtime"
+   },
+   {
+    "skill": "express",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Web framework"
+   },
+   {
+    "skill": "fastapi",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Modern API framework"
+   },
+   {
+    "skill": "rest-api",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "API design"
+   },
+   {
+    "skill": "postgresql",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Relational database"
+   },
+   {
+    "skill": "database-design",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Schema modeling"
+   },
+   {
+    "skill": "authentication",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "User auth"
+   },
+   {
+    "skill": "api-security",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "API protection"
+   },
+   {
+    "skill": "git",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Version control"
+   },
+   {
+    "skill": "testing-methodologies",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Testing practices"
+   }
+  ]
+ },
+ {
+  "key": "fullstack-developer",
+  "title": "Full Stack Developer",
+  "family": "SOFTWARE_ENGINEERING",
+  "description": "Builds complete web applications across frontend and backend.",
+  "responsibilities": [
+   "Develop end-to-end features",
+   "Connect UI with APIs and databases",
+   "Deploy full applications"
+  ],
+  "entryLevel": true,
+  "experienceLevel": "entry",
+  "skills": [
+   {
+    "skill": "html",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Markup"
+   },
+   {
+    "skill": "css",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Styling"
+   },
+   {
+    "skill": "javascript",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core language"
+   },
+   {
+    "skill": "typescript",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Typed JS"
+   },
+   {
+    "skill": "react",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "UI library"
+   },
+   {
+    "skill": "nodejs",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Backend runtime"
+   },
+   {
+    "skill": "express",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Backend framework"
+   },
+   {
+    "skill": "postgresql",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Database"
+   },
+   {
+    "skill": "rest-api",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "API development"
+   },
+   {
+    "skill": "git",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Version control"
+   },
+   {
+    "skill": "docker",
+    "importance": 2,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Containerization"
+   },
+   {
+    "skill": "cicd",
+    "importance": 2,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Deployment automation"
+   }
+  ]
+ },
+ {
+  "key": "mobile-developer",
+  "title": "Mobile Developer",
+  "family": "SOFTWARE_ENGINEERING",
+  "description": "Builds native or cross-platform mobile applications.",
+  "responsibilities": [
+   "Develop mobile app features",
+   "Integrate device APIs",
+   "Publish to app stores"
+  ],
+  "entryLevel": true,
+  "experienceLevel": "entry",
+  "skills": [
+   {
+    "skill": "dart",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Flutter language"
+   },
+   {
+    "skill": "flutter",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Cross-platform framework"
+   },
+   {
+    "skill": "kotlin",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Android language"
+   },
+   {
+    "skill": "android",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Android platform"
+   },
+   {
+    "skill": "swift",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "iOS language"
+   },
+   {
+    "skill": "ios",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "iOS platform"
+   },
+   {
+    "skill": "react-native",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Cross-platform JS"
+   },
+   {
+    "skill": "rest-api",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Backend integration"
+   },
+   {
+    "skill": "git",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Version control"
+   },
+   {
+    "skill": "testing-methodologies",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "App testing"
+   }
+  ]
+ },
+ {
+  "key": "data-analyst",
+  "title": "Data Analyst",
+  "family": "DATA_ANALYTICS",
+  "description": "Analyzes data to extract insights and support business decisions.",
+  "responsibilities": [
+   "Clean and transform datasets",
+   "Build reports and dashboards",
+   "Communicate findings to stakeholders"
+  ],
+  "entryLevel": true,
+  "experienceLevel": "entry",
+  "skills": [
+   {
+    "skill": "excel",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core spreadsheet tool"
+   },
+   {
+    "skill": "sql",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Querying databases"
+   },
+   {
+    "skill": "python",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Data scripting"
+   },
+   {
+    "skill": "pandas",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Data manipulation"
+   },
+   {
+    "skill": "data-cleaning",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Data quality"
+   },
+   {
+    "skill": "eda",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Exploration"
+   },
+   {
+    "skill": "data-visualization",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Charts and graphs"
+   },
+   {
+    "skill": "statistics",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Statistical foundations"
+   },
+   {
+    "skill": "business-intelligence",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "BI concepts"
+   },
+   {
+    "skill": "communication",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Stakeholder communication"
+   }
+  ]
+ },
+ {
+  "key": "data-scientist",
+  "title": "Data Scientist",
+  "family": "DATA_SCIENCE",
+  "description": "Builds statistical models and ML solutions from data.",
+  "responsibilities": [
+   "Develop predictive models",
+   "Perform statistical analysis",
+   "Deploy ML solutions"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "mid",
+  "skills": [
+   {
+    "skill": "python",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Primary language"
+   },
+   {
+    "skill": "statistics",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Statistical foundations"
+   },
+   {
+    "skill": "pandas",
+    "importance": 4,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Data manipulation"
+   },
+   {
+    "skill": "numpy",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Numerical computing"
+   },
+   {
+    "skill": "scikit-learn",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "ML library"
+   },
+   {
+    "skill": "ml-fundamentals",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "ML concepts"
+   },
+   {
+    "skill": "feature-engineering",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Feature creation"
+   },
+   {
+    "skill": "model-evaluation",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Model assessment"
+   },
+   {
+    "skill": "data-visualization",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Presenting results"
+   },
+   {
+    "skill": "sql",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Data access"
+   },
+   {
+    "skill": "matplotlib",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Plotting"
+   }
+  ]
+ },
+ {
+  "key": "data-engineer",
+  "title": "Data Engineer",
+  "family": "DATA_ENGINEERING",
+  "description": "Builds pipelines and infrastructure for data processing.",
+  "responsibilities": [
+   "Design data pipelines",
+   "Manage data warehouses",
+   "Ensure data quality and reliability"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "mid",
+  "skills": [
+   {
+    "skill": "python",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Pipeline scripting"
+   },
+   {
+    "skill": "sql",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Data querying"
+   },
+   {
+    "skill": "etl",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "ETL processes"
+   },
+   {
+    "skill": "data-pipelines",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Pipeline design"
+   },
+   {
+    "skill": "postgresql",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Database"
+   },
+   {
+    "skill": "data-warehousing",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Warehouse design"
+   },
+   {
+    "skill": "spark",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Big data processing"
+   },
+   {
+    "skill": "airflow",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Workflow orchestration"
+   },
+   {
+    "skill": "kafka",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Streaming"
+   },
+   {
+    "skill": "docker",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Containerization"
+   },
+   {
+    "skill": "git",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Version control"
+   }
+  ]
+ },
+ {
+  "key": "business-analyst",
+  "title": "Business Analyst",
+  "family": "DATA_ANALYTICS",
+  "description": "Bridges business needs and technical solutions through analysis.",
+  "responsibilities": [
+   "Gather and document requirements",
+   "Analyze business processes",
+   "Recommend improvements"
+  ],
+  "entryLevel": true,
+  "experienceLevel": "entry",
+  "skills": [
+   {
+    "skill": "business-analysis",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core BA skills"
+   },
+   {
+    "skill": "requirements-gathering",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Requirements elicitation"
+   },
+   {
+    "skill": "excel",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Data analysis"
+   },
+   {
+    "skill": "sql",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Data querying"
+   },
+   {
+    "skill": "communication",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Stakeholder communication"
+   },
+   {
+    "skill": "stakeholder-management",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Managing stakeholders"
+   },
+   {
+    "skill": "documentation",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Writing docs"
+   },
+   {
+    "skill": "critical-thinking",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Analysis"
+   },
+   {
+    "skill": "problem-solving",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Solution design"
+   }
+  ]
+ },
+ {
+  "key": "machine-learning-engineer",
+  "title": "Machine Learning Engineer",
+  "family": "AI_ML",
+  "description": "Designs and deploys production ML systems.",
+  "responsibilities": [
+   "Build ML pipelines",
+   "Deploy and monitor models",
+   "Optimize inference performance"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "senior",
+  "skills": [
+   {
+    "skill": "python",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Primary language"
+   },
+   {
+    "skill": "ml-fundamentals",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "ML concepts"
+   },
+   {
+    "skill": "pytorch",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Deep learning framework"
+   },
+   {
+    "skill": "tensorflow",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Alternative framework"
+   },
+   {
+    "skill": "model-deployment",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Production deployment"
+   },
+   {
+    "skill": "mlops",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "ML operations"
+   },
+   {
+    "skill": "feature-engineering",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Feature pipelines"
+   },
+   {
+    "skill": "model-evaluation",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Model quality"
+   },
+   {
+    "skill": "docker",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Containerization"
+   },
+   {
+    "skill": "kubernetes",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Orchestration"
+   },
+   {
+    "skill": "data-pipelines",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Data pipelines"
+   },
+   {
+    "skill": "sql",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Data access"
+   }
+  ]
+ },
+ {
+  "key": "ai-engineer",
+  "title": "AI Engineer",
+  "family": "AI_ML",
+  "description": "Builds AI-powered applications and LLM integrations.",
+  "responsibilities": [
+   "Integrate LLM APIs",
+   "Build RAG systems",
+   "Develop AI-powered features"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "mid",
+  "skills": [
+   {
+    "skill": "python",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Primary language"
+   },
+   {
+    "skill": "llm",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Large language models"
+   },
+   {
+    "skill": "prompt-engineering",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Prompt design"
+   },
+   {
+    "skill": "rag",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Retrieval augmentation"
+   },
+   {
+    "skill": "vector-databases",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Vector storage"
+   },
+   {
+    "skill": "openai-api",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "LLM API"
+   },
+   {
+    "skill": "langchain",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "LLM framework"
+   },
+   {
+    "skill": "fastapi",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "API development"
+   },
+   {
+    "skill": "postgresql",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Database"
+   },
+   {
+    "skill": "rest-api",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "API design"
+   },
+   {
+    "skill": "nlp",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "NLP concepts"
+   }
+  ]
+ },
+ {
+  "key": "security-analyst",
+  "title": "Security Analyst",
+  "family": "CYBERSECURITY",
+  "description": "Monitors and analyzes security threats and vulnerabilities.",
+  "responsibilities": [
+   "Monitor security events",
+   "Investigate incidents",
+   "Recommend security improvements"
+  ],
+  "entryLevel": true,
+  "experienceLevel": "entry",
+  "skills": [
+   {
+    "skill": "infosec",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "InfoSec fundamentals"
+   },
+   {
+    "skill": "network-security",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Network protection"
+   },
+   {
+    "skill": "linux",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Linux systems"
+   },
+   {
+    "skill": "networking-fundamentals",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Networking basics"
+   },
+   {
+    "skill": "siem",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "SIEM tools"
+   },
+   {
+    "skill": "incident-response",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "Incident handling"
+   },
+   {
+    "skill": "vulnerability-assessment",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "Vuln assessment"
+   },
+   {
+    "skill": "owasp",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Web security"
+   },
+   {
+    "skill": "tcp-ip",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Network protocols"
+   },
+   {
+    "skill": "documentation",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Incident reports"
+   }
+  ]
+ },
+ {
+  "key": "penetration-tester",
+  "title": "Penetration Tester",
+  "family": "CYBERSECURITY",
+  "description": "Performs authorized security testing to find vulnerabilities.",
+  "responsibilities": [
+   "Plan and execute penetration tests",
+   "Exploit vulnerabilities safely",
+   "Report findings and remediation"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "mid",
+  "skills": [
+   {
+    "skill": "penetration-testing",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core pentesting"
+   },
+   {
+    "skill": "ethical-hacking",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Ethical hacking"
+   },
+   {
+    "skill": "linux",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Primary OS"
+   },
+   {
+    "skill": "networking-fundamentals",
+    "importance": 4,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Network knowledge"
+   },
+   {
+    "skill": "web-app-security",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Web security"
+   },
+   {
+    "skill": "owasp",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "OWASP Top 10"
+   },
+   {
+    "skill": "cryptography",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Crypto basics"
+   },
+   {
+    "skill": "python",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Scripting"
+   },
+   {
+    "skill": "documentation",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Pentest reports"
+   },
+   {
+    "skill": "risk-assessment",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Risk evaluation"
+   }
+  ]
+ },
+ {
+  "key": "soc-analyst",
+  "title": "SOC Analyst",
+  "family": "CYBERSECURITY",
+  "description": "Monitors security operations center alerts and threats.",
+  "responsibilities": [
+   "Triage security alerts",
+   "Investigate suspicious activity",
+   "Escalate incidents"
+  ],
+  "entryLevel": true,
+  "experienceLevel": "entry",
+  "skills": [
+   {
+    "skill": "siem",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "SIEM operations"
+   },
+   {
+    "skill": "soc",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "SOC workflows"
+   },
+   {
+    "skill": "incident-response",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "Incident handling"
+   },
+   {
+    "skill": "network-security",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Network defense"
+   },
+   {
+    "skill": "linux",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Log analysis"
+   },
+   {
+    "skill": "security-monitoring",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "Threat monitoring"
+   },
+   {
+    "skill": "tcp-ip",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Network protocols"
+   },
+   {
+    "skill": "documentation",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Incident reports"
+   }
+  ]
+ },
+ {
+  "key": "security-engineer",
+  "title": "Security Engineer",
+  "family": "CYBERSECURITY",
+  "description": "Designs and implements security controls and infrastructure.",
+  "responsibilities": [
+   "Build security infrastructure",
+   "Implement security tools",
+   "Conduct security assessments"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "senior",
+  "skills": [
+   {
+    "skill": "infosec",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "InfoSec"
+   },
+   {
+    "skill": "network-security",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Network security"
+   },
+   {
+    "skill": "linux-security",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Linux hardening"
+   },
+   {
+    "skill": "iam",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Identity management"
+   },
+   {
+    "skill": "cloud-security",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Cloud security"
+   },
+   {
+    "skill": "cryptography",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Encryption"
+   },
+   {
+    "skill": "siem",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "SIEM"
+   },
+   {
+    "skill": "secure-coding",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Secure development"
+   },
+   {
+    "skill": "vulnerability-management",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Vuln management"
+   },
+   {
+    "skill": "compliance",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Compliance frameworks"
+   },
+   {
+    "skill": "python",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Automation"
+   }
+  ]
+ },
+ {
+  "key": "devops-engineer",
+  "title": "DevOps Engineer",
+  "family": "CLOUD_DEVOPS",
+  "description": "Automates and manages infrastructure and deployment pipelines.",
+  "responsibilities": [
+   "Build CI/CD pipelines",
+   "Manage cloud infrastructure",
+   "Automate deployments"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "mid",
+  "skills": [
+   {
+    "skill": "linux",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Linux systems"
+   },
+   {
+    "skill": "git",
+    "importance": 4,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Version control"
+   },
+   {
+    "skill": "cicd",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "CI/CD pipelines"
+   },
+   {
+    "skill": "docker",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Containerization"
+   },
+   {
+    "skill": "kubernetes",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Orchestration"
+   },
+   {
+    "skill": "aws",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Cloud platform"
+   },
+   {
+    "skill": "terraform",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "IaC"
+   },
+   {
+    "skill": "github-actions",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "CI/CD tool"
+   },
+   {
+    "skill": "monitoring",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "System monitoring"
+   },
+   {
+    "skill": "bash",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Scripting"
+   },
+   {
+    "skill": "deployment",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Deployment strategies"
+   }
+  ]
+ },
+ {
+  "key": "cloud-engineer",
+  "title": "Cloud Engineer",
+  "family": "CLOUD_DEVOPS",
+  "description": "Designs and manages cloud infrastructure and services.",
+  "responsibilities": [
+   "Architect cloud solutions",
+   "Manage cloud resources",
+   "Ensure cloud security"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "mid",
+  "skills": [
+   {
+    "skill": "aws",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Primary cloud"
+   },
+   {
+    "skill": "azure",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Alternative cloud"
+   },
+   {
+    "skill": "gcp",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Alternative cloud"
+   },
+   {
+    "skill": "cloud-computing",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Cloud concepts"
+   },
+   {
+    "skill": "iac",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Infrastructure as Code"
+   },
+   {
+    "skill": "terraform",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "IaC tool"
+   },
+   {
+    "skill": "docker",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Containers"
+   },
+   {
+    "skill": "kubernetes",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Orchestration"
+   },
+   {
+    "skill": "cloud-security",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "Cloud security"
+   },
+   {
+    "skill": "networking-fundamentals",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Networking"
+   },
+   {
+    "skill": "linux",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Linux"
+   }
+  ]
+ },
+ {
+  "key": "sre",
+  "title": "Site Reliability Engineer",
+  "family": "CLOUD_DEVOPS",
+  "description": "Ensures reliability, scalability, and performance of systems.",
+  "responsibilities": [
+   "Define SLOs",
+   "Improve system reliability",
+   "Respond to incidents"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "senior",
+  "skills": [
+   {
+    "skill": "sre",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "SRE practices"
+   },
+   {
+    "skill": "linux",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Linux systems"
+   },
+   {
+    "skill": "monitoring",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Observability"
+   },
+   {
+    "skill": "logging",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Log analysis"
+   },
+   {
+    "skill": "incident-response",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Incident handling"
+   },
+   {
+    "skill": "kubernetes",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Orchestration"
+   },
+   {
+    "skill": "aws",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Cloud"
+   },
+   {
+    "skill": "cicd",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Automation"
+   },
+   {
+    "skill": "python",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Automation scripting"
+   },
+   {
+    "skill": "high-availability",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Reliability design"
+   }
+  ]
+ },
+ {
+  "key": "qa-engineer",
+  "title": "QA Engineer",
+  "family": "TESTING_QA",
+  "description": "Ensures software quality through testing and validation.",
+  "responsibilities": [
+   "Design and execute tests",
+   "Automate test suites",
+   "Report defects"
+  ],
+  "entryLevel": true,
+  "experienceLevel": "entry",
+  "skills": [
+   {
+    "skill": "manual-testing",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Manual testing"
+   },
+   {
+    "skill": "test-case-design",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Test design"
+   },
+   {
+    "skill": "automation-testing",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Test automation"
+   },
+   {
+    "skill": "selenium",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Browser automation"
+   },
+   {
+    "skill": "api-testing",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "API testing"
+   },
+   {
+    "skill": "debugging",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "Bug investigation"
+   },
+   {
+    "skill": "qa-methodologies",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "QA practices"
+   },
+   {
+    "skill": "documentation",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Test documentation"
+   },
+   {
+    "skill": "communication",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Bug reporting"
+   }
+  ]
+ },
+ {
+  "key": "network-engineer",
+  "title": "Network Engineer",
+  "family": "NETWORKING",
+  "description": "Designs, configures, and maintains network infrastructure.",
+  "responsibilities": [
+   "Design network architectures",
+   "Configure routers and switches",
+   "Troubleshoot network issues"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "mid",
+  "skills": [
+   {
+    "skill": "networking-fundamentals",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core networking"
+   },
+   {
+    "skill": "tcp-ip",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "TCP/IP protocols"
+   },
+   {
+    "skill": "routing",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Routing protocols"
+   },
+   {
+    "skill": "switching",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Switching"
+   },
+   {
+    "skill": "subnetting",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "IP addressing"
+   },
+   {
+    "skill": "firewalls",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "Firewall config"
+   },
+   {
+    "skill": "vpn",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "VPN setup"
+   },
+   {
+    "skill": "linux-admin",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Linux admin"
+   },
+   {
+    "skill": "network-monitoring",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Network monitoring"
+   },
+   {
+    "skill": "documentation",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Network docs"
+   }
+  ]
+ },
+ {
+  "key": "system-administrator",
+  "title": "System Administrator",
+  "family": "NETWORKING",
+  "description": "Manages and maintains computing systems and servers.",
+  "responsibilities": [
+   "Administer servers",
+   "Manage users and permissions",
+   "Maintain system reliability"
+  ],
+  "entryLevel": true,
+  "experienceLevel": "entry",
+  "skills": [
+   {
+    "skill": "linux-admin",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Linux administration"
+   },
+   {
+    "skill": "sysadmin",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "System administration"
+   },
+   {
+    "skill": "linux",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Linux OS"
+   },
+   {
+    "skill": "networking-fundamentals",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Networking"
+   },
+   {
+    "skill": "bash",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Scripting"
+   },
+   {
+    "skill": "git",
+    "importance": 2,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Version control"
+   },
+   {
+    "skill": "backup-recovery",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "Backup systems"
+   },
+   {
+    "skill": "monitoring",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "System monitoring"
+   },
+   {
+    "skill": "documentation",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Documentation"
+   }
+  ]
+ },
+ {
+  "key": "embedded-developer",
+  "title": "Embedded Developer",
+  "family": "EMERGING_TECHNOLOGIES",
+  "description": "Develops software for embedded systems and IoT devices.",
+  "responsibilities": [
+   "Develop firmware",
+   "Interface with hardware",
+   "Optimize for constrained resources"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "mid",
+  "skills": [
+   {
+    "skill": "c",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Embedded language"
+   },
+   {
+    "skill": "cpp",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "C++ for embedded"
+   },
+   {
+    "skill": "embedded-systems",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Embedded concepts"
+   },
+   {
+    "skill": "microcontrollers",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "MCU programming"
+   },
+   {
+    "skill": "rtos",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Real-time OS"
+   },
+   {
+    "skill": "iot",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "IoT concepts"
+   },
+   {
+    "skill": "sensor-integration",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Sensor interfacing"
+   },
+   {
+    "skill": "debugging",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Hardware debugging"
+   },
+   {
+    "skill": "data-structures",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Efficient structures"
+   }
+  ]
+ },
+ {
+  "key": "ai-researcher",
+  "title": "AI Researcher",
+  "family": "AI_ML",
+  "description": "Conducts research in artificial intelligence and machine learning.",
+  "responsibilities": [
+   "Design experiments",
+   "Publish research",
+   "Develop novel algorithms"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "senior",
+  "skills": [
+   {
+    "skill": "python",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Primary language"
+   },
+   {
+    "skill": "deep-learning",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Deep learning"
+   },
+   {
+    "skill": "pytorch",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Research framework"
+   },
+   {
+    "skill": "tensorflow",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Alternative framework"
+   },
+   {
+    "skill": "research-methodology",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Research methods"
+   },
+   {
+    "skill": "mathematics",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Math foundations"
+   },
+   {
+    "skill": "statistics",
+    "importance": 4,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Statistics"
+   },
+   {
+    "skill": "model-evaluation",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Evaluation"
+   },
+   {
+    "skill": "technical-writing",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Papers"
+   },
+   {
+    "skill": "critical-thinking",
+    "importance": 4,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Analysis"
+   }
+  ]
+ },
+ {
+  "key": "data-visualization-specialist",
+  "title": "Data Visualization Specialist",
+  "family": "DATA_ANALYTICS",
+  "description": "Creates compelling data visualizations and dashboards.",
+  "responsibilities": [
+   "Design visualizations",
+   "Build dashboards",
+   "Communicate insights"
+  ],
+  "entryLevel": true,
+  "experienceLevel": "entry",
+  "skills": [
+   {
+    "skill": "data-visualization",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Visualization"
+   },
+   {
+    "skill": "dashboard-development",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Dashboards"
+   },
+   {
+    "skill": "powerbi",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "BI tool"
+   },
+   {
+    "skill": "tableau",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "BI tool"
+   },
+   {
+    "skill": "excel",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Spreadsheets"
+   },
+   {
+    "skill": "sql",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Data queries"
+   },
+   {
+    "skill": "python",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Data scripting"
+   },
+   {
+    "skill": "d3",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Custom viz"
+   },
+   {
+    "skill": "communication",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Presenting insights"
+   }
+  ]
+ },
+ {
+  "key": "api-developer",
+  "title": "API Developer",
+  "family": "SOFTWARE_ENGINEERING",
+  "description": "Designs and builds application programming interfaces.",
+  "responsibilities": [
+   "Design API contracts",
+   "Implement API endpoints",
+   "Document APIs"
+  ],
+  "entryLevel": true,
+  "experienceLevel": "entry",
+  "skills": [
+   {
+    "skill": "rest-api",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "REST APIs"
+   },
+   {
+    "skill": "api-design",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "API design"
+   },
+   {
+    "skill": "nodejs",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Node.js"
+   },
+   {
+    "skill": "python",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Python backend"
+   },
+   {
+    "skill": "graphql",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "GraphQL"
+   },
+   {
+    "skill": "postgresql",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Database"
+   },
+   {
+    "skill": "authentication",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "API auth"
+   },
+   {
+    "skill": "api-documentation",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "API docs"
+   },
+   {
+    "skill": "api-security",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "API security"
+   },
+   {
+    "skill": "testing-methodologies",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "API testing"
+   }
+  ]
+ },
+ {
+  "key": "database-administrator",
+  "title": "Database Administrator",
+  "family": "DATABASES",
+  "description": "Administers and maintains database systems.",
+  "responsibilities": [
+   "Manage databases",
+   "Optimize performance",
+   "Ensure data integrity"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "mid",
+  "skills": [
+   {
+    "skill": "postgresql",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Primary database"
+   },
+   {
+    "skill": "mysql",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Alternative DB"
+   },
+   {
+    "skill": "sql",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "SQL"
+   },
+   {
+    "skill": "database-admin",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "DB administration"
+   },
+   {
+    "skill": "query-optimization",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Query tuning"
+   },
+   {
+    "skill": "indexing",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Index management"
+   },
+   {
+    "skill": "backup-recovery",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Backups"
+   },
+   {
+    "skill": "database-design",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Schema design"
+   },
+   {
+    "skill": "monitoring",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "DB monitoring"
+   },
+   {
+    "skill": "linux-admin",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Linux"
+   }
+  ]
+ },
+ {
+  "key": "iot-engineer",
+  "title": "IoT Engineer",
+  "family": "EMERGING_TECHNOLOGIES",
+  "description": "Designs and develops IoT systems and devices.",
+  "responsibilities": [
+   "Design IoT architectures",
+   "Develop device firmware",
+   "Integrate sensors and cloud"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "mid",
+  "skills": [
+   {
+    "skill": "iot",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "IoT systems"
+   },
+   {
+    "skill": "embedded-systems",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Embedded development"
+   },
+   {
+    "skill": "c",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Firmware language"
+   },
+   {
+    "skill": "mqtt",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "IoT messaging"
+   },
+   {
+    "skill": "sensor-integration",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "Sensor interfacing"
+   },
+   {
+    "skill": "cloud-computing",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Cloud backend"
+   },
+   {
+    "skill": "python",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Data processing"
+   }
+  ]
+ },
+ {
+  "key": "system-architect",
+  "title": "System Architect",
+  "family": "SOFTWARE_ENGINEERING",
+  "description": "Designs high-level system architecture and technical strategy.",
+  "responsibilities": [
+   "Design system architectures",
+   "Evaluate technology choices",
+   "Guide technical decisions"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "senior",
+  "skills": [
+   {
+    "skill": "system-design",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "System design"
+   },
+   {
+    "skill": "software-architecture",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Architecture"
+   },
+   {
+    "skill": "distributed-systems",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Distributed systems"
+   },
+   {
+    "skill": "microservices",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Microservices"
+   },
+   {
+    "skill": "database-design",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Data architecture"
+   },
+   {
+    "skill": "technical-leadership",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Technical leadership"
+   },
+   {
+    "skill": "documentation",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Architecture docs"
+   }
+  ]
+ },
+ {
+  "key": "technical-writer",
+  "title": "Technical Writer",
+  "family": "PROFESSIONAL",
+  "description": "Creates technical documentation and content.",
+  "responsibilities": [
+   "Write technical docs",
+   "Create user guides",
+   "Maintain documentation"
+  ],
+  "entryLevel": true,
+  "experienceLevel": "entry",
+  "skills": [
+   {
+    "skill": "technical-writing",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Technical writing"
+   },
+   {
+    "skill": "documentation",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Documentation"
+   },
+   {
+    "skill": "api-documentation",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "API docs"
+   },
+   {
+    "skill": "markdown",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Markdown"
+   },
+   {
+    "skill": "communication",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Communication"
+   },
+   {
+    "skill": "attention-to-detail",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Accuracy"
+   }
+  ]
+ },
+ {
+  "key": "software-engineer",
+  "title": "Software Engineer",
+  "family": "SOFTWARE_ENGINEERING",
+  "altTitles": [
+   "Software Developer",
+   "SWE"
+  ],
+  "description": "Designs, builds and maintains software systems and applications.",
+  "responsibilities": [
+   "Design and implement software features",
+   "Write clean, tested code",
+   "Collaborate in agile teams",
+   "Debug and resolve issues"
+  ],
+  "entryLevel": true,
+  "experienceLevel": "entry",
+  "skills": [
+   {
+    "skill": "python",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Software Engineer"
+   },
+   {
+    "skill": "javascript",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Software Engineer"
+   },
+   {
+    "skill": "typescript",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Software Engineer"
+   },
+   {
+    "skill": "sql",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Software Engineer"
+   },
+   {
+    "skill": "git",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Software Engineer"
+   },
+   {
+    "skill": "data-structures",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Software Engineer"
+   },
+   {
+    "skill": "algorithms",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Software Engineer"
+   },
+   {
+    "skill": "oop",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Software Engineer"
+   },
+   {
+    "skill": "sdlc",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Software Engineer"
+   },
+   {
+    "skill": "problem-solving",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Software Engineer"
+   },
+   {
+    "skill": "communication",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Software Engineer"
+   },
+   {
+    "skill": "system-design",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Software Engineer"
+   },
+   {
+    "skill": "unit-testing",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Software Engineer"
+   }
+  ]
+ },
+ {
+  "key": "application-developer",
+  "title": "Application Developer",
+  "family": "SOFTWARE_ENGINEERING",
+  "altTitles": [
+   "App Developer"
+  ],
+  "description": "Designs, builds and maintains software systems and applications.",
+  "responsibilities": [
+   "Design and implement software features",
+   "Write clean, tested code",
+   "Collaborate in agile teams",
+   "Debug and resolve issues"
+  ],
+  "entryLevel": true,
+  "experienceLevel": "entry",
+  "skills": [
+   {
+    "skill": "python",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Application Developer"
+   },
+   {
+    "skill": "javascript",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Application Developer"
+   },
+   {
+    "skill": "typescript",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Application Developer"
+   },
+   {
+    "skill": "sql",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Application Developer"
+   },
+   {
+    "skill": "git",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Application Developer"
+   },
+   {
+    "skill": "data-structures",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Application Developer"
+   },
+   {
+    "skill": "algorithms",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Application Developer"
+   },
+   {
+    "skill": "oop",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Application Developer"
+   },
+   {
+    "skill": "sdlc",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Application Developer"
+   },
+   {
+    "skill": "problem-solving",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Application Developer"
+   },
+   {
+    "skill": "communication",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Application Developer"
+   },
+   {
+    "skill": "java",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Application Developer"
+   },
+   {
+    "skill": "spring-boot",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Application Developer"
+   }
+  ]
+ },
+ {
+  "key": "software-architect",
+  "title": "Software Architect",
+  "family": "SOFTWARE_ENGINEERING",
+  "altTitles": [],
+  "description": "Designs, builds and maintains software systems and applications.",
+  "responsibilities": [
+   "Design and implement software features",
+   "Write clean, tested code",
+   "Collaborate in agile teams",
+   "Debug and resolve issues"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "senior",
+  "skills": [
+   {
+    "skill": "python",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Software Architect"
+   },
+   {
+    "skill": "javascript",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Software Architect"
+   },
+   {
+    "skill": "typescript",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Software Architect"
+   },
+   {
+    "skill": "sql",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Software Architect"
+   },
+   {
+    "skill": "git",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Software Architect"
+   },
+   {
+    "skill": "data-structures",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Software Architect"
+   },
+   {
+    "skill": "algorithms",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Software Architect"
+   },
+   {
+    "skill": "oop",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Software Architect"
+   },
+   {
+    "skill": "sdlc",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Software Architect"
+   },
+   {
+    "skill": "problem-solving",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Software Architect"
+   },
+   {
+    "skill": "communication",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Software Architect"
+   },
+   {
+    "skill": "system-design",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Software Architect"
+   },
+   {
+    "skill": "software-architecture",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Software Architect"
+   },
+   {
+    "skill": "microservices",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Software Architect"
+   },
+   {
+    "skill": "distributed-systems",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Software Architect"
+   },
+   {
+    "skill": "technical-leadership",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Software Architect"
+   }
+  ]
+ },
+ {
+  "key": "android-developer",
+  "title": "Android Developer",
+  "family": "SOFTWARE_ENGINEERING",
+  "altTitles": [
+   "Android Engineer"
+  ],
+  "description": "Builds native or cross-platform mobile applications.",
+  "responsibilities": [
+   "Develop mobile app features",
+   "Integrate device APIs",
+   "Publish to app stores"
+  ],
+  "entryLevel": true,
+  "experienceLevel": "entry",
+  "skills": [
+   {
+    "skill": "dart",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Android Developer"
+   },
+   {
+    "skill": "flutter",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Android Developer"
+   },
+   {
+    "skill": "kotlin",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Android Developer"
+   },
+   {
+    "skill": "swift",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Android Developer"
+   },
+   {
+    "skill": "android",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Android Developer"
+   },
+   {
+    "skill": "ios",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Android Developer"
+   },
+   {
+    "skill": "rest-api",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Android Developer"
+   },
+   {
+    "skill": "git",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Android Developer"
+   },
+   {
+    "skill": "testing-methodologies",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Android Developer"
+   },
+   {
+    "skill": "communication",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Android Developer"
+   },
+   {
+    "skill": "jetpack-compose",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Android Developer"
+   }
+  ]
+ },
+ {
+  "key": "ios-developer",
+  "title": "iOS Developer",
+  "family": "SOFTWARE_ENGINEERING",
+  "altTitles": [
+   "iOS Engineer"
+  ],
+  "description": "Builds native or cross-platform mobile applications.",
+  "responsibilities": [
+   "Develop mobile app features",
+   "Integrate device APIs",
+   "Publish to app stores"
+  ],
+  "entryLevel": true,
+  "experienceLevel": "entry",
+  "skills": [
+   {
+    "skill": "dart",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for iOS Developer"
+   },
+   {
+    "skill": "flutter",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for iOS Developer"
+   },
+   {
+    "skill": "kotlin",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for iOS Developer"
+   },
+   {
+    "skill": "swift",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for iOS Developer"
+   },
+   {
+    "skill": "android",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for iOS Developer"
+   },
+   {
+    "skill": "ios",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for iOS Developer"
+   },
+   {
+    "skill": "rest-api",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for iOS Developer"
+   },
+   {
+    "skill": "git",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for iOS Developer"
+   },
+   {
+    "skill": "testing-methodologies",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for iOS Developer"
+   },
+   {
+    "skill": "communication",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for iOS Developer"
+   },
+   {
+    "skill": "xcode",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for iOS Developer"
+   }
+  ]
+ },
+ {
+  "key": "flutter-developer",
+  "title": "Flutter Developer",
+  "family": "SOFTWARE_ENGINEERING",
+  "altTitles": [
+   "Flutter Engineer"
+  ],
+  "description": "Builds native or cross-platform mobile applications.",
+  "responsibilities": [
+   "Develop mobile app features",
+   "Integrate device APIs",
+   "Publish to app stores"
+  ],
+  "entryLevel": true,
+  "experienceLevel": "entry",
+  "skills": [
+   {
+    "skill": "dart",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Flutter Developer"
+   },
+   {
+    "skill": "flutter",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Flutter Developer"
+   },
+   {
+    "skill": "kotlin",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Flutter Developer"
+   },
+   {
+    "skill": "swift",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Flutter Developer"
+   },
+   {
+    "skill": "android",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Flutter Developer"
+   },
+   {
+    "skill": "ios",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Flutter Developer"
+   },
+   {
+    "skill": "rest-api",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Flutter Developer"
+   },
+   {
+    "skill": "git",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Flutter Developer"
+   },
+   {
+    "skill": "testing-methodologies",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Flutter Developer"
+   },
+   {
+    "skill": "communication",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Flutter Developer"
+   },
+   {
+    "skill": "firebase",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Flutter Developer"
+   }
+  ]
+ },
+ {
+  "key": "react-native-developer",
+  "title": "React Native Developer",
+  "family": "SOFTWARE_ENGINEERING",
+  "altTitles": [
+   "RN Developer"
+  ],
+  "description": "Builds native or cross-platform mobile applications.",
+  "responsibilities": [
+   "Develop mobile app features",
+   "Integrate device APIs",
+   "Publish to app stores"
+  ],
+  "entryLevel": true,
+  "experienceLevel": "entry",
+  "skills": [
+   {
+    "skill": "dart",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for React Native Developer"
+   },
+   {
+    "skill": "flutter",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for React Native Developer"
+   },
+   {
+    "skill": "kotlin",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for React Native Developer"
+   },
+   {
+    "skill": "swift",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for React Native Developer"
+   },
+   {
+    "skill": "android",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for React Native Developer"
+   },
+   {
+    "skill": "ios",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for React Native Developer"
+   },
+   {
+    "skill": "rest-api",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for React Native Developer"
+   },
+   {
+    "skill": "git",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for React Native Developer"
+   },
+   {
+    "skill": "testing-methodologies",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for React Native Developer"
+   },
+   {
+    "skill": "communication",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for React Native Developer"
+   },
+   {
+    "skill": "javascript",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for React Native Developer"
+   },
+   {
+    "skill": "react-native",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for React Native Developer"
+   },
+   {
+    "skill": "typescript",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for React Native Developer"
+   }
+  ]
+ },
+ {
+  "key": "bi-developer",
+  "title": "BI Developer",
+  "family": "DATA_ANALYTICS",
+  "altTitles": [
+   "Business Intelligence Developer"
+  ],
+  "description": "Analyzes data to extract insights and support business decisions.",
+  "responsibilities": [
+   "Clean and transform datasets",
+   "Build reports and dashboards",
+   "Communicate findings to stakeholders"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "mid",
+  "skills": [
+   {
+    "skill": "excel",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for BI Developer"
+   },
+   {
+    "skill": "sql",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for BI Developer"
+   },
+   {
+    "skill": "python",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for BI Developer"
+   },
+   {
+    "skill": "pandas",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for BI Developer"
+   },
+   {
+    "skill": "data-cleaning",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for BI Developer"
+   },
+   {
+    "skill": "eda",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for BI Developer"
+   },
+   {
+    "skill": "data-visualization",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for BI Developer"
+   },
+   {
+    "skill": "statistics",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for BI Developer"
+   },
+   {
+    "skill": "business-intelligence",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for BI Developer"
+   },
+   {
+    "skill": "communication",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for BI Developer"
+   },
+   {
+    "skill": "powerbi",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for BI Developer"
+   },
+   {
+    "skill": "tableau",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for BI Developer"
+   },
+   {
+    "skill": "dashboard-development",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for BI Developer"
+   }
+  ]
+ },
+ {
+  "key": "product-analyst",
+  "title": "Product Analyst",
+  "family": "DATA_ANALYTICS",
+  "altTitles": [
+   "Product Data Analyst"
+  ],
+  "description": "Analyzes data to extract insights and support business decisions.",
+  "responsibilities": [
+   "Clean and transform datasets",
+   "Build reports and dashboards",
+   "Communicate findings to stakeholders"
+  ],
+  "entryLevel": true,
+  "experienceLevel": "entry",
+  "skills": [
+   {
+    "skill": "excel",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Product Analyst"
+   },
+   {
+    "skill": "sql",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Product Analyst"
+   },
+   {
+    "skill": "python",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Product Analyst"
+   },
+   {
+    "skill": "pandas",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Product Analyst"
+   },
+   {
+    "skill": "data-cleaning",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Product Analyst"
+   },
+   {
+    "skill": "eda",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Product Analyst"
+   },
+   {
+    "skill": "data-visualization",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Product Analyst"
+   },
+   {
+    "skill": "statistics",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Product Analyst"
+   },
+   {
+    "skill": "business-intelligence",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Product Analyst"
+   },
+   {
+    "skill": "communication",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Product Analyst"
+   },
+   {
+    "skill": "a-b-testing",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "Core requirement for Product Analyst"
+   }
+  ]
+ },
+ {
+  "key": "statistical-analyst",
+  "title": "Statistical Analyst",
+  "family": "DATA_SCIENCE",
+  "altTitles": [
+   "Statistician"
+  ],
+  "description": "Builds statistical models and ML solutions from data.",
+  "responsibilities": [
+   "Develop predictive models",
+   "Perform statistical analysis",
+   "Deploy ML solutions"
+  ],
+  "entryLevel": true,
+  "experienceLevel": "entry",
+  "skills": [
+   {
+    "skill": "python",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Statistical Analyst"
+   },
+   {
+    "skill": "statistics",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Statistical Analyst"
+   },
+   {
+    "skill": "pandas",
+    "importance": 4,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Statistical Analyst"
+   },
+   {
+    "skill": "numpy",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Statistical Analyst"
+   },
+   {
+    "skill": "scikit-learn",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Statistical Analyst"
+   },
+   {
+    "skill": "ml-fundamentals",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Statistical Analyst"
+   },
+   {
+    "skill": "feature-engineering",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Statistical Analyst"
+   },
+   {
+    "skill": "model-evaluation",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Statistical Analyst"
+   },
+   {
+    "skill": "sql",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Statistical Analyst"
+   },
+   {
+    "skill": "data-visualization",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Statistical Analyst"
+   },
+   {
+    "skill": "r",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Statistical Analyst"
+   },
+   {
+    "skill": "hypothesis-testing",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Statistical Analyst"
+   },
+   {
+    "skill": "regression",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Statistical Analyst"
+   },
+   {
+    "skill": "excel",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Statistical Analyst"
+   }
+  ]
+ },
+ {
+  "key": "applied-data-scientist",
+  "title": "Applied Data Scientist",
+  "family": "DATA_SCIENCE",
+  "altTitles": [],
+  "description": "Builds statistical models and ML solutions from data.",
+  "responsibilities": [
+   "Develop predictive models",
+   "Perform statistical analysis",
+   "Deploy ML solutions"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "mid",
+  "skills": [
+   {
+    "skill": "python",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Applied Data Scientist"
+   },
+   {
+    "skill": "statistics",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Applied Data Scientist"
+   },
+   {
+    "skill": "pandas",
+    "importance": 4,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Applied Data Scientist"
+   },
+   {
+    "skill": "numpy",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Applied Data Scientist"
+   },
+   {
+    "skill": "scikit-learn",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Applied Data Scientist"
+   },
+   {
+    "skill": "ml-fundamentals",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Applied Data Scientist"
+   },
+   {
+    "skill": "feature-engineering",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Applied Data Scientist"
+   },
+   {
+    "skill": "model-evaluation",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Applied Data Scientist"
+   },
+   {
+    "skill": "sql",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Applied Data Scientist"
+   },
+   {
+    "skill": "data-visualization",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Applied Data Scientist"
+   },
+   {
+    "skill": "communication",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Applied Data Scientist"
+   }
+  ]
+ },
+ {
+  "key": "etl-developer",
+  "title": "ETL Developer",
+  "family": "DATA_ENGINEERING",
+  "altTitles": [
+   "ETL Engineer"
+  ],
+  "description": "Builds pipelines and infrastructure for data processing.",
+  "responsibilities": [
+   "Design data pipelines",
+   "Manage data warehouses",
+   "Ensure data quality and reliability"
+  ],
+  "entryLevel": true,
+  "experienceLevel": "entry",
+  "skills": [
+   {
+    "skill": "python",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for ETL Developer"
+   },
+   {
+    "skill": "sql",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for ETL Developer"
+   },
+   {
+    "skill": "etl",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for ETL Developer"
+   },
+   {
+    "skill": "data-pipelines",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for ETL Developer"
+   },
+   {
+    "skill": "postgresql",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for ETL Developer"
+   },
+   {
+    "skill": "data-warehousing",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for ETL Developer"
+   },
+   {
+    "skill": "spark",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for ETL Developer"
+   },
+   {
+    "skill": "airflow",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for ETL Developer"
+   },
+   {
+    "skill": "kafka",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for ETL Developer"
+   },
+   {
+    "skill": "docker",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for ETL Developer"
+   },
+   {
+    "skill": "git",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for ETL Developer"
+   }
+  ]
+ },
+ {
+  "key": "analytics-engineer",
+  "title": "Analytics Engineer",
+  "family": "DATA_ENGINEERING",
+  "altTitles": [
+   "Analytics Engineer"
+  ],
+  "description": "Builds pipelines and infrastructure for data processing.",
+  "responsibilities": [
+   "Design data pipelines",
+   "Manage data warehouses",
+   "Ensure data quality and reliability"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "mid",
+  "skills": [
+   {
+    "skill": "python",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Analytics Engineer"
+   },
+   {
+    "skill": "sql",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Analytics Engineer"
+   },
+   {
+    "skill": "etl",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Analytics Engineer"
+   },
+   {
+    "skill": "data-pipelines",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Analytics Engineer"
+   },
+   {
+    "skill": "postgresql",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Analytics Engineer"
+   },
+   {
+    "skill": "data-warehousing",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Analytics Engineer"
+   },
+   {
+    "skill": "spark",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Analytics Engineer"
+   },
+   {
+    "skill": "airflow",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Analytics Engineer"
+   },
+   {
+    "skill": "kafka",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Analytics Engineer"
+   },
+   {
+    "skill": "docker",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Analytics Engineer"
+   },
+   {
+    "skill": "git",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Analytics Engineer"
+   },
+   {
+    "skill": "dbt",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Analytics Engineer"
+   }
+  ]
+ },
+ {
+  "key": "big-data-engineer",
+  "title": "Big Data Engineer",
+  "family": "DATA_ENGINEERING",
+  "altTitles": [
+   "Big Data Developer"
+  ],
+  "description": "Builds pipelines and infrastructure for data processing.",
+  "responsibilities": [
+   "Design data pipelines",
+   "Manage data warehouses",
+   "Ensure data quality and reliability"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "senior",
+  "skills": [
+   {
+    "skill": "python",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Big Data Engineer"
+   },
+   {
+    "skill": "sql",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Big Data Engineer"
+   },
+   {
+    "skill": "etl",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Big Data Engineer"
+   },
+   {
+    "skill": "data-pipelines",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Big Data Engineer"
+   },
+   {
+    "skill": "postgresql",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Big Data Engineer"
+   },
+   {
+    "skill": "data-warehousing",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Big Data Engineer"
+   },
+   {
+    "skill": "spark",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Big Data Engineer"
+   },
+   {
+    "skill": "airflow",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Big Data Engineer"
+   },
+   {
+    "skill": "kafka",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Big Data Engineer"
+   },
+   {
+    "skill": "docker",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Big Data Engineer"
+   },
+   {
+    "skill": "git",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Big Data Engineer"
+   },
+   {
+    "skill": "hadoop",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Big Data Engineer"
+   },
+   {
+    "skill": "scala",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Big Data Engineer"
+   },
+   {
+    "skill": "distributed-computing",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Big Data Engineer"
+   }
+  ]
+ },
+ {
+  "key": "applied-ai-engineer",
+  "title": "Applied AI Engineer",
+  "family": "AI_ML",
+  "altTitles": [
+   "Applied AI Developer"
+  ],
+  "description": "Builds AI-powered applications and machine learning systems.",
+  "responsibilities": [
+   "Build AI-powered features",
+   "Integrate LLM and ML models",
+   "Develop RAG and agent systems"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "mid",
+  "skills": [
+   {
+    "skill": "python",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Applied AI Engineer"
+   },
+   {
+    "skill": "llm",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Applied AI Engineer"
+   },
+   {
+    "skill": "prompt-engineering",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Applied AI Engineer"
+   },
+   {
+    "skill": "rag",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Applied AI Engineer"
+   },
+   {
+    "skill": "vector-databases",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Applied AI Engineer"
+   },
+   {
+    "skill": "openai-api",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Applied AI Engineer"
+   },
+   {
+    "skill": "fastapi",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Applied AI Engineer"
+   },
+   {
+    "skill": "rest-api",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Applied AI Engineer"
+   },
+   {
+    "skill": "ml-fundamentals",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Applied AI Engineer"
+   },
+   {
+    "skill": "docker",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Applied AI Engineer"
+   },
+   {
+    "skill": "communication",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Applied AI Engineer"
+   }
+  ]
+ },
+ {
+  "key": "generative-ai-engineer",
+  "title": "Generative AI Engineer",
+  "family": "AI_ML",
+  "altTitles": [
+   "GenAI Engineer"
+  ],
+  "description": "Builds AI-powered applications and machine learning systems.",
+  "responsibilities": [
+   "Build AI-powered features",
+   "Integrate LLM and ML models",
+   "Develop RAG and agent systems"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "mid",
+  "skills": [
+   {
+    "skill": "python",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Generative AI Engineer"
+   },
+   {
+    "skill": "llm",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Generative AI Engineer"
+   },
+   {
+    "skill": "prompt-engineering",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Generative AI Engineer"
+   },
+   {
+    "skill": "rag",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Generative AI Engineer"
+   },
+   {
+    "skill": "vector-databases",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Generative AI Engineer"
+   },
+   {
+    "skill": "openai-api",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Generative AI Engineer"
+   },
+   {
+    "skill": "fastapi",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Generative AI Engineer"
+   },
+   {
+    "skill": "rest-api",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Generative AI Engineer"
+   },
+   {
+    "skill": "ml-fundamentals",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Generative AI Engineer"
+   },
+   {
+    "skill": "docker",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Generative AI Engineer"
+   },
+   {
+    "skill": "communication",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Generative AI Engineer"
+   },
+   {
+    "skill": "generative-ai",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Generative AI Engineer"
+   },
+   {
+    "skill": "pytorch",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Generative AI Engineer"
+   },
+   {
+    "skill": "huggingface",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Generative AI Engineer"
+   }
+  ]
+ },
+ {
+  "key": "ai-application-developer",
+  "title": "AI Application Developer",
+  "family": "AI_ML",
+  "altTitles": [
+   "AI App Developer"
+  ],
+  "description": "Builds AI-powered applications and machine learning systems.",
+  "responsibilities": [
+   "Build AI-powered features",
+   "Integrate LLM and ML models",
+   "Develop RAG and agent systems"
+  ],
+  "entryLevel": true,
+  "experienceLevel": "entry",
+  "skills": [
+   {
+    "skill": "python",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for AI Application Developer"
+   },
+   {
+    "skill": "llm",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for AI Application Developer"
+   },
+   {
+    "skill": "prompt-engineering",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for AI Application Developer"
+   },
+   {
+    "skill": "rag",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for AI Application Developer"
+   },
+   {
+    "skill": "vector-databases",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for AI Application Developer"
+   },
+   {
+    "skill": "openai-api",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for AI Application Developer"
+   },
+   {
+    "skill": "fastapi",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for AI Application Developer"
+   },
+   {
+    "skill": "rest-api",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for AI Application Developer"
+   },
+   {
+    "skill": "ml-fundamentals",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for AI Application Developer"
+   },
+   {
+    "skill": "docker",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for AI Application Developer"
+   },
+   {
+    "skill": "communication",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for AI Application Developer"
+   },
+   {
+    "skill": "react",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for AI Application Developer"
+   }
+  ]
+ },
+ {
+  "key": "mlops-engineer",
+  "title": "MLOps Engineer",
+  "family": "AI_ML",
+  "altTitles": [
+   "MLOps"
+  ],
+  "description": "Designs, deploys and operates production machine learning systems.",
+  "responsibilities": [
+   "Build ML pipelines",
+   "Deploy and monitor models",
+   "Optimize inference performance"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "senior",
+  "skills": [
+   {
+    "skill": "python",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for MLOps Engineer"
+   },
+   {
+    "skill": "ml-fundamentals",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for MLOps Engineer"
+   },
+   {
+    "skill": "pytorch",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for MLOps Engineer"
+   },
+   {
+    "skill": "model-deployment",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for MLOps Engineer"
+   },
+   {
+    "skill": "mlops",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for MLOps Engineer"
+   },
+   {
+    "skill": "feature-engineering",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for MLOps Engineer"
+   },
+   {
+    "skill": "docker",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for MLOps Engineer"
+   },
+   {
+    "skill": "kubernetes",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for MLOps Engineer"
+   },
+   {
+    "skill": "data-pipelines",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for MLOps Engineer"
+   },
+   {
+    "skill": "sql",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for MLOps Engineer"
+   },
+   {
+    "skill": "communication",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for MLOps Engineer"
+   },
+   {
+    "skill": "cicd",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for MLOps Engineer"
+   },
+   {
+    "skill": "monitoring",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for MLOps Engineer"
+   },
+   {
+    "skill": "terraform",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for MLOps Engineer"
+   }
+  ]
+ },
+ {
+  "key": "nlp-engineer",
+  "title": "NLP Engineer",
+  "family": "AI_ML",
+  "altTitles": [
+   "Natural Language Processing Engineer"
+  ],
+  "description": "Builds AI-powered applications and machine learning systems.",
+  "responsibilities": [
+   "Build AI-powered features",
+   "Integrate LLM and ML models",
+   "Develop RAG and agent systems"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "mid",
+  "skills": [
+   {
+    "skill": "python",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for NLP Engineer"
+   },
+   {
+    "skill": "llm",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for NLP Engineer"
+   },
+   {
+    "skill": "prompt-engineering",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for NLP Engineer"
+   },
+   {
+    "skill": "rag",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for NLP Engineer"
+   },
+   {
+    "skill": "vector-databases",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for NLP Engineer"
+   },
+   {
+    "skill": "openai-api",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for NLP Engineer"
+   },
+   {
+    "skill": "fastapi",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for NLP Engineer"
+   },
+   {
+    "skill": "rest-api",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for NLP Engineer"
+   },
+   {
+    "skill": "ml-fundamentals",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for NLP Engineer"
+   },
+   {
+    "skill": "docker",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for NLP Engineer"
+   },
+   {
+    "skill": "communication",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for NLP Engineer"
+   },
+   {
+    "skill": "nlp",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for NLP Engineer"
+   },
+   {
+    "skill": "pytorch",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for NLP Engineer"
+   },
+   {
+    "skill": "transformers",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for NLP Engineer"
+   },
+   {
+    "skill": "huggingface",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for NLP Engineer"
+   },
+   {
+    "skill": "nlp-libraries",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for NLP Engineer"
+   },
+   {
+    "skill": "model-evaluation",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for NLP Engineer"
+   }
+  ]
+ },
+ {
+  "key": "computer-vision-engineer",
+  "title": "Computer Vision Engineer",
+  "family": "AI_ML",
+  "altTitles": [
+   "CV Engineer"
+  ],
+  "description": "Builds AI-powered applications and machine learning systems.",
+  "responsibilities": [
+   "Build AI-powered features",
+   "Integrate LLM and ML models",
+   "Develop RAG and agent systems"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "mid",
+  "skills": [
+   {
+    "skill": "python",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Computer Vision Engineer"
+   },
+   {
+    "skill": "llm",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Computer Vision Engineer"
+   },
+   {
+    "skill": "prompt-engineering",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Computer Vision Engineer"
+   },
+   {
+    "skill": "rag",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Computer Vision Engineer"
+   },
+   {
+    "skill": "vector-databases",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Computer Vision Engineer"
+   },
+   {
+    "skill": "openai-api",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Computer Vision Engineer"
+   },
+   {
+    "skill": "fastapi",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Computer Vision Engineer"
+   },
+   {
+    "skill": "rest-api",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Computer Vision Engineer"
+   },
+   {
+    "skill": "ml-fundamentals",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Computer Vision Engineer"
+   },
+   {
+    "skill": "docker",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Computer Vision Engineer"
+   },
+   {
+    "skill": "communication",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Computer Vision Engineer"
+   },
+   {
+    "skill": "computer-vision",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Computer Vision Engineer"
+   },
+   {
+    "skill": "pytorch",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Computer Vision Engineer"
+   },
+   {
+    "skill": "opencv",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Computer Vision Engineer"
+   },
+   {
+    "skill": "deep-learning",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Computer Vision Engineer"
+   },
+   {
+    "skill": "image-processing",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Computer Vision Engineer"
+   },
+   {
+    "skill": "model-evaluation",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Computer Vision Engineer"
+   }
+  ]
+ },
+ {
+  "key": "deep-learning-engineer",
+  "title": "Deep Learning Engineer",
+  "family": "AI_ML",
+  "altTitles": [
+   "DL Engineer"
+  ],
+  "description": "Builds AI-powered applications and machine learning systems.",
+  "responsibilities": [
+   "Build AI-powered features",
+   "Integrate LLM and ML models",
+   "Develop RAG and agent systems"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "senior",
+  "skills": [
+   {
+    "skill": "python",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Deep Learning Engineer"
+   },
+   {
+    "skill": "llm",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Deep Learning Engineer"
+   },
+   {
+    "skill": "prompt-engineering",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Deep Learning Engineer"
+   },
+   {
+    "skill": "rag",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Deep Learning Engineer"
+   },
+   {
+    "skill": "vector-databases",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Deep Learning Engineer"
+   },
+   {
+    "skill": "openai-api",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Deep Learning Engineer"
+   },
+   {
+    "skill": "fastapi",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Deep Learning Engineer"
+   },
+   {
+    "skill": "rest-api",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Deep Learning Engineer"
+   },
+   {
+    "skill": "ml-fundamentals",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Deep Learning Engineer"
+   },
+   {
+    "skill": "docker",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Deep Learning Engineer"
+   },
+   {
+    "skill": "communication",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Deep Learning Engineer"
+   },
+   {
+    "skill": "deep-learning",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Deep Learning Engineer"
+   },
+   {
+    "skill": "pytorch",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Deep Learning Engineer"
+   },
+   {
+    "skill": "tensorflow",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Deep Learning Engineer"
+   },
+   {
+    "skill": "neural-networks",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Deep Learning Engineer"
+   },
+   {
+    "skill": "model-deployment",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Deep Learning Engineer"
+   },
+   {
+    "skill": "mlops",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Deep Learning Engineer"
+   },
+   {
+    "skill": "model-evaluation",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Deep Learning Engineer"
+   }
+  ]
+ },
+ {
+  "key": "cybersecurity-analyst",
+  "title": "Cybersecurity Analyst",
+  "family": "CYBERSECURITY",
+  "altTitles": [
+   "InfoSec Analyst",
+   "Security Analyst"
+  ],
+  "description": "Protects systems and data through security analysis, monitoring and testing.",
+  "responsibilities": [
+   "Monitor security events",
+   "Investigate incidents",
+   "Recommend security improvements"
+  ],
+  "entryLevel": true,
+  "experienceLevel": "entry",
+  "skills": [
+   {
+    "skill": "linux",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Cybersecurity Analyst"
+   },
+   {
+    "skill": "networking-fundamentals",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Cybersecurity Analyst"
+   },
+   {
+    "skill": "infosec",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Cybersecurity Analyst"
+   },
+   {
+    "skill": "network-security",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Cybersecurity Analyst"
+   },
+   {
+    "skill": "siem",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "Core requirement for Cybersecurity Analyst"
+   },
+   {
+    "skill": "incident-response",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "Core requirement for Cybersecurity Analyst"
+   },
+   {
+    "skill": "owasp",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Cybersecurity Analyst"
+   },
+   {
+    "skill": "tcp-ip",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Cybersecurity Analyst"
+   },
+   {
+    "skill": "documentation",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Cybersecurity Analyst"
+   },
+   {
+    "skill": "python",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Cybersecurity Analyst"
+   },
+   {
+    "skill": "security-monitoring",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "Core requirement for Cybersecurity Analyst"
+   },
+   {
+    "skill": "communication",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Cybersecurity Analyst"
+   }
+  ]
+ },
+ {
+  "key": "information-security-analyst",
+  "title": "Information Security Analyst",
+  "family": "CYBERSECURITY",
+  "altTitles": [
+   "InfoSec Analyst"
+  ],
+  "description": "Protects systems and data through security analysis, monitoring and testing.",
+  "responsibilities": [
+   "Monitor security events",
+   "Investigate incidents",
+   "Recommend security improvements"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "mid",
+  "skills": [
+   {
+    "skill": "linux",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Information Security Analyst"
+   },
+   {
+    "skill": "networking-fundamentals",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Information Security Analyst"
+   },
+   {
+    "skill": "infosec",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Information Security Analyst"
+   },
+   {
+    "skill": "network-security",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Information Security Analyst"
+   },
+   {
+    "skill": "siem",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "Core requirement for Information Security Analyst"
+   },
+   {
+    "skill": "incident-response",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "Core requirement for Information Security Analyst"
+   },
+   {
+    "skill": "owasp",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Information Security Analyst"
+   },
+   {
+    "skill": "tcp-ip",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Information Security Analyst"
+   },
+   {
+    "skill": "documentation",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Information Security Analyst"
+   },
+   {
+    "skill": "python",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Information Security Analyst"
+   },
+   {
+    "skill": "iam",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Information Security Analyst"
+   },
+   {
+    "skill": "cryptography",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Information Security Analyst"
+   },
+   {
+    "skill": "compliance",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "Core requirement for Information Security Analyst"
+   },
+   {
+    "skill": "risk-assessment",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "Core requirement for Information Security Analyst"
+   }
+  ]
+ },
+ {
+  "key": "vulnerability-assessment-analyst",
+  "title": "Vulnerability Assessment Analyst",
+  "family": "CYBERSECURITY",
+  "altTitles": [
+   "Vuln Analyst"
+  ],
+  "description": "Protects systems and data through security analysis, monitoring and testing.",
+  "responsibilities": [
+   "Monitor security events",
+   "Investigate incidents",
+   "Recommend security improvements"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "mid",
+  "skills": [
+   {
+    "skill": "linux",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Vulnerability Assessment Analyst"
+   },
+   {
+    "skill": "networking-fundamentals",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Vulnerability Assessment Analyst"
+   },
+   {
+    "skill": "infosec",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Vulnerability Assessment Analyst"
+   },
+   {
+    "skill": "network-security",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Vulnerability Assessment Analyst"
+   },
+   {
+    "skill": "siem",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "Core requirement for Vulnerability Assessment Analyst"
+   },
+   {
+    "skill": "incident-response",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "Core requirement for Vulnerability Assessment Analyst"
+   },
+   {
+    "skill": "owasp",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Vulnerability Assessment Analyst"
+   },
+   {
+    "skill": "tcp-ip",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Vulnerability Assessment Analyst"
+   },
+   {
+    "skill": "documentation",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Vulnerability Assessment Analyst"
+   },
+   {
+    "skill": "python",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Vulnerability Assessment Analyst"
+   },
+   {
+    "skill": "vulnerability-assessment",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Vulnerability Assessment Analyst"
+   },
+   {
+    "skill": "vulnerability-management",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Vulnerability Assessment Analyst"
+   },
+   {
+    "skill": "nmap",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Vulnerability Assessment Analyst"
+   }
+  ]
+ },
+ {
+  "key": "application-security-engineer",
+  "title": "Application Security Engineer",
+  "family": "CYBERSECURITY",
+  "altTitles": [
+   "AppSec Engineer"
+  ],
+  "description": "Protects systems and data through security analysis, monitoring and testing.",
+  "responsibilities": [
+   "Monitor security events",
+   "Investigate incidents",
+   "Recommend security improvements"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "senior",
+  "skills": [
+   {
+    "skill": "linux",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Application Security Engineer"
+   },
+   {
+    "skill": "networking-fundamentals",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Application Security Engineer"
+   },
+   {
+    "skill": "infosec",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Application Security Engineer"
+   },
+   {
+    "skill": "network-security",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Application Security Engineer"
+   },
+   {
+    "skill": "siem",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "Core requirement for Application Security Engineer"
+   },
+   {
+    "skill": "incident-response",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "Core requirement for Application Security Engineer"
+   },
+   {
+    "skill": "owasp",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Application Security Engineer"
+   },
+   {
+    "skill": "tcp-ip",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Application Security Engineer"
+   },
+   {
+    "skill": "documentation",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Application Security Engineer"
+   },
+   {
+    "skill": "python",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Application Security Engineer"
+   },
+   {
+    "skill": "appsec",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Application Security Engineer"
+   },
+   {
+    "skill": "secure-coding",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Application Security Engineer"
+   },
+   {
+    "skill": "web-app-security",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Application Security Engineer"
+   },
+   {
+    "skill": "api-security",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Application Security Engineer"
+   },
+   {
+    "skill": "threat-modeling",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Application Security Engineer"
+   },
+   {
+    "skill": "devsecops",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Application Security Engineer"
+   }
+  ]
+ },
+ {
+  "key": "cloud-architect",
+  "title": "Cloud Architect",
+  "family": "CLOUD_DEVOPS",
+  "altTitles": [
+   "Cloud Solutions Architect"
+  ],
+  "description": "Automates and manages infrastructure and deployment pipelines.",
+  "responsibilities": [
+   "Build CI/CD pipelines",
+   "Manage cloud infrastructure",
+   "Automate deployments"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "senior",
+  "skills": [
+   {
+    "skill": "linux",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Cloud Architect"
+   },
+   {
+    "skill": "git",
+    "importance": 4,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Cloud Architect"
+   },
+   {
+    "skill": "cicd",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Cloud Architect"
+   },
+   {
+    "skill": "docker",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Cloud Architect"
+   },
+   {
+    "skill": "kubernetes",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Cloud Architect"
+   },
+   {
+    "skill": "aws",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Cloud Architect"
+   },
+   {
+    "skill": "terraform",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Cloud Architect"
+   },
+   {
+    "skill": "github-actions",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Cloud Architect"
+   },
+   {
+    "skill": "monitoring",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Cloud Architect"
+   },
+   {
+    "skill": "bash",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Cloud Architect"
+   },
+   {
+    "skill": "deployment",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Cloud Architect"
+   },
+   {
+    "skill": "azure",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Cloud Architect"
+   },
+   {
+    "skill": "gcp",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Cloud Architect"
+   },
+   {
+    "skill": "cloud-computing",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Cloud Architect"
+   },
+   {
+    "skill": "iac",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Cloud Architect"
+   },
+   {
+    "skill": "high-availability",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Cloud Architect"
+   },
+   {
+    "skill": "disaster-recovery",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Cloud Architect"
+   },
+   {
+    "skill": "networking-fundamentals",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Cloud Architect"
+   }
+  ]
+ },
+ {
+  "key": "cloud-developer",
+  "title": "Cloud Developer",
+  "family": "CLOUD_DEVOPS",
+  "altTitles": [
+   "Cloud Engineer (Developer)"
+  ],
+  "description": "Automates and manages infrastructure and deployment pipelines.",
+  "responsibilities": [
+   "Build CI/CD pipelines",
+   "Manage cloud infrastructure",
+   "Automate deployments"
+  ],
+  "entryLevel": true,
+  "experienceLevel": "entry",
+  "skills": [
+   {
+    "skill": "linux",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Cloud Developer"
+   },
+   {
+    "skill": "git",
+    "importance": 4,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Cloud Developer"
+   },
+   {
+    "skill": "cicd",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Cloud Developer"
+   },
+   {
+    "skill": "docker",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Cloud Developer"
+   },
+   {
+    "skill": "kubernetes",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Cloud Developer"
+   },
+   {
+    "skill": "aws",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Cloud Developer"
+   },
+   {
+    "skill": "terraform",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Cloud Developer"
+   },
+   {
+    "skill": "github-actions",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Cloud Developer"
+   },
+   {
+    "skill": "monitoring",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Cloud Developer"
+   },
+   {
+    "skill": "bash",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Cloud Developer"
+   },
+   {
+    "skill": "deployment",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Cloud Developer"
+   },
+   {
+    "skill": "python",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Cloud Developer"
+   },
+   {
+    "skill": "serverless",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "Core requirement for Cloud Developer"
+   },
+   {
+    "skill": "rest-api",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Cloud Developer"
+   },
+   {
+    "skill": "iam",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Cloud Developer"
+   }
+  ]
+ },
+ {
+  "key": "platform-engineer",
+  "title": "Platform Engineer",
+  "family": "CLOUD_DEVOPS",
+  "altTitles": [
+   "Internal Developer Platform Engineer"
+  ],
+  "description": "Automates and manages infrastructure and deployment pipelines.",
+  "responsibilities": [
+   "Build CI/CD pipelines",
+   "Manage cloud infrastructure",
+   "Automate deployments"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "senior",
+  "skills": [
+   {
+    "skill": "linux",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Platform Engineer"
+   },
+   {
+    "skill": "git",
+    "importance": 4,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Platform Engineer"
+   },
+   {
+    "skill": "cicd",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Platform Engineer"
+   },
+   {
+    "skill": "docker",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Platform Engineer"
+   },
+   {
+    "skill": "kubernetes",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Platform Engineer"
+   },
+   {
+    "skill": "aws",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Platform Engineer"
+   },
+   {
+    "skill": "terraform",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Platform Engineer"
+   },
+   {
+    "skill": "github-actions",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Platform Engineer"
+   },
+   {
+    "skill": "monitoring",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Platform Engineer"
+   },
+   {
+    "skill": "bash",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Platform Engineer"
+   },
+   {
+    "skill": "deployment",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Platform Engineer"
+   },
+   {
+    "skill": "gitops",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Platform Engineer"
+   },
+   {
+    "skill": "python",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Platform Engineer"
+   },
+   {
+    "skill": "iam",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Platform Engineer"
+   }
+  ]
+ },
+ {
+  "key": "infrastructure-engineer",
+  "title": "Infrastructure Engineer",
+  "family": "CLOUD_DEVOPS",
+  "altTitles": [
+   "Infra Engineer"
+  ],
+  "description": "Automates and manages infrastructure and deployment pipelines.",
+  "responsibilities": [
+   "Build CI/CD pipelines",
+   "Manage cloud infrastructure",
+   "Automate deployments"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "mid",
+  "skills": [
+   {
+    "skill": "linux",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Infrastructure Engineer"
+   },
+   {
+    "skill": "git",
+    "importance": 4,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Infrastructure Engineer"
+   },
+   {
+    "skill": "cicd",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Infrastructure Engineer"
+   },
+   {
+    "skill": "docker",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Infrastructure Engineer"
+   },
+   {
+    "skill": "kubernetes",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Infrastructure Engineer"
+   },
+   {
+    "skill": "aws",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Infrastructure Engineer"
+   },
+   {
+    "skill": "terraform",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Infrastructure Engineer"
+   },
+   {
+    "skill": "github-actions",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Infrastructure Engineer"
+   },
+   {
+    "skill": "monitoring",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Infrastructure Engineer"
+   },
+   {
+    "skill": "bash",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Infrastructure Engineer"
+   },
+   {
+    "skill": "deployment",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Infrastructure Engineer"
+   },
+   {
+    "skill": "networking-fundamentals",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Infrastructure Engineer"
+   },
+   {
+    "skill": "virtualization",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Infrastructure Engineer"
+   },
+   {
+    "skill": "storage-systems",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Infrastructure Engineer"
+   },
+   {
+    "skill": "backup-recovery",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Infrastructure Engineer"
+   },
+   {
+    "skill": "high-availability",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Infrastructure Engineer"
+   }
+  ]
+ },
+ {
+  "key": "network-administrator",
+  "title": "Network Administrator",
+  "family": "NETWORKING",
+  "altTitles": [
+   "NetAdmin"
+  ],
+  "description": "Designs, configures and maintains network infrastructure.",
+  "responsibilities": [
+   "Design network architectures",
+   "Configure routers and switches",
+   "Troubleshoot network issues"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "mid",
+  "skills": [
+   {
+    "skill": "networking-fundamentals",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Network Administrator"
+   },
+   {
+    "skill": "tcp-ip",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Network Administrator"
+   },
+   {
+    "skill": "routing",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Network Administrator"
+   },
+   {
+    "skill": "switching",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Network Administrator"
+   },
+   {
+    "skill": "subnetting",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Network Administrator"
+   },
+   {
+    "skill": "firewalls",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "Core requirement for Network Administrator"
+   },
+   {
+    "skill": "vpn",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Network Administrator"
+   },
+   {
+    "skill": "linux-admin",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Network Administrator"
+   },
+   {
+    "skill": "network-monitoring",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Network Administrator"
+   },
+   {
+    "skill": "documentation",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Network Administrator"
+   }
+  ]
+ },
+ {
+  "key": "network-security-engineer",
+  "title": "Network Security Engineer",
+  "family": "CYBERSECURITY",
+  "altTitles": [
+   "Network Sec Engineer"
+  ],
+  "description": "Protects systems and data through security analysis, monitoring and testing.",
+  "responsibilities": [
+   "Monitor security events",
+   "Investigate incidents",
+   "Recommend security improvements"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "senior",
+  "skills": [
+   {
+    "skill": "linux",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Network Security Engineer"
+   },
+   {
+    "skill": "networking-fundamentals",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Network Security Engineer"
+   },
+   {
+    "skill": "infosec",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Network Security Engineer"
+   },
+   {
+    "skill": "network-security",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Network Security Engineer"
+   },
+   {
+    "skill": "siem",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "Core requirement for Network Security Engineer"
+   },
+   {
+    "skill": "incident-response",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "Core requirement for Network Security Engineer"
+   },
+   {
+    "skill": "owasp",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Network Security Engineer"
+   },
+   {
+    "skill": "tcp-ip",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Network Security Engineer"
+   },
+   {
+    "skill": "documentation",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Network Security Engineer"
+   },
+   {
+    "skill": "python",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Network Security Engineer"
+   },
+   {
+    "skill": "firewalls",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Network Security Engineer"
+   },
+   {
+    "skill": "ids-ips",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Network Security Engineer"
+   },
+   {
+    "skill": "network-monitoring",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Network Security Engineer"
+   },
+   {
+    "skill": "cryptography",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Network Security Engineer"
+   }
+  ]
+ },
+ {
+  "key": "linux-system-administrator",
+  "title": "Linux System Administrator",
+  "family": "NETWORKING",
+  "altTitles": [
+   "Linux SysAdmin",
+   "SysAdmin"
+  ],
+  "description": "Designs, configures and maintains network infrastructure.",
+  "responsibilities": [
+   "Design network architectures",
+   "Configure routers and switches",
+   "Troubleshoot network issues"
+  ],
+  "entryLevel": true,
+  "experienceLevel": "entry",
+  "skills": [
+   {
+    "skill": "networking-fundamentals",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Linux System Administrator"
+   },
+   {
+    "skill": "tcp-ip",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Linux System Administrator"
+   },
+   {
+    "skill": "routing",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Linux System Administrator"
+   },
+   {
+    "skill": "switching",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Linux System Administrator"
+   },
+   {
+    "skill": "subnetting",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Linux System Administrator"
+   },
+   {
+    "skill": "firewalls",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "Core requirement for Linux System Administrator"
+   },
+   {
+    "skill": "vpn",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Linux System Administrator"
+   },
+   {
+    "skill": "linux-admin",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Linux System Administrator"
+   },
+   {
+    "skill": "network-monitoring",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Linux System Administrator"
+   },
+   {
+    "skill": "documentation",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Linux System Administrator"
+   },
+   {
+    "skill": "linux",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Linux System Administrator"
+   },
+   {
+    "skill": "bash",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Linux System Administrator"
+   },
+   {
+    "skill": "sysadmin",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Linux System Administrator"
+   },
+   {
+    "skill": "backup-recovery",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Linux System Administrator"
+   },
+   {
+    "skill": "monitoring",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Linux System Administrator"
+   }
+  ]
+ },
+ {
+  "key": "database-developer",
+  "title": "Database Developer",
+  "family": "DATABASES",
+  "altTitles": [
+   "DB Developer"
+  ],
+  "description": "Administers and maintains database systems.",
+  "responsibilities": [
+   "Manage databases",
+   "Optimize performance",
+   "Ensure data integrity"
+  ],
+  "entryLevel": true,
+  "experienceLevel": "entry",
+  "skills": [
+   {
+    "skill": "postgresql",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Database Developer"
+   },
+   {
+    "skill": "mysql",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Database Developer"
+   },
+   {
+    "skill": "sql",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Database Developer"
+   },
+   {
+    "skill": "database-admin",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Database Developer"
+   },
+   {
+    "skill": "query-optimization",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Database Developer"
+   },
+   {
+    "skill": "indexing",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Database Developer"
+   },
+   {
+    "skill": "backup-recovery",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Database Developer"
+   },
+   {
+    "skill": "database-design",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Database Developer"
+   },
+   {
+    "skill": "linux-admin",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Database Developer"
+   },
+   {
+    "skill": "monitoring",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Database Developer"
+   },
+   {
+    "skill": "orm",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Database Developer"
+   },
+   {
+    "skill": "python",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Database Developer"
+   },
+   {
+    "skill": "transactions",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Database Developer"
+   }
+  ]
+ },
+ {
+  "key": "database-engineer",
+  "title": "Database Engineer",
+  "family": "DATABASES",
+  "altTitles": [
+   "DB Engineer"
+  ],
+  "description": "Administers and maintains database systems.",
+  "responsibilities": [
+   "Manage databases",
+   "Optimize performance",
+   "Ensure data integrity"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "senior",
+  "skills": [
+   {
+    "skill": "postgresql",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Database Engineer"
+   },
+   {
+    "skill": "mysql",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Database Engineer"
+   },
+   {
+    "skill": "sql",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Database Engineer"
+   },
+   {
+    "skill": "database-admin",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Database Engineer"
+   },
+   {
+    "skill": "query-optimization",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Database Engineer"
+   },
+   {
+    "skill": "indexing",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Database Engineer"
+   },
+   {
+    "skill": "backup-recovery",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Database Engineer"
+   },
+   {
+    "skill": "database-design",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Database Engineer"
+   },
+   {
+    "skill": "linux-admin",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Database Engineer"
+   },
+   {
+    "skill": "monitoring",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Database Engineer"
+   },
+   {
+    "skill": "distributed-systems",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Database Engineer"
+   },
+   {
+    "skill": "transactions",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Database Engineer"
+   },
+   {
+    "skill": "nosql",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Database Engineer"
+   }
+  ]
+ },
+ {
+  "key": "software-test-engineer",
+  "title": "Software Test Engineer",
+  "family": "TESTING_QA",
+  "altTitles": [
+   "Test Engineer",
+   "QA Engineer"
+  ],
+  "description": "Ensures software quality through testing and validation.",
+  "responsibilities": [
+   "Design and execute tests",
+   "Automate test suites",
+   "Report defects"
+  ],
+  "entryLevel": true,
+  "experienceLevel": "entry",
+  "skills": [
+   {
+    "skill": "manual-testing",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Software Test Engineer"
+   },
+   {
+    "skill": "test-case-design",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Software Test Engineer"
+   },
+   {
+    "skill": "automation-testing",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Software Test Engineer"
+   },
+   {
+    "skill": "selenium",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Software Test Engineer"
+   },
+   {
+    "skill": "api-testing",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "Core requirement for Software Test Engineer"
+   },
+   {
+    "skill": "debugging",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Software Test Engineer"
+   },
+   {
+    "skill": "qa-methodologies",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "Core requirement for Software Test Engineer"
+   },
+   {
+    "skill": "documentation",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Software Test Engineer"
+   },
+   {
+    "skill": "communication",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Software Test Engineer"
+   }
+  ]
+ },
+ {
+  "key": "automation-test-engineer",
+  "title": "Automation Test Engineer",
+  "family": "TESTING_QA",
+  "altTitles": [
+   "SDET",
+   "Test Automation Engineer"
+  ],
+  "description": "Ensures software quality through testing and validation.",
+  "responsibilities": [
+   "Design and execute tests",
+   "Automate test suites",
+   "Report defects"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "mid",
+  "skills": [
+   {
+    "skill": "manual-testing",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Automation Test Engineer"
+   },
+   {
+    "skill": "test-case-design",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Automation Test Engineer"
+   },
+   {
+    "skill": "automation-testing",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Automation Test Engineer"
+   },
+   {
+    "skill": "selenium",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Automation Test Engineer"
+   },
+   {
+    "skill": "api-testing",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "Core requirement for Automation Test Engineer"
+   },
+   {
+    "skill": "debugging",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Automation Test Engineer"
+   },
+   {
+    "skill": "qa-methodologies",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "Core requirement for Automation Test Engineer"
+   },
+   {
+    "skill": "documentation",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Automation Test Engineer"
+   },
+   {
+    "skill": "communication",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Automation Test Engineer"
+   },
+   {
+    "skill": "test-automation",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Automation Test Engineer"
+   },
+   {
+    "skill": "playwright",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Automation Test Engineer"
+   },
+   {
+    "skill": "python",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Automation Test Engineer"
+   },
+   {
+    "skill": "javascript",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Automation Test Engineer"
+   },
+   {
+    "skill": "cicd-testing",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Automation Test Engineer"
+   }
+  ]
+ },
+ {
+  "key": "performance-test-engineer",
+  "title": "Performance Test Engineer",
+  "family": "TESTING_QA",
+  "altTitles": [
+   "Performance Engineer"
+  ],
+  "description": "Ensures software quality through testing and validation.",
+  "responsibilities": [
+   "Design and execute tests",
+   "Automate test suites",
+   "Report defects"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "senior",
+  "skills": [
+   {
+    "skill": "manual-testing",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Performance Test Engineer"
+   },
+   {
+    "skill": "test-case-design",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Performance Test Engineer"
+   },
+   {
+    "skill": "automation-testing",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Performance Test Engineer"
+   },
+   {
+    "skill": "selenium",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Performance Test Engineer"
+   },
+   {
+    "skill": "api-testing",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "Core requirement for Performance Test Engineer"
+   },
+   {
+    "skill": "debugging",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Performance Test Engineer"
+   },
+   {
+    "skill": "qa-methodologies",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "Core requirement for Performance Test Engineer"
+   },
+   {
+    "skill": "documentation",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Performance Test Engineer"
+   },
+   {
+    "skill": "communication",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Performance Test Engineer"
+   },
+   {
+    "skill": "performance-testing",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Performance Test Engineer"
+   },
+   {
+    "skill": "python",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Performance Test Engineer"
+   },
+   {
+    "skill": "jmeter",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Performance Test Engineer"
+   },
+   {
+    "skill": "load-testing",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Performance Test Engineer"
+   },
+   {
+    "skill": "linux",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Performance Test Engineer"
+   }
+  ]
+ },
+ {
+  "key": "embedded-systems-engineer",
+  "title": "Embedded Systems Engineer",
+  "family": "EMERGING_TECHNOLOGIES",
+  "altTitles": [
+   "Embedded Engineer",
+   "Firmware Engineer"
+  ],
+  "description": "Develops software for embedded systems and IoT devices.",
+  "responsibilities": [
+   "Develop firmware",
+   "Interface with hardware",
+   "Optimize for constrained resources"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "mid",
+  "skills": [
+   {
+    "skill": "c",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for Embedded Systems Engineer"
+   },
+   {
+    "skill": "cpp",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Embedded Systems Engineer"
+   },
+   {
+    "skill": "embedded-systems",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Embedded Systems Engineer"
+   },
+   {
+    "skill": "microcontrollers",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Embedded Systems Engineer"
+   },
+   {
+    "skill": "rtos",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Embedded Systems Engineer"
+   },
+   {
+    "skill": "iot",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Embedded Systems Engineer"
+   },
+   {
+    "skill": "sensor-integration",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Embedded Systems Engineer"
+   },
+   {
+    "skill": "debugging",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Embedded Systems Engineer"
+   },
+   {
+    "skill": "data-structures",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Embedded Systems Engineer"
+   },
+   {
+    "skill": "operating-systems",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Embedded Systems Engineer"
+   }
+  ]
+ },
+ {
+  "key": "iot-developer",
+  "title": "IoT Developer",
+  "family": "EMERGING_TECHNOLOGIES",
+  "altTitles": [
+   "IoT Engineer"
+  ],
+  "description": "Develops software for embedded systems and IoT devices.",
+  "responsibilities": [
+   "Develop firmware",
+   "Interface with hardware",
+   "Optimize for constrained resources"
+  ],
+  "entryLevel": true,
+  "experienceLevel": "entry",
+  "skills": [
+   {
+    "skill": "c",
+    "importance": 5,
+    "proficiency": 4,
+    "mandatory": true,
+    "reason": "Core requirement for IoT Developer"
+   },
+   {
+    "skill": "cpp",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for IoT Developer"
+   },
+   {
+    "skill": "embedded-systems",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for IoT Developer"
+   },
+   {
+    "skill": "microcontrollers",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for IoT Developer"
+   },
+   {
+    "skill": "rtos",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for IoT Developer"
+   },
+   {
+    "skill": "iot",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for IoT Developer"
+   },
+   {
+    "skill": "sensor-integration",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for IoT Developer"
+   },
+   {
+    "skill": "debugging",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for IoT Developer"
+   },
+   {
+    "skill": "data-structures",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for IoT Developer"
+   },
+   {
+    "skill": "mqtt",
+    "importance": 4,
+    "proficiency": 2,
+    "mandatory": true,
+    "reason": "Core requirement for IoT Developer"
+   },
+   {
+    "skill": "python",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for IoT Developer"
+   },
+   {
+    "skill": "cloud-computing",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for IoT Developer"
+   },
+   {
+    "skill": "rest-api",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for IoT Developer"
+   }
+  ]
+ },
+ {
+  "key": "blockchain-developer",
+  "title": "Blockchain Developer",
+  "family": "EMERGING_TECHNOLOGIES",
+  "altTitles": [
+   "Web3 Developer"
+  ],
+  "description": "Develops applications for emerging technology domains.",
+  "responsibilities": [
+   "Prototype emerging-tech applications",
+   "Research new platforms",
+   "Deliver proof-of-concept projects"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "mid",
+  "skills": [
+   {
+    "skill": "python",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Blockchain Developer"
+   },
+   {
+    "skill": "javascript",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Blockchain Developer"
+   },
+   {
+    "skill": "typescript",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Blockchain Developer"
+   },
+   {
+    "skill": "sql",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Blockchain Developer"
+   },
+   {
+    "skill": "git",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Blockchain Developer"
+   },
+   {
+    "skill": "data-structures",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Blockchain Developer"
+   },
+   {
+    "skill": "algorithms",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Blockchain Developer"
+   },
+   {
+    "skill": "oop",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Blockchain Developer"
+   },
+   {
+    "skill": "sdlc",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Blockchain Developer"
+   },
+   {
+    "skill": "problem-solving",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Blockchain Developer"
+   },
+   {
+    "skill": "communication",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for Blockchain Developer"
+   },
+   {
+    "skill": "blockchain",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Blockchain Developer"
+   },
+   {
+    "skill": "smart-contracts",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Blockchain Developer"
+   },
+   {
+    "skill": "solidity",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Blockchain Developer"
+   },
+   {
+    "skill": "rest-api",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Blockchain Developer"
+   },
+   {
+    "skill": "cryptography",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for Blockchain Developer"
+   },
+   {
+    "skill": "database-design",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for Blockchain Developer"
+   }
+  ]
+ },
+ {
+  "key": "ar-vr-developer",
+  "title": "AR/VR Developer",
+  "family": "EMERGING_TECHNOLOGIES",
+  "altTitles": [
+   "XR Developer"
+  ],
+  "description": "Develops applications for emerging technology domains.",
+  "responsibilities": [
+   "Prototype emerging-tech applications",
+   "Research new platforms",
+   "Deliver proof-of-concept projects"
+  ],
+  "entryLevel": false,
+  "experienceLevel": "mid",
+  "skills": [
+   {
+    "skill": "python",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for AR/VR Developer"
+   },
+   {
+    "skill": "javascript",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for AR/VR Developer"
+   },
+   {
+    "skill": "typescript",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for AR/VR Developer"
+   },
+   {
+    "skill": "sql",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for AR/VR Developer"
+   },
+   {
+    "skill": "git",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for AR/VR Developer"
+   },
+   {
+    "skill": "data-structures",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for AR/VR Developer"
+   },
+   {
+    "skill": "algorithms",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for AR/VR Developer"
+   },
+   {
+    "skill": "oop",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for AR/VR Developer"
+   },
+   {
+    "skill": "sdlc",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for AR/VR Developer"
+   },
+   {
+    "skill": "problem-solving",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for AR/VR Developer"
+   },
+   {
+    "skill": "communication",
+    "importance": 3,
+    "proficiency": 3,
+    "mandatory": false,
+    "reason": "Core requirement for AR/VR Developer"
+   },
+   {
+    "skill": "ar-vr",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for AR/VR Developer"
+   },
+   {
+    "skill": "unity",
+    "importance": 5,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for AR/VR Developer"
+   },
+   {
+    "skill": "csharp",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for AR/VR Developer"
+   },
+   {
+    "skill": "3d-modeling",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for AR/VR Developer"
+   },
+   {
+    "skill": "unity-development",
+    "importance": 4,
+    "proficiency": 3,
+    "mandatory": true,
+    "reason": "Core requirement for AR/VR Developer"
+   },
+   {
+    "skill": "game-development",
+    "importance": 3,
+    "proficiency": 2,
+    "mandatory": false,
+    "reason": "Core requirement for AR/VR Developer"
+   }
+  ]
+ }
+]

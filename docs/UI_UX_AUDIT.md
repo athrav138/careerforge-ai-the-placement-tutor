@@ -1,5 +1,14 @@
 # CareerForge AI UI/UX audit and delivery log
 
+## Phase B follow-up — 2026-12-04
+
+- Resolved the earlier public/account main-landmark gap: homepage, informational pages, login, and registration now each render one `<main>` landmark. Forgot/reset password already had one.
+- Corrected the previously reported heading-level skips on FAQ, Features, How it Works, and Research.
+- Revised unsupported landing/research claims about guaranteed confidence, verified profiles, every activity affecting readiness, unsupported data libraries, and multiple hosting providers.
+- Kept the creator credit in its original position before the footer; the existing Playwright test continues to cover its text, animation, and adjacency.
+- Fresh `npx.cmd next build`: passed, 84 static pages and TypeScript. Offline API/browser suite: 28/28 passed. Synthetic dashboard fixture suite: 9/9 passed across eight viewport widths and empty states.
+- Authenticated dashboard and module screenshots remain unverified. Fixture tests use synthetic data and are not proof of live data behavior.
+
 ## Scope and architecture
 
 - Next.js 16.4.6 App Router, React 19, TypeScript, Tailwind CSS 3, lucide-react, Recharts.
@@ -139,3 +148,11 @@ This update supersedes the earlier statements above that browser-based review wa
 - Mobile interaction check passed: the navigation opens, exposes the Login link, closes on Escape, and login email/password controls are visible. No form was submitted and no live authentication or database service was exercised.
 - Checked `/dashboard`, `/dashboard/career`, `/dashboard/resume`, `/dashboard/aptitude`, `/dashboard/interview`, `/dashboard/projects`, `/dashboard/roadmap`, `/dashboard/jobs`, `/dashboard/analytics`, and `/dashboard/settings` at the same three viewport sizes. Each redirected to Login as expected for an unauthenticated session. Therefore, dashboard module visuals and authenticated flows remain unverified in the browser; no test identity/session was available.
 - No visual defect requiring a code change was identified in the public/account pages reviewed. This pass does not establish native PWA installation, live-service behavior, accessibility conformance, or screen-by-screen correctness of the dashboard modules.
+
+## Extended viewport and accessibility verification — 2026-12-03 (final audit)
+
+A subsequent programmatic pass extended browser coverage beyond the three widths above. See `docs/FINAL_APPLICATION_VERIFICATION_REPORT.md` for full evidence.
+
+- All 11 public/account routes were loaded at 8 viewport sizes (320×720, 390×844, 430×932, 768×1024, 1024×768, 1366×768, 1440×900, 1920×1080): 88 checks total. Every route returned HTTP 200, rendered a visible `h1`, and showed **zero horizontal overflow**. The only failed network request was `/api/auth/me` → 503, an artifact of the placeholder auth backend used for the QA server, not an application defect.
+- Automated accessibility scan of the same 11 routes found: `lang="en"` everywhere, no missing image alt text, no unnamed buttons or empty links, and all form inputs labelled. Minor findings recorded as defects D-01/D-02 in the final report: no `<main>` landmark on public/account pages, and a one-level heading skip on `/faq`, `/features`, `/how-it-works`, and `/research`.
+- Dashboard module visual verification remains **blocked**: the authorized isolated Neon integration environment rejected the stored credentials during this audit (endpoint reachable; authentication failed), so no authenticated session could be created. This is an environment limitation, not an application failure.

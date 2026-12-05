@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
 import { prisma } from "@/lib/prisma";
 import { parseUniqueSkillNames } from "@/lib/skill-normalization";
+import { buildDeclaredSkillCreateData } from "@/lib/profile-skills";
 
 type ProfileInput = {
   phone?: string;
@@ -33,6 +34,9 @@ function parseSkills(value: string) {
 }
 
 function validateInput(body: ProfileInput) {
+  if (Object.values(body).some((value) => value !== undefined && value !== null && typeof value !== "string")) {
+    return { error: "Profile fields must be text values." };
+  }
   const profile = {
     phone: body.phone?.trim() ?? "",
     location: body.location?.trim() ?? "",
@@ -81,10 +85,46 @@ async function getUser() {
   return user;
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
     const user = await getUser();
     if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+
+    if (new URL(request.url).searchParams.get("format") === "export") {
+      const [account, profile] = await Promise.all([
+        prisma.user.findUnique({ where: { id: user.id }, select: { name: true, email: true, createdAt: true } }),
+        prisma.studentProfile.findUnique({
+          where: { userId: user.id },
+          select: {
+            phone: true, location: true, college: true, degree: true, branch: true,
+            graduationYear: true, cgpa: true, careerGoal: true, targetDomain: true,
+            preferredDomain: true, preferredJobType: true, programmingLanguages: true,
+            frameworks: true, databases: true, tools: true, certifications: true,
+            projects: true, experience: true, github: true, linkedin: true, portfolio: true,
+            mentorTone: true, recommendationFrequency: true, portfolioVisibility: true,
+            createdAt: true, updatedAt: true,
+            studentSkills: { select: { level: true, skill: { select: { name: true } } } },
+            careerAnalyses: { orderBy: { createdAt: "desc" }, select: { matchPercentage: true, matchedSkills: true, missingSkills: true, recommendations: true, createdAt: true, careerRole: { select: { title: true } } } },
+            skillGaps: { select: { currentLevel: true, requiredLevel: true, gapLevel: true, priority: true, currentScore: true, requiredScore: true, createdAt: true, skill: { select: { name: true } }, careerRole: { select: { title: true } } } },
+            learningRoadmaps: { select: { title: true, description: true, status: true, progress: true, startDate: true, targetDate: true, tasks: { select: { title: true, description: true, category: true, difficulty: true, status: true, priority: true, dueDate: true, completedAt: true } } } },
+            resumes: { select: { fileName: true, fileType: true, fileSize: true, extractedText: true, status: true, createdAt: true, analysis: { select: { atsScore: true, matchedSkills: true, missingSkills: true, detectedSkills: true, keywords: true, recommendations: true, educationSummary: true, experienceSummary: true, projectSummary: true } } } },
+            aptitudeAttempts: { select: { category: true, difficulty: true, totalQuestions: true, correctAnswers: true, score: true, accuracy: true, timeTaken: true, createdAt: true } },
+            assessmentAttempts: { select: { status: true, score: true, percentage: true, correctAnswers: true, incorrectAnswers: true, unanswered: true, startedAt: true, completedAt: true, assessment: { select: { title: true } }, answers: { select: { selectedAnswer: true, isCorrect: true, answeredAt: true, question: { select: { question: true } } } } } },
+            interviewSessions: { select: { interviewType: true, difficulty: true, targetRole: true, score: true, technicalScore: true, hrScore: true, communicationScore: true, status: true, startedAt: true, completedAt: true, answers: { select: { questionText: true, answerText: true, evaluation: { select: { score: true, feedback: true, improvements: true } } } } } },
+            projectRecommendations: { select: { relevanceScore: true, reason: true, status: true, repositoryUrl: true, demoUrl: true, summary: true, skillsDemonstrated: true, startedAt: true, completedAt: true, project: { select: { title: true } } } },
+            readinessScores: { select: { overallScore: true, careerScore: true, skillScore: true, resumeScore: true, aptitudeScore: true, interviewScore: true, projectScore: true, roadmapProgress: true, githubScore: true, linkedinScore: true, createdAt: true } },
+            mentorConversations: { select: { title: true, createdAt: true, updatedAt: true, messages: { select: { role: true, content: true, actions: true, createdAt: true } } } },
+            careerActions: { select: { title: true, description: true, category: true, priority: true, reason: true, source: true, actionUrl: true, estimatedMinutes: true, completed: true, completedAt: true, createdAt: true } },
+            githubConnection: { select: { username: true, scope: true, lastSyncedAt: true, isActive: true, repositories: { select: { name: true, fullName: true, description: true, url: true, primaryLanguage: true, stars: true, forks: true, topics: true, isPublic: true, createdAt: true, updatedAt: true, pushedAt: true } }, skillEvidence: { select: { repositoryIds: true, confidence: true, evidenceCount: true, lastAnalyzedAt: true, skill: { select: { name: true } } } } } },
+            linkedinProfile: { select: { profileUrl: true, name: true, headline: true, about: true, location: true, lastSyncedAt: true, skills: { select: { proficiency: true, endorsements: true, skill: { select: { name: true } } } }, experience: { select: { company: true, title: true, description: true, location: true, startDate: true, endDate: true, isCurrent: true } }, education: { select: { institution: true, degree: true, field: true, startDate: true, endDate: true } } } },
+          },
+        }),
+      ]);
+      const response = NextResponse.json({ exportedAt: new Date().toISOString(), account, profile });
+      response.headers.set("Content-Disposition", 'attachment; filename="careerforge-data-export.json"');
+      response.headers.set("Cache-Control", "private, no-store");
+      return response;
+    }
 
     const profile = await prisma.studentProfile.findUnique({
       where: { userId: user.id },
@@ -110,6 +150,9 @@ export async function GET() {
         github: true,
         linkedin: true,
         portfolio: true,
+        mentorTone: true,
+        recommendationFrequency: true,
+        portfolioVisibility: true,
         profileCompletion: true,
         targetCareer: { select: { id: true, title: true } },
         careerAnalyses: {
@@ -142,13 +185,9 @@ export async function GET() {
     const targetRole = profile?.targetDomain ?? "";
     const latestAnalysis = profile?.careerAnalyses[0] ?? null;
     const latestResumeAnalysis = profile?.resumes[0]?.analysis ?? null;
-    const fit = latestAnalysis?.matchPercentage ?? (targetRole ? Math.min(95, Math.max(35, (skills.length * 10) + 35)) : 0);
-    const recommendations = targetRole
-      ? [
-          { role: targetRole, fit, proof: `Your profile is aligned with your target role and ${skills.length} recorded skill${skills.length === 1 ? "" : "s"}.` },
-          { role: "Software Engineer", fit: Math.max(35, fit - 5), proof: "A broad engineering path based on your profile and technical skills." },
-          { role: "Frontend Developer", fit: Math.max(30, fit - 10), proof: "A strong option when your interests include product interfaces and web development." },
-        ].filter((item, index, items) => items.findIndex((candidate) => candidate.role.toLowerCase() === item.role.toLowerCase()) === index)
+    const fit = latestAnalysis?.matchPercentage ?? null;
+    const recommendations = latestAnalysis
+      ? [{ role: latestAnalysis.careerRole.title, fit: latestAnalysis.matchPercentage, proof: `Based on your saved career analysis and ${latestAnalysis.matchedSkills.length} matched skills.` }]
       : [];
 
     return NextResponse.json({
@@ -175,6 +214,11 @@ export async function GET() {
         github: profile?.github ?? "",
         linkedin: profile?.linkedin ?? "",
         portfolio: profile?.portfolio ?? "",
+        settings: {
+          mentorTone: profile?.mentorTone ?? "SUPPORTIVE",
+          recommendationFrequency: profile?.recommendationFrequency ?? "WEEKLY",
+          portfolioVisibility: profile?.portfolioVisibility ?? "PRIVATE",
+        },
         targetCareerId: profile?.targetCareer?.id ?? "",
       },
       summary: {
@@ -205,8 +249,11 @@ export async function PUT(request: Request) {
     const user = await getUser();
     if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
 
-    const body = (await request.json()) as ProfileInput;
-    const validated = validateInput(body);
+    const body: unknown = await request.json().catch(() => null);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ error: "A valid profile is required." }, { status: 400 });
+    }
+    const validated = validateInput(body as ProfileInput);
     if ("error" in validated) return NextResponse.json({ error: validated.error }, { status: 400 });
 
     const { profile, skills, graduationYear, cgpa } = validated;
@@ -269,15 +316,23 @@ export async function PUT(request: Request) {
         },
       });
 
+      const normalizedSkills = [...new Set(skills.map((name) => name.toLowerCase()))];
+      await tx.skill.createMany({
+        data: normalizedSkills.map((name) => ({ name, category: "GENERAL" })),
+        skipDuplicates: true,
+      });
+      const skillRecords = await tx.skill.findMany({
+        where: { name: { in: normalizedSkills } },
+        select: { id: true, name: true },
+      });
+      if (skillRecords.length !== normalizedSkills.length) {
+        throw new Error("Unable to resolve every declared profile skill.");
+      }
+
       await tx.studentSkill.deleteMany({ where: { studentProfileId: studentProfile.id } });
-      for (const name of skills) {
-        const skill = await tx.skill.upsert({
-          where: { name: name.toLowerCase() },
-          create: { name: name.toLowerCase(), category: "GENERAL" },
-          update: {},
-        });
-        await tx.studentSkill.create({
-          data: { studentProfileId: studentProfile.id, skillId: skill.id, level: "BEGINNER" },
+      if (skillRecords.length > 0) {
+        await tx.studentSkill.createMany({
+          data: skillRecords.map((skill) => buildDeclaredSkillCreateData(studentProfile.id, skill.id)),
         });
       }
     }, { timeout: 30000 });
@@ -290,4 +345,41 @@ export async function PUT(request: Request) {
 
 export async function POST(request: Request) {
   return PUT(request);
+}
+
+const SETTINGS_VALUES = {
+  mentorTone: ["SUPPORTIVE", "DIRECT", "DETAILED"],
+  recommendationFrequency: ["DAILY", "WEEKLY", "MONTHLY"],
+  portfolioVisibility: ["PRIVATE", "PUBLIC"],
+} as const;
+
+export async function PATCH(request: Request) {
+  try {
+    const user = await getUser();
+    if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+    const body: unknown = await request.json().catch(() => null);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ error: "A valid settings object is required." }, { status: 400 });
+    }
+    const input = body as Record<string, unknown>;
+    const keys = Object.keys(input);
+    if (keys.length !== 1 || !keys.every((key) => key in SETTINGS_VALUES)) {
+      return NextResponse.json({ error: "Update one supported preference at a time." }, { status: 400 });
+    }
+    const key = keys[0] as keyof typeof SETTINGS_VALUES;
+    const value = input[key];
+    if (typeof value !== "string" || !(SETTINGS_VALUES[key] as readonly string[]).includes(value)) {
+      return NextResponse.json({ error: "That preference value is not supported." }, { status: 400 });
+    }
+    const setting = { [key]: value };
+    const saved = await prisma.studentProfile.upsert({
+      where: { userId: user.id },
+      create: { userId: user.id, ...setting },
+      update: setting,
+      select: { mentorTone: true, recommendationFrequency: true, portfolioVisibility: true },
+    });
+    return NextResponse.json({ settings: saved });
+  } catch {
+    return NextResponse.json({ error: "Unable to save this preference right now." }, { status: 500 });
+  }
 }

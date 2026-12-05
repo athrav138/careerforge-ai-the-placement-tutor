@@ -123,6 +123,17 @@ Production browser verification was run against a local Next.js 16.4.6 build on 
 
 The production build passed after the service-worker update fix. The browser matrix used Edge on Windows; Android Chrome, iOS Safari, and macOS were user-agent/viewport simulations in Edge, not native browser/device runs. Native install eligibility and opening from an installed icon still require real browser/device verification over HTTPS (or localhost).
 
+## Re-verification — 2026-12-03 (final application audit)
+
+Re-checked against a fresh production build (`next start`, placeholder env, Edge via Playwright):
+
+- `/manifest.webmanifest` → 200 `application/manifest+json` with all required fields; all five icon files (192/512 regular + maskable, 180 Apple) → 200 with correct pixel dimensions; `/sw.js` → 200 JavaScript and registered/`activated` at scope `/`.
+- Offline navigation verified live: with the browser context offline, navigation to `/about` served the dedicated `offline.html` fallback.
+- Cache-security source review re-confirmed: `/api/*`, `/neon-auth/*`, non-GET requests, cross-origin requests, and `Authorization`-bearing requests bypass the cache; only `/offline.html`, the 192px icon, and `/pwa/`+`/brand/` statics are cached.
+- Update flow re-confirmed by source: waiting worker only advances on user-initiated Refresh (`SKIP_WAITING` → `controllerchange` reload); no automatic session interruption.
+- New minor finding: `/favicon.ico` returns 404 (PNG icons are declared via `metadata.icons` and `/icon.svg` resolves). Recorded as Low defect D-03 in `docs/FINAL_APPLICATION_VERIFICATION_REPORT.md`.
+- Native installation on physical devices remains **unverified**.
+
 ## Remaining browser-specific limitations
 
 - Chromium decides whether `beforeinstallprompt` is eligible and can expose address-bar installation.

@@ -40,11 +40,34 @@ export function calculateGitHubReadiness(
     explanation: `${repositoryCount} repositories with ${skillEvidenceCount} detected skills. Score combines README coverage and skill evidence, weighted equally.`,
   };
 }
-/** Existing overall readiness formula: weighted component scores, with unavailable evidence contributing zero. */
+/** Renormalize the established dimension weights over measured evidence only. */
 export function calculateWeightedReadiness(metrics: Record<MetricKey, ScoredMetric>): number {
-  const weightedScore = (Object.keys(READINESS_WEIGHTS) as MetricKey[]).reduce(
-    (total, key) => total + metrics[key].score * (READINESS_WEIGHTS[key] / 100),
+  const keys = Object.keys(READINESS_WEIGHTS) as MetricKey[];
+  const availableWeight = keys.reduce((total, key) => total + (metrics[key].available ? READINESS_WEIGHTS[key] : 0), 0);
+  if (availableWeight === 0) return 0;
+  const weightedScore = keys.reduce(
+    (total, key) => total + (metrics[key].available ? metrics[key].score * READINESS_WEIGHTS[key] : 0),
     0,
   );
-  return Math.max(0, Math.min(100, Math.round(weightedScore)));
+  return Math.max(0, Math.min(100, Math.round(weightedScore / availableWeight)));
+}
+
+export function calculateReadinessCoverage(metrics: Record<MetricKey, ScoredMetric>): number {
+  const keys = Object.keys(READINESS_WEIGHTS) as MetricKey[];
+  return keys.reduce((total, key) => total + (metrics[key].available ? READINESS_WEIGHTS[key] : 0), 0);
+}
+
+export function calculateCareerSkillCoverage(matchedSkillCount: number, missingSkillCount: number): number | null {
+  const total = matchedSkillCount + missingSkillCount;
+  if (total <= 0) return null;
+  return Math.round((matchedSkillCount / total) * 100);
+}
+
+export function getReadinessCategory(score: number, coverage: number): string {
+  if (coverage === 0) return "Not measured";
+  if (coverage < 40) return "Early estimate";
+  if (score < 40) return "Beginner";
+  if (score < 60) return "Developing";
+  if (score < 80) return "Intermediate";
+  return "Placement ready";
 }

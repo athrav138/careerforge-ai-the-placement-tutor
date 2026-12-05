@@ -27,7 +27,6 @@ test.describe('Offline authentication navigation', () => {
       '/dashboard/resume',
       '/dashboard/aptitude',
       '/dashboard/interview',
-      '/dashboard/jobs',
       '/dashboard/settings',
     ];
 

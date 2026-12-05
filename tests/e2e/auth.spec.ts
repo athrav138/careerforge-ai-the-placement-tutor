@@ -1,6 +1,37 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('Public authentication pages', () => {
+  test('public and account pages expose one main landmark', async ({ page }) => {
+    for (const path of [
+      '/',
+      '/about',
+      '/contact',
+      '/faq',
+      '/features',
+      '/how-it-works',
+      '/research',
+      '/login',
+      '/register',
+      '/forgot-password',
+      '/reset-password',
+    ]) {
+      await page.goto(path);
+      await expect(page.getByRole('main')).toHaveCount(1, { timeout: 10_000 });
+    }
+  });
+
+  test('informational pages use sequential heading levels', async ({ page }) => {
+    for (const path of ['/faq', '/features', '/how-it-works', '/research']) {
+      await page.goto(path);
+      const hasHeadingSkip = await page.locator('main').evaluate((main) => {
+        const levels = Array.from(main.querySelectorAll('h1,h2,h3,h4,h5,h6'))
+          .map((heading) => Number(heading.tagName.slice(1)));
+        return levels.some((level, index) => index > 0 && level > levels[index - 1] + 1);
+      });
+      expect(hasHeadingSkip, `${path} should not skip heading levels`).toBe(false);
+    }
+  });
+
   test('homepage presents the CareerForge product and registration action', async ({ page }) => {
     await page.goto('/');
 

@@ -9,6 +9,7 @@ const expectedBranchId = 'br-shy-hill-b4dsm90r';
 const expectedEndpointId = 'ep-plain-poetry-b4cy32gr';
 const productionEndpointId = 'ep-fancy-bread-axzex13s';
 const stage = process.argv[2] ?? 'before';
+let phase = 'target configuration validation';
 
 function requireTargetEnvironment() {
   if (process.env.PLAYWRIGHT_TEST_BRANCH_ID !== expectedBranchId) {
@@ -67,13 +68,17 @@ function assertMigrationHistory(records, expected) {
 
 async function main() {
   requireTargetEnvironment();
-  const authResponse = await fetch(`${process.env.NEON_AUTH_BASE_URL}/reference`, {
-    signal: AbortSignal.timeout(10_000),
-  });
-  if (!authResponse.ok) throw new Error('The approved Neon Auth endpoint did not pass its read-only probe.');
+  if (stage !== 'migration-before') {
+    phase = 'Neon Auth read-only probe';
+    const authResponse = await fetch(`${process.env.NEON_AUTH_BASE_URL}/reference`, {
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!authResponse.ok) throw new Error('The approved Neon Auth endpoint did not pass its read-only probe.');
+  }
 
   const prisma = new PrismaClient();
   try {
+    phase = 'database identity query';
     const [identity] = await prisma.$queryRaw`
       SELECT current_database() AS database_name,
              current_setting('server_version') AS postgres_version,
@@ -91,11 +96,66 @@ async function main() {
     }
 
     const expected = expectedMigrations();
-    if (expected.length !== 16) throw new Error('Expected 16 checked-in Prisma migrations.');
+    if (expected.length !== 26) throw new Error('Expected 26 reviewed checked-in Prisma migrations.');
     let applicationUserCount = 0;
     if (identity.has_user_table) {
       const [applicationUsers] = await prisma.$queryRaw`SELECT count(*)::int AS count FROM public."User"`;
       applicationUserCount = applicationUsers.count;
+    }
+
+    if (stage === 'migration-before') {
+      phase = 'pre-migration schema and history verification';
+      const cleanupMigration = '20261205120000_remove_unlisted_job_and_notification_modules';
+      const indexMigration = '20261205130000_add_student_query_indexes';
+      const relationMigration = '20261205150000_reconcile_learning_resource_skill_relation';
+      const resumeMigration = '20261205151000_resume_analysis_legacy_compatibility';
+      if (
+        expected.at(-4)?.name !== cleanupMigration
+        || expected.at(-3)?.name !== indexMigration
+        || expected.at(-2)?.name !== relationMigration
+        || expected.at(-1)?.name !== resumeMigration
+        || !identity.has_migration_history
+      ) {
+        throw new Error('The reviewed cleanup, index, and compatibility migrations are not the final migrations or the target has no migration history.');
+      }
+      const records = await prisma.$queryRaw`
+        SELECT migration_name, checksum, finished_at, rolled_back_at
+        FROM public."_prisma_migrations"
+      `;
+      assertMigrationHistory(records, expected.slice(0, -4));
+
+      const tables = await prisma.$queryRaw`
+        SELECT table_name
+        FROM information_schema.tables
+        WHERE table_schema = 'public'
+          AND table_name IN (
+            '_RemovedModule_JobOpportunityArchive',
+            '_RemovedModule_JobRecommendationArchive',
+            '_RemovedModule_JobApplicationArchive',
+            '_RemovedModule_NotificationArchive'
+          )
+      `;
+      if (tables.length !== 0) throw new Error('Archive tables already exist; manual migration-state review is required.');
+
+      phase = 'baseline student-linked row counts';
+      const [dataCounts] = await prisma.$queryRaw`
+        SELECT (SELECT count(*)::int FROM public."JobOpportunity") AS job_opportunity_count,
+               (SELECT count(*)::int FROM public."JobRecommendation") AS job_recommendation_count,
+               (SELECT count(*)::int FROM public."JobApplication") AS job_application_count,
+               (SELECT count(*)::int FROM public."Notification") AS notification_count,
+               (SELECT count(*)::int FROM public."CareerAction" WHERE "category" IN ('JOB', 'APPLICATION')) AS legacy_action_count
+      `;
+      console.log(JSON.stringify({
+        database: identity.database_name,
+        postgres: identity.postgres_version,
+        appliedMigrations: records.length,
+        applicationUsers: applicationUserCount,
+        authUsers: identity.auth_user_count,
+        authSessions: identity.auth_session_count,
+        authAccounts: identity.auth_account_count,
+        expectedArchivedRows: dataCounts,
+      }));
+      return;
     }
 
     if (stage === 'before') {
@@ -145,7 +205,13 @@ async function main() {
   }
 }
 
-main().catch(() => {
-  console.error(`Isolated Neon target verification failed at stage "${stage}". Details are suppressed to avoid printing connection data.`);
+main().catch((error) => {
+  const errorName = typeof error?.name === 'string' && /^[A-Za-z][A-Za-z0-9]{0,48}Error$/.test(error.name)
+    ? ` (${error.name})`
+    : '';
+  const code = typeof error?.code === 'string' && /^[A-Z][A-Z0-9]{2,7}$/.test(error.code)
+    ? ` (code ${error.code})`
+    : '';
+  console.error(`Isolated Neon target verification failed at stage "${stage}" during ${phase}${errorName}${code}. Details are suppressed to avoid printing connection data.`);
   process.exitCode = 1;
 });

@@ -1,6 +1,6 @@
 param(
   [Parameter(Mandatory = $true)]
-  [ValidateSet('deploy', 'test', 'auth', 'auth-diagnostic', 'cleanup', 'recover-cleanup', 'diagnose-signup')]
+  [ValidateSet('review', 'deploy', 'test', 'auth', 'auth-diagnostic', 'cleanup', 'recover-cleanup', 'diagnose-signup')]
   [string]$Task
 )
 
@@ -76,6 +76,12 @@ try {
   $prisma = Join-Path $projectRoot 'node_modules/.bin/prisma.cmd'
   $playwright = Join-Path $projectRoot 'node_modules/.bin/playwright.cmd'
 
+  if ($Task -eq 'review') {
+    & $node 'tests/integration/verify-target.mjs' migration-before
+    if ($LASTEXITCODE -ne 0) { throw 'Read-only migration review preflight failed; no migration was started.' }
+    return
+  }
+
   if ($Task -eq 'cleanup') {
     $cleanupFile = Join-Path $projectRoot 'test-results/neon-auth-cleanup.json'
     if (-not (Test-Path -LiteralPath $cleanupFile -PathType Leaf)) {
@@ -117,16 +123,23 @@ try {
     return
   }
 
-  & $node 'tests/integration/verify-target.mjs' before
+  $preflightStage = if ($Task -eq 'deploy') { 'migration-before' } else { 'before' }
+  & $node 'tests/integration/verify-target.mjs' $preflightStage
   if ($LASTEXITCODE -ne 0) { throw 'Pre-migration identity check failed; Prisma was not started.' }
 
   if ($Task -eq 'deploy') {
     & $prisma validate
     if ($LASTEXITCODE -ne 0) { throw 'Prisma schema validation failed; no migration was started.' }
-    & $prisma migrate deploy
-    if ($LASTEXITCODE -ne 0) { throw 'Prisma migrate deploy failed on the isolated integration project.' }
-    & $prisma migrate status
-    if ($LASTEXITCODE -ne 0) { throw 'Prisma migration status did not report a clean deployment.' }
+    $pooledDatabaseUrl = $env:DATABASE_URL
+    try {
+      $env:DATABASE_URL = $env:DIRECT_URL
+      & $prisma migrate deploy
+      if ($LASTEXITCODE -ne 0) { throw 'Prisma migrate deploy failed on the isolated integration project.' }
+      & $prisma migrate status
+      if ($LASTEXITCODE -ne 0) { throw 'Prisma migration status did not report a clean deployment.' }
+    } finally {
+      $env:DATABASE_URL = $pooledDatabaseUrl
+    }
     & $node 'tests/integration/verify-target.mjs' migrated
     if ($LASTEXITCODE -ne 0) { throw 'Migration history or checksum verification failed.' }
     return

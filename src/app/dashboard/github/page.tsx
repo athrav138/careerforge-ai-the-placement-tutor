@@ -74,6 +74,17 @@ type GitHubProfile = {
   skills: GitHubSkill[];
 };
 
+async function readApiError(response: Response, fallback: string) {
+  try {
+    const payload = (await response.json()) as { error?: unknown; message?: unknown };
+    if (typeof payload.error === "string" && payload.error.trim()) return payload.error;
+    if (typeof payload.message === "string" && payload.message.trim()) return payload.message;
+  } catch {
+    // Keep the endpoint-specific fallback when the server did not return JSON.
+  }
+  return fallback;
+}
+
 export default function GitHubDashboard() {
   const [profile, setProfile] = useState<GitHubProfile | null>(null);
   const [analytics, setAnalytics] = useState<GitHubAnalytics | null>(null);
@@ -101,9 +112,8 @@ export default function GitHubDashboard() {
         return;
       }
 
-      if (!profileRes.ok || !analyticsRes.ok) {
-        throw new Error("Failed to load GitHub data");
-      }
+      if (!profileRes.ok) throw new Error(await readApiError(profileRes, "Failed to load GitHub profile."));
+      if (!analyticsRes.ok) throw new Error(await readApiError(analyticsRes, "Failed to load GitHub analytics."));
 
       const [profileData, analyticsData] = await Promise.all([
         profileRes.json(),
@@ -133,7 +143,8 @@ export default function GitHubDashboard() {
           setAnalytics(null);
           return;
         }
-        if (!profileResponse.ok || !analyticsResponse.ok) throw new Error("Failed to load GitHub data");
+        if (!profileResponse.ok) throw new Error(await readApiError(profileResponse, "Failed to load GitHub profile."));
+        if (!analyticsResponse.ok) throw new Error(await readApiError(analyticsResponse, "Failed to load GitHub analytics."));
         const [profileData, analyticsData] = await Promise.all([profileResponse.json(), analyticsResponse.json()]);
         if (!cancelled) {
           setProfile(profileData);
@@ -215,6 +226,21 @@ export default function GitHubDashboard() {
         <DashboardHeader title="GitHub Integration" subtitle="Connect your GitHub account to analyze your technical portfolio." />
         <Panel className="rounded-2xl p-5">
           <div className="flex flex-col items-center gap-4 text-center">
+            {error && (
+              <div className="w-full rounded-xl border border-red-200 bg-red-50 p-4 text-left" role="alert">
+                <div className="flex items-start gap-2 text-sm text-red-700">
+                  <AlertCircle size={16} className="mt-0.5 shrink-0" />
+                  <span>{error}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void loadGitHubData()}
+                  className="mt-3 inline-flex items-center gap-2 rounded-lg border border-red-200 px-3 py-1.5 text-sm font-semibold text-red-700 hover:bg-red-100"
+                >
+                  <RefreshCw size={15} /> Retry
+                </button>
+              </div>
+            )}
             <Code2 className="text-muted" size={48} />
             <div>
               <h2 className="text-xl font-black text-ink">Connect GitHub</h2>

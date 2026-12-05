@@ -17,6 +17,7 @@ export type MentorAction = {
 };
 
 export type MentorContext = {
+  mentorTone: "SUPPORTIVE" | "DIRECT" | "DETAILED";
   career: { title: string | null; goal: string | null; matchPercentage: number | null; missingSkills: string[] };
   resume: { atsScore: number | null; missingSkills: string[]; recommendations: string[] };
   aptitude: { latestScore: number | null; weakSkills: { name: string; accuracy: number; classification: string }[] };

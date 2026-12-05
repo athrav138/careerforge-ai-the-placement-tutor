@@ -45,12 +45,15 @@ are not used to authenticate new sessions. Linking an existing profile by
 email requires a verified Neon Auth email.
 
 The checked-in `20261018000000_neon_managed_auth` migration makes the legacy
-password hash nullable and adds the Neon identity link. All 16 checked-in
-migrations have been applied and checksum-verified on the separate
-`CareerForge-AI-integration-test` project only. No production migration was
-applied. Before running migrations against a database with existing records,
-verify a recoverable backup and review the current migration history. Do not
-reset the database.
+password hash nullable and adds the Neon identity link. A historical
+verification recorded that 16 migrations had been applied and checksum-verified
+on the separate `CareerForge-AI-integration-test` project at that time. The
+current repository contains 21 migration directories, and that historical
+record does not verify the present branch state or the five later migrations.
+No production migration was applied according to that historical record.
+Before running migrations against a database with existing records, verify the
+branch, a recoverable backup, and current migration history. Do not reset the
+database.
 
 ## Local startup
 

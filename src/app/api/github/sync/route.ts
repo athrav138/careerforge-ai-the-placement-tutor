@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth-server";
 import { prisma } from "@/lib/prisma";
 import { GitHubClient, detectTechnologies } from "@/lib/github-client";
 import { encryptGitHubToken } from "@/lib/github-token-crypto";
+import { ensureSkillRecords } from "@/lib/skill-resolver";
 
 export async function POST(request: Request) {
   try {
@@ -47,25 +48,22 @@ export async function POST(request: Request) {
       );
       
       for (const tech of technologies) {
-        if (!skillMap.has(tech)) {
-          skillMap.set(tech, []);
+        const skillName = tech.trim().toLowerCase();
+        if (!skillName) continue;
+        if (!skillMap.has(skillName)) {
+          skillMap.set(skillName, []);
         }
-        skillMap.get(tech)!.push(repo.id.toString());
+        skillMap.get(skillName)!.push(repo.id.toString());
       }
     }
 
-    // Ensure skill records exist in database outside interactive transaction
+    // Ensure skill records exist with two batched statements, outside the write transaction.
     const skillEntries = Array.from(skillMap.entries());
-    const skillsWithIds = await Promise.all(
-      skillEntries.map(async ([techName, repoIds]) => {
-        const skill = await prisma.skill.upsert({
-          where: { name: techName.toLowerCase() },
-          create: { name: techName.toLowerCase(), category: "TECHNICAL" },
-          update: {},
-        });
-        return { skillId: skill.id, repoIds };
-      })
-    );
+    const skillIds = await ensureSkillRecords(skillEntries.map(([name]) => name), "TECHNICAL");
+    const skillsWithIds = skillEntries.flatMap(([name, repoIds]) => {
+      const skillId = skillIds.get(name);
+      return skillId ? [{ skillId, repoIds }] : [];
+    });
 
     // Store in database using a fast batch transaction
     const result = await prisma.$transaction(

@@ -1,17 +1,6 @@
-/*
-  Warnings:
-
-  - You are about to drop the column `contentScore` on the `ResumeAnalysis` table. All the data in the column will be lost.
-  - You are about to drop the column `feedback` on the `ResumeAnalysis` table. All the data in the column will be lost.
-  - You are about to drop the column `keywordScore` on the `ResumeAnalysis` table. All the data in the column will be lost.
-  - You are about to drop the column `overallScore` on the `ResumeAnalysis` table. All the data in the column will be lost.
-  - You are about to drop the column `readabilityScore` on the `ResumeAnalysis` table. All the data in the column will be lost.
-  - You are about to drop the column `skillsScore` on the `ResumeAnalysis` table. All the data in the column will be lost.
-  - You are about to drop the column `structureScore` on the `ResumeAnalysis` table. All the data in the column will be lost.
-  - Added the required column `sectionScore` to the `ResumeAnalysis` table without a default value. This is not possible if the table is not empty.
-  - Added the required column `updatedAt` to the `ResumeAnalysis` table without a default value. This is not possible if the table is not empty.
-
-*/
+-- Keep this complete migration atomic. On a populated table all legacy
+-- ResumeAnalysis values remain available for audit and possible recovery.
+BEGIN;
 -- CreateEnum
 CREATE TYPE "QuestionCategory" AS ENUM ('QUANTITATIVE', 'LOGICAL_REASONING', 'VERBAL_ABILITY', 'DATA_INTERPRETATION', 'TECHNICAL');
 
@@ -29,23 +18,19 @@ ADD COLUMN     "targetCareerId" TEXT,
 ALTER COLUMN "fileUrl" DROP NOT NULL;
 
 -- AlterTable
-ALTER TABLE "ResumeAnalysis" DROP COLUMN "contentScore",
-DROP COLUMN "feedback",
-DROP COLUMN "keywordScore",
-DROP COLUMN "overallScore",
-DROP COLUMN "readabilityScore",
-DROP COLUMN "skillsScore",
-DROP COLUMN "structureScore",
-ADD COLUMN     "detectedSkills" TEXT[],
+ALTER TABLE "ResumeAnalysis" ADD COLUMN     "detectedSkills" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
 ADD COLUMN     "educationSummary" TEXT,
 ADD COLUMN     "experienceSummary" TEXT,
-ADD COLUMN     "keywords" TEXT[],
-ADD COLUMN     "matchedSkills" TEXT[],
-ADD COLUMN     "missingSkills" TEXT[],
+ADD COLUMN     "keywords" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
+ADD COLUMN     "matchedSkills" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
+ADD COLUMN     "missingSkills" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
 ADD COLUMN     "projectSummary" TEXT,
-ADD COLUMN     "recommendations" TEXT[],
-ADD COLUMN     "sectionScore" INTEGER NOT NULL,
-ADD COLUMN     "updatedAt" TIMESTAMP(3) NOT NULL;
+ADD COLUMN     "recommendations" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
+ADD COLUMN     "sectionScore" INTEGER,
+ADD COLUMN     "updatedAt" TIMESTAMP(3);
+
+UPDATE "ResumeAnalysis" SET "updatedAt" = "createdAt" WHERE "updatedAt" IS NULL;
+ALTER TABLE "ResumeAnalysis" ALTER COLUMN "updatedAt" SET NOT NULL;
 
 -- CreateTable
 CREATE TABLE "Question" (
@@ -162,3 +147,5 @@ ALTER TABLE "AssessmentAnswer" ADD CONSTRAINT "AssessmentAnswer_attemptId_fkey" 
 
 -- AddForeignKey
 ALTER TABLE "AssessmentAnswer" ADD CONSTRAINT "AssessmentAnswer_questionId_fkey" FOREIGN KEY ("questionId") REFERENCES "Question"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+COMMIT;

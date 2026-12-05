@@ -16,6 +16,7 @@ export default function FAQ() {
   return (
     <>
       <SiteNav />
+      <main>
       <section className="max-w-4xl mx-auto px-6 pt-16 pb-24">
         <SectionLabel>FAQ</SectionLabel>
         <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-4 text-ink">
@@ -27,12 +28,13 @@ export default function FAQ() {
         <div className="grid gap-4">
           {faqs.map((f) => (
             <Panel key={f.q} className="rounded-2xl p-5 transition-all hover:border-cyan/35">
-              <h3 className="font-bold text-base mb-2 text-ink">{f.q}</h3>
+              <h2 className="font-bold text-base mb-2 text-ink">{f.q}</h2>
               <p className="text-sm text-muted leading-relaxed">{f.a}</p>
             </Panel>
           ))}
         </div>
       </section>
+      </main>
       <SiteFooter />
     </>
   );

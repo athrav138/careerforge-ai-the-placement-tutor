@@ -206,6 +206,7 @@ export default function Home() {
   return (
     <div className="landing-page bg-[#08111f] text-slate-100">
       <SiteNav />
+      <main>
 
       {/* Hero Section */}
       <section className="landing-hero relative isolate overflow-hidden">
@@ -333,8 +334,8 @@ export default function Home() {
             </h2>
             <p className="text-base leading-relaxed text-slate-300">
               Students juggle separate portals for resumes, test preps, mock questions, coding projects, and job boards.
-              CareerForge AI replaces this guesswork with an interconnected intelligence pipeline where every test,
-              project, and resume review strengthens your placement readiness score.
+              CareerForge AI brings supported preparation activities into one workspace. Saved assessment, resume,
+              career, and roadmap evidence can inform your readiness view and next-step recommendations.
             </p>
           </div>
           <div className="grid gap-6 md:grid-cols-2">
@@ -349,7 +350,7 @@ export default function Home() {
         <div className="max-w-6xl mx-auto px-6">
           <SectionLabel>HOW CAREERFORGE AI WORKS</SectionLabel>
           <h2 className="text-3xl sm:text-4xl font-black tracking-tight mb-12 max-w-2xl text-white">
-            A cohesive trajectory from onboarding to offer letter.
+            A connected path through placement preparation.
           </h2>
           <div className="grid gap-5 md:grid-cols-5">
             {workflow.map((step, index) => (
@@ -411,8 +412,7 @@ export default function Home() {
               Dynamic Guidance Tailored to Your Specific Profile
             </h2>
             <p className="text-base leading-relaxed text-slate-300">
-              No generic tutorials or one-size-fits-all roadmaps. CareerForge AI synthesizes your academic background,
-              GitHub repositories, uploaded resume, and aptitude diagnostics to formulate high-impact, custom sprints.
+              Use your target role and the evidence available in your profile to organize learning and practice priorities.
             </p>
           </div>
           <div className="rounded-2xl border border-white/15 bg-[#101c2d]/90 backdrop-blur-md p-5 shadow-2xl">
@@ -575,8 +575,7 @@ export default function Home() {
             Start Building Your Placement Readiness Today
           </h2>
           <p className="mb-8 max-w-2xl mx-auto text-base leading-relaxed text-slate-300">
-            Diagnose your strengths, close high-priority skill gaps, build a verified engineering profile,
-            and head into company interviews with complete confidence.
+            Review your available evidence, work on role-specific skill gaps, and practice for interviews with a clearer plan.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
             <Button href="/register" className="!px-8 !py-3.5 !text-base">
@@ -589,6 +588,7 @@ export default function Home() {
         </Panel>
       </section>
 
+      </main>
       <CreatorCredit />
       <SiteFooter />
     </div>
