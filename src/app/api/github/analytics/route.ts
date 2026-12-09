@@ -39,7 +39,14 @@ export async function GET() {
       }),
       prisma.studentProfile.findUnique({
         where: { id: user.studentProfileId },
-        include: { targetCareer: { include: { skillRelations: true } } },
+        select: {
+          targetCareer: {
+            select: {
+              title: true,
+              skillRelations: { select: { name: true } },
+            },
+          },
+        },
       }),
     ]);
 

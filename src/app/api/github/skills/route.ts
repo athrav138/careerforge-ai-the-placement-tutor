@@ -35,10 +35,10 @@ export async function GET() {
     // Get student's target career for alignment
     const studentProfile = await prisma.studentProfile.findUnique({
       where: { id: user.studentProfileId },
-      include: {
+      select: {
         targetCareer: {
-          include: {
-            skillRelations: true,
+          select: {
+            skillRelations: { select: { name: true } },
           },
         },
       },
