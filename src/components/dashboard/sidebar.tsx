@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { clearSession, getSession, type UserSession } from "@/lib/auth";
+import { authClient, clearSession, getSession, type UserSession } from "@/lib/auth";
+import { resolveStudentIdentityDisplay } from "@/lib/student-identity-display";
 import {
   Activity,
   Award,
@@ -77,6 +78,7 @@ export default function Sidebar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [desktopCollapsed, setDesktopCollapsed] = useState(false);
   const [session, setSession] = useState<UserSession | null>(null);
+  const authSession = authClient.useSession();
   const [loggingOut, setLoggingOut] = useState(false);
   const mobileToggleRef = useRef<HTMLButtonElement>(null);
   const mobileNavRef = useRef<HTMLElement>(null);
@@ -89,7 +91,10 @@ export default function Sidebar() {
     return () => { active = false; };
   }, []);
 
-  const initials = session?.name
+  const authData = authSession.data as { user?: { name?: string | null; email?: string | null } } | null;
+  const authUser = authData?.user;
+  const { name: displayName, email: displayEmail } = resolveStudentIdentityDisplay(session, authUser);
+  const initials = displayName
     .trim()
     .split(/\s+/)
     .filter(Boolean)
@@ -208,8 +213,8 @@ export default function Sidebar() {
     <div className={`shrink-0 border-t border-white/10 p-3 ${collapsed ? "px-2" : ""}`}>
       <Link
         href="/dashboard/profile"
-        title={collapsed ? (session?.name || "Student profile") : undefined}
-        aria-label={`Open student profile for ${session?.name || "your account"}`}
+        title={collapsed ? displayName : undefined}
+        aria-label={`Open student profile for ${displayName === "Student profile" ? "your account" : displayName}`}
         className={`group mb-2 flex min-w-0 items-center rounded-xl p-2 transition-colors hover:bg-white/[0.06] ${collapsed ? "justify-center" : "gap-3"}`}
         onClick={closeAfterNavigate ? () => setMobileOpen(false) : undefined}
       >
@@ -217,8 +222,8 @@ export default function Sidebar() {
           {initials}
         </span>
         <span className={collapsed ? "sr-only" : "min-w-0 flex-1"}>
-          <span className="block truncate text-sm font-semibold text-slate-100">{session?.name || "Student profile"}</span>
-          {!collapsed && <span className="block truncate text-xs text-slate-500">{session?.email || "Manage your account"}</span>}
+          <span className="block truncate text-sm font-semibold text-slate-100">{displayName}</span>
+          {!collapsed && <span className="block truncate text-xs text-slate-500">{displayEmail}</span>}
         </span>
       </Link>
       <button
