@@ -12,6 +12,7 @@ const protectedRoutes = [
   '/api/action-center',
   '/api/github/profile',
   '/api/linkedin/profile',
+  '/api/resume',
 ];
 
 test.describe('Offline authentication API behavior', () => {
