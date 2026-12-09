@@ -3,6 +3,7 @@ const deploymentId = process.env.VERCEL_DEPLOYMENT_ID || process.env.NEXT_DEPLOY
 
 const nextConfig = {
   devIndicators: false,
+  serverExternalPackages: ['pdf-parse', 'mammoth'],
   experimental: {
     agentUpgrade: 'security',
   },

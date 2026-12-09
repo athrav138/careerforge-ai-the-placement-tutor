@@ -11,7 +11,10 @@ export default defineConfig({
     resumeproc: {
       name: "Resume upload processor",
       source: "src/functions/resume-processor.ts",
-      externalPackages: ["mammoth"],
+      externalPackages: [
+        "mammoth",
+        "pdf-parse/lib/pdf.js/v1.10.100/build/pdf.js",
+      ],
     },
   },
   triggers: {
