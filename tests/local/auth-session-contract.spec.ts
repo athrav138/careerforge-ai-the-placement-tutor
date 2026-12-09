@@ -9,6 +9,7 @@ const serverAuth = read("src/lib/auth-server.ts");
 const authHandler = read("src/app/api/auth/[...path]/route.ts");
 const proxy = read("src/proxy.ts");
 const loginActions = read("src/app/login/actions.ts");
+const registerForm = read("src/app/register/register-form.tsx");
 
 test("current session client preserves credentialed, uncached session checks and distinguishes 401 from outage", () => {
   expect(clientAuth).toContain('fetch("/api/auth/me"');
@@ -28,4 +29,12 @@ test("current auth server keeps SDK session cookies, handlers, protected-route m
   expect(clientAuth).toContain("authClient.signOut({})");
   expect(loginActions).toContain("getNeonAuth().signIn.email({ email, password })");
   expect(loginActions).toContain("getNeonAuth().signUp.email({");
+});
+
+test("registration completes Neon email-code verification when sign-up requires it", () => {
+  expect(loginActions).toContain("verificationRequired: true");
+  expect(registerForm).toContain("authClient.emailOtp.verifyEmail({");
+  expect(registerForm).toContain("authClient.emailOtp.sendVerificationOtp({");
+  expect(registerForm).toContain('type: "email-verification"');
+  expect(registerForm).toContain("Continue to sign in");
 });

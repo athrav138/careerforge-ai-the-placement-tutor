@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { signup } from "../login/actions";
 import { authClient } from "@/lib/auth";
@@ -10,6 +10,8 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [verificationEmail, setVerificationEmail] = useState<string | null>(null);
+  const [verified, setVerified] = useState(false);
 
   const handleGoogleLogin = async () => {
     setError("");
@@ -21,6 +23,62 @@ export default function Register() {
       if (oauthError) setError("Google sign-up is unavailable. Please try again.");
     } catch {
       setError("Google sign-up is unavailable. Please try again.");
+    }
+  };
+
+  const handleVerifyEmail = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!verificationEmail) return;
+
+    const otp = String(new FormData(event.currentTarget).get("otp") ?? "").trim();
+    if (!/^\d{4,12}$/.test(otp)) {
+      setError("Enter the verification code from your email.");
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+    setMessage("");
+    try {
+      const { data, error: verificationError } = await authClient.emailOtp.verifyEmail({
+        email: verificationEmail,
+        otp,
+      });
+      if (verificationError || !data?.status) {
+        setError("That verification code is invalid or expired. Request a new code and try again.");
+        return;
+      }
+
+      setVerificationEmail(null);
+      setVerified(true);
+      setMessage("Your email is verified. Sign in to continue.");
+    } catch {
+      setError("We couldn't verify that code. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResendVerification = async () => {
+    if (!verificationEmail) return;
+
+    setLoading(true);
+    setError("");
+    setMessage("");
+    try {
+      const { error: resendError } = await authClient.emailOtp.sendVerificationOtp({
+        email: verificationEmail,
+        type: "email-verification",
+      });
+      if (resendError) {
+        setError("We couldn't send another verification code. Please try again later.");
+        return;
+      }
+      setMessage("A new verification code has been sent.");
+    } catch {
+      setError("We couldn't send another verification code. Please try again later.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -58,8 +116,16 @@ export default function Register() {
             </Link>
           </div>
 
-          <h1 className="text-3xl font-semibold tracking-tight">Create your account</h1>
-          <p className="mt-2 text-sm leading-6 text-slate-400">Set up your student profile and start shaping your preparation plan.</p>
+          <h1 className="text-3xl font-semibold tracking-tight">
+            {verificationEmail ? "Verify your email" : verified ? "Email verified" : "Create your account"}
+          </h1>
+          <p className="mt-2 text-sm leading-6 text-slate-400">
+            {verificationEmail
+              ? <>Enter the code sent to <span className="font-medium text-slate-200">{verificationEmail}</span>.</>
+              : verified
+                ? "Your account is ready."
+                : "Set up your student profile and start shaping your preparation plan."}
+          </p>
 
           {error && (
             <div role="alert" className="mt-5 mb-6 rounded-xl border border-red-300/20 bg-red-400/10 p-4 text-sm leading-6 text-red-100">
@@ -72,6 +138,8 @@ export default function Register() {
             </div>
           )}
 
+          {!verificationEmail && !verified && (
+            <>
           <button
             onClick={handleGoogleLogin}
             type="button"
@@ -99,10 +167,17 @@ export default function Register() {
             setLoading(true);
             setError("");
             setMessage("");
-            const res = await signup(formData);
-            if (res?.error) setError(res.error);
-            if (res?.message) setMessage(res.message);
-            setLoading(false);
+            const email = String(formData.get("email") ?? "").trim().toLowerCase();
+            try {
+              const res = await signup(formData);
+              if (res.error) setError(res.error);
+              if (res.verificationRequired) setVerificationEmail(email);
+              if (res.message) setMessage(res.message);
+            } catch {
+              setError("Unable to create your account. Please try again.");
+            } finally {
+              setLoading(false);
+            }
           }} className="space-y-4">
             <div>
               <label htmlFor="register-name" className="mb-2 block text-sm font-medium text-slate-300">Full name</label>
@@ -161,11 +236,63 @@ export default function Register() {
               {loading ? "Creating account..." : "Create Account"}
             </button>
           </form>
+            </>
+          )}
 
-          <p className="text-sm text-slate-400 text-center mt-8">
-            Already have an account?{" "}
-            <Link href="/login" className="font-semibold text-[#79d8e3] transition-colors hover:text-white">Sign in</Link>
-          </p>
+          {verificationEmail && (
+            <section aria-label="Email verification">
+              <form onSubmit={handleVerifyEmail} aria-busy={loading} className="mt-6 space-y-4">
+                <div>
+                  <label htmlFor="register-verification-code" className="mb-2 block text-sm font-medium text-slate-300">Verification code</label>
+                  <input
+                    id="register-verification-code"
+                    name="otp"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    required
+                    minLength={4}
+                    maxLength={12}
+                    pattern="[0-9]{4,12}"
+                    disabled={loading}
+                    className="w-full rounded-xl border border-white/10 bg-[#0b1524] px-4 py-3 text-sm text-white transition-colors placeholder:text-slate-500 focus:border-[#79d8e3] focus:outline-none focus:ring-2 focus:ring-[#79d8e3]/20"
+                    placeholder="Enter your code"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-500 to-[#4dd4df] px-4 py-3 font-semibold text-[#08111f] transition-all hover:brightness-105 disabled:cursor-wait disabled:opacity-60"
+                >
+                  {loading ? "Verifying..." : "Verify Email"}
+                </button>
+              </form>
+              <button
+                type="button"
+                onClick={handleResendVerification}
+                disabled={loading}
+                className="mt-4 w-full text-sm font-medium text-[#79d8e3] transition-colors hover:text-white disabled:cursor-wait disabled:opacity-60"
+              >
+                Resend verification code
+              </button>
+            </section>
+          )}
+
+          {verified && (
+            <Link
+              href="/login"
+              className="mt-6 flex min-h-12 w-full items-center justify-center rounded-xl bg-gradient-to-r from-blue-500 to-[#4dd4df] px-4 py-3 font-semibold text-[#08111f] transition-all hover:brightness-105"
+            >
+              Continue to sign in
+            </Link>
+          )}
+
+          {!verified && (
+            <p className="text-sm text-slate-400 text-center mt-8">
+              Already have an account?{" "}
+              <Link href="/login" className="font-semibold text-[#79d8e3] transition-colors hover:text-white">Sign in</Link>
+            </p>
+          )}
         </div>
       </div>
     </main>

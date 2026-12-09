@@ -5,6 +5,12 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { getNeonAuth, getCurrentUser } from "@/lib/auth-server";
 
+type SignupResult = {
+  error?: string;
+  message?: string;
+  verificationRequired?: boolean;
+};
+
 function validEmail(email: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
@@ -27,7 +33,7 @@ export async function login(formData: FormData) {
   redirect("/dashboard");
 }
 
-export async function signup(formData: FormData) {
+export async function signup(formData: FormData): Promise<SignupResult> {
   const name = String(formData.get("name") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
@@ -75,7 +81,10 @@ export async function signup(formData: FormData) {
 
   const user = await getCurrentUser();
   if (!user) {
-    return { message: "Your account was created. Verify your email if prompted, then sign in." };
+    return {
+      verificationRequired: true,
+      message: "Enter the verification code sent to your email to activate your account.",
+    };
   }
 
   revalidatePath("/dashboard", "layout");
