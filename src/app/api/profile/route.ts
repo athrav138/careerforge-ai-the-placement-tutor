@@ -1,8 +1,19 @@
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { getCurrentUser } from "@/lib/auth-server";
+import { normalizeCareerAnalysisArrays } from "@/lib/career-analysis-compat";
 import { prisma } from "@/lib/prisma";
 import { parseUniqueSkillNames } from "@/lib/skill-normalization";
-import { buildDeclaredSkillCreateData } from "@/lib/profile-skills";
+import { resolveProfileSkillIds } from "@/lib/profile-skills";
+import { isMissingSchemaError } from "@/lib/schema-compat";
+import {
+  PreferenceSchemaUnavailableError,
+  isPreferenceKey,
+  isValidPreferenceValue,
+  updateSettingsPreference,
+} from "@/lib/settings-preferences";
+import { collectUserExportData } from "@/lib/data-export";
 
 type ProfileInput = {
   phone?: string;
@@ -28,6 +39,13 @@ type ProfileInput = {
   linkedin?: string;
   portfolio?: string;
 };
+
+class ProfileSkillsUnavailableError extends Error {
+  constructor(readonly missing: string[], readonly ambiguous: string[]) {
+    super("Some profile skills could not be resolved to unique canonical skills.");
+    this.name = "ProfileSkillsUnavailableError";
+  }
+}
 
 function parseSkills(value: string) {
   return parseUniqueSkillNames(value);
@@ -86,41 +104,14 @@ async function getUser() {
 }
 
 export async function GET(request: Request) {
+  const requestId = randomUUID();
   try {
     const user = await getUser();
     if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
 
     if (new URL(request.url).searchParams.get("format") === "export") {
-      const [account, profile] = await Promise.all([
-        prisma.user.findUnique({ where: { id: user.id }, select: { name: true, email: true, createdAt: true } }),
-        prisma.studentProfile.findUnique({
-          where: { userId: user.id },
-          select: {
-            phone: true, location: true, college: true, degree: true, branch: true,
-            graduationYear: true, cgpa: true, careerGoal: true, targetDomain: true,
-            preferredDomain: true, preferredJobType: true, programmingLanguages: true,
-            frameworks: true, databases: true, tools: true, certifications: true,
-            projects: true, experience: true, github: true, linkedin: true, portfolio: true,
-            mentorTone: true, recommendationFrequency: true, portfolioVisibility: true,
-            createdAt: true, updatedAt: true,
-            studentSkills: { select: { level: true, skill: { select: { name: true } } } },
-            careerAnalyses: { orderBy: { createdAt: "desc" }, select: { matchPercentage: true, matchedSkills: true, missingSkills: true, recommendations: true, createdAt: true, careerRole: { select: { title: true } } } },
-            skillGaps: { select: { currentLevel: true, requiredLevel: true, gapLevel: true, priority: true, currentScore: true, requiredScore: true, createdAt: true, skill: { select: { name: true } }, careerRole: { select: { title: true } } } },
-            learningRoadmaps: { select: { title: true, description: true, status: true, progress: true, startDate: true, targetDate: true, tasks: { select: { title: true, description: true, category: true, difficulty: true, status: true, priority: true, dueDate: true, completedAt: true } } } },
-            resumes: { select: { fileName: true, fileType: true, fileSize: true, extractedText: true, status: true, createdAt: true, analysis: { select: { atsScore: true, matchedSkills: true, missingSkills: true, detectedSkills: true, keywords: true, recommendations: true, educationSummary: true, experienceSummary: true, projectSummary: true } } } },
-            aptitudeAttempts: { select: { category: true, difficulty: true, totalQuestions: true, correctAnswers: true, score: true, accuracy: true, timeTaken: true, createdAt: true } },
-            assessmentAttempts: { select: { status: true, score: true, percentage: true, correctAnswers: true, incorrectAnswers: true, unanswered: true, startedAt: true, completedAt: true, assessment: { select: { title: true } }, answers: { select: { selectedAnswer: true, isCorrect: true, answeredAt: true, question: { select: { question: true } } } } } },
-            interviewSessions: { select: { interviewType: true, difficulty: true, targetRole: true, score: true, technicalScore: true, hrScore: true, communicationScore: true, status: true, startedAt: true, completedAt: true, answers: { select: { questionText: true, answerText: true, evaluation: { select: { score: true, feedback: true, improvements: true } } } } } },
-            projectRecommendations: { select: { relevanceScore: true, reason: true, status: true, repositoryUrl: true, demoUrl: true, summary: true, skillsDemonstrated: true, startedAt: true, completedAt: true, project: { select: { title: true } } } },
-            readinessScores: { select: { overallScore: true, careerScore: true, skillScore: true, resumeScore: true, aptitudeScore: true, interviewScore: true, projectScore: true, roadmapProgress: true, githubScore: true, linkedinScore: true, createdAt: true } },
-            mentorConversations: { select: { title: true, createdAt: true, updatedAt: true, messages: { select: { role: true, content: true, actions: true, createdAt: true } } } },
-            careerActions: { select: { title: true, description: true, category: true, priority: true, reason: true, source: true, actionUrl: true, estimatedMinutes: true, completed: true, completedAt: true, createdAt: true } },
-            githubConnection: { select: { username: true, scope: true, lastSyncedAt: true, isActive: true, repositories: { select: { name: true, fullName: true, description: true, url: true, primaryLanguage: true, stars: true, forks: true, topics: true, isPublic: true, createdAt: true, updatedAt: true, pushedAt: true } }, skillEvidence: { select: { repositoryIds: true, confidence: true, evidenceCount: true, lastAnalyzedAt: true, skill: { select: { name: true } } } } } },
-            linkedinProfile: { select: { profileUrl: true, name: true, headline: true, about: true, location: true, lastSyncedAt: true, skills: { select: { proficiency: true, endorsements: true, skill: { select: { name: true } } } }, experience: { select: { company: true, title: true, description: true, location: true, startDate: true, endDate: true, isCurrent: true } }, education: { select: { institution: true, degree: true, field: true, startDate: true, endDate: true } } } },
-          },
-        }),
-      ]);
-      const response = NextResponse.json({ exportedAt: new Date().toISOString(), account, profile });
+      const exportData = await collectUserExportData(user.id, user.emailVerified);
+      const response = NextResponse.json(exportData);
       response.headers.set("Content-Disposition", 'attachment; filename="careerforge-data-export.json"');
       response.headers.set("Cache-Control", "private, no-store");
       return response;
@@ -150,9 +141,6 @@ export async function GET(request: Request) {
         github: true,
         linkedin: true,
         portfolio: true,
-        mentorTone: true,
-        recommendationFrequency: true,
-        portfolioVisibility: true,
         profileCompletion: true,
         targetCareer: { select: { id: true, title: true } },
         careerAnalyses: {
@@ -183,7 +171,8 @@ export async function GET(request: Request) {
 
     const skills = profile?.studentSkills.map(({ skill }) => skill.name) ?? [];
     const targetRole = profile?.targetDomain ?? "";
-    const latestAnalysis = profile?.careerAnalyses[0] ?? null;
+    const latestAnalysisRecord = profile?.careerAnalyses[0] ?? null;
+    const latestAnalysis = latestAnalysisRecord ? normalizeCareerAnalysisArrays(latestAnalysisRecord) : null;
     const latestResumeAnalysis = profile?.resumes[0]?.analysis ?? null;
     const fit = latestAnalysis?.matchPercentage ?? null;
     const recommendations = latestAnalysis
@@ -215,9 +204,9 @@ export async function GET(request: Request) {
         linkedin: profile?.linkedin ?? "",
         portfolio: profile?.portfolio ?? "",
         settings: {
-          mentorTone: profile?.mentorTone ?? "SUPPORTIVE",
-          recommendationFrequency: profile?.recommendationFrequency ?? "WEEKLY",
-          portfolioVisibility: profile?.portfolioVisibility ?? "PRIVATE",
+          mentorTone: "SUPPORTIVE",
+          recommendationFrequency: "WEEKLY",
+          portfolioVisibility: "PRIVATE",
         },
         targetCareerId: profile?.targetCareer?.id ?? "",
       },
@@ -239,12 +228,21 @@ export async function GET(request: Request) {
           : null,
       },
     });
-  } catch {
-    return NextResponse.json({ error: "Unable to load your profile." }, { status: 500 });
+  } catch (error) {
+    const code = isMissingSchemaError(error) ? "DATABASE_SCHEMA_INCOMPATIBLE" : "PROFILE_LOAD_FAILED";
+    console.error(JSON.stringify({ event: "profile_load_failed", requestId, code }));
+    return NextResponse.json({
+      error: code === "DATABASE_SCHEMA_INCOMPATIBLE"
+        ? "Your profile cannot be loaded because the database schema is missing a required field."
+        : "Unable to load your profile. Please retry.",
+      code,
+      requestId,
+    }, { status: code === "DATABASE_SCHEMA_INCOMPATIBLE" ? 503 : 500 });
   }
 }
 
 export async function PUT(request: Request) {
+  const requestId = randomUUID();
   try {
     const user = await getUser();
     if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
@@ -261,97 +259,81 @@ export async function PUT(request: Request) {
       ? await prisma.careerRole.findFirst({ where: { title: { equals: profile.targetRole, mode: "insensitive" } }, select: { id: true } })
       : null;
     await prisma.$transaction(async (tx) => {
-      const studentProfile = await tx.studentProfile.upsert({
-        where: { userId: user.id },
-        create: {
-          userId: user.id,
-          phone: profile.phone || null,
-          location: profile.location || null,
-          college: profile.college,
-          degree: profile.degree,
-          branch: profile.branch || null,
-          graduationYear,
-          cgpa,
-          careerGoal: profile.interests || null,
-          targetDomain: profile.targetRole,
-          preferredDomain: profile.preferredDomain || null,
-          preferredJobType: profile.preferredJobType || null,
-          programmingLanguages: profile.programmingLanguages || null,
-          frameworks: profile.frameworks || null,
-          databases: profile.databases || null,
-          tools: profile.tools || null,
-          certifications: profile.certifications || null,
-          projects: profile.projects || null,
-          experience: profile.experience || null,
-          github: profile.github || null,
-          linkedin: profile.linkedin || null,
-          portfolio: profile.portfolio || null,
-          targetCareerId: targetCareer?.id ?? null,
-          profileCompletion: 100,
-        },
-        update: {
-          phone: profile.phone || null,
-          location: profile.location || null,
-          college: profile.college,
-          degree: profile.degree,
-          branch: profile.branch || null,
-          graduationYear,
-          cgpa,
-          careerGoal: profile.interests || null,
-          targetDomain: profile.targetRole,
-          preferredDomain: profile.preferredDomain || null,
-          preferredJobType: profile.preferredJobType || null,
-          programmingLanguages: profile.programmingLanguages || null,
-          frameworks: profile.frameworks || null,
-          databases: profile.databases || null,
-          tools: profile.tools || null,
-          certifications: profile.certifications || null,
-          projects: profile.projects || null,
-          experience: profile.experience || null,
-          github: profile.github || null,
-          linkedin: profile.linkedin || null,
-          portfolio: profile.portfolio || null,
-          targetCareerId: targetCareer?.id ?? null,
-          profileCompletion: 100,
-        },
-      });
-
-      const normalizedSkills = [...new Set(skills.map((name) => name.toLowerCase()))];
-      await tx.skill.createMany({
-        data: normalizedSkills.map((name) => ({ name, category: "GENERAL" })),
-        skipDuplicates: true,
-      });
-      const skillRecords = await tx.skill.findMany({
-        where: { name: { in: normalizedSkills } },
-        select: { id: true, name: true },
-      });
-      if (skillRecords.length !== normalizedSkills.length) {
-        throw new Error("Unable to resolve every declared profile skill.");
+      const existingSkills = await tx.skill.findMany({ select: { id: true, name: true } });
+      const resolution = resolveProfileSkillIds(skills, existingSkills);
+      if (resolution.ambiguousNames.length || resolution.missingNames.length) {
+        throw new ProfileSkillsUnavailableError(resolution.missingNames, resolution.ambiguousNames);
       }
+      const skillIds = resolution.skillIds.filter((id): id is string => Boolean(id));
 
-      await tx.studentSkill.deleteMany({ where: { studentProfileId: studentProfile.id } });
-      if (skillRecords.length > 0) {
-        await tx.studentSkill.createMany({
-          data: skillRecords.map((skill) => buildDeclaredSkillCreateData(studentProfile.id, skill.id)),
-        });
-      }
+      // Use only columns present in the live legacy schema. Prisma's generated
+      // client also selects newer optional columns that are not migrated yet.
+      const profileRows = await tx.$queryRaw<{ id: string }[]>`
+        INSERT INTO "StudentProfile" (
+          "id", "userId", "phone", "location", "college", "degree", "branch",
+          "graduationYear", "cgpa", "careerGoal", "targetDomain", "preferredDomain",
+          "preferredJobType", "programmingLanguages", "frameworks", "databases", "tools",
+          "certifications", "projects", "experience", "github", "linkedin", "portfolio",
+          "targetCareerId", "profileCompletion", "updatedAt"
+        ) VALUES (
+          ${"profile-" + randomUUID()}, ${user.id}, ${profile.phone || null}, ${profile.location || null},
+          ${profile.college}, ${profile.degree}, ${profile.branch || null}, ${graduationYear}, ${cgpa},
+          ${profile.interests || null}, ${profile.targetRole}, ${profile.preferredDomain || null},
+          ${profile.preferredJobType || null}, ${profile.programmingLanguages || null},
+          ${profile.frameworks || null}, ${profile.databases || null}, ${profile.tools || null},
+          ${profile.certifications || null}, ${profile.projects || null}, ${profile.experience || null},
+          ${profile.github || null}, ${profile.linkedin || null}, ${profile.portfolio || null},
+          ${targetCareer?.id ?? null}, 100, CURRENT_TIMESTAMP
+        )
+        ON CONFLICT ("userId") DO UPDATE SET
+          "phone" = EXCLUDED."phone", "location" = EXCLUDED."location",
+          "college" = EXCLUDED."college", "degree" = EXCLUDED."degree",
+          "branch" = EXCLUDED."branch", "graduationYear" = EXCLUDED."graduationYear",
+          "cgpa" = EXCLUDED."cgpa", "careerGoal" = EXCLUDED."careerGoal",
+          "targetDomain" = EXCLUDED."targetDomain", "preferredDomain" = EXCLUDED."preferredDomain",
+          "preferredJobType" = EXCLUDED."preferredJobType",
+          "programmingLanguages" = EXCLUDED."programmingLanguages",
+          "frameworks" = EXCLUDED."frameworks", "databases" = EXCLUDED."databases",
+          "tools" = EXCLUDED."tools", "certifications" = EXCLUDED."certifications",
+          "projects" = EXCLUDED."projects", "experience" = EXCLUDED."experience",
+          "github" = EXCLUDED."github", "linkedin" = EXCLUDED."linkedin",
+          "portfolio" = EXCLUDED."portfolio", "targetCareerId" = EXCLUDED."targetCareerId",
+          "profileCompletion" = EXCLUDED."profileCompletion", "updatedAt" = CURRENT_TIMESTAMP
+        RETURNING "id"
+      `;
+      const studentProfileId = profileRows[0]?.id;
+      if (!studentProfileId) throw new Error("Unable to save the student profile.");
+
+      await tx.$executeRaw`DELETE FROM "StudentSkill" WHERE "studentProfileId" = ${studentProfileId}`;
+      const studentSkillValues = skillIds.map((skillId) => Prisma.sql`(${"profile-student-skill-" + randomUUID()}, ${studentProfileId}, ${skillId}, ${"UNASSESSED"}, CURRENT_TIMESTAMP)`);
+      await tx.$executeRaw`INSERT INTO "StudentSkill" ("id", "studentProfileId", "skillId", "level", "updatedAt") VALUES ${Prisma.join(studentSkillValues)} ON CONFLICT ("studentProfileId", "skillId") DO NOTHING`;
     }, { timeout: 30000 });
 
     return NextResponse.json({ message: "Profile saved successfully." });
-  } catch {
-    return NextResponse.json({ error: "Unable to save your profile." }, { status: 500 });
+  } catch (error) {
+    if (error instanceof ProfileSkillsUnavailableError) {
+      return NextResponse.json({
+        error: error.missing.length
+          ? `These skills are not in the canonical skill catalog: ${error.missing.join(", ")}. Choose an existing catalog skill before saving.`
+          : "Some skill names match multiple catalog skills. Ask support to resolve the catalog entries before saving.",
+        code: error.missing.length ? "CANONICAL_SKILL_MISSING" : "CANONICAL_SKILL_AMBIGUOUS",
+      }, { status: 400 });
+    }
+    const code = isMissingSchemaError(error) ? "DATABASE_SCHEMA_INCOMPATIBLE" : "PROFILE_SAVE_FAILED";
+    console.error(JSON.stringify({ event: "profile_save_failed", requestId, code }));
+    return NextResponse.json({
+      error: code === "DATABASE_SCHEMA_INCOMPATIBLE"
+        ? "Your profile could not be saved because the database schema does not support this operation."
+        : "Unable to save your profile. Please retry.",
+      code,
+      requestId,
+    }, { status: code === "DATABASE_SCHEMA_INCOMPATIBLE" ? 503 : 500 });
   }
 }
 
 export async function POST(request: Request) {
   return PUT(request);
 }
-
-const SETTINGS_VALUES = {
-  mentorTone: ["SUPPORTIVE", "DIRECT", "DETAILED"],
-  recommendationFrequency: ["DAILY", "WEEKLY", "MONTHLY"],
-  portfolioVisibility: ["PRIVATE", "PUBLIC"],
-} as const;
 
 export async function PATCH(request: Request) {
   try {
@@ -363,23 +345,23 @@ export async function PATCH(request: Request) {
     }
     const input = body as Record<string, unknown>;
     const keys = Object.keys(input);
-    if (keys.length !== 1 || !keys.every((key) => key in SETTINGS_VALUES)) {
+    if (keys.length !== 1 || !keys.every(isPreferenceKey)) {
       return NextResponse.json({ error: "Update one supported preference at a time." }, { status: 400 });
     }
-    const key = keys[0] as keyof typeof SETTINGS_VALUES;
+    const key = keys[0];
     const value = input[key];
-    if (typeof value !== "string" || !(SETTINGS_VALUES[key] as readonly string[]).includes(value)) {
+    if (!isPreferenceKey(key) || !isValidPreferenceValue(key, value)) {
       return NextResponse.json({ error: "That preference value is not supported." }, { status: 400 });
     }
-    const setting = { [key]: value };
-    const saved = await prisma.studentProfile.upsert({
-      where: { userId: user.id },
-      create: { userId: user.id, ...setting },
-      update: setting,
-      select: { mentorTone: true, recommendationFrequency: true, portfolioVisibility: true },
-    });
-    return NextResponse.json({ settings: saved });
-  } catch {
+    const settings = await updateSettingsPreference(user.id, key, value);
+    return NextResponse.json({ settings });
+  } catch (error) {
+    if (error instanceof PreferenceSchemaUnavailableError) {
+      return NextResponse.json(
+        { error: "Preferences cannot be saved because the database is missing the settings columns.", code: "DATABASE_SCHEMA_INCOMPATIBLE" },
+        { status: 503 },
+      );
+    }
     return NextResponse.json({ error: "Unable to save this preference right now." }, { status: 500 });
   }
 }

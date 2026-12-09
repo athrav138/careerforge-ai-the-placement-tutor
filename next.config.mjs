@@ -7,6 +7,9 @@ const nextConfig = {
     agentUpgrade: 'security',
   },
   allowedDevOrigins: ['127.0.0.1'],
+  outputFileTracingIncludes: {
+    '/api/settings/export': ['./assets/fonts/**/*'],
+  },
   ...(deploymentId ? { deploymentId } : {}),
 };
 export default nextConfig;
