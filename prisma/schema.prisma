@@ -869,6 +869,11 @@ model GitHubConnection {
   username         String
   accessToken      String   // Encrypted OAuth token
   scope            String?
+  profileSnapshot  Json?    // Cached GitHub /user profile payload (no tokens)
+  syncStatus       String   @default("IDLE") // IDLE | PENDING | SYNCING | SYNCED | PARTIAL | ERROR
+  syncError        String?
+  syncStartedAt    DateTime?
+  totalRepositories Int?
   lastSyncedAt     DateTime?
   isActive         Boolean  @default(true)
   createdAt        DateTime @default(now())
@@ -877,6 +882,7 @@ model GitHubConnection {
   studentProfile   StudentProfile    @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
   repositories     GitHubRepository[]
   skillEvidence    GitHubSkillEvidence[]
+  featured         GitHubFeaturedRepository[]
 
   @@index([studentProfileId])
   @@index([username])
@@ -899,13 +905,26 @@ model GitHubRepository {
   hasReadme        Boolean  @default(false)
   readmeLength     Int?
   hasLicense       Boolean  @default(false)
+  licenseName      String?
+  isFork           Boolean  @default(false)
+  isArchived       Boolean  @default(false)
+  watchers         Int       @default(0)
+  openIssues       Int       @default(0)
+  defaultBranch    String?
+  ownerLogin       String?
+  homepageUrl      String?
+  readmeUrl        String?
+  diskUsage        Int?
+  enrichedAt       DateTime?
   createdAt        DateTime
   updatedAt        DateTime
   pushedAt         DateTime?
   lastSyncedAt     DateTime @default(now())
 
   connection       GitHubConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  featuredEntries  GitHubFeaturedRepository[]
 
+  @@unique([connectionId, repositoryId])
   @@index([connectionId])
   @@index([repositoryId])
   @@index([primaryLanguage])
@@ -929,6 +948,26 @@ model GitHubSkillEvidence {
   @@index([connectionId])
   @@index([skillId])
   @@index([confidence])
+}
+
+// Student-curated featured projects. Manual selections are preserved across syncs.
+model GitHubFeaturedRepository {
+  id             String   @id @default(cuid())
+  connectionId   String
+  repositoryRowId String  // GitHubRepository.id
+  isPrimary      Boolean  @default(false)
+  category       String?  // PERSONAL | COLLEGE | INTERNSHIP | OTHER
+  note           String?
+  position       Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  connection     GitHubConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  repository     GitHubRepository @relation(fields: [repositoryRowId], references: [id], onDelete: Cascade)
+
+  @@unique([connectionId, repositoryRowId])
+  @@index([connectionId])
+  @@index([repositoryRowId])
 }
 
 // ============================================================

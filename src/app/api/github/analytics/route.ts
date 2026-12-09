@@ -1,213 +1,193 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
 import { prisma } from "@/lib/prisma";
+import { getGitHubSchemaCapabilities } from "@/lib/github-schema";
+import { evaluateProject } from "@/lib/github-project-score";
+import { getGitHubConnectionForUser } from "@/lib/github-sync";
 
+// GET /api/github/analytics — portfolio analytics computed entirely from
+// synchronized GitHub data. Every metric is labeled by its evidence source;
+// nothing is presented as an official GitHub score.
 export async function GET() {
   try {
     const user = await getCurrentUser();
-    if (!user || !user.studentProfileId) {
+    if (!user?.studentProfileId) {
       return NextResponse.json({ error: "Authentication required." }, { status: 401 });
     }
-
-    const connection = await prisma.gitHubConnection.findUnique({
-      where: { studentProfileId: user.studentProfileId },
-      select: {
-        repositories: {
-          select: {
-            pushedAt: true,
-            hasReadme: true,
-            hasLicense: true,
-            readmeLength: true,
-            stars: true,
-            forks: true,
-            primaryLanguage: true,
-            createdAt: true,
-          },
-        },
-        skillEvidence: {
-          select: {
-            confidence: true,
-            evidenceCount: true,
-            skill: {
-              select: {
-                name: true,
-                category: true,
-              },
-            },
-          },
-        },
-      },
-    });
-
+    const connection = await getGitHubConnectionForUser(user.studentProfileId);
     if (!connection) {
       return NextResponse.json({ error: "GitHub not connected" }, { status: 404 });
     }
+    const caps = await getGitHubSchemaCapabilities();
 
-    const repos = connection.repositories;
-    const skills = connection.skillEvidence;
+    const [repos, skillEvidence, studentProfile] = await Promise.all([
+      prisma.gitHubRepository.findMany({
+        where: { connectionId: connection.id },
+        select: {
+          id: true, name: true, fullName: true, description: true, url: true,
+          primaryLanguage: true, languages: true, stars: true, forks: true,
+          topics: true, isPublic: true, hasReadme: true, readmeLength: true,
+          hasLicense: true, createdAt: true, updatedAt: true, pushedAt: true,
+          ...(caps.extendedRepos
+            ? { isFork: true, isArchived: true, watchers: true, homepageUrl: true }
+            : {}),
+        },
+      }),
+      prisma.gitHubSkillEvidence.findMany({
+        where: { connectionId: connection.id },
+        include: { skill: { select: { name: true, category: true } } },
+      }),
+      prisma.studentProfile.findUnique({
+        where: { id: user.studentProfileId },
+        include: { targetCareer: { include: { skillRelations: true } } },
+      }),
+    ]);
 
-    // Profile Completeness
-    const profileCompleteness = {
-      hasBio: false, // Would need to store bio from GitHub API
-      hasAvatar: false, // Would need to store avatar
-      hasRepositories: repos.length > 0,
-      hasActivity: repos.some(r => r.pushedAt && new Date(r.pushedAt) > new Date(Date.now() - 90 * 24 * 60 * 60 * 1000)),
-      hasReadmes: repos.filter(r => r.hasReadme).length / Math.max(1, repos.length),
-      hasLicenses: repos.filter(r => r.hasLicense).length / Math.max(1, repos.length),
-    };
+    const total = repos.length;
+    const count = (fn: (r: (typeof repos)[number]) => boolean) => repos.filter(fn).length;
+    const isFork = (r: (typeof repos)[number]) => caps.extendedRepos && (r as { isFork?: boolean }).isFork === true;
+    const isArchived = (r: (typeof repos)[number]) => caps.extendedRepos && (r as { isArchived?: boolean }).isArchived === true;
 
-    const profileCompletenessValues = Object.values(profileCompleteness);
-    let completenessSum = 0;
-    for (const val of profileCompletenessValues) {
-      if (typeof val === "boolean") {
-        completenessSum += val ? 1 : 0;
-      } else {
-        completenessSum += val;
+    // --- Language composition (GitHub-reported byte totals, summed) ---
+    const languageBytes = new Map<string, number>();
+    const reposWithLanguages = count((r) => {
+      const langs = r.languages as Record<string, number> | null;
+      return langs != null && Object.keys(langs).length > 0;
+    });
+    for (const repo of repos) {
+      const langs = repo.languages as Record<string, number> | null;
+      if (!langs) continue;
+      for (const [lang, bytes] of Object.entries(langs)) {
+        languageBytes.set(lang, (languageBytes.get(lang) ?? 0) + bytes);
       }
     }
-    const profileCompletenessScore = (completenessSum / profileCompletenessValues.length) * 100;
+    const totalBytes = [...languageBytes.values()].reduce((a, b) => a + b, 0);
+    const languageDistribution = [...languageBytes.entries()]
+      .map(([language, bytes]) => ({
+        language,
+        bytes,
+        share: totalBytes > 0 ? Math.round((bytes / totalBytes) * 1000) / 10 : 0,
+        repoCount: repos.filter((r) => {
+          const langs = r.languages as Record<string, number> | null;
+          return langs != null && language in langs;
+        }).length,
+      }))
+      .sort((a, b) => b.bytes - a.bytes);
 
-    // Repository Activity
-    const now = new Date();
-    const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-    const ninetyDaysAgo = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
-    const oneYearAgo = new Date(now.getTime() - 365 * 24 * 60 * 60 * 1000);
-
-    const recentActivity = repos.filter(r => r.pushedAt && new Date(r.pushedAt) > thirtyDaysAgo).length;
-    const moderateActivity = repos.filter(r => r.pushedAt && new Date(r.pushedAt) > ninetyDaysAgo).length;
-    const yearlyActivity = repos.filter(r => r.pushedAt && new Date(r.pushedAt) > oneYearAgo).length;
-
-    const activityScore = repos.length > 0 
-      ? (recentActivity * 100 + moderateActivity * 50 + yearlyActivity * 25) / (repos.length * 100) * 100
-      : 0;
-
-    // Technical Skills
-    const skillBreakdown = skills.reduce((acc, skill) => {
-      if (!skill.skill) return acc;
-      const category = skill.skill.category ?? "Uncategorized";
-      if (!acc[category]) acc[category] = [];
-      acc[category].push({
-        name: skill.skill.name,
-        confidence: skill.confidence,
-        evidenceCount: skill.evidenceCount,
-      });
-      return acc;
-    }, {} as Record<string, Array<{ name: string; confidence: string; evidenceCount: number }>>);
-
-    const technicalSkillsScore = skills.length > 0
-      ? (skills.filter(s => s.confidence === "HIGH").length * 100 +
-         skills.filter(s => s.confidence === "MEDIUM").length * 50) / skills.length
-      : 0;
-
-    // Project Quality
-    const qualityMetrics = {
-      readmeCoverage: repos.length > 0 ? repos.filter(r => r.hasReadme).length / repos.length : 0,
-      licenseCoverage: repos.length > 0 ? repos.filter(r => r.hasLicense).length / repos.length : 0,
-      averageReadmeLength: repos.length > 0 
-        ? repos.reduce((sum, r) => sum + (r.readmeLength || 0), 0) / repos.length 
-        : 0,
-      starredRepos: repos.filter(r => r.stars > 0).length,
-      forkedRepos: repos.filter(r => r.forks > 0).length,
+    // --- Repository analytics ---
+    const now = Date.now();
+    const DAY = 24 * 60 * 60 * 1000;
+    const repositoryAnalytics = {
+      total,
+      publicRepos: count((r) => r.isPublic),
+      privateRepos: count((r) => !r.isPublic),
+      forked: caps.extendedRepos ? count(isFork) : null,
+      original: caps.extendedRepos ? count((r) => !isFork(r)) : null,
+      archived: caps.extendedRepos ? count(isArchived) : null,
+      withReadme: count((r) => r.hasReadme),
+      withoutReadme: count((r) => !r.hasReadme),
+      withLicense: count((r) => r.hasLicense),
+      withHomepage: caps.extendedRepos ? count((r) => Boolean((r as { homepageUrl?: string | null }).homepageUrl)) : null,
+      pushedLast30d: count((r) => r.pushedAt != null && now - r.pushedAt.getTime() <= 30 * DAY),
+      pushedLast90d: count((r) => r.pushedAt != null && now - r.pushedAt.getTime() <= 90 * DAY),
+      neverPushed: count((r) => r.pushedAt == null),
+      totalStars: repos.reduce((s, r) => s + r.stars, 0),
+      totalForks: repos.reduce((s, r) => s + r.forks, 0),
+      uniquePrimaryLanguages: new Set(repos.map((r) => r.primaryLanguage).filter(Boolean)).size,
+      repositoriesWithLanguageData: reposWithLanguages,
     };
 
-    const projectQualityScore = (
-      qualityMetrics.readmeCoverage * 40 +
-      qualityMetrics.licenseCoverage * 20 +
-      (qualityMetrics.starredRepos / Math.max(1, repos.length)) * 20 +
-      (qualityMetrics.forkedRepos / Math.max(1, repos.length)) * 20
+    // --- Portfolio quality (transparent per-repo model, aggregated) ---
+    const evaluations = repos.map((repo) =>
+      evaluateProject({
+        name: repo.name,
+        description: repo.description,
+        topics: repo.topics,
+        primaryLanguage: repo.primaryLanguage,
+        languages: (repo.languages as Record<string, number> | null) ?? null,
+        stars: repo.stars,
+        forks: repo.forks,
+        hasReadme: repo.hasReadme,
+        readmeLength: repo.readmeLength,
+        hasLicense: repo.hasLicense,
+        isFork: isFork(repo),
+        isArchived: isArchived(repo),
+        pushedAt: repo.pushedAt,
+        createdAt: repo.createdAt,
+        homepageUrl: caps.extendedRepos ? (repo as { homepageUrl?: string | null }).homepageUrl ?? null : null,
+      }),
     );
-
-    // Consistency
-    const repoCreationDates = repos.map(r => new Date(r.createdAt)).sort((a, b) => a.getTime() - b.getTime());
-    const consistencyScore = repoCreationDates.length > 1
-      ? Math.min(100, (repoCreationDates.length / Math.max(1, 
-          (repoCreationDates[repoCreationDates.length - 1].getTime() - repoCreationDates[0].getTime()) / (30 * 24 * 60 * 60 * 1000)
-        )) * 100)
-      : repos.length > 0 ? 50 : 0;
-
-    // Documentation
-    const documentationScore = repos.length > 0
-      ? (repos.filter(r => r.hasReadme && r.readmeLength && r.readmeLength > 500).length / repos.length) * 100
+    const portfolioQualityScore = total > 0
+      ? Math.round(evaluations.reduce((s, e) => s + e.score, 0) / total)
       : 0;
-
-    // Collaboration
-    const collaborationScore = repos.length > 0
-      ? (repos.filter(r => r.forks > 0 || r.stars > 0).length / repos.length) * 100
-      : 0;
-
-    // Technology Diversity
-    const uniqueLanguages = new Set(repos.map(r => r.primaryLanguage).filter(Boolean)).size;
-    const technologyDiversityScore = Math.min(100, uniqueLanguages * 20);
-
-    // Career Alignment (simplified - would need target career)
-    const careerAlignmentScore = 50; // Placeholder
-
-    const analytics = {
-      profileCompleteness: {
-        score: Math.round(profileCompletenessScore),
-        details: profileCompleteness,
-      },
-      repositoryActivity: {
-        score: Math.round(activityScore),
-        details: {
-          recentActivity,
-          moderateActivity,
-          yearlyActivity,
-          totalRepositories: repos.length,
-        },
-      },
-      technicalSkills: {
-        score: Math.round(technicalSkillsScore),
-        details: skillBreakdown,
-        totalSkills: skills.length,
-      },
-      projectQuality: {
-        score: Math.round(projectQualityScore),
-        details: qualityMetrics,
-      },
-      consistency: {
-        score: Math.round(consistencyScore),
-      },
-      documentation: {
-        score: Math.round(documentationScore),
-      },
-      collaboration: {
-        score: Math.round(collaborationScore),
-      },
-      technologyDiversity: {
-        score: Math.round(technologyDiversityScore),
-        details: {
-          uniqueLanguages,
-          totalRepositories: repos.length,
-        },
-      },
-      careerAlignment: {
-        score: careerAlignmentScore,
-      },
+    const gradeCounts = evaluations.reduce(
+      (acc, e) => ({ ...acc, [e.grade]: (acc[e.grade] ?? 0) + 1 }),
+      {} as Record<string, number>,
+    );
+    const portfolioQuality = {
+      score: portfolioQualityScore,
+      gradeDistribution: gradeCounts,
+      explanation: "Average of per-repository portfolio-quality scores (documentation, description, activity, originality). An estimate from available evidence — not an official GitHub metric.",
     };
 
-    // Overall GitHub Score
-    const overallScore = Math.round(
-      (analytics.profileCompleteness.score * 0.1 +
-       analytics.repositoryActivity.score * 0.15 +
-       analytics.technicalSkills.score * 0.25 +
-       analytics.projectQuality.score * 0.15 +
-       analytics.consistency.score * 0.1 +
-       analytics.documentation.score * 0.1 +
-       analytics.collaboration.score * 0.05 +
-       analytics.technologyDiversity.score * 0.1)
-    );
+    // --- Career relevance: detected tech vs target-career required skills ---
+    const requiredSkills = (studentProfile?.targetCareer?.skillRelations ?? []).map((s) => s.name.toLowerCase());
+    const evidenceNames = skillEvidence.map((e) => e.skill?.name?.toLowerCase()).filter(Boolean) as string[];
+    const matched = requiredSkills.filter((skill) => evidenceNames.includes(skill));
+    const missing = requiredSkills.filter((skill) => !evidenceNames.includes(skill));
+    const careerRelevance = {
+      targetCareer: studentProfile?.targetCareer?.title ?? null,
+      requiredSkillCount: requiredSkills.length,
+      githubEvidenceMatches: matched,
+      missingSkills: missing,
+      note: "GitHub evidence shows technology exposure in repositories; it does not prove assessed proficiency.",
+    };
+
+    // --- Skill evidence summary ---
+    const skills = {
+      total: skillEvidence.length,
+      highConfidence: skillEvidence.filter((s) => s.confidence === "HIGH").length,
+      mediumConfidence: skillEvidence.filter((s) => s.confidence === "MEDIUM").length,
+      lowConfidence: skillEvidence.filter((s) => s.confidence === "LOW").length,
+      byCategory: skillEvidence.reduce<Record<string, number>>((acc, s) => {
+        const category = s.skill?.category ?? "Uncategorized";
+        acc[category] = (acc[category] ?? 0) + 1;
+        return acc;
+      }, {}),
+    };
 
     return NextResponse.json({
-      overallScore,
-      analytics,
-      lastAnalyzedAt: new Date().toISOString(),
+      generatedAt: new Date().toISOString(),
+      syncedAt: connection.lastSyncedAt,
+      disclaimer: "All figures are computed from repositories synchronized from GitHub. Language shares represent byte composition of code, not proficiency. Scores are CareerForge estimates, not official GitHub metrics.",
+      repositoryAnalytics,
+      languageDistribution,
+      languageDistributionNote: "Share of total bytes across detected languages (GitHub-reported language statistics).",
+      portfolioQuality,
+      careerRelevance,
+      skills,
+      // Backward-compatible aggregate for older consumers.
+      overallScore: portfolioQualityScore,
+      analytics: {
+        profileCompleteness: { score: null, note: "See profile section for GitHub-reported fields." },
+        repositoryActivity: {
+          score: null,
+          details: {
+            pushedLast30d: repositoryAnalytics.pushedLast90d >= 0 ? repositoryAnalytics.pushedLast30d : 0,
+            pushedLast90d: repositoryAnalytics.pushedLast90d,
+            totalRepositories: total,
+          },
+        },
+        technicalSkills: { score: null, details: skills.byCategory, totalSkills: skills.total },
+        projectQuality: { score: portfolioQualityScore, details: portfolioQuality.gradeDistribution },
+        technologyDiversity: {
+          score: null,
+          details: { uniqueLanguages: repositoryAnalytics.uniquePrimaryLanguages, totalRepositories: total },
+        },
+      },
     });
   } catch (error) {
     console.error("GitHub analytics error:", error);
-    return NextResponse.json(
-      { error: "Failed to calculate GitHub analytics" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to calculate GitHub analytics." }, { status: 500 });
   }
 }

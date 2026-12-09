@@ -96,7 +96,7 @@ async function main() {
     }
 
     const expected = expectedMigrations();
-    if (expected.length !== 26) throw new Error('Expected 26 reviewed checked-in Prisma migrations.');
+    if (expected.length !== 27) throw new Error('Expected 27 reviewed checked-in Prisma migrations.');
     let applicationUserCount = 0;
     if (identity.has_user_table) {
       const [applicationUsers] = await prisma.$queryRaw`SELECT count(*)::int AS count FROM public."User"`;
@@ -107,22 +107,49 @@ async function main() {
       phase = 'pre-migration schema and history verification';
       const cleanupMigration = '20261205120000_remove_unlisted_job_and_notification_modules';
       const indexMigration = '20261205130000_add_student_query_indexes';
+      const settingsMigration = '20261205140000_add_settings_preferences';
       const relationMigration = '20261205150000_reconcile_learning_resource_skill_relation';
       const resumeMigration = '20261205151000_resume_analysis_legacy_compatibility';
+      const githubMigration = '20261210120000_github_portfolio_intelligence';
       if (
-        expected.at(-4)?.name !== cleanupMigration
-        || expected.at(-3)?.name !== indexMigration
-        || expected.at(-2)?.name !== relationMigration
-        || expected.at(-1)?.name !== resumeMigration
+        expected.slice(-6).map(({ name }) => name).join(',') !== [
+          cleanupMigration,
+          indexMigration,
+          settingsMigration,
+          relationMigration,
+          resumeMigration,
+          githubMigration,
+        ].join(',')
         || !identity.has_migration_history
       ) {
-        throw new Error('The reviewed cleanup, index, and compatibility migrations are not the final migrations or the target has no migration history.');
+        throw new Error('The reviewed cleanup, index, settings, compatibility, and GitHub migrations are not the final migrations or the target has no migration history.');
       }
       const records = await prisma.$queryRaw`
         SELECT migration_name, checksum, finished_at, rolled_back_at
         FROM public."_prisma_migrations"
       `;
-      assertMigrationHistory(records, expected.slice(0, -4));
+      assertMigrationHistory(records, expected.slice(0, -6));
+
+      phase = 'GitHub repository duplicate preflight';
+      const [githubTables] = await prisma.$queryRaw`
+        SELECT to_regclass('public."GitHubRepository"') IS NOT NULL AS has_repository,
+               to_regclass('public."GitHubConnection"') IS NOT NULL AS has_connection
+      `;
+      if (githubTables.has_repository !== githubTables.has_connection) {
+        throw new Error('GitHub connection and repository tables are in an unexpected partial state.');
+      }
+      if (githubTables.has_repository) {
+        const duplicates = await prisma.$queryRaw`
+          SELECT 1
+          FROM public."GitHubRepository"
+          GROUP BY "connectionId", "repositoryId"
+          HAVING count(*) > 1
+          LIMIT 1
+        `;
+        if (duplicates.length !== 0) {
+          throw new Error('Duplicate GitHub repository keys exist; the unique-index migration requires manual review.');
+        }
+      }
 
       const tables = await prisma.$queryRaw`
         SELECT table_name

@@ -1,6 +1,18 @@
 import "server-only";
 
-// GitHub API client for fetching profile and repository data
+import {
+  GitHubApiError,
+  GitHubRateLimitError,
+  githubRequest,
+  paginateGitHub,
+  type FetchLike,
+} from "@/lib/github-api";
+
+// GitHub API client for fetching profile and repository data.
+// HTTP/pagination/rate-limit logic lives in the pure `github-api` module;
+// this wrapper adds typed endpoints. Tokens are never logged or returned.
+
+export { GitHubApiError, GitHubRateLimitError };
 
 export interface GitHubProfile {
   login: string;
@@ -8,10 +20,25 @@ export interface GitHubProfile {
   bio: string | null;
   html_url: string;
   public_repos: number;
+  public_gists: number;
   followers: number;
   following: number;
   created_at: string;
   avatar_url: string;
+  // Extended fields returned by GET /user (all optional — API may omit them)
+  company?: string | null;
+  location?: string | null;
+  email?: string | null;
+  blog?: string | null;
+  twitter_username?: string | null;
+  type?: string;
+}
+
+export interface GitHubOrganization {
+  login: string;
+  html_url: string;
+  avatar_url?: string;
+  description?: string | null;
 }
 
 export interface GitHubRepository {
@@ -20,60 +47,102 @@ export interface GitHubRepository {
   full_name: string;
   description: string | null;
   html_url: string;
+  clone_url?: string;
   language: string | null;
   stargazers_count: number;
+  watchers_count?: number;
   forks_count: number;
+  open_issues_count?: number;
   topics: string[];
   visibility: string;
+  private?: boolean;
+  fork?: boolean;
+  archived?: boolean;
+  default_branch?: string;
   created_at: string;
   updated_at: string;
   pushed_at: string | null;
-  license: { key: string | null } | null;
+  size?: number;
+  homepage?: string | null;
+  license: { key: string | null; name?: string | null; spdx_id?: string | null } | null;
+  owner?: { login: string; type?: string; html_url?: string };
+  permissions?: Record<string, boolean>;
 }
 
 export interface GitHubLanguages {
   [language: string]: number;
 }
 
-export interface GitHubReadme {
-  content: string;
+export interface GitHubReadmeContent {
+  content: string; // base64
   encoding: string;
+  html_url?: string;
+}
+
+export interface GitHubCommit {
+  sha: string;
+  commit: { message: string; author?: { name?: string; date?: string } | null };
+  html_url: string;
+}
+
+export interface GitHubContributor {
+  login: string;
+  contributions: number;
+  avatar_url?: string;
+  html_url?: string;
+}
+
+export interface GitHubRelease {
+  tag_name: string;
+  name?: string | null;
+  published_at?: string | null;
+  html_url: string;
 }
 
 export class GitHubClient {
   private accessToken: string;
+  private fetchImpl: FetchLike;
 
-  constructor(accessToken: string) {
+  constructor(accessToken: string, fetchImpl: FetchLike = fetch) {
     this.accessToken = accessToken;
+    this.fetchImpl = fetchImpl;
   }
 
-  private async fetch<T>(endpoint: string): Promise<T> {
-    const response = await fetch(`https://api.github.com${endpoint}`, {
-      headers: {
-        Authorization: `Bearer ${this.accessToken}`,
-        Accept: "application/vnd.github.v3+json",
-        "User-Agent": "CareerForge-AI",
-      },
-    });
-
-    if (!response.ok) {
-      const error = await response.text();
-      throw new Error(`GitHub API error: ${response.status} - ${error}`);
-    }
-
-    return response.json();
+  private fetch<T>(endpoint: string): Promise<T> {
+    return githubRequest<T>(this.accessToken, endpoint, this.fetchImpl);
   }
 
   async getProfile(): Promise<GitHubProfile> {
     return this.fetch<GitHubProfile>("/user");
   }
 
-  async getRepositories(): Promise<GitHubRepository[]> {
-    // Fetch public repositories, sorted by updated
-    const repos = await this.fetch<GitHubRepository[]>(
-      "/user/repos?sort=updated&per_page=100&type=public"
+  async getOrganizations(): Promise<GitHubOrganization[]> {
+    return paginateGitHub<GitHubOrganization>(this.accessToken, "/user/orgs", this.fetchImpl);
+  }
+
+  /**
+   * Fetch EVERY repository visible to the token: owned, collaborator, and
+   * organization-member repos, public and private (when the `repo` scope was
+   * granted). Paginates until GitHub stops returning full pages; throws on
+   * any failed page so callers never mistake a partial listing for complete.
+   */
+  async getAllRepositories(): Promise<GitHubRepository[]> {
+    const repos = await paginateGitHub<GitHubRepository>(
+      this.accessToken,
+      "/user/repos?visibility=all&affiliation=owner,collaborator,organization_member&sort=updated",
+      this.fetchImpl,
     );
-    return repos;
+    // The same repo can appear under multiple affiliations — dedupe by id.
+    const seen = new Set<number>();
+    return repos.filter((repo) => {
+      if (seen.has(repo.id)) return false;
+      seen.add(repo.id);
+      return true;
+    });
+  }
+
+  async getRepository(owner: string, repo: string): Promise<GitHubRepository> {
+    return this.fetch<GitHubRepository>(`/repos/${owner}/${repo}`);
   }
 
   async getRepositoryLanguages(owner: string, repo: string): Promise<GitHubLanguages> {
@@ -84,32 +153,68 @@ export class GitHubClient {
     }
   }
 
-  async getRepositoryReadme(owner: string, repo: string): Promise<GitHubReadme | null> {
+  async getRepositoryReadme(owner: string, repo: string): Promise<GitHubReadmeContent | null> {
     try {
-      return await this.fetch<GitHubReadme>(`/repos/${owner}/${repo}/readme`);
+      return await this.fetch<GitHubReadmeContent>(`/repos/${owner}/${repo}/readme`);
     } catch {
       return null;
     }
   }
 
-  async enrichRepository(repo: GitHubRepository): Promise<GitHubRepository & { languages?: GitHubLanguages; readmeLength?: number }> {
-    const [owner, repoName] = repo.full_name.split("/");
-    
-    const [languages, readme] = await Promise.all([
-      this.getRepositoryLanguages(owner, repoName),
-      this.getRepositoryReadme(owner, repoName),
-    ]);
-
-    const readmeLength = readme 
-      ? Buffer.from(readme.content, readme.encoding as BufferEncoding).toString("utf-8").length 
-      : 0;
-
-    return {
-      ...repo,
-      languages,
-      readmeLength,
-    };
+  async getRecentCommits(owner: string, repo: string, perPage = 10): Promise<GitHubCommit[]> {
+    try {
+      return await this.fetch<GitHubCommit[]>(`/repos/${owner}/${repo}/commits?per_page=${perPage}`);
+    } catch {
+      return [];
+    }
   }
+
+  async getContributors(owner: string, repo: string, perPage = 10): Promise<GitHubContributor[]> {
+    try {
+      return await this.fetch<GitHubContributor[]>(`/repos/${owner}/${repo}/contributors?per_page=${perPage}`);
+    } catch {
+      return [];
+    }
+  }
+
+  async getReleases(owner: string, repo: string, perPage = 5): Promise<GitHubRelease[]> {
+    try {
+      return await this.fetch<GitHubRelease[]>(`/repos/${owner}/${repo}/releases?per_page=${perPage}`);
+    } catch {
+      return [];
+    }
+  }
+
+  /** Decode a base64 readme payload to text (size-capped). */
+  static decodeReadme(readme: GitHubReadmeContent | null, maxChars = 20_000): string | null {
+    if (!readme?.content) return null;
+    try {
+      const text = Buffer.from(readme.content, "base64").toString("utf8");
+      return text.length > maxChars ? text.slice(0, maxChars) : text;
+    } catch {
+      return null;
+    }
+  }
+}
+
+/** Run async work over items with bounded concurrency. */
+export async function mapWithConcurrency<T, R>(
+  items: T[],
+  concurrency: number,
+  fn: (item: T, index: number) => Promise<R>,
+): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let cursor = 0;
+  const workers = Array.from({ length: Math.max(1, Math.min(concurrency, items.length)) }, async () => {
+    for (;;) {
+      const index = cursor;
+      cursor += 1;
+      if (index >= items.length) return;
+      results[index] = await fn(items[index], index);
+    }
+  });
+  await Promise.all(workers);
+  return results;
 }
 
 // Technology detection from repository languages and names

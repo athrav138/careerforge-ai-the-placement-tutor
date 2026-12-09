@@ -11,10 +11,15 @@ export async function GET() {
 
     const connection = await prisma.gitHubConnection.findUnique({
       where: { studentProfileId: user.studentProfileId },
-      include: {
+      select: {
+        id: true,
+        username: true,
         skillEvidence: {
-          include: {
-            skill: true,
+          select: {
+            confidence: true,
+            evidenceCount: true,
+            repositoryIds: true,
+            skill: { select: { id: true, name: true, category: true } },
           },
           orderBy: {
             evidenceCount: "desc",

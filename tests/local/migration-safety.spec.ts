@@ -72,6 +72,43 @@ test("integration preflight migration guard matches the checked-in migration inv
   expect(guardCount).toBe(String(migrationCount));
 });
 
+test("migration preflight pins the exact six-migration tail and prior checksums", () => {
+  const directories = readdirSync(migrationsDirectory, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort();
+  const preflight = readFileSync(join(__dirname, "..", "integration", "verify-target.mjs"), "utf8");
+  const tail = [
+    "20261205120000_remove_unlisted_job_and_notification_modules",
+    "20261205130000_add_student_query_indexes",
+    "20261205140000_add_settings_preferences",
+    "20261205150000_reconcile_learning_resource_skill_relation",
+    "20261205151000_resume_analysis_legacy_compatibility",
+    "20261210120000_github_portfolio_intelligence",
+  ];
+  const migrationPreflight = preflight.slice(preflight.indexOf("if (stage === 'migration-before')"), preflight.indexOf("if (stage === 'before')"));
+
+  expect(directories.slice(-6)).toEqual(tail);
+  expect(migrationPreflight).toContain("expected.slice(-6)");
+  expect(migrationPreflight).toContain("assertMigrationHistory(records, expected.slice(0, -6))");
+  expect(preflight).toContain("record.checksum !== migration.checksum");
+  expect(migrationPreflight).toContain('GROUP BY "connectionId", "repositoryId"');
+});
+
+test("GitHub portfolio migration is additive and atomic", () => {
+  const migration = readFileSync(
+    join(migrationsDirectory, "20261210120000_github_portfolio_intelligence", "migration.sql"),
+    "utf8",
+  );
+  const sql = migration.replace(/^\s*--.*$/gm, "");
+
+  expect(migration.trimStart()).toMatch(/^--[\s\S]*?BEGIN\s*;/i);
+  expect(migration.trimEnd()).toMatch(/COMMIT\s*;\s*$/i);
+  expect(migration).toContain('CREATE TABLE "GitHubFeaturedRepository"');
+  expect(migration).toContain('CREATE UNIQUE INDEX "GitHubRepository_connectionId_repositoryId_key"');
+  expect(sql).not.toMatch(/^\s*(DROP|UPDATE|DELETE|INSERT)\b/im);
+});
+
 test("removed-module migration archives existing records before dropping excluded persistence atomically", () => {
   const migration = readFileSync(
     join(migrationsDirectory, "20261205120000_remove_unlisted_job_and_notification_modules", "migration.sql"),
@@ -98,7 +135,7 @@ test("Neon deploy path checks exact prior migration history and reports read-onl
 
   expect(runner).toContain("'migration-before'");
   expect(runner).toContain("if ($Task -eq 'review')");
-  expect(migrationPreflight).toContain("assertMigrationHistory(records, expected.slice(0, -4))");
+  expect(migrationPreflight).toContain("assertMigrationHistory(records, expected.slice(0, -6))");
   expect(migrationPreflight).toContain('"JobApplication"');
   expect(migrationPreflight).toContain('"Notification"');
   expect(migrationPreflight).toContain('"CareerAction"');
