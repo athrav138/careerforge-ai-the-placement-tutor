@@ -110,7 +110,12 @@ export async function getPlacementPreparation(studentProfileId: string) {
   const roadmapProgress = activeRoadmap ? summarizeRoadmapTasks(activeRoadmap.tasks) : null;
   const now = new Date();
   const openItems = buildPreparationActionItems(actions, readiness.recommendations);
-  const currentAnalysis = selectCurrentCareerAnalysis(careerAnalysisRecord ? [careerAnalysisRecord] : [], targetCareerId);
+  const selectedAnalysis = selectCurrentCareerAnalysis(careerAnalysisRecord ? [careerAnalysisRecord] : [], targetCareerId);
+  const currentAnalysis = selectedAnalysis ? {
+    ...selectedAnalysis,
+    matchedSkills: selectedAnalysis.matchedSkills ?? [],
+    missingSkills: selectedAnalysis.missingSkills ?? [],
+  } : null;
   const analyzedSkills = skillAnalysis?.result.skills ?? [];
   const weakSkills = analyzedSkills
     .filter((skill) => skill.assessed && ["BEGINNER", "BASIC"].includes(skill.proficiency ?? ""))

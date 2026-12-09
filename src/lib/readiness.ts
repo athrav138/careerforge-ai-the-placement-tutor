@@ -149,7 +149,13 @@ export async function calculateReadiness(studentProfileId: string): Promise<Read
   );
   const roadmapSummary = roadmap ? summarizeRoadmapTasks(roadmap.tasks) : null;
 
-  const careerAnalysis = targetCareerId ? latestCareerAnalysis : null;
+  const careerAnalysis = targetCareerId && latestCareerAnalysis
+    ? {
+        ...latestCareerAnalysis,
+        matchedSkills: latestCareerAnalysis.matchedSkills ?? [],
+        missingSkills: latestCareerAnalysis.missingSkills ?? [],
+      }
+    : null;
 
   const career = careerAnalysis
     ? {
