@@ -30,6 +30,8 @@ export type SafeUser = {
   id: string;
   name: string;
   email: string;
+  emailVerified: boolean;
+  createdAt: Date | null;
   onboardingComplete: boolean;
   studentProfileId: string | null;
 };
@@ -131,6 +133,7 @@ export async function getCurrentUser(): Promise<SafeUser | null> {
       id: true,
       name: true,
       email: true,
+      createdAt: true,
       studentProfile: { select: { id: true, profileCompletion: true } },
     },
   });
@@ -140,6 +143,8 @@ export async function getCurrentUser(): Promise<SafeUser | null> {
     id: user.id,
     name: user.name,
     email: user.email,
+    emailVerified: authUser.emailVerified === true,
+    createdAt: user.createdAt,
     onboardingComplete: (user.studentProfile?.profileCompletion ?? 0) > 0,
     studentProfileId: user.studentProfile?.id ?? null,
   };
@@ -149,6 +154,8 @@ export function toClientUser(user: SafeUser) {
   return {
     name: user.name,
     email: user.email,
+    emailVerified: user.emailVerified,
+    createdAt: user.createdAt ? user.createdAt.toISOString() : null,
     onboardingComplete: user.onboardingComplete,
   };
 }

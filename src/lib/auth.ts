@@ -7,6 +7,8 @@ export const authClient = createAuthClient();
 export type UserSession = {
   name: string;
   email: string;
+  emailVerified?: boolean;
+  createdAt?: string | null;
   onboardingComplete: boolean;
 };
 
