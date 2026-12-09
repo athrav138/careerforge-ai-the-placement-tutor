@@ -45,13 +45,14 @@ const severityLabel: Record<SkillAnalysisRow["severity"], string> = {
 export default function Skills() {
   const [analysis, setAnalysis] = useState<SkillAnalysisPayload>(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
 
   const requestAnalysis = useCallback(async () => {
     const response = await fetch("/api/skills/analysis", { cache: "no-store" });
-    if (!response.ok) throw new Error("Unable to load your skill analysis. Please try again.");
-    const payload = await response.json() as { analysis: SkillAnalysisPayload };
-    return payload.analysis;
+    const payload = await response.json() as { analysis?: SkillAnalysisPayload; error?: string };
+    if (!response.ok) throw new Error(payload.error ?? "Unable to load your skill analysis. Please try again.");
+    return payload.analysis ?? null;
   }, []);
 
   const loadAnalysis = useCallback(async () => {
@@ -63,6 +64,18 @@ export default function Skills() {
       setError(loadError instanceof Error ? loadError.message : "Unable to load your skill analysis.");
     } finally {
       setLoading(false);
+    }
+  }, [requestAnalysis]);
+
+  const refreshAnalysis = useCallback(async () => {
+    setRefreshing(true);
+    setError("");
+    try {
+      setAnalysis(await requestAnalysis());
+    } catch (refreshError) {
+      setError(refreshError instanceof Error ? refreshError.message : "Unable to refresh your skill analysis.");
+    } finally {
+      setRefreshing(false);
     }
   }, [requestAnalysis]);
 
@@ -78,7 +91,7 @@ export default function Skills() {
   const skills = analysis?.result.skills ?? [];
   const required = skills.filter((skill) => skill.required);
   const priorities = required.filter((skill) => skill.priority !== "LOW");
-  const viewState = getSkillGapViewState({ loading, error: Boolean(error), hasData: analysis !== null });
+  const viewState = getSkillGapViewState({ loading, error: Boolean(error) && analysis === null, hasData: analysis !== null });
 
   return (
     <>
@@ -106,7 +119,7 @@ export default function Skills() {
           </div>
 
           <Panel className="rounded-2xl border-sky-300/15 bg-sky-300/[0.04] p-4">
-            <p className="text-sm leading-6 text-sky-50">Assessment percentages show accuracy on questions attempted. They are useful learning evidence, but do not by themselves prove practical or workplace competence. A declared skill without assessment evidence stays unassessed.</p>
+            <p className="text-sm leading-6 text-sky-50">This page calculates a fresh view from your latest profile, assessment, and role evidence; it does not confirm whether a saved row was written. When saved, SkillGap holds one current state per student, role, and skill, not history for each analysis. Assessment percentages show accuracy on attempted questions; they do not by themselves prove practical or workplace competence. A declared skill without assessment evidence stays unassessed.</p>
           </Panel>
 
           {viewState === "empty" || (!analysis?.careerAnalysisId && skills.length === 0) ? (
@@ -127,10 +140,15 @@ export default function Skills() {
                     <h2 className="mt-2 text-xl font-bold text-white">Your skill matrix</h2>
                   </div>
                   <div className="flex flex-wrap gap-2">
+                    <button type="button" onClick={() => void refreshAnalysis()} disabled={refreshing} className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-3 py-2 text-sm text-white hover:bg-white/5 disabled:cursor-wait disabled:opacity-60" aria-label="Refresh skill analysis">
+                      <RefreshCw size={14} className={refreshing ? "animate-spin" : undefined} /> {refreshing ? "Refreshing…" : "Refresh analysis"}
+                    </button>
                     <Link href="/dashboard/aptitude" className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-3 py-2 text-sm text-white hover:bg-white/5">Take an assessment <ArrowRight size={14} /></Link>
                     <Link href="/dashboard/roadmap" className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-3 py-2 text-sm text-white hover:bg-white/5">Open roadmap <ArrowRight size={14} /></Link>
                   </div>
                 </div>
+
+                {error && <p role="status" className="mb-4 rounded-xl border border-rose-300/20 bg-rose-300/5 px-3 py-2 text-sm text-rose-200">{error}</p>}
 
                 {skills.length ? (
                   <div className="grid gap-3 lg:grid-cols-2">
@@ -205,7 +223,7 @@ function SkillCard({ skill, history }: { skill: SkillAnalysisRow; history: NonNu
         <div className="rounded-xl bg-white/[0.035] p-3">
           <p className="text-[11px] uppercase tracking-wider text-slate-400">Career requirement</p>
           {skill.required ? (
-            <><p className="mt-1 font-bold text-white">{skill.requiredProficiency?.toLowerCase() ?? "Unspecified"}{skill.requiredScore == null ? "" : ` · ${skill.requiredScore}% minimum`}</p><p className="mt-1 break-words text-xs text-slate-400">Source: {skill.requirementSource?.replace(/_/g, " ").toLowerCase() ?? "not recorded"} ({skill.requirementVerifiedAt ? "verified" : "unverified"})</p></>
+            <><p className="mt-1 font-bold text-white">{skill.requirementVerifiedAt && (skill.requiredProficiency || skill.requiredScore != null) ? `${skill.requiredProficiency?.toLowerCase() ?? "Unspecified"}${skill.requiredScore == null ? "" : ` · ${skill.requiredScore}% minimum`}` : "Requirement level not verified."}</p><p className="mt-1 break-words text-xs text-slate-400">Source: {skill.requirementSource?.replace(/_/g, " ").toLowerCase() ?? "not recorded"} ({skill.requirementVerifiedAt ? "verified" : "unverified"})</p></>
           ) : <p className="mt-1 text-sm text-slate-300">Not required for the selected role</p>}
         </div>
       </div>

@@ -15,7 +15,7 @@ export type RoleSkillRequirement = {
   skillId: string;
   name: string;
   importance: "ESSENTIAL" | "IMPORTANT" | "OPTIONAL" | string;
-  requiredProficiency: string;
+  requiredProficiency: string | null;
   requiredScore?: number | null;
   mandatory: boolean;
   source: string | null;
@@ -96,11 +96,14 @@ export function analyzeSkillGap(input: {
     };
   }
 
-  const requiredProficiency = normalizeProficiency(input.requirement.requiredProficiency);
+  const requirementVerified = input.requirement.verifiedAt != null;
+  const requiredProficiency = requirementVerified
+    ? normalizeProficiency(input.requirement.requiredProficiency)
+    : null;
   const explicitRequiredScore = input.requirement.requiredScore;
-  const requiredScore = explicitRequiredScore != null && Number.isFinite(explicitRequiredScore) && explicitRequiredScore >= 0 && explicitRequiredScore <= 100
+  const requiredScore = requirementVerified && explicitRequiredScore != null && Number.isFinite(explicitRequiredScore) && explicitRequiredScore >= 0 && explicitRequiredScore <= 100
     ? explicitRequiredScore
-    : requiredProficiency ? REQUIREMENT_MINIMUMS[requiredProficiency] : null;
+    : requirementVerified && requiredProficiency ? REQUIREMENT_MINIMUMS[requiredProficiency] : null;
   if (input.measuredScore == null || requiredScore == null) {
     return {
       proficiency,
@@ -189,7 +192,8 @@ export function buildSkillGapAnalysis(input: {
   };
 }
 
-function normalizeProficiency(value: string): ProficiencyLevel | null {
+function normalizeProficiency(value: string | null): ProficiencyLevel | null {
+  if (!value) return null;
   const normalized = value.trim().toUpperCase();
   return PROFICIENCY_BANDS.some((band) => band.level === normalized)
     ? normalized as ProficiencyLevel

@@ -1,8 +1,11 @@
 import "server-only";
 
+import { randomUUID } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { normalizeDeclaredSkillLevel } from "@/lib/profile-skills";
 import { buildSkillGapAnalysis, type AssessedSkillEvidence, type DeclaredSkillEvidence, type RoleSkillRequirement } from "@/lib/skill-gap-analysis";
+import { buildLegacySkillGapRows, persistOnlyLatestSkillGapAnalysis, type SkillGapPersistenceStatus } from "@/lib/skill-gap-persistence";
 import { isMissingSchemaError, warnLegacyFallback } from "@/lib/schema-compat";
 
 type DatabaseTransaction = Prisma.TransactionClient;
@@ -12,6 +15,7 @@ export type CurrentSkillGapAnalysis = {
   careerRoleId: string | null;
   careerTitle: string | null;
   createdAt: Date | null;
+  roleRequirementsAvailable: boolean;
   result: ReturnType<typeof buildSkillGapAnalysis>;
   assessmentHistory: {
     attemptId: string;
@@ -23,6 +27,8 @@ export type CurrentSkillGapAnalysis = {
     accuracy: number;
   }[];
 };
+
+export type SkillGapSnapshotPersistenceStatus = SkillGapPersistenceStatus;
 
 /** Load one student's declared, assessed, and current-role requirement evidence. */
 export async function calculateCurrentSkillGaps(
@@ -85,6 +91,7 @@ export async function calculateCurrentSkillGaps(
     careerRole: { select: { title: true } },
   };
   type CareerAnalysisWithRequirements = Prisma.CareerAnalysisGetPayload<{ include: typeof analysisInclude }>;
+  let roleRequirementsAvailable = false;
   let analysis: CareerAnalysisWithRequirements | null = profile.targetCareerId
     ? await db.careerAnalysis.findFirst({
         where: {
@@ -105,6 +112,7 @@ export async function calculateCurrentSkillGaps(
         const orderBy = [{ createdAt: "desc" as const }, { id: "desc" as const }];
         try {
           const legacy = await db.careerAnalysis.findFirst({ where, orderBy, include: legacyInclude });
+          roleRequirementsAvailable = true;
           return legacy
             ? ({ ...legacy, careerRole: { ...legacy.careerRole, roleSkills: [] } } as unknown as CareerAnalysisWithRequirements)
             : null;
@@ -114,6 +122,7 @@ export async function calculateCurrentSkillGaps(
           // table nor the old implicit mapping table. Preserve profile and
           // assessment evidence while loading the analysis title alone.
           warnLegacyFallback("skill-gap-service-minimal", legacyError);
+          roleRequirementsAvailable = false;
           const minimal = await db.careerAnalysis.findFirst({ where, orderBy, include: minimalInclude });
           return minimal
             ? ({ ...minimal, careerRole: { ...minimal.careerRole, roleSkills: [], skillRelations: [] } } as unknown as CareerAnalysisWithRequirements)
@@ -121,6 +130,13 @@ export async function calculateCurrentSkillGaps(
         }
       })
     : null;
+
+  if (analysis && !roleRequirementsAvailable) {
+    // The relation query succeeded when this is true. If both the current
+    // and legacy mapping tables are absent, keep that distinct from a real
+    // role with zero mappings.
+    roleRequirementsAvailable = analysis.careerRole.skillRelations !== undefined;
+  }
 
   if (careerAnalysisId && !analysis) return null;
   const roleSkills: RoleSkillRequirement[] = analysis
@@ -139,7 +155,7 @@ export async function calculateCurrentSkillGaps(
           skillId: skill.id,
           name: skill.name,
           importance: "IMPORTANT",
-          requiredProficiency: "BASIC",
+          requiredProficiency: null,
           mandatory: false,
           source: "LEGACY_ROLE_MAPPING_UNVERIFIED",
           verifiedAt: null,
@@ -149,7 +165,7 @@ export async function calculateCurrentSkillGaps(
   const declaredSkills: DeclaredSkillEvidence[] = profile.studentSkills.map(({ skill, level }) => ({
     skillId: skill.id,
     name: skill.name,
-    declaredLevel: level,
+    declaredLevel: normalizeDeclaredSkillLevel(level),
   }));
   const assessedSkills: AssessedSkillEvidence[] = profile.skillPerformances.map(({ skill, accuracy, assessmentCount, lastAssessedAt }) => ({
     skillId: skill.id,
@@ -189,48 +205,137 @@ export async function calculateCurrentSkillGaps(
     careerRoleId: analysis?.careerRoleId ?? profile.targetCareerId,
     careerTitle: analysis?.careerRole.title ?? profile.targetCareer?.title ?? null,
     createdAt: analysis?.createdAt ?? null,
+    roleRequirementsAvailable,
     result: buildSkillGapAnalysis({ declaredSkills, assessedSkills, requirements: roleSkills }),
     assessmentHistory,
   };
 }
 
-/** Persist the current requirement results against one analysis snapshot. */
+/** Persist the latest role's current requirements into the legacy current-state table. */
 export async function refreshSkillGapSnapshot(
-  tx: DatabaseTransaction,
+  db: typeof prisma,
   studentProfileId: string,
   careerAnalysisId?: string,
 ) {
-  const result = await calculateCurrentSkillGaps(tx, studentProfileId, careerAnalysisId);
-  if (!result?.careerAnalysisId || !result.careerRoleId) return result;
-
-  for (const skill of result.result.skills.filter((item) => item.required)) {
-    await tx.skillGap.upsert({
-      where: { careerAnalysisId_skillId: { careerAnalysisId: result.careerAnalysisId, skillId: skill.skillId } },
-      update: {
-        currentLevel: skill.proficiency ?? "UNASSESSED",
-        requiredLevel: skill.requiredProficiency ?? "UNKNOWN",
-        gapLevel: skill.severity,
-        priority: skill.priority,
-        currentScore: skill.measuredScore,
-        requiredScore: skill.requiredScore,
-        gapPoints: skill.gapPoints,
-      },
-      create: {
-        studentProfileId,
-        careerRoleId: result.careerRoleId,
-        careerAnalysisId: result.careerAnalysisId,
-        skillId: skill.skillId,
-        currentLevel: skill.proficiency ?? "UNASSESSED",
-        requiredLevel: skill.requiredProficiency ?? "UNKNOWN",
-        gapLevel: skill.severity,
-        priority: skill.priority,
-        currentScore: skill.measuredScore,
-        requiredScore: skill.requiredScore,
-        gapPoints: skill.gapPoints,
-      },
-    });
+  const result = await calculateCurrentSkillGaps(db, studentProfileId, careerAnalysisId);
+  if (!result?.careerAnalysisId || !result.careerRoleId || !result.roleRequirementsAvailable) {
+    return { analysis: result, persistenceStatus: "UNAVAILABLE" as const };
   }
-  return result;
+
+  const persistenceStatus = await db.$transaction(
+    async (tx) => persistOnlyLatestSkillGapAnalysis({
+    requestedAnalysisId: result.careerAnalysisId!,
+    withProfileLock: async (work) => {
+      // Career-analysis creation updates this same profile row. The row lock
+      // serializes both operations until this transaction commits.
+      const owner = await tx.$queryRaw<{ id: string }[]>`
+        SELECT "id" FROM "StudentProfile" WHERE "id" = ${studentProfileId} FOR UPDATE
+      `;
+      return owner.length ? work() : null;
+    },
+    getLatestAnalysisId: async () => {
+      const latest = await tx.careerAnalysis.findFirst({
+        where: { studentProfileId, careerRoleId: result.careerRoleId },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        select: { id: true },
+      });
+      return latest?.id ?? null;
+    },
+    persist: async () => {
+      const [schema] = await tx.$queryRaw<{ legacyUniqueIndex: boolean; hasCareerAnalysisId: boolean }[]>`
+        SELECT
+          EXISTS (
+            SELECT 1
+            FROM pg_index index_info
+            JOIN pg_class table_info ON table_info.oid = index_info.indrelid
+            JOIN pg_namespace schema_info ON schema_info.oid = table_info.relnamespace
+            WHERE schema_info.nspname = 'public'
+              AND table_info.relname = 'SkillGap'
+              AND index_info.indisunique
+              AND index_info.indpred IS NULL
+              AND ARRAY(
+                SELECT attribute.attname::text
+                FROM unnest(index_info.indkey) WITH ORDINALITY AS index_key(attnum, ordinal)
+                JOIN pg_attribute attribute
+                  ON attribute.attrelid = table_info.oid AND attribute.attnum = index_key.attnum
+                WHERE index_key.ordinal <= index_info.indnkeyatts
+                ORDER BY index_key.ordinal
+              ) = ARRAY['studentProfileId', 'careerRoleId', 'skillId']::text[]
+          ) AS "legacyUniqueIndex",
+          EXISTS (
+            SELECT 1 FROM information_schema.columns
+            WHERE table_schema = 'public' AND table_name = 'SkillGap' AND column_name = 'careerAnalysisId'
+          ) AS "hasCareerAnalysisId"
+      `;
+
+      for (const skill of buildLegacySkillGapRows(result.result.skills)) {
+        if (schema.legacyUniqueIndex) {
+          await tx.$executeRaw`
+            INSERT INTO "SkillGap" (
+              "id", "studentProfileId", "careerRoleId", "skillId",
+              "currentLevel", "requiredLevel", "gapLevel", "priority", "updatedAt"
+            ) VALUES (
+              ${`skillgap-${randomUUID()}`}, ${studentProfileId}, ${result.careerRoleId}, ${skill.skillId},
+              ${skill.currentLevel}, ${skill.requiredLevel}, ${skill.gapLevel}, ${skill.priority}, CURRENT_TIMESTAMP
+            )
+            ON CONFLICT ("studentProfileId", "careerRoleId", "skillId") DO UPDATE SET
+              "currentLevel" = EXCLUDED."currentLevel",
+              "requiredLevel" = EXCLUDED."requiredLevel",
+              "gapLevel" = EXCLUDED."gapLevel",
+              "priority" = EXCLUDED."priority",
+              "updatedAt" = CURRENT_TIMESTAMP
+          `;
+          continue;
+        }
+
+        // Newer schemas replace the legacy unique index with per-analysis
+        // uniqueness. Keep a current-state row with a NULL analysis link and
+        // serialize it under the StudentProfile lock above.
+        const updated = schema.hasCareerAnalysisId
+          ? await tx.$executeRaw`
+              UPDATE "SkillGap" SET
+                "currentLevel" = ${skill.currentLevel}, "requiredLevel" = ${skill.requiredLevel},
+                "gapLevel" = ${skill.gapLevel}, "priority" = ${skill.priority}, "updatedAt" = CURRENT_TIMESTAMP
+              WHERE "studentProfileId" = ${studentProfileId} AND "careerRoleId" = ${result.careerRoleId}
+                AND "skillId" = ${skill.skillId} AND "careerAnalysisId" IS NULL
+            `
+          : await tx.$executeRaw`
+              UPDATE "SkillGap" SET
+                "currentLevel" = ${skill.currentLevel}, "requiredLevel" = ${skill.requiredLevel},
+                "gapLevel" = ${skill.gapLevel}, "priority" = ${skill.priority}, "updatedAt" = CURRENT_TIMESTAMP
+              WHERE "studentProfileId" = ${studentProfileId} AND "careerRoleId" = ${result.careerRoleId}
+                AND "skillId" = ${skill.skillId}
+            `;
+        if (updated > 0) continue;
+
+        if (schema.hasCareerAnalysisId) {
+          await tx.$executeRaw`
+            INSERT INTO "SkillGap" (
+              "id", "studentProfileId", "careerRoleId", "careerAnalysisId", "skillId",
+              "currentLevel", "requiredLevel", "gapLevel", "priority", "updatedAt"
+            ) VALUES (
+              ${`skillgap-${randomUUID()}`}, ${studentProfileId}, ${result.careerRoleId}, NULL, ${skill.skillId},
+              ${skill.currentLevel}, ${skill.requiredLevel}, ${skill.gapLevel}, ${skill.priority}, CURRENT_TIMESTAMP
+            )
+          `;
+        } else {
+          await tx.$executeRaw`
+            INSERT INTO "SkillGap" (
+              "id", "studentProfileId", "careerRoleId", "skillId",
+              "currentLevel", "requiredLevel", "gapLevel", "priority", "updatedAt"
+            ) VALUES (
+              ${`skillgap-${randomUUID()}`}, ${studentProfileId}, ${result.careerRoleId}, ${skill.skillId},
+              ${skill.currentLevel}, ${skill.requiredLevel}, ${skill.gapLevel}, ${skill.priority}, CURRENT_TIMESTAMP
+            )
+          `;
+        }
+      }
+    },
+    }),
+    { timeout: 30000 },
+  );
+
+  return { analysis: result, persistenceStatus };
 }
 
 export async function getCurrentSkillGapAnalysis(studentProfileId: string) {

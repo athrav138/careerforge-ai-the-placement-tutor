@@ -1,6 +1,7 @@
 "use client";
 
 import { formatScore } from "@/lib/format-score";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import DashboardHeader from "@/components/dashboard/header";
 import Panel from "@/components/ui/panel";
@@ -8,8 +9,22 @@ import ScoreBar from "@/components/ui/score-bar";
 import Button from "@/components/ui/button";
 import { AlertTriangle, BriefcaseBusiness, CheckCircle2, Target } from "lucide-react";
 
-type Role = { id: string; title: string; domain: string; requiredSkills: string[] };
-type Analysis = { career: string; matchPercentage: number; matchedSkills: string[]; missingSkills: string[]; recommendations: string[] };
+type Role = { id: string; title: string; domain: string; description?: string | null; requiredSkills: string[] };
+type Analysis = {
+  career: string;
+  domain?: string;
+  description?: string | null;
+  matchPercentage: number;
+  matchedSkills: string[];
+  missingSkills: string[];
+  declaredUnassessedSkills?: string[];
+  verifiedSkills?: string[];
+  skillRequirements?: { skillId: string; name: string; status: string; requiredProficiency: string | null; requiredScore: number | null; requirementVerified: boolean }[];
+  scoreExplanation?: string;
+  requirementLevelsVerified?: boolean;
+  skillGapPersistenceStatus?: "PERSISTED" | "STALE_ANALYSIS" | "SCHEMA_UNAVAILABLE" | "PERSISTENCE_FAILED";
+  recommendations: string[];
+};
 
 export default function Career() {
   const [roles, setRoles] = useState<Role[]>([]);
@@ -17,6 +32,14 @@ export default function Career() {
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [domainFilter, setDomainFilter] = useState("");
+
+  const visibleRoles = roles.filter((role) => {
+    const matchesSearch = `${role.title} ${role.domain}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase());
+    return matchesSearch && (!domainFilter || role.domain === domainFilter);
+  });
+  const domains = [...new Set(roles.map((role) => role.domain).filter(Boolean))].sort((a, b) => a.localeCompare(b));
 
   useEffect(() => {
     let active = true;
@@ -35,9 +58,14 @@ export default function Career() {
       })
       .then(([roleData, profileData]) => {
         if (!active) return;
-        setRoles(roleData.roles ?? []);
-        setSelectedRole(profileData.profile?.targetCareerId ?? "");
-        setAnalysis(profileData.summary?.analysis ?? null);
+        const availableRoles = roleData.roles ?? [];
+        setRoles(availableRoles);
+        const requestedRoleId = new URLSearchParams(window.location.search).get("role");
+        const initialRoleId = requestedRoleId && availableRoles.some((role) => role.id === requestedRoleId)
+          ? requestedRoleId
+          : profileData.profile?.targetCareerId ?? "";
+        setSelectedRole(initialRoleId);
+        setAnalysis(initialRoleId === profileData.profile?.targetCareerId ? profileData.summary?.analysis ?? null : null);
       })
       .catch((loadError: unknown) => {
         if (active) setError(loadError instanceof Error ? loadError.message : "Unable to load career data.");
@@ -59,9 +87,9 @@ export default function Career() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ careerRoleId: selectedRole }),
       });
-      const data = (await response.json()) as { error?: string; analysis?: Analysis };
+      const data = (await response.json()) as { error?: string; code?: string; requestId?: string; analysis?: Analysis };
       if (!response.ok || !data.analysis) {
-        setError(data.error ?? "Unable to analyze this career.");
+        setError(data.requestId ? `${data.error ?? "Unable to analyze this career."} (Reference ${data.requestId})` : data.error ?? "Unable to analyze this career.");
         return;
       }
       setAnalysis(data.analysis);
@@ -81,10 +109,22 @@ export default function Career() {
             <div className="mb-2 text-xs tracking-widest text-muted font-mono">CAREER ROLE SELECTION</div>
             <h2 className="text-2xl font-black text-ink">Run a transparent skill match</h2>
             <p className="mt-3 text-sm leading-relaxed text-muted">The engine compares your saved skills with the role&apos;s required skills. It does not use AI or invent a prediction.</p>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <label className="text-xs font-semibold text-muted">Search roles
+                <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search role or domain" className="mt-1 block w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink" />
+              </label>
+              <label className="text-xs font-semibold text-muted">Filter by domain
+                <select value={domainFilter} onChange={(event) => setDomainFilter(event.target.value)} className="mt-1 block w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink">
+                  <option value="">All domains</option>
+                  {domains.map((domain) => <option key={domain} value={domain}>{domain}</option>)}
+                </select>
+              </label>
+            </div>
             <select value={selectedRole} onChange={(event) => setSelectedRole(event.target.value)} className="mt-5 w-full max-w-xl border border-line bg-white px-4 py-3 text-sm text-ink focus:border-cyan focus:outline-none">
-              <option value="">{loading ? "Loading roles..." : roles.length ? "Select a target role" : "No roles found - run the database seed"}</option>
-              {roles.map((role) => <option key={role.id} value={role.id}>{role.title} · {role.domain}</option>)}
+              <option value="">{loading ? "Loading roles..." : roles.length ? visibleRoles.length ? "Select a target role" : "No roles match these filters" : "No roles available"}</option>
+              {visibleRoles.map((role) => <option key={role.id} value={role.id}>{role.title} · {role.domain}</option>)}
             </select>
+            {roles.find((role) => role.id === selectedRole)?.description ? <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">{roles.find((role) => role.id === selectedRole)?.description}</p> : null}
           </div>
           <Button type="button" icon={false} onClick={analyze} disabled={loading || !roles.length}>Analyze skills</Button>
         </div>
@@ -95,23 +135,49 @@ export default function Career() {
         <>
           <div className="grid gap-4 md:grid-cols-3 mb-6">
             <Panel className="rounded-2xl p-4"><div className="text-xs text-muted font-mono">CAREER</div><div className="mt-2 text-xl font-black text-ink">{analysis.career}</div></Panel>
-            <Panel className="rounded-2xl p-4"><div className="text-xs text-muted font-mono">MATCH</div><div className="mt-2 text-xl font-black text-cyan">{formatScore(analysis.matchPercentage)}%</div><ScoreBar label="Required skills matched" value={analysis.matchPercentage} accent="#2563EB" /></Panel>
+            <Panel className="rounded-2xl p-4"><div className="text-xs text-muted font-mono">DECLARED SKILL COVERAGE</div><div className="mt-2 text-xl font-black text-cyan">{formatScore(analysis.matchPercentage)}%</div><ScoreBar label="Listed role skills declared" value={analysis.matchPercentage} accent="#2563EB" /></Panel>
             <Panel className="rounded-2xl p-4"><div className="text-xs text-muted font-mono">SKILL GAPS</div><div className="mt-2 text-xl font-black text-warning">{analysis.missingSkills.length}</div></Panel>
           </div>
           <div className="grid gap-5 lg:grid-cols-2">
             <Panel className="rounded-2xl p-5">
-              <div className="mb-4 flex items-center gap-2 text-xs tracking-widest text-muted font-mono"><CheckCircle2 size={17} className="text-success" /> MATCHED SKILLS</div>
+              <div className="mb-4 flex items-center gap-2 text-xs tracking-widest text-muted font-mono"><CheckCircle2 size={17} className="text-success" /> DECLARED SKILL MATCHES</div>
               <div className="flex flex-wrap gap-2">{analysis.matchedSkills.map((skill) => <span key={skill} className="rounded-full border border-success/20 bg-success/10 px-3 py-1.5 text-sm text-success">{skill}</span>)}</div>
+              <p className="mt-3 text-xs leading-5 text-muted">Declared skills are not assessment verified. {analysis.declaredUnassessedSkills?.length ?? analysis.matchedSkills.length} listed skill(s) still need evidence.</p>
             </Panel>
             <Panel className="rounded-2xl p-5">
               <div className="mb-4 flex items-center gap-2 text-xs tracking-widest text-muted font-mono"><AlertTriangle size={17} className="text-warning" /> MISSING SKILLS</div>
               <div className="flex flex-wrap gap-2">{analysis.missingSkills.length ? analysis.missingSkills.map((skill) => <span key={skill} className="rounded-full border border-warning/20 bg-warning/10 px-3 py-1.5 text-sm text-warning">{skill}</span>) : <span className="text-sm text-muted">No gaps found for this role.</span>}</div>
             </Panel>
           </div>
+          <Panel className="mt-5 rounded-2xl border-amber-200/40 p-5">
+            <h3 className="font-bold text-ink">How to read this result</h3>
+            <p className="mt-2 text-sm leading-6 text-muted">{analysis.scoreExplanation ?? `${analysis.matchedSkills.length} of the listed role skills appear in your profile. This measures declared-skill overlap, not verified proficiency.`}</p>
+            <p className="mt-2 text-sm text-muted">Requirement levels: {analysis.requirementLevelsVerified ? "verified" : "Requirement level not verified."} Assessment-verified skills are shown in Skill Gap Analysis when evidence is available.</p>
+            {analysis.skillGapPersistenceStatus && analysis.skillGapPersistenceStatus !== "PERSISTED" ? <p role="status" className="mt-3 rounded-lg border border-amber-300/30 bg-amber-50 px-3 py-2 text-sm text-amber-900">The career analysis was saved, but this current-state Skill Gap record was not updated. {analysis.skillGapPersistenceStatus === "SCHEMA_UNAVAILABLE" ? "Role requirements or the database fields needed for the current-state record are unavailable." : analysis.skillGapPersistenceStatus === "STALE_ANALYSIS" ? "A newer career analysis exists, so this older result was prevented from replacing it." : "A persistence error occurred; the detailed page still calculates a fresh view from available evidence."}</p> : null}
+          </Panel>
           <Panel className="mt-5 rounded-2xl p-5">
             <div className="mb-4 flex items-center gap-2 text-xs tracking-widest text-muted font-mono"><Target size={17} className="text-cyan" /> RECOMMENDED NEXT STEPS</div>
             {analysis.recommendations.length ? <ul className="grid gap-3 md:grid-cols-2">{analysis.recommendations.map((item) => <li key={item} className="flex items-center gap-3 rounded-xl border border-line bg-slate-50 px-4 py-3 text-sm font-semibold text-ink"><BriefcaseBusiness size={16} className="text-cyan" />{item}</li>)}</ul> : <p className="text-sm text-muted">Your saved skills cover every required skill for this role.</p>}
+            <div className="mt-4 flex flex-wrap gap-3">
+              <Link href="/dashboard/skills" className="inline-flex items-center gap-2 rounded-xl border border-line px-4 py-2 text-sm font-semibold text-ink hover:border-cyan">Open detailed skill gap</Link>
+              <Link href="/dashboard/roadmap" className="inline-flex items-center gap-2 rounded-xl border border-line px-4 py-2 text-sm font-semibold text-ink hover:border-cyan">Open learning roadmap</Link>
+              <Link href="/dashboard/projects" className="inline-flex items-center gap-2 rounded-xl border border-line px-4 py-2 text-sm font-semibold text-ink hover:border-cyan">Browse recommended projects</Link>
+            </div>
           </Panel>
+          {analysis.skillRequirements?.length ? (
+            <Panel className="mt-5 rounded-2xl p-5">
+              <h3 className="font-bold text-ink">Role skill requirements</h3>
+              <p className="mt-1 text-sm text-muted">{analysis.requirementLevelsVerified ? "Requirement levels are marked verified in the catalog." : "Requirement level not verified. Skill names come from the role catalog; proficiency thresholds are not confirmed."}</p>
+              <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+                {analysis.skillRequirements.map((item) => (
+                  <li key={item.skillId} className="rounded-xl border border-line px-3 py-2 text-sm text-ink">
+                    <span className="font-semibold">{item.name}</span>
+                    <span className="ml-2 text-muted">{item.requirementVerified ? `${item.requiredProficiency ?? "Level unspecified"}${item.requiredScore == null ? "" : ` · ${item.requiredScore}%`}` : "Requirement level not verified"}</span>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          ) : null}
         </>
       ) : (
         <Panel className="rounded-2xl p-5 text-sm text-muted">Select a role and run the analysis to see matched skills, missing skills, and actionable recommendations.</Panel>

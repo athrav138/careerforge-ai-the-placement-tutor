@@ -7,8 +7,10 @@ import {
   type RoleSkillRequirement,
 } from "@/lib/skill-gap-analysis";
 import { aggregateCompletedSkillAttempts, getAttemptAnalysisAccess } from "@/lib/skill-performance-aggregation";
-import { buildDeclaredSkillCreateData } from "@/lib/profile-skills";
+import { buildDeclaredSkillCreateData, normalizeDeclaredSkillLevel, resolveProfileSkillIds } from "@/lib/profile-skills";
 import { getSkillGapViewState } from "@/lib/skill-gap-view";
+import { buildLegacySkillGapRows, isLatestSkillGapAnalysis, persistOnlyLatestSkillGapAnalysis } from "@/lib/skill-gap-persistence";
+import { normalizeCareerAnalysisArrays } from "@/lib/career-analysis-compat";
 
 function requirement(overrides: Partial<RoleSkillRequirement> = {}): RoleSkillRequirement {
   return {
@@ -18,8 +20,8 @@ function requirement(overrides: Partial<RoleSkillRequirement> = {}): RoleSkillRe
     requiredProficiency: "ADVANCED",
     requiredScore: 75,
     mandatory: false,
-    source: "CURATED_UNVERIFIED",
-    verifiedAt: null,
+    source: "VERIFIED_REQUIREMENT_FIXTURE",
+    verifiedAt: new Date("2026-12-01"),
     ...overrides,
   };
 }
@@ -43,6 +45,26 @@ test("gap thresholds classify 0, 1, 15, 16, 30, and 31 point differences", () =>
   expect(gap(45)).toMatchObject({ gapPoints: 30, severity: "MEDIUM" });
   expect(gap(44)).toMatchObject({ gapPoints: 31, severity: "HIGH", priority: "HIGH" });
   expect(gap(null)).toMatchObject({ gapPoints: null, severity: "UNVERIFIED", priority: "ASSESSMENT_NEEDED" });
+});
+
+test("unverified or legacy requirement metadata never creates a proficiency threshold", () => {
+  const result = analyzeSkillGap({
+    declared: true,
+    measuredScore: 100,
+    requirement: requirement({
+      requiredProficiency: "BASIC",
+      requiredScore: 40,
+      source: "LEGACY_ROLE_MAPPING_UNVERIFIED",
+      verifiedAt: null,
+    }),
+  });
+  expect(result).toMatchObject({
+    requiredProficiency: null,
+    requiredScore: null,
+    gapPoints: null,
+    severity: "UNVERIFIED",
+    priority: "ASSESSMENT_NEEDED",
+  });
 });
 
 test("declared, assessed, and required evidence stay separate; measured zero is not unassessed", () => {
@@ -127,6 +149,21 @@ test("attempt ownership prevents cross-student analysis", () => {
 
 test("profile skill saves create declarations without assigning an unearned level", () => {
   expect(buildDeclaredSkillCreateData("student-a", "python")).toEqual({ studentProfileId: "student-a", skillId: "python", level: null });
+  expect(normalizeDeclaredSkillLevel("UNASSESSED")).toBeNull();
+  expect(normalizeDeclaredSkillLevel("INTERMEDIATE")).toBe("INTERMEDIATE");
+  expect(resolveProfileSkillIds(["python", "SQL"], [
+    { id: "canonical-python", name: "Python" },
+    { id: "canonical-sql", name: "Sql" },
+  ])).toEqual({ skillIds: ["canonical-python", "canonical-sql"], missingNames: [], ambiguousNames: [] });
+  expect(resolveProfileSkillIds(["Rust"], [{ id: "canonical-python", name: "Python" }])).toMatchObject({
+    skillIds: [undefined],
+    missingNames: ["Rust"],
+    ambiguousNames: [],
+  });
+  expect(resolveProfileSkillIds(["Python"], [
+    { id: "python-a", name: "Python" },
+    { id: "python-b", name: " python " },
+  ])).toMatchObject({ missingNames: [], ambiguousNames: ["python"] });
 });
 
 test("Skills page view model covers loading, empty, error, and populated states", () => {
@@ -134,4 +171,78 @@ test("Skills page view model covers loading, empty, error, and populated states"
   expect(getSkillGapViewState({ loading: false, error: true, hasData: false })).toBe("error");
   expect(getSkillGapViewState({ loading: false, error: false, hasData: false })).toBe("empty");
   expect(getSkillGapViewState({ loading: false, error: false, hasData: true })).toBe("populated");
+});
+
+test("legacy SkillGap rows use only current-state strings and deduplicate retry input", () => {
+  const result = buildSkillGapAnalysis({
+    declaredSkills: [],
+    assessedSkills: [],
+    requirements: [requirement(), requirement()],
+  });
+  const rows = buildLegacySkillGapRows(result.skills);
+  expect(rows).toEqual([{
+    skillId: "python",
+    currentLevel: "UNASSESSED",
+    requiredLevel: "ADVANCED",
+    gapLevel: "UNVERIFIED",
+    priority: "ASSESSMENT_NEEDED",
+  }]);
+  expect(isLatestSkillGapAnalysis("analysis-new", "analysis-new")).toBe(true);
+  expect(isLatestSkillGapAnalysis("analysis-old", "analysis-new")).toBe(false);
+});
+
+test("nullable legacy career analysis arrays normalize to empty lists", () => {
+  expect(normalizeCareerAnalysisArrays({ matchedSkills: null, missingSkills: null, recommendations: null })).toEqual({
+    matchedSkills: [], missingSkills: [], recommendations: [],
+  });
+});
+
+test("concurrent SkillGap refreshes serialize with analysis creation and leave the newest result", async () => {
+  let latestAnalysisId = "analysis-old";
+  let savedResult = "";
+  let queue = Promise.resolve();
+  const withProfileLock = async <T>(work: () => Promise<T>): Promise<T | null> => {
+    let release!: () => void;
+    const currentTurn = new Promise<void>((resolve) => { release = resolve; });
+    const previousTurn = queue;
+    queue = previousTurn.then(() => currentTurn);
+    await previousTurn;
+    try { return await work(); } finally { release(); }
+  };
+  let markOldWriteStarted!: () => void;
+  const oldWriteStarted = new Promise<void>((resolve) => { markOldWriteStarted = resolve; });
+  let releaseOldWrite!: () => void;
+  const oldWriteGate = new Promise<void>((resolve) => { releaseOldWrite = resolve; });
+
+  const oldRefresh = persistOnlyLatestSkillGapAnalysis({
+    requestedAnalysisId: "analysis-old",
+    withProfileLock,
+    getLatestAnalysisId: async () => latestAnalysisId,
+    persist: async () => { markOldWriteStarted(); await oldWriteGate; savedResult = "old"; },
+  });
+  await oldWriteStarted;
+
+  const createNewAnalysis = withProfileLock(async () => { latestAnalysisId = "analysis-new"; });
+  const newRefresh = persistOnlyLatestSkillGapAnalysis({
+    requestedAnalysisId: "analysis-new",
+    withProfileLock,
+    getLatestAnalysisId: async () => latestAnalysisId,
+    persist: async () => { savedResult = "new"; },
+  });
+  releaseOldWrite();
+
+  await Promise.all([oldRefresh, createNewAnalysis, newRefresh]);
+  expect(savedResult).toBe("new");
+});
+
+test("an older SkillGap refresh skips its write after a newer analysis exists", async () => {
+  let writes = 0;
+  const status = await persistOnlyLatestSkillGapAnalysis({
+    requestedAnalysisId: "analysis-old",
+    withProfileLock: async (work) => work(),
+    getLatestAnalysisId: async () => "analysis-new",
+    persist: async () => { writes += 1; },
+  });
+  expect(status).toBe("STALE_ANALYSIS");
+  expect(writes).toBe(0);
 });

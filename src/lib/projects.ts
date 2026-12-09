@@ -8,6 +8,27 @@ import { mapLegacyProjectRecommendation } from "@/lib/project-recommendation-com
 
 const RECOMMENDATION_STATUSES = ["RECOMMENDED", "IN_PROGRESS", "COMPLETED"] as const;
 
+// These are the Project columns present in the live legacy production schema.
+export const legacyProjectSelect = {
+  id: true,
+  title: true,
+  description: true,
+  difficulty: true,
+  domain: true,
+  technologies: true,
+  requiredSkills: true,
+  estimatedDuration: true,
+  careerRoleId: true,
+  createdAt: true,
+  updatedAt: true,
+} as const;
+
+export const legacyProjectWithSkillsSelect = {
+  ...legacyProjectSelect,
+  careerRole: { select: { title: true } },
+  skillRelations: { select: { name: true } },
+} as const;
+
 export type ProjectRecommendationStatus = (typeof RECOMMENDATION_STATUSES)[number];
 
 type ProjectEvidence = {
@@ -125,22 +146,28 @@ export async function refreshProjectRecommendations(studentProfileId: string) {
   try {
     projects = await prisma.project.findMany({
       where: evidence.targetCareerId ? { OR: [{ careerRoleId: evidence.targetCareerId }, { careerRoleId: null }, { projectRoles: { some: { careerRoleId: evidence.targetCareerId } } }] } : {},
-      include: {
+      select: {
+        ...legacyProjectSelect,
         careerRole: { select: { title: true } },
-        projectRoles: { include: { careerRole: { select: { title: true } } } },
+        projectRoles: { select: { careerRoleId: true, isPrimary: true, careerRole: { select: { title: true } } } },
         skillRelations: { select: { name: true } },
       },
     });
   } catch (error) {
     if (!isMissingSchemaError(error)) throw error;
     warnLegacyFallback("projects/recommendations", error);
-    projects = await prisma.project.findMany({
-      where: evidence.targetCareerId ? { OR: [{ careerRoleId: evidence.targetCareerId }, { careerRoleId: null }] } : {},
-      include: {
-        careerRole: { select: { title: true } },
-        skillRelations: { select: { name: true } },
-      },
-    });
+    const legacyWhere = evidence.targetCareerId ? { OR: [{ careerRoleId: evidence.targetCareerId }, { careerRoleId: null }] } : {};
+    try {
+      projects = await prisma.project.findMany({ where: legacyWhere, select: legacyProjectWithSkillsSelect });
+    } catch (legacyError) {
+      if (!isMissingSchemaError(legacyError)) throw legacyError;
+      warnLegacyFallback("projects/recommendations base schema", legacyError);
+      const baseProjects = await prisma.project.findMany({
+        where: legacyWhere,
+        select: { ...legacyProjectSelect, careerRole: { select: { title: true } } },
+      });
+      projects = baseProjects.map((project) => ({ ...project, skillRelations: [] }));
+    }
   }
 
   // Canonical skill names come from the project↔skill relation. Legacy rows
@@ -180,8 +207,14 @@ export async function refreshProjectRecommendations(studentProfileId: string) {
         where: { studentProfileId_projectId: { studentProfileId, projectId: project.id } },
         create: { studentProfileId, projectId: project.id, relevanceScore, reason },
         update: { relevanceScore, reason },
-        include: {
-          project: { include: { careerRole: { select: { title: true } }, skillRelations: { select: { name: true } } } },
+        select: {
+          id: true,
+          relevanceScore: true,
+          reason: true,
+          createdAt: true,
+          status: true,
+          skillsDemonstrated: true,
+          project: { select: legacyProjectWithSkillsSelect },
         },
       });
     })
@@ -195,12 +228,15 @@ export async function getProjectRecommendations(studentProfileId: string) {
     const recommendations = await prisma.projectRecommendation.findMany({
       where: { studentProfileId },
       orderBy: [{ relevanceScore: "desc" }, { createdAt: "desc" }],
-      include: {
+      select: {
+        id: true,
+        relevanceScore: true,
+        reason: true,
+        createdAt: true,
+        status: true,
+        skillsDemonstrated: true,
         project: {
-          include: {
-            careerRole: { select: { title: true } },
-            skillRelations: { select: { name: true } },
-          },
+          select: legacyProjectWithSkillsSelect,
         },
       },
     });
@@ -220,13 +256,7 @@ export async function getProjectRecommendations(studentProfileId: string) {
           createdAt: true,
           project: {
             select: {
-              id: true,
-              title: true,
-              description: true,
-              difficulty: true,
-              technologies: true,
-              requiredSkills: true,
-              estimatedDuration: true,
+              ...legacyProjectSelect,
               skillRelations: { select: { name: true } },
             },
           },
@@ -249,13 +279,7 @@ export async function getProjectRecommendations(studentProfileId: string) {
           createdAt: true,
           project: {
             select: {
-              id: true,
-              title: true,
-              description: true,
-              difficulty: true,
-              technologies: true,
-              requiredSkills: true,
-              estimatedDuration: true,
+              ...legacyProjectSelect,
             },
           },
         },
