@@ -1,4 +1,4 @@
-import { assessExtractionQuality, type ExtractionQualityReport } from "@/lib/resume-extraction";
+import { assessExtractionQuality, type ExtractionQualityReport } from "@/lib/resume-quality";
 
 export type ResumeAnalysisResult = {
   atsScore: number;

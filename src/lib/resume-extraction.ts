@@ -7,8 +7,10 @@ import {
   MAX_RESUME_FILE_BYTES,
   PDF_PROCESSING_TIMEOUT_MS,
 } from "@/lib/resume-constants";
+import { assessExtractionQuality, type ExtractionQualityReport } from "@/lib/resume-quality";
 
 export { MAX_RESUME_FILE_BYTES } from "@/lib/resume-constants";
+export { assessExtractionQuality, type ExtractionQualityReport } from "@/lib/resume-quality";
 
 export type ResumeExtractionErrorCode =
   | "empty"
@@ -29,18 +31,6 @@ export class ResumeExtractionError extends Error {
     this.name = "ResumeExtractionError";
   }
 }
-
-export type ExtractionQualityReport = {
-  characterCount: number;
-  wordCount: number;
-  lineCount: number;
-  pageCount: number | null;
-  isExtremelyShort: boolean;
-  hasHighRepetition: boolean;
-  hasUnreadableStructure: boolean;
-  reliable: boolean;
-  warnings: string[];
-};
 
 type PdfTextContentItem = {
   str: string;
@@ -119,7 +109,9 @@ async function extractPdfText(bytes: Buffer): Promise<{ text: string; numPages: 
   const work = (async () => {
     let doc: PdfDocument | null = null;
     try {
-      doc = await pdfjs.getDocument(bytes);
+      // Pass an un-offsetted Uint8Array copy so pdf.js v1.10.100 never reads
+      // from a pooled Node Buffer's underlying slab at byteOffset 0.
+      doc = await pdfjs.getDocument(new Uint8Array(bytes));
     } catch (error) {
       if (isEncryptedPdfError(error)) {
         throw new ResumeExtractionError("encrypted");
@@ -192,65 +184,6 @@ export function getResumeExtractionErrorMessage(code: ResumeExtractionErrorCode)
     default:
       return "This resume could not be read because the file is malformed or corrupted.";
   }
-}
-
-export function assessExtractionQuality(
-  extractedText: string,
-  pageCount: number | null = null,
-): ExtractionQualityReport {
-  const trimmed = extractedText.trim();
-  const characterCount = trimmed.length;
-  const words = trimmed ? trimmed.split(/\s+/).filter(Boolean) : [];
-  const wordCount = words.length;
-  const lines = trimmed
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter(Boolean);
-  const lineCount = lines.length;
-
-  const warnings: string[] = [];
-  const isExtremelyShort = characterCount < 150 || wordCount < 25;
-  if (isExtremelyShort) {
-    warnings.push(
-      "Very little text was extracted from this resume. Confirm it is not mostly images or missing sections.",
-    );
-  }
-
-  let hasHighRepetition = false;
-  if (lineCount >= 6) {
-    const normalizedLines = lines.map((line) => line.toLowerCase().replace(/\s+/g, " "));
-    const uniqueCount = new Set(normalizedLines).size;
-    const duplicateRatio = (lineCount - uniqueCount) / lineCount;
-    if (duplicateRatio >= 0.45) {
-      hasHighRepetition = true;
-      warnings.push(
-        "Repeated lines or duplicated blocks were detected in the extracted text. Review formatting to avoid parsing artifacts.",
-      );
-    }
-  }
-
-  const replacementChars = (trimmed.match(/\uFFFD/g) ?? []).length;
-  const alphabeticWords = words.filter((word) => /[a-zA-Z]{2,}/.test(word)).length;
-  const hasUnreadableStructure =
-    characterCount > 0 &&
-    ((replacementChars / characterCount) > 0.05 || (wordCount >= 10 && alphabeticWords / wordCount < 0.2));
-  if (hasUnreadableStructure) {
-    warnings.push(
-      "The extracted text contains unreadable symbols or encoding artifacts. Export the resume cleanly as a standard PDF or DOCX.",
-    );
-  }
-
-  return {
-    characterCount,
-    wordCount,
-    lineCount,
-    pageCount,
-    isExtremelyShort,
-    hasHighRepetition,
-    hasUnreadableStructure,
-    reliable: !isExtremelyShort && !hasUnreadableStructure,
-    warnings,
-  };
 }
 
 export async function extractResumeText(
