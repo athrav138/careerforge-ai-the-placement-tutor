@@ -85,8 +85,8 @@ const career: DashboardCareerData = {
     { skill: "AWS", gapLevel: "MEDIUM", priority: "MEDIUM" },
   ],
   roleRecommendations: [
-    { role: "Frontend Engineer", matchScore: 81, explanation: "Strong UI skills match." },
-    { role: "Backend Engineer", matchScore: 63, explanation: "Needs more server-side evidence." },
+    { roleId: "fixture-frontend-engineer", role: "Frontend Engineer", matchScore: 81, explanation: "Strong UI skills match." },
+    { roleId: "fixture-backend-engineer", role: "Backend Engineer", matchScore: 63, explanation: "Needs more server-side evidence." },
   ],
 };
 

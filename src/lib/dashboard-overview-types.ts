@@ -39,7 +39,7 @@ export interface DashboardCareerData {
     analyzedAt: string;
   } | null;
   topGaps: { skill: string; gapLevel: string; priority: string }[];
-  roleRecommendations: { role: string; matchScore: number; explanation: string }[];
+  roleRecommendations: { roleId: string; role: string; matchScore: number; explanation: string }[];
 }
 
 export interface DashboardSkillData {

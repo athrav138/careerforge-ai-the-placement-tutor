@@ -79,11 +79,17 @@ export function CareerSummary({ section, onRetry }: { section: OverviewSection<D
           {data.roleRecommendations.length > 0 && (
             <div>
               <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">Recommended roles</div>
+              <p className="mb-2 text-xs text-slate-400">Ranked by overlap with your declared skills; use these as paths to explore.</p>
               <ul className="space-y-2">
                 {data.roleRecommendations.map((rec) => (
-                  <li key={rec.role} className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm">
-                    <span className="font-semibold text-white">{rec.role}</span>
-                    <span className="font-mono text-xs text-[#79d8e3]">{formatScore(rec.matchScore)}%</span>
+                  <li key={rec.roleId}>
+                    <Link href={`/dashboard/career?role=${encodeURIComponent(rec.roleId)}`} className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm hover:border-[#79d8e3]/40">
+                      <span className="min-w-0">
+                        <span className="block font-semibold text-white">{rec.role}</span>
+                        {rec.explanation && <span className="mt-0.5 block text-xs text-slate-400">{rec.explanation}</span>}
+                      </span>
+                      <span className="shrink-0 font-mono text-xs text-[#79d8e3]">{formatScore(rec.matchScore)}%</span>
+                    </Link>
                   </li>
                 ))}
               </ul>

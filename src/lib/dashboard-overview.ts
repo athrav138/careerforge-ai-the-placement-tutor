@@ -1,8 +1,10 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
+import { normalizeCareerAnalysisArrays } from "@/lib/career-analysis-compat";
 import { calculateReadiness } from "@/lib/readiness";
 import { withLegacySchemaFallback } from "@/lib/schema-compat";
+import { getCareerRoleRecommendations } from "@/lib/career-role-recommendations";
 import {
   nextRoadmapTask,
   roadmapPhases,
@@ -91,7 +93,7 @@ export async function getDashboardOverview(student: DashboardStudent, studentPro
         select: { targetCareerId: true },
       });
       const targetCareerId = profile?.targetCareerId ?? null;
-      const [analysis, gaps, roleRecs] = await Promise.all([
+      const [analysis, gaps, computedRoleRecs, savedRoleRecs] = await Promise.all([
         prisma.careerAnalysis.findFirst({
           where: { studentProfileId, ...(targetCareerId ? { careerRoleId: targetCareerId } : {}) },
           orderBy: { createdAt: "desc" },
@@ -110,30 +112,33 @@ export async function getDashboardOverview(student: DashboardStudent, studentPro
           orderBy: [{ priority: "desc" }, { gapLevel: "desc" }],
           take: 6,
         }), [], "dashboard/overview skill gaps"),
+        getCareerRoleRecommendations(studentProfileId, targetCareerId),
         withLegacySchemaFallback(() => prisma.careerRecommendation.findMany({
           where: { studentProfileId },
           orderBy: { matchScore: "desc" },
           take: 3,
-          select: { matchScore: true, explanation: true, careerRole: { select: { title: true } } },
+          select: { matchScore: true, explanation: true, careerRole: { select: { id: true, title: true } } },
         }), [], "dashboard/overview career recommendations"),
       ]);
+      const normalizedAnalysis = analysis ? normalizeCareerAnalysisArrays(analysis) : null;
       return {
-        analysis: analysis
+        analysis: normalizedAnalysis
           ? {
-              role: analysis.careerRole.title,
-              matchPercentage: analysis.matchPercentage,
-              matchedSkills: analysis.matchedSkills,
-              missingSkills: analysis.missingSkills,
-              recommendations: analysis.recommendations,
-              analyzedAt: analysis.createdAt.toISOString(),
+              role: normalizedAnalysis.careerRole.title,
+              matchPercentage: normalizedAnalysis.matchPercentage,
+              matchedSkills: normalizedAnalysis.matchedSkills,
+              missingSkills: normalizedAnalysis.missingSkills,
+              recommendations: normalizedAnalysis.recommendations,
+              analyzedAt: normalizedAnalysis.createdAt.toISOString(),
             }
           : null,
         topGaps: gaps.map((gap) => ({ skill: gap.skill.name, gapLevel: gap.gapLevel, priority: gap.priority })),
-        roleRecommendations: roleRecs.map((rec) => ({
+        roleRecommendations: (computedRoleRecs.length ? computedRoleRecs : savedRoleRecs.map((rec) => ({
+          roleId: rec.careerRole.id,
           role: rec.careerRole.title,
           matchScore: rec.matchScore,
           explanation: rec.explanation ?? "",
-        })),
+        }))),
       };
     }, (v) => !v.analysis && v.topGaps.length === 0 && v.roleRecommendations.length === 0),
 
