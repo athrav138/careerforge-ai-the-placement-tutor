@@ -4861,7 +4861,7 @@
   "description": "Robotics Simulation Project — curated portfolio project for emerging skill development.",
   "category": "EMERGING",
   "difficulty": "ADVANCED",
-  "estimatedHours": "senior",
+  "estimatedHours": 60,
   "roles": [
    {
     "key": "embedded-developer",
@@ -4931,5 +4931,1824 @@
   "portfolioValue": 4,
   "verificationStatus": "CURATED_CONCEPT",
   "source": "Curated"
+ },
+ {
+  "key": "role-project-frontend-developer-advanced",
+  "title": "Frontend Developer: Advanced Accessible Offline-Ready Client",
+  "description": "Build an advanced-level Frontend Developer portfolio project that turns a responsive client experience with keyboard navigation, resilient loading states, and measured rendering performance. Use HTML, CSS, JavaScript, React, TypeScript, Responsive Web Design as the core skill set. Include a threat or failure model, measurable quality or performance checks, recovery behavior, and a reproducible demo with an operations note.",
+  "category": "FRONTEND",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 30,
+  "roles": [
+   {
+    "key": "frontend-developer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "html",
+   "css",
+   "javascript",
+   "react",
+   "typescript",
+   "responsive-design"
+  ],
+  "outcomes": [
+   "A working accessible offline-ready client that demonstrates HTML, CSS, JavaScript, React, TypeScript, Responsive Web Design.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations.",
+   "A short evaluation report with measured quality or performance results and a recovery runbook."
+  ],
+  "prerequisites": [
+   "html",
+   "css"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-data-analyst-advanced",
+  "title": "Data Analyst: Advanced Experiment Decision Review",
+  "description": "Build an advanced-level Data Analyst portfolio project that turns experiment results into a reproducible analysis with uncertainty, guardrail metrics, and a clear decision memo. Use Microsoft Excel, SQL, Python, Pandas, Data Cleaning, Exploratory Data Analysis as the core skill set. Include a threat or failure model, measurable quality or performance checks, recovery behavior, and a reproducible demo with an operations note.",
+  "category": "ANALYTICS",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 30,
+  "roles": [
+   {
+    "key": "data-analyst",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "excel",
+   "sql",
+   "python",
+   "pandas",
+   "data-cleaning",
+   "eda"
+  ],
+  "outcomes": [
+   "A working experiment decision review that demonstrates Microsoft Excel, SQL, Python, Pandas, Data Cleaning, Exploratory Data Analysis.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations.",
+   "A short evaluation report with measured quality or performance results and a recovery runbook."
+  ],
+  "prerequisites": [
+   "excel",
+   "sql"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-data-engineer-beginner",
+  "title": "Data Engineer: Beginner Validated Data Import Pipeline",
+  "description": "Build a beginner-level Data Engineer portfolio project that turns a small source file into validated, normalized records with a useful error report. Use Python, SQL, ETL as the core skill set. Use a small local fixture, implement one end-to-end flow, validate inputs, and explain the design in a short README.",
+  "category": "DATA_ENGINEERING",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 8,
+  "roles": [
+   {
+    "key": "data-engineer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "python",
+   "sql",
+   "etl"
+  ],
+  "outcomes": [
+   "A working validated data import pipeline that demonstrates Python, SQL, ETL.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-business-analyst-advanced",
+  "title": "Business Analyst: Advanced Experiment Decision Review",
+  "description": "Build an advanced-level Business Analyst portfolio project that turns experiment results into a reproducible analysis with uncertainty, guardrail metrics, and a clear decision memo. Use Business Analysis, Requirements Gathering, Microsoft Excel, SQL, Communication, Stakeholder Management as the core skill set. Include a threat or failure model, measurable quality or performance checks, recovery behavior, and a reproducible demo with an operations note.",
+  "category": "ANALYTICS",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 30,
+  "roles": [
+   {
+    "key": "business-analyst",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "business-analysis",
+   "requirements-gathering",
+   "excel",
+   "sql",
+   "communication",
+   "stakeholder-management"
+  ],
+  "outcomes": [
+   "A working experiment decision review that demonstrates Business Analysis, Requirements Gathering, Microsoft Excel, SQL, Communication, Stakeholder Management.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations.",
+   "A short evaluation report with measured quality or performance results and a recovery runbook."
+  ],
+  "prerequisites": [
+   "business-analysis",
+   "requirements-gathering"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-machine-learning-engineer-beginner",
+  "title": "Machine Learning Engineer: Beginner Model-Assisted Classification Demo",
+  "description": "Build a beginner-level Machine Learning Engineer portfolio project that turns a labeled sample dataset into a baseline model or AI-assisted classification demo with inspectable results. Use Python, Machine Learning Fundamentals, PyTorch as the core skill set. Use a small local fixture, implement one end-to-end flow, validate inputs, and explain the design in a short README.",
+  "category": "AI_ML",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 8,
+  "roles": [
+   {
+    "key": "machine-learning-engineer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "python",
+   "ml-fundamentals",
+   "pytorch"
+  ],
+  "outcomes": [
+   "A working model-assisted classification demo that demonstrates Python, Machine Learning Fundamentals, PyTorch.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-security-analyst-beginner",
+  "title": "Security Analyst: Beginner Secure Configuration Review",
+  "description": "Build a beginner-level Security Analyst portfolio project that turns a contained lab configuration into a prioritized findings report with reproducible checks. Use Information Security, Network Security, Linux as the core skill set. Use a small local fixture, implement one end-to-end flow, validate inputs, and explain the design in a short README.",
+  "category": "CYBERSECURITY",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 8,
+  "roles": [
+   {
+    "key": "security-analyst",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "infosec",
+   "network-security",
+   "linux"
+  ],
+  "outcomes": [
+   "A working secure configuration review that demonstrates Information Security, Network Security, Linux.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-soc-analyst-beginner",
+  "title": "SOC Analyst: Beginner Secure Configuration Review",
+  "description": "Build a beginner-level SOC Analyst portfolio project that turns a contained lab configuration into a prioritized findings report with reproducible checks. Use SIEM, SOC Operations, Incident Response as the core skill set. Use a small local fixture, implement one end-to-end flow, validate inputs, and explain the design in a short README.",
+  "category": "CYBERSECURITY",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 8,
+  "roles": [
+   {
+    "key": "soc-analyst",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "siem",
+   "soc",
+   "incident-response"
+  ],
+  "outcomes": [
+   "A working secure configuration review that demonstrates SIEM, SOC Operations, Incident Response.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-cloud-engineer-beginner",
+  "title": "Cloud Engineer: Beginner Containerized Service Deployment",
+  "description": "Build a beginner-level Cloud Engineer portfolio project that turns a small service into a reproducible container build with health checks and a documented deployment. Use AWS, Microsoft Azure, Google Cloud as the core skill set. Use a small local fixture, implement one end-to-end flow, validate inputs, and explain the design in a short README.",
+  "category": "CLOUD",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 8,
+  "roles": [
+   {
+    "key": "cloud-engineer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "aws",
+   "azure",
+   "gcp"
+  ],
+  "outcomes": [
+   "A working containerized service deployment that demonstrates AWS, Microsoft Azure, Google Cloud.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-sre-beginner",
+  "title": "Site Reliability Engineer: Beginner Containerized Service Deployment",
+  "description": "Build a beginner-level Site Reliability Engineer portfolio project that turns a small service into a reproducible container build with health checks and a documented deployment. Use Site Reliability Engineering, Linux, Monitoring as the core skill set. Use a small local fixture, implement one end-to-end flow, validate inputs, and explain the design in a short README.",
+  "category": "DEVOPS",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 8,
+  "roles": [
+   {
+    "key": "sre",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "sre",
+   "linux",
+   "monitoring"
+  ],
+  "outcomes": [
+   "A working containerized service deployment that demonstrates Site Reliability Engineering, Linux, Monitoring.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-sre-advanced",
+  "title": "Site Reliability Engineer: Advanced Resilient Multi-Environment Platform",
+  "description": "Build an advanced-level Site Reliability Engineer portfolio project that turns a multi-environment platform with least-privilege configuration, failure drills, and recovery measurements. Use Site Reliability Engineering, Linux, Monitoring, Logging, Incident Response, Kubernetes as the core skill set. Include a threat or failure model, measurable quality or performance checks, recovery behavior, and a reproducible demo with an operations note.",
+  "category": "DEVOPS",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 30,
+  "roles": [
+   {
+    "key": "sre",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "sre",
+   "linux",
+   "monitoring",
+   "logging",
+   "incident-response",
+   "kubernetes"
+  ],
+  "outcomes": [
+   "A working resilient multi-environment platform that demonstrates Site Reliability Engineering, Linux, Monitoring, Logging, Incident Response, Kubernetes.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations.",
+   "A short evaluation report with measured quality or performance results and a recovery runbook."
+  ],
+  "prerequisites": [
+   "sre",
+   "linux"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-qa-engineer-beginner",
+  "title": "QA Engineer: Beginner Risk-Based Smoke Suite",
+  "description": "Build a beginner-level QA Engineer portfolio project that turns a sample application into a concise risk-based test plan and an automated smoke suite. Use Manual Testing, Test Case Design, Automation Testing as the core skill set. Use a small local fixture, implement one end-to-end flow, validate inputs, and explain the design in a short README.",
+  "category": "TESTING",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 8,
+  "roles": [
+   {
+    "key": "qa-engineer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "manual-testing",
+   "test-case-design",
+   "automation-testing"
+  ],
+  "outcomes": [
+   "A working risk-based smoke suite that demonstrates Manual Testing, Test Case Design, Automation Testing.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-network-engineer-beginner",
+  "title": "Network Engineer: Beginner Network Health Monitor",
+  "description": "Build a beginner-level Network Engineer portfolio project that turns a small lab network into an inventory and reachability report with clear alert thresholds. Use Networking Fundamentals, TCP/IP, Routing as the core skill set. Use a small local fixture, implement one end-to-end flow, validate inputs, and explain the design in a short README.",
+  "category": "NETWORKING",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 8,
+  "roles": [
+   {
+    "key": "network-engineer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "networking-fundamentals",
+   "tcp-ip",
+   "routing"
+  ],
+  "outcomes": [
+   "A working network health monitor that demonstrates Networking Fundamentals, TCP/IP, Routing.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-system-administrator-beginner",
+  "title": "System Administrator: Beginner Network Health Monitor",
+  "description": "Build a beginner-level System Administrator portfolio project that turns a small lab network into an inventory and reachability report with clear alert thresholds. Use Linux Administration, System Administration, Linux as the core skill set. Use a small local fixture, implement one end-to-end flow, validate inputs, and explain the design in a short README.",
+  "category": "NETWORKING",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 8,
+  "roles": [
+   {
+    "key": "system-administrator",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "linux-admin",
+   "sysadmin",
+   "linux"
+  ],
+  "outcomes": [
+   "A working network health monitor that demonstrates Linux Administration, System Administration, Linux.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-system-administrator-advanced",
+  "title": "System Administrator: Advanced Network Resilience Drill",
+  "description": "Build an advanced-level System Administrator portfolio project that turns a simulated network failure into a measured failover and recovery exercise with a runbook. Use Linux Administration, System Administration, Linux, Networking Fundamentals, Bash, Git as the core skill set. Include a threat or failure model, measurable quality or performance checks, recovery behavior, and a reproducible demo with an operations note.",
+  "category": "NETWORKING",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 30,
+  "roles": [
+   {
+    "key": "system-administrator",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "linux-admin",
+   "sysadmin",
+   "linux",
+   "networking-fundamentals",
+   "bash",
+   "git"
+  ],
+  "outcomes": [
+   "A working network resilience drill that demonstrates Linux Administration, System Administration, Linux, Networking Fundamentals, Bash, Git.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations.",
+   "A short evaluation report with measured quality or performance results and a recovery runbook."
+  ],
+  "prerequisites": [
+   "linux-admin",
+   "sysadmin"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-embedded-developer-beginner",
+  "title": "Embedded Developer: Beginner Sensor Data Logger",
+  "description": "Build a beginner-level Embedded Developer portfolio project that turns a simulated sensor read loop that timestamps samples, rejects invalid values, and produces a compact log. Use C, C++, Embedded Systems as the core skill set. Use a small local fixture, implement one end-to-end flow, validate inputs, and explain the design in a short README.",
+  "category": "EMBEDDED",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 8,
+  "roles": [
+   {
+    "key": "embedded-developer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "c",
+   "cpp",
+   "embedded-systems"
+  ],
+  "outcomes": [
+   "A working sensor data logger that demonstrates C, C++, Embedded Systems.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-embedded-developer-intermediate",
+  "title": "Embedded Developer: Intermediate Edge Telemetry Gateway",
+  "description": "Build a intermediate-level Embedded Developer portfolio project that turns a device gateway that batches telemetry, handles reconnects, and validates a versioned message format. Use C, C++, Embedded Systems, Microcontrollers, RTOS as the core skill set. Separate the main workflow into testable components, cover integration and failure paths, and document one meaningful design tradeoff.",
+  "category": "EMBEDDED",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 18,
+  "roles": [
+   {
+    "key": "embedded-developer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "c",
+   "cpp",
+   "embedded-systems",
+   "microcontrollers",
+   "rtos"
+  ],
+  "outcomes": [
+   "A working edge telemetry gateway that demonstrates C, C++, Embedded Systems, Microcontrollers, RTOS.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [
+   "c"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-ai-researcher-beginner",
+  "title": "AI Researcher: Beginner Model-Assisted Classification Demo",
+  "description": "Build a beginner-level AI Researcher portfolio project that turns a labeled sample dataset into a baseline model or AI-assisted classification demo with inspectable results. Use Python, Deep Learning, PyTorch as the core skill set. Use a small local fixture, implement one end-to-end flow, validate inputs, and explain the design in a short README.",
+  "category": "AI_ML",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 8,
+  "roles": [
+   {
+    "key": "ai-researcher",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "python",
+   "deep-learning",
+   "pytorch"
+  ],
+  "outcomes": [
+   "A working model-assisted classification demo that demonstrates Python, Deep Learning, PyTorch.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-data-visualization-specialist-advanced",
+  "title": "Data Visualization Specialist: Advanced Experiment Decision Review",
+  "description": "Build an advanced-level Data Visualization Specialist portfolio project that turns experiment results into a reproducible analysis with uncertainty, guardrail metrics, and a clear decision memo. Use Data Visualization, Dashboard Development, Power BI, Tableau, Microsoft Excel, SQL as the core skill set. Include a threat or failure model, measurable quality or performance checks, recovery behavior, and a reproducible demo with an operations note.",
+  "category": "ANALYTICS",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 30,
+  "roles": [
+   {
+    "key": "data-visualization-specialist",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "data-visualization",
+   "dashboard-development",
+   "powerbi",
+   "tableau",
+   "excel",
+   "sql"
+  ],
+  "outcomes": [
+   "A working experiment decision review that demonstrates Data Visualization, Dashboard Development, Power BI, Tableau, Microsoft Excel, SQL.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations.",
+   "A short evaluation report with measured quality or performance results and a recovery runbook."
+  ],
+  "prerequisites": [
+   "data-visualization",
+   "dashboard-development"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-api-developer-advanced",
+  "title": "API Developer: Advanced Resilient Service Platform",
+  "description": "Build an advanced-level API Developer portfolio project that turns a service that handles concurrent requests, dependency failures, and observable recovery behavior. Use REST API Development, API Design, Node.js, Python, GraphQL, PostgreSQL as the core skill set. Include a threat or failure model, measurable quality or performance checks, recovery behavior, and a reproducible demo with an operations note.",
+  "category": "BACKEND",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 30,
+  "roles": [
+   {
+    "key": "api-developer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "rest-api",
+   "api-design",
+   "nodejs",
+   "python",
+   "graphql",
+   "postgresql"
+  ],
+  "outcomes": [
+   "A working resilient service platform that demonstrates REST API Development, API Design, Node.js, Python, GraphQL, PostgreSQL.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations.",
+   "A short evaluation report with measured quality or performance results and a recovery runbook."
+  ],
+  "prerequisites": [
+   "rest-api",
+   "api-design"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-database-administrator-beginner",
+  "title": "Database Administrator: Beginner Data Model and Query Lab",
+  "description": "Build a beginner-level Database Administrator portfolio project that turns a small relational dataset into a documented schema with tested queries and integrity checks. Use PostgreSQL, MySQL, SQL as the core skill set. Use a small local fixture, implement one end-to-end flow, validate inputs, and explain the design in a short README.",
+  "category": "DATA_ENGINEERING",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 8,
+  "roles": [
+   {
+    "key": "database-administrator",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "postgresql",
+   "mysql",
+   "sql"
+  ],
+  "outcomes": [
+   "A working data model and query lab that demonstrates PostgreSQL, MySQL, SQL.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-database-administrator-intermediate",
+  "title": "Database Administrator: Intermediate Transactional Data Service",
+  "description": "Build a intermediate-level Database Administrator portfolio project that turns a data service with migrations, transaction boundaries, and concurrency-focused integration cases. Use PostgreSQL, MySQL, SQL, Database Administration, SQL Query Optimization as the core skill set. Separate the main workflow into testable components, cover integration and failure paths, and document one meaningful design tradeoff.",
+  "category": "DATA_ENGINEERING",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 18,
+  "roles": [
+   {
+    "key": "database-administrator",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "postgresql",
+   "mysql",
+   "sql",
+   "database-admin",
+   "query-optimization"
+  ],
+  "outcomes": [
+   "A working transactional data service that demonstrates PostgreSQL, MySQL, SQL, Database Administration, SQL Query Optimization.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [
+   "postgresql"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-iot-engineer-beginner",
+  "title": "IoT Engineer: Beginner Connected Sensor Monitor",
+  "description": "Build a beginner-level IoT Engineer portfolio project that turns a simulated connected sensor that validates readings and displays device status. Use IoT, Embedded Systems, C as the core skill set. Use a small local fixture, implement one end-to-end flow, validate inputs, and explain the design in a short README.",
+  "category": "EMBEDDED",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 8,
+  "roles": [
+   {
+    "key": "iot-engineer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "iot",
+   "embedded-systems",
+   "c"
+  ],
+  "outcomes": [
+   "A working connected sensor monitor that demonstrates IoT, Embedded Systems, C.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-iot-engineer-intermediate",
+  "title": "IoT Engineer: Intermediate Device Fleet Telemetry Gateway",
+  "description": "Build a intermediate-level IoT Engineer portfolio project that turns a small device fleet that publishes versioned telemetry and recovers from intermittent connections. Use IoT, Embedded Systems, C, MQTT, Sensor Integration as the core skill set. Separate the main workflow into testable components, cover integration and failure paths, and document one meaningful design tradeoff.",
+  "category": "EMBEDDED",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 18,
+  "roles": [
+   {
+    "key": "iot-engineer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "iot",
+   "embedded-systems",
+   "c",
+   "mqtt",
+   "sensor-integration"
+  ],
+  "outcomes": [
+   "A working device fleet telemetry gateway that demonstrates IoT, Embedded Systems, C, MQTT, Sensor Integration.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [
+   "iot"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-system-architect-beginner",
+  "title": "System Architect: Beginner Service Boundary Map",
+  "description": "Build a beginner-level System Architect portfolio project that turns a small system design with documented service boundaries, data ownership, and one worked request flow. Use System Design, Software Architecture, Distributed Systems as the core skill set. Use a small local fixture, implement one end-to-end flow, validate inputs, and explain the design in a short README.",
+  "category": "SYSTEM_DESIGN",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 8,
+  "roles": [
+   {
+    "key": "system-architect",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "system-design",
+   "software-architecture",
+   "distributed-systems"
+  ],
+  "outcomes": [
+   "A working service boundary map that demonstrates System Design, Software Architecture, Distributed Systems.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-system-architect-intermediate",
+  "title": "System Architect: Intermediate Incremental Architecture Evolution",
+  "description": "Build a intermediate-level System Architect portfolio project that turns a migration plan that extracts one bounded capability while preserving compatibility and rollback paths. Use System Design, Software Architecture, Distributed Systems, Microservices, Database Design as the core skill set. Separate the main workflow into testable components, cover integration and failure paths, and document one meaningful design tradeoff.",
+  "category": "SYSTEM_DESIGN",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 18,
+  "roles": [
+   {
+    "key": "system-architect",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "system-design",
+   "software-architecture",
+   "distributed-systems",
+   "microservices",
+   "database-design"
+  ],
+  "outcomes": [
+   "A working incremental architecture evolution that demonstrates System Design, Software Architecture, Distributed Systems, Microservices, Database Design.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [
+   "system-design"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-technical-writer-intermediate",
+  "title": "Technical Writer: Intermediate API Standards Package",
+  "description": "Build a intermediate-level Technical Writer portfolio project that turns a service interface into reusable API documentation, examples, and an operational runbook. Use Technical Writing, Documentation, API Documentation, Markdown, Communication as the core skill set. Separate the main workflow into testable components, cover integration and failure paths, and document one meaningful design tradeoff.",
+  "category": "SYSTEM_DESIGN",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 18,
+  "roles": [
+   {
+    "key": "technical-writer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "technical-writing",
+   "documentation",
+   "api-documentation",
+   "markdown",
+   "communication"
+  ],
+  "outcomes": [
+   "A working api standards package that demonstrates Technical Writing, Documentation, API Documentation, Markdown, Communication.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [
+   "technical-writing"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-software-engineer-beginner",
+  "title": "Software Engineer: Beginner Accessible Task Workflow",
+  "description": "Build a beginner-level Software Engineer portfolio project that turns a small task workflow with a clear interface, input validation, and keyboard-friendly navigation. Use Python, JavaScript, TypeScript as the core skill set. Use a small local fixture, implement one end-to-end flow, validate inputs, and explain the design in a short README.",
+  "category": "BACKEND",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 8,
+  "roles": [
+   {
+    "key": "software-engineer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "python",
+   "javascript",
+   "typescript"
+  ],
+  "outcomes": [
+   "A working accessible task workflow that demonstrates Python, JavaScript, TypeScript.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-application-developer-beginner",
+  "title": "Application Developer: Beginner Accessible Task Workflow",
+  "description": "Build a beginner-level Application Developer portfolio project that turns a small task workflow with a clear interface, input validation, and keyboard-friendly navigation. Use Python, JavaScript, TypeScript as the core skill set. Use a small local fixture, implement one end-to-end flow, validate inputs, and explain the design in a short README.",
+  "category": "BACKEND",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 8,
+  "roles": [
+   {
+    "key": "application-developer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "python",
+   "javascript",
+   "typescript"
+  ],
+  "outcomes": [
+   "A working accessible task workflow that demonstrates Python, JavaScript, TypeScript.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-application-developer-advanced",
+  "title": "Application Developer: Advanced Resilient Service Platform",
+  "description": "Build an advanced-level Application Developer portfolio project that turns a service that handles concurrent requests, dependency failures, and observable recovery behavior. Use Python, JavaScript, TypeScript, SQL, Git, Data Structures as the core skill set. Include a threat or failure model, measurable quality or performance checks, recovery behavior, and a reproducible demo with an operations note.",
+  "category": "BACKEND",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 30,
+  "roles": [
+   {
+    "key": "application-developer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "python",
+   "javascript",
+   "typescript",
+   "sql",
+   "git",
+   "data-structures"
+  ],
+  "outcomes": [
+   "A working resilient service platform that demonstrates Python, JavaScript, TypeScript, SQL, Git, Data Structures.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations.",
+   "A short evaluation report with measured quality or performance results and a recovery runbook."
+  ],
+  "prerequisites": [
+   "python",
+   "javascript"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-software-architect-beginner",
+  "title": "Software Architect: Beginner Architecture Tradeoff Brief",
+  "description": "Build a beginner-level Software Architect portfolio project that turns a compact application design comparing two implementation options against explicit quality goals. Use Python, JavaScript, TypeScript as the core skill set. Use a small local fixture, implement one end-to-end flow, validate inputs, and explain the design in a short README.",
+  "category": "SYSTEM_DESIGN",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 8,
+  "roles": [
+   {
+    "key": "software-architect",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "python",
+   "javascript",
+   "typescript"
+  ],
+  "outcomes": [
+   "A working architecture tradeoff brief that demonstrates Python, JavaScript, TypeScript.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-software-architect-intermediate",
+  "title": "Software Architect: Intermediate Modular Application Blueprint",
+  "description": "Build a intermediate-level Software Architect portfolio project that turns a modular application blueprint with dependency boundaries, an integration seam, and a migration sequence. Use Python, JavaScript, TypeScript, SQL, Git as the core skill set. Separate the main workflow into testable components, cover integration and failure paths, and document one meaningful design tradeoff.",
+  "category": "SYSTEM_DESIGN",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 18,
+  "roles": [
+   {
+    "key": "software-architect",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "python",
+   "javascript",
+   "typescript",
+   "sql",
+   "git"
+  ],
+  "outcomes": [
+   "A working modular application blueprint that demonstrates Python, JavaScript, TypeScript, SQL, Git.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [
+   "python"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-android-developer-advanced",
+  "title": "Android Developer: Advanced Reliable Android Sync Client",
+  "description": "Build an advanced-level Android Developer portfolio project that turns an Android client that synchronizes queued edits safely and reports lifecycle and network failures. Use Dart, Flutter, Kotlin, Swift, Android Development, iOS Development as the core skill set. Include a threat or failure model, measurable quality or performance checks, recovery behavior, and a reproducible demo with an operations note.",
+  "category": "MOBILE",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 30,
+  "roles": [
+   {
+    "key": "android-developer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "dart",
+   "flutter",
+   "kotlin",
+   "swift",
+   "android",
+   "ios"
+  ],
+  "outcomes": [
+   "A working reliable android sync client that demonstrates Dart, Flutter, Kotlin, Swift, Android Development, iOS Development.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations.",
+   "A short evaluation report with measured quality or performance results and a recovery runbook."
+  ],
+  "prerequisites": [
+   "dart",
+   "flutter"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-ios-developer-advanced",
+  "title": "iOS Developer: Advanced Resilient iOS Capture Client",
+  "description": "Build an advanced-level iOS Developer portfolio project that turns an iOS capture workflow with accessible interaction, privacy-conscious local storage, and measured startup performance. Use Dart, Flutter, Kotlin, Swift, Android Development, iOS Development as the core skill set. Include a threat or failure model, measurable quality or performance checks, recovery behavior, and a reproducible demo with an operations note.",
+  "category": "MOBILE",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 30,
+  "roles": [
+   {
+    "key": "ios-developer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "dart",
+   "flutter",
+   "kotlin",
+   "swift",
+   "android",
+   "ios"
+  ],
+  "outcomes": [
+   "A working resilient ios capture client that demonstrates Dart, Flutter, Kotlin, Swift, Android Development, iOS Development.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations.",
+   "A short evaluation report with measured quality or performance results and a recovery runbook."
+  ],
+  "prerequisites": [
+   "dart",
+   "flutter"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-flutter-developer-advanced",
+  "title": "Flutter Developer: Advanced Cross-Platform Offline Workspace",
+  "description": "Build an advanced-level Flutter Developer portfolio project that turns a cross-platform workspace with consistent navigation, offline edits, and tested platform-specific behavior. Use Dart, Flutter, Kotlin, Swift, Android Development, iOS Development as the core skill set. Include a threat or failure model, measurable quality or performance checks, recovery behavior, and a reproducible demo with an operations note.",
+  "category": "MOBILE",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 30,
+  "roles": [
+   {
+    "key": "flutter-developer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "dart",
+   "flutter",
+   "kotlin",
+   "swift",
+   "android",
+   "ios"
+  ],
+  "outcomes": [
+   "A working cross-platform offline workspace that demonstrates Dart, Flutter, Kotlin, Swift, Android Development, iOS Development.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations.",
+   "A short evaluation report with measured quality or performance results and a recovery runbook."
+  ],
+  "prerequisites": [
+   "dart",
+   "flutter"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-react-native-developer-advanced",
+  "title": "React Native Developer: Advanced Cross-Platform Sync Dashboard",
+  "description": "Build an advanced-level React Native Developer portfolio project that turns a cross-platform dashboard with queued updates, network recovery, and verified platform behavior. Use Dart, Flutter, Kotlin, Swift, Android Development, iOS Development as the core skill set. Include a threat or failure model, measurable quality or performance checks, recovery behavior, and a reproducible demo with an operations note.",
+  "category": "MOBILE",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 30,
+  "roles": [
+   {
+    "key": "react-native-developer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "dart",
+   "flutter",
+   "kotlin",
+   "swift",
+   "android",
+   "ios"
+  ],
+  "outcomes": [
+   "A working cross-platform sync dashboard that demonstrates Dart, Flutter, Kotlin, Swift, Android Development, iOS Development.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations.",
+   "A short evaluation report with measured quality or performance results and a recovery runbook."
+  ],
+  "prerequisites": [
+   "dart",
+   "flutter"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-bi-developer-advanced",
+  "title": "BI Developer: Advanced Experiment Decision Review",
+  "description": "Build an advanced-level BI Developer portfolio project that turns experiment results into a reproducible analysis with uncertainty, guardrail metrics, and a clear decision memo. Use Microsoft Excel, SQL, Python, Pandas, Data Cleaning, Exploratory Data Analysis as the core skill set. Include a threat or failure model, measurable quality or performance checks, recovery behavior, and a reproducible demo with an operations note.",
+  "category": "ANALYTICS",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 30,
+  "roles": [
+   {
+    "key": "bi-developer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "excel",
+   "sql",
+   "python",
+   "pandas",
+   "data-cleaning",
+   "eda"
+  ],
+  "outcomes": [
+   "A working experiment decision review that demonstrates Microsoft Excel, SQL, Python, Pandas, Data Cleaning, Exploratory Data Analysis.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations.",
+   "A short evaluation report with measured quality or performance results and a recovery runbook."
+  ],
+  "prerequisites": [
+   "excel",
+   "sql"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-etl-developer-beginner",
+  "title": "ETL Developer: Beginner Validated Data Import Pipeline",
+  "description": "Build a beginner-level ETL Developer portfolio project that turns a small source file into validated, normalized records with a useful error report. Use Python, SQL, ETL as the core skill set. Use a small local fixture, implement one end-to-end flow, validate inputs, and explain the design in a short README.",
+  "category": "DATA_ENGINEERING",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 8,
+  "roles": [
+   {
+    "key": "etl-developer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "python",
+   "sql",
+   "etl"
+  ],
+  "outcomes": [
+   "A working validated data import pipeline that demonstrates Python, SQL, ETL.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-etl-developer-advanced",
+  "title": "ETL Developer: Advanced Recoverable Data Platform",
+  "description": "Build an advanced-level ETL Developer portfolio project that turns an idempotent data platform with late-arriving records, recovery checkpoints, and measured freshness. Use Python, SQL, ETL, Data Pipelines, PostgreSQL, Data Warehousing as the core skill set. Include a threat or failure model, measurable quality or performance checks, recovery behavior, and a reproducible demo with an operations note.",
+  "category": "DATA_ENGINEERING",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 30,
+  "roles": [
+   {
+    "key": "etl-developer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "python",
+   "sql",
+   "etl",
+   "data-pipelines",
+   "postgresql",
+   "data-warehousing"
+  ],
+  "outcomes": [
+   "A working recoverable data platform that demonstrates Python, SQL, ETL, Data Pipelines, PostgreSQL, Data Warehousing.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations.",
+   "A short evaluation report with measured quality or performance results and a recovery runbook."
+  ],
+  "prerequisites": [
+   "python",
+   "sql"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-analytics-engineer-beginner",
+  "title": "Analytics Engineer: Beginner Validated Data Import Pipeline",
+  "description": "Build a beginner-level Analytics Engineer portfolio project that turns a small source file into validated, normalized records with a useful error report. Use Python, SQL, ETL as the core skill set. Use a small local fixture, implement one end-to-end flow, validate inputs, and explain the design in a short README.",
+  "category": "DATA_ENGINEERING",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 8,
+  "roles": [
+   {
+    "key": "analytics-engineer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "python",
+   "sql",
+   "etl"
+  ],
+  "outcomes": [
+   "A working validated data import pipeline that demonstrates Python, SQL, ETL.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-big-data-engineer-beginner",
+  "title": "Big Data Engineer: Beginner Validated Data Import Pipeline",
+  "description": "Build a beginner-level Big Data Engineer portfolio project that turns a small source file into validated, normalized records with a useful error report. Use Python, SQL, ETL as the core skill set. Use a small local fixture, implement one end-to-end flow, validate inputs, and explain the design in a short README.",
+  "category": "DATA_ENGINEERING",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 8,
+  "roles": [
+   {
+    "key": "big-data-engineer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "python",
+   "sql",
+   "etl"
+  ],
+  "outcomes": [
+   "A working validated data import pipeline that demonstrates Python, SQL, ETL.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-ai-application-developer-advanced",
+  "title": "AI Application Developer: Advanced Reliable Model Serving System",
+  "description": "Build an advanced-level AI Application Developer portfolio project that turns a versioned model-serving workflow with safety checks, latency evaluation, and rollback evidence. Use Python, Large Language Models, Prompt Engineering, Retrieval-Augmented Generation, Vector Databases, OpenAI API as the core skill set. Include a threat or failure model, measurable quality or performance checks, recovery behavior, and a reproducible demo with an operations note.",
+  "category": "AI_ML",
+  "difficulty": "ADVANCED",
+  "estimatedHours": 30,
+  "roles": [
+   {
+    "key": "ai-application-developer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "python",
+   "llm",
+   "prompt-engineering",
+   "rag",
+   "vector-databases",
+   "openai-api"
+  ],
+  "outcomes": [
+   "A working reliable model serving system that demonstrates Python, Large Language Models, Prompt Engineering, Retrieval-Augmented Generation, Vector Databases, OpenAI API.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations.",
+   "A short evaluation report with measured quality or performance results and a recovery runbook."
+  ],
+  "prerequisites": [
+   "python",
+   "llm"
+  ],
+  "portfolioValue": 5,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-mlops-engineer-beginner",
+  "title": "MLOps Engineer: Beginner Model-Assisted Classification Demo",
+  "description": "Build a beginner-level MLOps Engineer portfolio project that turns a labeled sample dataset into a baseline model or AI-assisted classification demo with inspectable results. Use Python, Machine Learning Fundamentals, PyTorch as the core skill set. Use a small local fixture, implement one end-to-end flow, validate inputs, and explain the design in a short README.",
+  "category": "AI_ML",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 8,
+  "roles": [
+   {
+    "key": "mlops-engineer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "python",
+   "ml-fundamentals",
+   "pytorch"
+  ],
+  "outcomes": [
+   "A working model-assisted classification demo that demonstrates Python, Machine Learning Fundamentals, PyTorch.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-cybersecurity-analyst-beginner",
+  "title": "Cybersecurity Analyst: Beginner Secure Configuration Review",
+  "description": "Build a beginner-level Cybersecurity Analyst portfolio project that turns a contained lab configuration into a prioritized findings report with reproducible checks. Use Linux, Networking Fundamentals, Information Security as the core skill set. Use a small local fixture, implement one end-to-end flow, validate inputs, and explain the design in a short README.",
+  "category": "CYBERSECURITY",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 8,
+  "roles": [
+   {
+    "key": "cybersecurity-analyst",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "linux",
+   "networking-fundamentals",
+   "infosec"
+  ],
+  "outcomes": [
+   "A working secure configuration review that demonstrates Linux, Networking Fundamentals, Information Security.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-vulnerability-assessment-analyst-beginner",
+  "title": "Vulnerability Assessment Analyst: Beginner Secure Configuration Review",
+  "description": "Build a beginner-level Vulnerability Assessment Analyst portfolio project that turns a contained lab configuration into a prioritized findings report with reproducible checks. Use Linux, Networking Fundamentals, Information Security as the core skill set. Use a small local fixture, implement one end-to-end flow, validate inputs, and explain the design in a short README.",
+  "category": "CYBERSECURITY",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 8,
+  "roles": [
+   {
+    "key": "vulnerability-assessment-analyst",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "linux",
+   "networking-fundamentals",
+   "infosec"
+  ],
+  "outcomes": [
+   "A working secure configuration review that demonstrates Linux, Networking Fundamentals, Information Security.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-application-security-engineer-beginner",
+  "title": "Application Security Engineer: Beginner Secure Configuration Review",
+  "description": "Build a beginner-level Application Security Engineer portfolio project that turns a contained lab configuration into a prioritized findings report with reproducible checks. Use Linux, Networking Fundamentals, Information Security as the core skill set. Use a small local fixture, implement one end-to-end flow, validate inputs, and explain the design in a short README.",
+  "category": "CYBERSECURITY",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 8,
+  "roles": [
+   {
+    "key": "application-security-engineer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "linux",
+   "networking-fundamentals",
+   "infosec"
+  ],
+  "outcomes": [
+   "A working secure configuration review that demonstrates Linux, Networking Fundamentals, Information Security.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-network-administrator-beginner",
+  "title": "Network Administrator: Beginner Network Health Monitor",
+  "description": "Build a beginner-level Network Administrator portfolio project that turns a small lab network into an inventory and reachability report with clear alert thresholds. Use Networking Fundamentals, TCP/IP, Routing as the core skill set. Use a small local fixture, implement one end-to-end flow, validate inputs, and explain the design in a short README.",
+  "category": "NETWORKING",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 8,
+  "roles": [
+   {
+    "key": "network-administrator",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "networking-fundamentals",
+   "tcp-ip",
+   "routing"
+  ],
+  "outcomes": [
+   "A working network health monitor that demonstrates Networking Fundamentals, TCP/IP, Routing.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-linux-system-administrator-beginner",
+  "title": "Linux System Administrator: Beginner Network Health Monitor",
+  "description": "Build a beginner-level Linux System Administrator portfolio project that turns a small lab network into an inventory and reachability report with clear alert thresholds. Use Networking Fundamentals, TCP/IP, Routing as the core skill set. Use a small local fixture, implement one end-to-end flow, validate inputs, and explain the design in a short README.",
+  "category": "NETWORKING",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 8,
+  "roles": [
+   {
+    "key": "linux-system-administrator",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "networking-fundamentals",
+   "tcp-ip",
+   "routing"
+  ],
+  "outcomes": [
+   "A working network health monitor that demonstrates Networking Fundamentals, TCP/IP, Routing.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-database-developer-beginner",
+  "title": "Database Developer: Beginner Data Model and Query Lab",
+  "description": "Build a beginner-level Database Developer portfolio project that turns a small relational dataset into a documented schema with tested queries and integrity checks. Use PostgreSQL, MySQL, SQL as the core skill set. Use a small local fixture, implement one end-to-end flow, validate inputs, and explain the design in a short README.",
+  "category": "DATA_ENGINEERING",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 8,
+  "roles": [
+   {
+    "key": "database-developer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "postgresql",
+   "mysql",
+   "sql"
+  ],
+  "outcomes": [
+   "A working data model and query lab that demonstrates PostgreSQL, MySQL, SQL.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-database-engineer-beginner",
+  "title": "Database Engineer: Beginner Data Model and Query Lab",
+  "description": "Build a beginner-level Database Engineer portfolio project that turns a small relational dataset into a documented schema with tested queries and integrity checks. Use PostgreSQL, MySQL, SQL as the core skill set. Use a small local fixture, implement one end-to-end flow, validate inputs, and explain the design in a short README.",
+  "category": "DATA_ENGINEERING",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 8,
+  "roles": [
+   {
+    "key": "database-engineer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "postgresql",
+   "mysql",
+   "sql"
+  ],
+  "outcomes": [
+   "A working data model and query lab that demonstrates PostgreSQL, MySQL, SQL.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-software-test-engineer-beginner",
+  "title": "Software Test Engineer: Beginner Risk-Based Smoke Suite",
+  "description": "Build a beginner-level Software Test Engineer portfolio project that turns a sample application into a concise risk-based test plan and an automated smoke suite. Use Manual Testing, Test Case Design, Automation Testing as the core skill set. Use a small local fixture, implement one end-to-end flow, validate inputs, and explain the design in a short README.",
+  "category": "TESTING",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 8,
+  "roles": [
+   {
+    "key": "software-test-engineer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "manual-testing",
+   "test-case-design",
+   "automation-testing"
+  ],
+  "outcomes": [
+   "A working risk-based smoke suite that demonstrates Manual Testing, Test Case Design, Automation Testing.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-automation-test-engineer-beginner",
+  "title": "Automation Test Engineer: Beginner Risk-Based Smoke Suite",
+  "description": "Build a beginner-level Automation Test Engineer portfolio project that turns a sample application into a concise risk-based test plan and an automated smoke suite. Use Manual Testing, Test Case Design, Automation Testing as the core skill set. Use a small local fixture, implement one end-to-end flow, validate inputs, and explain the design in a short README.",
+  "category": "TESTING",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 8,
+  "roles": [
+   {
+    "key": "automation-test-engineer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "manual-testing",
+   "test-case-design",
+   "automation-testing"
+  ],
+  "outcomes": [
+   "A working risk-based smoke suite that demonstrates Manual Testing, Test Case Design, Automation Testing.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-performance-test-engineer-beginner",
+  "title": "Performance Test Engineer: Beginner Risk-Based Smoke Suite",
+  "description": "Build a beginner-level Performance Test Engineer portfolio project that turns a sample application into a concise risk-based test plan and an automated smoke suite. Use Manual Testing, Test Case Design, Automation Testing as the core skill set. Use a small local fixture, implement one end-to-end flow, validate inputs, and explain the design in a short README.",
+  "category": "TESTING",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 8,
+  "roles": [
+   {
+    "key": "performance-test-engineer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "manual-testing",
+   "test-case-design",
+   "automation-testing"
+  ],
+  "outcomes": [
+   "A working risk-based smoke suite that demonstrates Manual Testing, Test Case Design, Automation Testing.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-embedded-systems-engineer-beginner",
+  "title": "Embedded Systems Engineer: Beginner Microcontroller State Machine",
+  "description": "Build a beginner-level Embedded Systems Engineer portfolio project that turns a simulated controller state machine with bounded inputs, clear transitions, and repeatable tests. Use C, C++, Embedded Systems as the core skill set. Use a small local fixture, implement one end-to-end flow, validate inputs, and explain the design in a short README.",
+  "category": "EMBEDDED",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 8,
+  "roles": [
+   {
+    "key": "embedded-systems-engineer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "c",
+   "cpp",
+   "embedded-systems"
+  ],
+  "outcomes": [
+   "A working microcontroller state machine that demonstrates C, C++, Embedded Systems.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-embedded-systems-engineer-intermediate",
+  "title": "Embedded Systems Engineer: Intermediate Real-Time Sensor Controller",
+  "description": "Build a intermediate-level Embedded Systems Engineer portfolio project that turns a real-time sensor controller with scheduling constraints, fault injection, and timing measurements. Use C, C++, Embedded Systems, Microcontrollers, RTOS as the core skill set. Separate the main workflow into testable components, cover integration and failure paths, and document one meaningful design tradeoff.",
+  "category": "EMBEDDED",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 18,
+  "roles": [
+   {
+    "key": "embedded-systems-engineer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "c",
+   "cpp",
+   "embedded-systems",
+   "microcontrollers",
+   "rtos"
+  ],
+  "outcomes": [
+   "A working real-time sensor controller that demonstrates C, C++, Embedded Systems, Microcontrollers, RTOS.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [
+   "c"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-iot-developer-beginner",
+  "title": "IoT Developer: Beginner Connected Device Status Panel",
+  "description": "Build a beginner-level IoT Developer portfolio project that turns a simulated device that reports readings and connectivity state to a simple status panel. Use C, C++, Embedded Systems as the core skill set. Use a small local fixture, implement one end-to-end flow, validate inputs, and explain the design in a short README.",
+  "category": "EMBEDDED",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 8,
+  "roles": [
+   {
+    "key": "iot-developer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "c",
+   "cpp",
+   "embedded-systems"
+  ],
+  "outcomes": [
+   "A working connected device status panel that demonstrates C, C++, Embedded Systems.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-iot-developer-intermediate",
+  "title": "IoT Developer: Intermediate Edge-to-Cloud Telemetry Flow",
+  "description": "Build a intermediate-level IoT Developer portfolio project that turns an edge-to-cloud telemetry flow with batching, schema validation, and replayable test events. Use C, C++, Embedded Systems, Microcontrollers, RTOS as the core skill set. Separate the main workflow into testable components, cover integration and failure paths, and document one meaningful design tradeoff.",
+  "category": "EMBEDDED",
+  "difficulty": "INTERMEDIATE",
+  "estimatedHours": 18,
+  "roles": [
+   {
+    "key": "iot-developer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "c",
+   "cpp",
+   "embedded-systems",
+   "microcontrollers",
+   "rtos"
+  ],
+  "outcomes": [
+   "A working edge-to-cloud telemetry flow that demonstrates C, C++, Embedded Systems, Microcontrollers, RTOS.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [
+   "c"
+  ],
+  "portfolioValue": 4,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-blockchain-developer-beginner",
+  "title": "Blockchain Developer: Beginner Local Ledger Explorer",
+  "description": "Build a beginner-level Blockchain Developer portfolio project that turns a local-only ledger explorer that displays deterministic sample transactions and validates their structure. Use Python, JavaScript, TypeScript as the core skill set. Use a small local fixture, implement one end-to-end flow, validate inputs, and explain the design in a short README.",
+  "category": "EMERGING",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 8,
+  "roles": [
+   {
+    "key": "blockchain-developer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "python",
+   "javascript",
+   "typescript"
+  ],
+  "outcomes": [
+   "A working local ledger explorer that demonstrates Python, JavaScript, TypeScript.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
+ },
+ {
+  "key": "role-project-ar-vr-developer-beginner",
+  "title": "AR/VR Developer: Beginner Guided Spatial Interaction Demo",
+  "description": "Build a beginner-level AR/VR Developer portfolio project that turns a small spatial interaction demo with clear user guidance, bounded movement, and an accessibility fallback. Use Python, JavaScript, TypeScript as the core skill set. Use a small local fixture, implement one end-to-end flow, validate inputs, and explain the design in a short README.",
+  "category": "EMERGING",
+  "difficulty": "BEGINNER",
+  "estimatedHours": 8,
+  "roles": [
+   {
+    "key": "ar-vr-developer",
+    "isPrimary": true
+   }
+  ],
+  "skills": [
+   "python",
+   "javascript",
+   "typescript"
+  ],
+  "outcomes": [
+   "A working guided spatial interaction demo that demonstrates Python, JavaScript, TypeScript.",
+   "A documented input/output contract with validation and useful handling for invalid or incomplete data.",
+   "Automated tests for a normal case, a boundary case, and a failure case.",
+   "A README with setup steps, a diagram or workflow sketch, sample output, and known limitations."
+  ],
+  "prerequisites": [],
+  "portfolioValue": 3,
+  "verificationStatus": "CURATED_CONCEPT",
+  "source": "CareerForge role-difficulty coverage expansion"
  }
 ]

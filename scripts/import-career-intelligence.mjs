@@ -28,6 +28,7 @@ const skillsData = loadJson("skills/skills.json");
 const rolesData = loadJson("roles/roles.json");
 const relationsData = loadJson("skill-relations/skill-relations.json");
 const projectsData = loadJson("projects/projects.json");
+const projectGuidesData = loadJson("projects/project-learning-guides.v1.json");
 const resourcesData = loadJson("learning-resources/learning-resources.json");
 const sourcesData = loadJson("sources/sources.json");
 
@@ -88,6 +89,29 @@ for (const p of projectsData) {
   for (const s of p.skills || []) if (!skillKeys.has(s)) err(`Project ${p.key} references unknown skill: ${s}`);
   for (const r of p.roles || []) if (!roleKeys.has(r.key)) err(`Project ${p.key} references unknown role: ${r.key}`);
   for (const pr of p.prerequisites || []) if (!skillKeys.has(pr)) warn(`Project ${p.key} prerequisite not a catalogue skill: ${pr}`);
+  if (!Number.isInteger(p.estimatedHours) || p.estimatedHours <= 0) err(`Project ${p.key} estimatedHours must be a positive integer`);
+}
+
+// The current Prisma Project model does not persist these guide fields. Validate
+// the companion catalog during dry runs so incomplete guides cannot be mistaken
+// for imported database content.
+const guides = projectGuidesData.guides || [];
+const guideByKey = new Map();
+for (const guide of guides) {
+  if (guideByKey.has(guide.projectKey)) err(`Duplicate learning guide: ${guide.projectKey}`);
+  guideByKey.set(guide.projectKey, guide);
+  if (!projectKeys.has(guide.projectKey)) err(`Learning guide references unknown project: ${guide.projectKey}`);
+  const words = (guide.overview || "").trim().split(/\s+/).filter(Boolean).length;
+  if (words < 150 || words > 250) err(`Learning guide ${guide.projectKey} overview must contain 150-250 words (found ${words})`);
+  if ((guide.learningObjectives || []).length < 5 || guide.learningObjectives.length > 8) err(`Learning guide ${guide.projectKey} needs 5-8 objectives`);
+  if ((guide.implementationPhases || []).length < 6 || guide.implementationPhases.length > 10) err(`Learning guide ${guide.projectKey} needs 6-10 implementation phases`);
+  if ((guide.assessmentRubric || []).reduce((sum, row) => sum + row.points, 0) !== 100) err(`Learning guide ${guide.projectKey} rubric must total 100 points`);
+  if ((guide.placementGuidance?.interviewQuestions || []).length !== 5) err(`Learning guide ${guide.projectKey} needs five interview questions`);
+  if (guide.primaryRoleId && !roleKeys.has(guide.primaryRoleId)) err(`Learning guide ${guide.projectKey} references unknown primary role ${guide.primaryRoleId}`);
+  for (const mapping of guide.skillMappings || []) if (!skillKeys.has(mapping.skillId)) err(`Learning guide ${guide.projectKey} references unknown skill ${mapping.skillId}`);
+}
+if (guides.length !== projectsData.length || projectsData.some((p) => !guideByKey.has(p.key))) {
+  err(`Learning guide catalog must cover each project exactly once (${guides.length} guides for ${projectsData.length} projects)`);
 }
 
 for (const rel of relationsData) {
@@ -166,6 +190,7 @@ const summary = {
   roleSkillMappings: rolesData.reduce((a, r) => a + r.skills.length, 0),
   skillRelations: relationsData.length,
   projects: projectsData.length,
+  projectLearningGuides: guides.length,
   projectRoleLinks: projectsData.reduce((a, p) => a + p.roles.length, 0),
   learningResources: resourcesData.length,
   dataSources: sourcesData.length,
@@ -173,7 +198,8 @@ const summary = {
 console.log("Dataset summary:", summary);
 
 if (dryRun) {
-  console.log("DRY RUN: validation passed. No database writes performed.");
+  console.log("Project learning guides validated locally; guide fields remain in the versioned JSON catalog and are not persisted by the current Prisma Project model/importer.");
+  console.log("DRY RUN: validation passed. No Prisma Client initialized and no database writes performed.");
   process.exit(0);
 }
 
