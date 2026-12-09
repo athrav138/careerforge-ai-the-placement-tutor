@@ -1,31 +1,51 @@
+import { randomUUID } from "node:crypto";
 import { AssessmentStatus } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
 import { finalizeLockedAttempt, lockOwnedAttempt } from "@/lib/aptitude-assessments";
+import { getSafeErrorDetails } from "@/lib/aptitude-submit-diagnostics";
 import { prisma } from "@/lib/prisma";
 
 export async function POST(
   _request: Request,
   context: { params: Promise<{ id: string }> },
 ) {
-  const { id: attemptId } = await context.params;
-  const user = await getCurrentUser();
-  if (!user?.studentProfileId) {
-    return NextResponse.json({ error: "Authentication required." }, { status: 401 });
-  }
+  const requestId = randomUUID();
+  let attemptId: string | undefined;
+  let stage = "request_initialization";
 
   try {
+    attemptId = (await context.params).id;
+    stage = "authentication";
+    const user = await getCurrentUser();
+    if (!user?.studentProfileId) {
+      return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+    }
+
+    stage = "transaction_begin";
     const attempt = await prisma.$transaction(async (tx) => {
-      const ownedAttempt = await lockOwnedAttempt(tx, attemptId, user.studentProfileId!);
-      if (!ownedAttempt || ownedAttempt.status !== AssessmentStatus.IN_PROGRESS) return ownedAttempt;
-      return finalizeLockedAttempt(tx, ownedAttempt, new Date());
+      const ownedAttempt = await lockOwnedAttempt(
+        tx,
+        attemptId!,
+        user.studentProfileId!,
+        (nextStage) => { stage = nextStage; },
+      );
+      if (!ownedAttempt || ownedAttempt.status !== AssessmentStatus.IN_PROGRESS) {
+        stage = "transaction_commit";
+        return ownedAttempt;
+      }
+      const finalized = await finalizeLockedAttempt(tx, ownedAttempt, new Date(), (nextStage) => { stage = nextStage; });
+      stage = "transaction_commit";
+      return finalized;
     });
 
+    stage = "result_validation";
     if (!attempt) return NextResponse.json({ error: "Assessment attempt not found." }, { status: 404 });
     if (attempt.status === AssessmentStatus.IN_PROGRESS) {
       return NextResponse.json({ error: "Unable to finalize the assessment attempt." }, { status: 409 });
     }
 
+    stage = "result_aggregation";
     const categoryPerformance: Record<string, { correct: number; total: number }> = {};
     const difficultyPerformance: Record<string, { correct: number; total: number }> = {};
     const answerMap = new Map(attempt.answers.map((answer) => [answer.questionId, answer]));
@@ -45,6 +65,7 @@ export async function POST(
     const categories = Object.entries(categoryPerformance).map(([category, score]) => ({ category, ...score, percentage: Math.round((score.correct / score.total) * 100) }));
     const difficulties = Object.entries(difficultyPerformance).map(([difficulty, score]) => ({ difficulty, ...score, percentage: Math.round((score.correct / score.total) * 100) }));
 
+    stage = "response_serialization";
     return NextResponse.json({
       success: true,
       result: {
@@ -62,7 +83,16 @@ export async function POST(
       },
     });
   } catch (error) {
-    console.error("Error submitting assessment:", error);
-    return NextResponse.json({ error: "Failed to submit assessment." }, { status: 500 });
+    console.error(JSON.stringify({
+      event: "aptitude_assessment_submit_failed",
+      requestId,
+      attemptId: attemptId ?? null,
+      stage,
+      ...getSafeErrorDetails(error, stage),
+    }));
+    return NextResponse.json(
+      { error: "Failed to submit assessment.", requestId },
+      { status: 500, headers: { "x-request-id": requestId } },
+    );
   }
 }

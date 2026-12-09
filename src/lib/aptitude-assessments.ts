@@ -176,7 +176,9 @@ export async function lockOwnedAttempt(
   tx: Prisma.TransactionClient,
   attemptId: string,
   studentProfileId: string,
+  onStage?: (stage: string) => void,
 ) {
+  onStage?.("attempt_row_lock");
   await tx.$queryRaw`
     SELECT "id"
     FROM "AssessmentAttempt"
@@ -185,6 +187,7 @@ export async function lockOwnedAttempt(
     FOR UPDATE
   `;
 
+  onStage?.("attempt_lookup");
   return findOwnedAttempt(tx, attemptId, studentProfileId);
 }
 
@@ -192,6 +195,7 @@ export async function finalizeLockedAttempt(
   tx: Prisma.TransactionClient,
   attempt: IncludedAttempt,
   now: Date,
+  onStage?: (stage: string) => void,
 ) {
   if (attempt.status !== AssessmentStatus.IN_PROGRESS) {
     return attempt;
@@ -199,6 +203,7 @@ export async function finalizeLockedAttempt(
 
   // Skill summary rebuilds take the same profile lock. Serialize concurrent
   // attempt completions so a rebuild cannot miss an attempt mid-finalization.
+  onStage?.("student_profile_lock");
   await tx.$queryRaw`SELECT "id" FROM "StudentProfile" WHERE "id" = ${attempt.studentProfileId} FOR UPDATE`;
 
   const questionIds = new Set(
@@ -211,11 +216,13 @@ export async function finalizeLockedAttempt(
   );
   let correct = 0;
 
+  onStage?.("answer_scoring");
   for (const { question } of attempt.assessment.questions) {
     const answer = answersByQuestion.get(question.id);
     if (!answer) continue;
     const isCorrect = answer.selectedAnswer === question.correctAnswer;
     if (isCorrect) correct += 1;
+    onStage?.("answer_result_persistence");
     await tx.assessmentAnswer.update({
       where: { id: answer.id },
       data: { isCorrect },
@@ -231,6 +238,7 @@ export async function finalizeLockedAttempt(
   const expired = now >= expiresAt;
   const completedAt = expired ? expiresAt : now;
 
+  onStage?.("attempt_result_persistence");
   const updated = await tx.assessmentAttempt.update({
     where: { id: attempt.id },
     data: {
