@@ -70,7 +70,7 @@ export async function POST(req: Request) {
 
     const detectedType = detectResumeFileType(file.name, buffer);
     const metadataCheck = validateResumeFileMetadata(file.name, file.type, detectedType);
-    if (!metadataCheck.ok) {
+    if ("error" in metadataCheck) {
       return NextResponse.json({ error: metadataCheck.error }, { status: 400 });
     }
 

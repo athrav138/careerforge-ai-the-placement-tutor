@@ -534,7 +534,7 @@ function extractContactInfo(extractedText: string, lines: string[]): ResumeConta
   const linkedinMatch = extractedText.match(/(?:https?:\/\/)?(?:www\.)?linkedin\.com\/in\/[A-Za-z0-9_-]+(?:\/)?/i);
   const githubMatch = extractedText.match(/(?:https?:\/\/)?(?:www\.)?github\.com\/[A-Za-z0-9_-]+(?:\/)?/i);
 
-  const urlMatches = extractedText.match(/https?:\/\/[^\s)>,]+/gi) ?? [];
+  const urlMatches: string[] = extractedText.match(/https?:\/\/[^\s)>,]+/gi) ?? [];
   const portfolioUrl = urlMatches.find((url) => {
     const lower = url.toLowerCase();
     return !lower.includes("linkedin.com") && !lower.includes("github.com");

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import Panel from "@/components/ui/panel";
 import { formatScore } from "@/lib/format-score";
@@ -61,36 +61,37 @@ export default function ResumeAnalysisView({
     () => `careerforge:resume-checklist:${resume.id}:${resume.updatedAt}`,
     [resume.id, resume.updatedAt],
   );
-  const [completedIds, setCompletedIds] = useState<string[]>([]);
+  const [completedByStorageKey, setCompletedByStorageKey] = useState<Record<string, string[]>>({});
 
-  useEffect(() => {
+  const completedIds = useMemo(() => {
+    if (Object.prototype.hasOwnProperty.call(completedByStorageKey, storageKey)) {
+      return completedByStorageKey[storageKey] ?? [];
+    }
+    if (typeof window === "undefined") return [];
     try {
       const saved = window.localStorage.getItem(storageKey);
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
-          setCompletedIds(parsed.filter((item): item is string => typeof item === "string"));
-          return;
+          return parsed.filter((item): item is string => typeof item === "string");
         }
       }
-      setCompletedIds([]);
     } catch {
-      setCompletedIds([]);
+      // Ignore storage access failures.
     }
-  }, [storageKey]);
+    return [];
+  }, [completedByStorageKey, storageKey]);
 
   const toggleCompleted = (recId: string) => {
-    setCompletedIds((prev) => {
-      const next = prev.includes(recId)
-        ? prev.filter((item) => item !== recId)
-        : [...prev, recId];
-      try {
-        window.localStorage.setItem(storageKey, JSON.stringify(next));
-      } catch {
-        // Ignore storage quota errors in private browsing.
-      }
-      return next;
-    });
+    const next = completedIds.includes(recId)
+      ? completedIds.filter((item) => item !== recId)
+      : [...completedIds, recId];
+    setCompletedByStorageKey((prev) => ({ ...prev, [storageKey]: next }));
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(next));
+    } catch {
+      // Ignore storage quota errors in private browsing.
+    }
   };
 
   const copyExample = async (recId: string, text: string) => {
