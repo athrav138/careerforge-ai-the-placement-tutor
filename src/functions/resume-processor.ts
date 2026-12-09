@@ -4,12 +4,12 @@ import { attachDatabasePool } from "@neon/functions";
 import { parseTriggerDelivery } from "@neon/functions/triggers";
 import { Pool, type PoolClient } from "pg";
 import { extractResumeText, ResumeExtractionError } from "../lib/resume-extraction";
-import { scoreResumeText } from "../lib/resume-analysis";
-import { MAX_RESUME_FILE_BYTES } from "../lib/resume-constants";
+import { buildPersistedResumeAnalysis } from "../lib/resume-analysis";
+import { MAX_RESUME_FILE_BYTES, STALE_PROCESSING_TIMEOUT_MINUTES } from "../lib/resume-constants";
 import { parseResumeObjectKey } from "../lib/resume-object-key";
 import { UPLOADS_BUCKET } from "../lib/uploads-storage";
 
-type ResumeRow = {
+export type ResumeRow = {
   id: string;
   studentProfileId: string;
   fileName: string;
@@ -18,11 +18,37 @@ type ResumeRow = {
   targetCareerId: string | null;
 };
 
-type ClaimResult =
+export type ClaimResult =
   | { kind: "claimed"; resume: ResumeRow }
   | { kind: "missing" }
   | { kind: "complete" }
   | { kind: "busy" };
+
+export type PersistedAnalysisWrite = ReturnType<typeof buildPersistedResumeAnalysis>;
+
+export type ResumeProcessorDeps = {
+  claimResume: (
+    resumeId: string,
+    studentProfileId: string,
+    fileName: string,
+    objectKey: string,
+  ) => Promise<ClaimResult>;
+  loadSkills: (careerRoleId: string | null) => Promise<{ required: string[]; available: string[] }>;
+  completeResume: (
+    resumeId: string,
+    objectKey: string,
+    extractedText: string,
+    status: "UPLOADED" | "ANALYZED",
+    analysis: PersistedAnalysisWrite | null,
+  ) => Promise<boolean>;
+  markResumeFailed: (resumeId: string, objectKey: string) => Promise<void>;
+  releaseResumeToPending: (resumeId: string, objectKey: string) => Promise<void>;
+  downloadObject: (bucketName: string, objectKey: string) => Promise<{
+    contentLength?: number;
+    body: Uint8Array | null;
+  }>;
+  extractText: (fileName: string, bytes: Buffer) => Promise<{ fileType: string; extractedText: string }>;
+};
 
 type ProcessObject = (bucketName: string, objectKey: string) => Promise<Response>;
 
@@ -39,131 +65,156 @@ function getPool(): Pool {
   return pool;
 }
 
-async function claimResume(
-  resumeId: string,
-  studentProfileId: string,
-  fileName: string,
-  objectKey: string,
-): Promise<ClaimResult> {
-  const database = getPool();
-  const claimed = await database.query<ResumeRow>(
-    `UPDATE "Resume"
-     SET "status" = 'PROCESSING', "updatedAt" = NOW()
-     WHERE "id" = $1
-       AND "studentProfileId" = $2
-       AND "fileName" = $3
-       AND "fileUrl" = $4
-       AND (
-         "status" IN ('PENDING', 'FAILED')
-         OR ("status" = 'PROCESSING' AND "updatedAt" < NOW() - INTERVAL '16 minutes')
-       )
-     RETURNING "id", "studentProfileId", "fileName", "fileType", "fileSize", "targetCareerId"`,
-    [resumeId, studentProfileId, fileName, objectKey],
-  );
-
-  if (claimed.rows[0]) return { kind: "claimed", resume: claimed.rows[0] };
-
-  const existing = await database.query<{ status: string }>(
-    `SELECT "status"
-     FROM "Resume"
-     WHERE "id" = $1 AND "studentProfileId" = $2 AND "fileUrl" = $3`,
-    [resumeId, studentProfileId, objectKey],
-  );
-  const status = existing.rows[0]?.status;
-  if (!status) return { kind: "missing" };
-  if (status === "UPLOADED" || status === "ANALYZED") return { kind: "complete" };
-  return { kind: "busy" };
-}
-
-async function loadSkills(careerRoleId: string): Promise<{ required: string[]; available: string[] }> {
-  const database = getPool();
-  const [required, available] = await Promise.all([
-    database.query<{ name: string }>(
-      `SELECT skill."name"
-       FROM "_CareerRoleRequiredSkills" AS relation
-       JOIN "Skill" AS skill ON skill."id" = relation."B"
-       WHERE relation."A" = $1
-       ORDER BY skill."name"`,
-      [careerRoleId],
-    ),
-    database.query<{ name: string }>(`SELECT "name" FROM "Skill" ORDER BY "name"`),
-  ]);
+function createDefaultDeps(): ResumeProcessorDeps {
   return {
-    required: required.rows.map((row) => row.name),
-    available: available.rows.map((row) => row.name),
-  };
-}
-
-async function completeResume(
-  resumeId: string,
-  objectKey: string,
-  extractedText: string,
-  status: "UPLOADED" | "ANALYZED",
-  analysis: ReturnType<typeof scoreResumeText> | null,
-): Promise<boolean> {
-  const client: PoolClient = await getPool().connect();
-  try {
-    await client.query("BEGIN");
-    const updated = await client.query(
-      `UPDATE "Resume"
-       SET "extractedText" = $3, "status" = $4, "updatedAt" = NOW()
-       WHERE "id" = $1 AND "fileUrl" = $2 AND "status" = 'PROCESSING'
-       RETURNING "id"`,
-      [resumeId, objectKey, extractedText, status],
-    );
-    if (updated.rowCount !== 1) {
-      await client.query("ROLLBACK");
-      return false;
-    }
-
-    if (analysis) {
-      await client.query(
-        `INSERT INTO "ResumeAnalysis" (
-           "id", "resumeId", "atsScore", "matchedSkills", "missingSkills",
-           "detectedSkills", "keywords", "recommendations", "sectionScore",
-           "createdAt", "updatedAt"
-         )
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NOW(), NOW())
-         ON CONFLICT ("resumeId") DO UPDATE SET
-           "atsScore" = EXCLUDED."atsScore",
-           "matchedSkills" = EXCLUDED."matchedSkills",
-           "missingSkills" = EXCLUDED."missingSkills",
-           "detectedSkills" = EXCLUDED."detectedSkills",
-           "keywords" = EXCLUDED."keywords",
-           "recommendations" = EXCLUDED."recommendations",
-           "sectionScore" = EXCLUDED."sectionScore",
-           "updatedAt" = NOW()`,
-        [
-          randomUUID(),
-          resumeId,
-          analysis.atsScore,
-          analysis.matchedSkills,
-          analysis.missingSkills,
-          analysis.detectedSkills,
-          analysis.keywords,
-          analysis.recommendations,
-          analysis.sectionScore,
-        ],
+    async claimResume(resumeId, studentProfileId, fileName, objectKey) {
+      const database = getPool();
+      const claimed = await database.query<ResumeRow>(
+        `UPDATE "Resume"
+         SET "status" = 'PROCESSING', "updatedAt" = NOW()
+         WHERE "id" = $1
+           AND "studentProfileId" = $2
+           AND "fileName" = $3
+           AND "fileUrl" = $4
+           AND (
+             "status" IN ('PENDING', 'FAILED')
+             OR ("status" = 'PROCESSING' AND "updatedAt" < NOW() - ($5 || ' minutes')::INTERVAL)
+           )
+         RETURNING "id", "studentProfileId", "fileName", "fileType", "fileSize", "targetCareerId"`,
+        [resumeId, studentProfileId, fileName, objectKey, String(STALE_PROCESSING_TIMEOUT_MINUTES)],
       );
-    }
 
-    await client.query("COMMIT");
-    return true;
-  } catch (error) {
-    await client.query("ROLLBACK");
-    throw error;
-  } finally {
-    client.release();
-  }
-}
+      if (claimed.rows[0]) return { kind: "claimed", resume: claimed.rows[0] };
 
-async function markResumeFailed(resumeId: string, objectKey: string): Promise<void> {
-  await getPool().query(
-    `UPDATE "Resume"
-     SET "status" = 'FAILED', "updatedAt" = NOW()
-     WHERE "id" = $1 AND "fileUrl" = $2 AND "status" = 'PROCESSING'`,
-    [resumeId, objectKey],
-  );
+      const existing = await database.query<{ status: string }>(
+        `SELECT "status"
+         FROM "Resume"
+         WHERE "id" = $1 AND "studentProfileId" = $2 AND "fileUrl" = $3`,
+        [resumeId, studentProfileId, objectKey],
+      );
+      const status = existing.rows[0]?.status;
+      if (!status) return { kind: "missing" };
+      if (status === "UPLOADED" || status === "ANALYZED") return { kind: "complete" };
+      return { kind: "busy" };
+    },
+
+    async loadSkills(careerRoleId) {
+      const database = getPool();
+      const [required, available] = await Promise.all([
+        careerRoleId
+          ? database.query<{ name: string }>(
+              `SELECT skill."name"
+               FROM "_CareerRoleRequiredSkills" AS relation
+               JOIN "Skill" AS skill ON skill."id" = relation."B"
+               WHERE relation."A" = $1
+               ORDER BY skill."name"`,
+              [careerRoleId],
+            )
+          : Promise.resolve({ rows: [] as Array<{ name: string }> }),
+        database.query<{ name: string }>(`SELECT "name" FROM "Skill" ORDER BY "name"`),
+      ]);
+      return {
+        required: required.rows.map((row) => row.name),
+        available: available.rows.map((row) => row.name),
+      };
+    },
+
+    async completeResume(resumeId, objectKey, extractedText, status, analysis) {
+      const client: PoolClient = await getPool().connect();
+      try {
+        await client.query("BEGIN");
+        const updated = await client.query(
+          `UPDATE "Resume"
+           SET "extractedText" = $3, "status" = $4, "updatedAt" = NOW()
+           WHERE "id" = $1 AND "fileUrl" = $2 AND "status" = 'PROCESSING'
+           RETURNING "id"`,
+          [resumeId, objectKey, extractedText, status],
+        );
+        if (updated.rowCount !== 1) {
+          await client.query("ROLLBACK");
+          return false;
+        }
+
+        if (analysis) {
+          await client.query(
+            `INSERT INTO "ResumeAnalysis" (
+               "id", "resumeId", "atsScore", "matchedSkills", "missingSkills",
+               "detectedSkills", "keywords", "recommendations",
+               "educationSummary", "experienceSummary", "projectSummary",
+               "sectionScore", "createdAt", "updatedAt"
+             )
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, NOW(), NOW())
+             ON CONFLICT ("resumeId") DO UPDATE SET
+               "atsScore" = EXCLUDED."atsScore",
+               "matchedSkills" = EXCLUDED."matchedSkills",
+               "missingSkills" = EXCLUDED."missingSkills",
+               "detectedSkills" = EXCLUDED."detectedSkills",
+               "keywords" = EXCLUDED."keywords",
+               "recommendations" = EXCLUDED."recommendations",
+               "educationSummary" = EXCLUDED."educationSummary",
+               "experienceSummary" = EXCLUDED."experienceSummary",
+               "projectSummary" = EXCLUDED."projectSummary",
+               "sectionScore" = EXCLUDED."sectionScore",
+               "updatedAt" = NOW()`,
+            [
+              randomUUID(),
+              resumeId,
+              analysis.atsScore,
+              analysis.matchedSkills,
+              analysis.missingSkills,
+              analysis.detectedSkills,
+              analysis.keywords,
+              analysis.recommendations,
+              analysis.educationSummary,
+              analysis.experienceSummary,
+              analysis.projectSummary,
+              analysis.sectionScore,
+            ],
+          );
+        }
+
+        await client.query("COMMIT");
+        return true;
+      } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+      } finally {
+        client.release();
+      }
+    },
+
+    async markResumeFailed(resumeId, objectKey) {
+      await getPool().query(
+        `UPDATE "Resume"
+         SET "status" = 'FAILED', "updatedAt" = NOW()
+         WHERE "id" = $1 AND "fileUrl" = $2 AND "status" = 'PROCESSING'`,
+        [resumeId, objectKey],
+      );
+    },
+
+    async releaseResumeToPending(resumeId, objectKey) {
+      await getPool().query(
+        `UPDATE "Resume"
+         SET "status" = 'PENDING', "updatedAt" = NOW()
+         WHERE "id" = $1 AND "fileUrl" = $2 AND "status" = 'PROCESSING'`,
+        [resumeId, objectKey],
+      );
+    },
+
+    async downloadObject(bucketName, objectKey) {
+      const object = await storage.send(new GetObjectCommand({
+        Bucket: bucketName,
+        Key: objectKey,
+      }));
+      const body = object.Body ? await object.Body.transformToByteArray() : null;
+      return {
+        contentLength: object.ContentLength,
+        body,
+      };
+    },
+
+    extractText: extractResumeText,
+  };
 }
 
 function ignored(reason: string): Response {
@@ -184,105 +235,143 @@ function getHttpStatusCode(error: unknown): number | undefined {
   return metadata.httpStatusCode;
 }
 
-async function processResumeObject(bucketName: string, objectKey: string): Promise<Response> {
-  if (bucketName !== UPLOADS_BUCKET) return ignored("unexpected_bucket");
-  const identity = parseResumeObjectKey(objectKey);
-  if (!identity) return ignored("invalid_object_key");
-
-  let claimed: ClaimResult;
-  try {
-    claimed = await claimResume(
-      identity.resumeId,
-      identity.studentProfileId,
-      identity.fileName,
-      objectKey,
-    );
-  } catch (error) {
-    console.error("Unable to claim resume for processing:", error);
-    return new Response("Resume processing is temporarily unavailable.", {
-      status: 503,
-      headers: { "Retry-After": "60" },
-    });
+function isMissingObjectError(error: unknown): boolean {
+  if (getHttpStatusCode(error) === 404) return true;
+  if (typeof error === "object" && error !== null && "name" in error) {
+    return error.name === "NoSuchKey" || error.name === "NotFound";
   }
+  return false;
+}
 
-  if (claimed.kind === "missing") {
-    console.warn("Ignoring resume upload without a matching record.");
-    return ignored("resume_not_found");
-  }
-  if (claimed.kind === "complete") return Response.json({ duplicate: true });
-  if (claimed.kind === "busy") {
-    return new Response("Resume processing is already in progress.", {
-      status: 503,
-      headers: { "Retry-After": "60" },
-    });
-  }
+export function createResumeObjectProcessor(deps: ResumeProcessorDeps): ProcessObject {
+  return async function processResumeObject(bucketName: string, objectKey: string): Promise<Response> {
+    const correlationId = randomUUID();
+    if (bucketName !== UPLOADS_BUCKET) return ignored("unexpected_bucket");
+    const identity = parseResumeObjectKey(objectKey);
+    if (!identity) return ignored("invalid_object_key");
 
-  const { resume } = claimed;
-  try {
-    const object = await storage.send(new GetObjectCommand({
-      Bucket: UPLOADS_BUCKET,
-      Key: objectKey,
-    }));
-    if (object.ContentLength !== undefined && object.ContentLength > MAX_RESUME_FILE_BYTES) {
-      throw new ResumeExtractionError("too_large");
-    }
-    if (!object.Body) throw new Error("Stored resume object has no body");
-
-    const bytes = Buffer.from(await object.Body.transformToByteArray());
-    if (
-      bytes.length > MAX_RESUME_FILE_BYTES
-      || (resume.fileSize !== null && bytes.length !== resume.fileSize)
-    ) {
-      throw new ResumeExtractionError(bytes.length > MAX_RESUME_FILE_BYTES ? "too_large" : "size_mismatch");
-    }
-
-    const extracted = await extractResumeText(resume.fileName, bytes);
-    if (extracted.fileType !== resume.fileType) {
-      throw new ResumeExtractionError("unsupported");
-    }
-
-    let analysis: ReturnType<typeof scoreResumeText> | null = null;
-    let status: "UPLOADED" | "ANALYZED" = "UPLOADED";
-    if (resume.targetCareerId) {
-      const skills = await loadSkills(resume.targetCareerId);
-      analysis = scoreResumeText(extracted.extractedText, skills.required, skills.available);
-      status = "ANALYZED";
-    }
-
-    const saved = await completeResume(
-      resume.id,
-      objectKey,
-      extracted.extractedText,
-      status,
-      analysis,
-    );
-    if (!saved) return ignored("resume_changed_during_processing");
-    return Response.json({ processed: true, status });
-  } catch (error) {
-    console.error("Resume processing failed:", {
-      resumeId: resume.id,
-      error: error instanceof Error ? error.message : "Unknown error",
-    });
-
+    let claimed: ClaimResult;
     try {
-      await markResumeFailed(resume.id, objectKey);
-    } catch (statusError) {
-      console.error("Unable to record resume processing failure:", statusError);
+      claimed = await deps.claimResume(
+        identity.resumeId,
+        identity.studentProfileId,
+        identity.fileName,
+        objectKey,
+      );
+    } catch (error) {
+      console.error(JSON.stringify({
+        event: "resume_claim_failed",
+        correlationId,
+        resumeId: identity.resumeId,
+        error: error instanceof Error ? error.message : "Unknown error",
+      }));
+      return new Response("Resume processing is temporarily unavailable.", {
+        status: 503,
+        headers: { "Retry-After": "60" },
+      });
     }
 
-    if (error instanceof ResumeExtractionError) {
-      return Response.json({ processed: false, status: "FAILED" });
+    if (claimed.kind === "missing") {
+      console.warn(JSON.stringify({
+        event: "resume_record_missing",
+        correlationId,
+        resumeId: identity.resumeId,
+      }));
+      return ignored("resume_not_found");
+    }
+    if (claimed.kind === "complete") return Response.json({ duplicate: true });
+    if (claimed.kind === "busy") {
+      return new Response("Resume processing is already in progress.", {
+        status: 503,
+        headers: { "Retry-After": "60" },
+      });
     }
 
-    if (getHttpStatusCode(error) === 404) {
-      return Response.json({ processed: false, status: "FAILED" });
-    }
+    const { resume } = claimed;
+    try {
+      const object = await deps.downloadObject(UPLOADS_BUCKET, objectKey);
+      if (object.contentLength !== undefined && object.contentLength > MAX_RESUME_FILE_BYTES) {
+        throw new ResumeExtractionError("too_large");
+      }
+      if (!object.body) throw new Error("Stored resume object has no body");
 
-    return new Response("Resume processing is temporarily unavailable.", {
-      status: 503,
-      headers: { "Retry-After": "60" },
-    });
-  }
+      const bytes = Buffer.from(object.body);
+      if (
+        bytes.length > MAX_RESUME_FILE_BYTES
+        || (resume.fileSize !== null && bytes.length !== resume.fileSize)
+      ) {
+        throw new ResumeExtractionError(bytes.length > MAX_RESUME_FILE_BYTES ? "too_large" : "size_mismatch");
+      }
+
+      const extracted = await deps.extractText(resume.fileName, bytes);
+      if (extracted.fileType !== resume.fileType) {
+        throw new ResumeExtractionError("unsupported");
+      }
+
+      const skills = await deps.loadSkills(resume.targetCareerId);
+      const analysisMode = resume.targetCareerId && skills.required.length > 0 ? "TARGET_ROLE" : "GENERAL";
+      const analysis = buildPersistedResumeAnalysis(
+        extracted.extractedText,
+        skills.required,
+        skills.available,
+        analysisMode,
+      );
+      const status: "ANALYZED" = "ANALYZED";
+
+      const saved = await deps.completeResume(
+        resume.id,
+        objectKey,
+        extracted.extractedText,
+        status,
+        analysis,
+      );
+      if (!saved) return ignored("resume_changed_during_processing");
+      return Response.json({ processed: true, status, mode: analysisMode });
+    } catch (error) {
+      const terminal = error instanceof ResumeExtractionError || isMissingObjectError(error);
+      console.error(JSON.stringify({
+        event: terminal ? "resume_processing_terminal_failure" : "resume_processing_transient_failure",
+        correlationId,
+        resumeId: resume.id,
+        code: error instanceof ResumeExtractionError ? error.code : isMissingObjectError(error) ? "missing_object" : "transient_error",
+      }));
+
+      if (terminal) {
+        try {
+          await deps.markResumeFailed(resume.id, objectKey);
+        } catch (statusError) {
+          console.error(JSON.stringify({
+            event: "resume_mark_failed_error",
+            correlationId,
+            resumeId: resume.id,
+            error: statusError instanceof Error ? statusError.message : "Unknown error",
+          }));
+        }
+        return Response.json({
+          processed: false,
+          status: "FAILED",
+          code: error instanceof ResumeExtractionError ? error.code : "missing_object",
+        });
+      }
+
+      // Keep transient Neon/storage outages retryable rather than locking into FAILED.
+      try {
+        await deps.releaseResumeToPending(resume.id, objectKey);
+      } catch (releaseError) {
+        console.error(JSON.stringify({
+          event: "resume_release_claim_error",
+          correlationId,
+          resumeId: resume.id,
+          error: releaseError instanceof Error ? releaseError.message : "Unknown error",
+        }));
+      }
+
+      return new Response("Resume processing is temporarily unavailable.", {
+        status: 503,
+        headers: { "Retry-After": "60" },
+      });
+    }
+  };
 }
 
 export function createResumeProcessor(processObject: ProcessObject) {
@@ -307,4 +396,4 @@ export function createResumeProcessor(processObject: ProcessObject) {
   };
 }
 
-export default createResumeProcessor(processResumeObject);
+export default createResumeProcessor(createResumeObjectProcessor(createDefaultDeps()));

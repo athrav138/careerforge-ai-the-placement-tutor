@@ -49,6 +49,7 @@ function formatDate(value: string) {
 
 function statusLabel(status: string) {
   if (status === "ANALYZED") return "Analysis ready";
+  if (status === "PENDING") return "Queued";
   if (status === "PROCESSING") return "Processing";
   if (status === "FAILED") return "Needs attention";
   return "Uploaded";
@@ -112,6 +113,30 @@ export default function ResumeAnalyzerPage() {
       .finally(() => { if (!controller.signal.aborted) setInitialLoading(false); });
     return () => controller.abort();
   }, [fetchResumes]);
+
+  const activeResumeId = activeResume?.id;
+  const activeResumeStatus = activeResume?.status;
+
+  useEffect(() => {
+    if (!activeResumeId || !activeResumeStatus || !["PENDING", "PROCESSING"].includes(activeResumeStatus)) return;
+
+    const controller = new AbortController();
+    let attempts = 0;
+    const interval = setInterval(() => {
+      attempts += 1;
+      if (attempts > 100) {
+        clearInterval(interval);
+        setError("Resume processing is taking longer than expected. Refresh to check its status.");
+        return;
+      }
+      void fetchResumeDetails(activeResumeId, controller.signal).catch(() => undefined);
+    }, 3_000);
+
+    return () => {
+      clearInterval(interval);
+      controller.abort();
+    };
+  }, [activeResumeId, activeResumeStatus, fetchResumeDetails]);
 
   const uploadFile = async (file?: File) => {
     if (!file) return;
@@ -297,13 +322,15 @@ export default function ResumeAnalyzerPage() {
                     </div>
                     <div className="flex flex-wrap gap-2 lg:justify-end">
                       <button type="button" onClick={deleteResume} disabled={isDeleting || isAnalyzing} className="inline-flex items-center gap-2 rounded-xl border border-rose-300/25 px-3.5 py-2.5 text-sm font-semibold text-rose-100 transition hover:bg-rose-300/10 disabled:opacity-50"><Trash2 size={15} />{isDeleting ? "Deleting…" : "Delete"}</button>
-                      <Button icon={false} onClick={() => void analyzeResume()} disabled={isAnalyzing || isDeleting || !activeResume.targetCareer}>
+                      <Button icon={false} onClick={() => void analyzeResume()} disabled={isAnalyzing || isDeleting || !activeResume.targetCareer || !["UPLOADED", "ANALYZED"].includes(activeResume.status)}>
                         {isAnalyzing ? <RefreshCw size={15} className="animate-spin" /> : <Sparkles size={15} />}{isAnalyzing ? "Analyzing…" : activeResume.analysis ? "Reanalyze resume" : "Analyze resume"}
                       </Button>
                     </div>
                   </div>
                   {!activeResume.targetCareer && <div className="mt-5 flex items-start gap-3 rounded-xl border border-amber-300/25 bg-amber-300/10 p-4 text-sm text-amber-100"><AlertCircle size={17} className="mt-0.5 shrink-0" /><div><p className="font-semibold">Choose a target career first</p><p className="mt-1 text-amber-100/80">Resume matching needs a target role from your profile.</p><Link href="/dashboard/profile" className="mt-2 inline-flex items-center gap-1 font-semibold text-amber-100 underline underline-offset-4">Update profile <ArrowRight size={13} /></Link></div></div>}
-                  {!activeResume.analysis && activeResume.targetCareer && <p className="mt-5 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-sm leading-6 text-slate-300">Your file is saved. Run the analysis to see career match, section completeness, skills, and suggested improvements.</p>}
+                  {!activeResume.analysis && (activeResume.status === "PENDING" || activeResume.status === "PROCESSING") && <p role="status" className="mt-5 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-sm leading-6 text-slate-300">Your resume is stored privately and is being processed. This page will update when it is ready.</p>}
+                  {!activeResume.analysis && activeResume.status === "FAILED" && <p role="alert" className="mt-5 rounded-xl border border-rose-300/25 bg-rose-300/10 p-4 text-sm leading-6 text-rose-100">We couldn’t process this resume. Please try uploading it again.</p>}
+                  {!activeResume.analysis && activeResume.status === "UPLOADED" && activeResume.targetCareer && <p className="mt-5 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-sm leading-6 text-slate-300">Your file is saved. Run the analysis to see career match, section completeness, skills, and suggested improvements.</p>}
                 </Panel>
 
                 {activeResume.analysis && (

@@ -3,12 +3,17 @@ import { getCurrentUser } from "@/lib/auth-server";
 import { prisma } from "@/lib/prisma";
 import { normalizeSkillName } from "@/lib/skill-normalization";
 
-export async function POST() {
+export async function POST(request: Request) {
   try {
     const user = await getCurrentUser();
     if (!user?.studentProfileId) {
       return NextResponse.json({ error: "Authentication required." }, { status: 401 });
     }
+
+    const body = await request.json().catch(() => null) as { resumeId?: unknown } | null;
+    const requestedResumeId = typeof body?.resumeId === "string" && body.resumeId.trim()
+      ? body.resumeId.trim()
+      : null;
 
     const profile = await prisma.studentProfile.findUnique({
       where: { id: user.studentProfileId },
@@ -24,11 +29,20 @@ export async function POST() {
         include: { tasks: { select: { title: true } } },
         orderBy: { updatedAt: "desc" },
       }),
-      prisma.resume.findFirst({
-        where: { studentProfileId: user.studentProfileId, targetCareerId: profile.targetCareerId, status: "ANALYZED" },
-        orderBy: { createdAt: "desc" },
-        select: { analysis: { select: { missingSkills: true } } },
-      }),
+      requestedResumeId
+        ? prisma.resume.findFirst({
+            where: {
+              id: requestedResumeId,
+              studentProfileId: user.studentProfileId,
+              status: "ANALYZED",
+            },
+            select: { analysis: { select: { missingSkills: true } } },
+          })
+        : prisma.resume.findFirst({
+            where: { studentProfileId: user.studentProfileId, targetCareerId: profile.targetCareerId, status: "ANALYZED" },
+            orderBy: { createdAt: "desc" },
+            select: { analysis: { select: { missingSkills: true } } },
+          }),
     ]);
 
     if (!roadmap) return NextResponse.json({ error: "Roadmap not found for the selected career. Generate one first." }, { status: 404 });

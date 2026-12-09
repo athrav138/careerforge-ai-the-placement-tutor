@@ -1,3 +1,5 @@
+import { createRequire } from "node:module";
+import path from "node:path";
 import { Readable } from "node:stream";
 import { Worker } from "node:worker_threads";
 import { createInflateRaw } from "node:zlib";
@@ -317,10 +319,57 @@ export async function readSafeDocx(buffer: Buffer): Promise<SafeDocxFile> {
   };
 }
 
+/** Validate DOCX ZIP headers, bounds, CRC32, and XML safety without parsing document content. */
+export async function validateSafeDocxArchive(buffer: Buffer): Promise<void> {
+  await readSafeDocxComponents(buffer);
+}
+
+function resolveMammothEntry(): string | undefined {
+  try {
+    if (typeof require === "function" && typeof require.resolve === "function") {
+      return require.resolve("mammoth");
+    }
+  } catch {
+    // Ignore when global require is unavailable (e.g., ESM bundle).
+  }
+
+  for (const base of ["/opt/function/package.json", path.join(process.cwd(), "package.json")]) {
+    try {
+      return createRequire(base).resolve("mammoth");
+    } catch {
+      // Try next candidate.
+    }
+  }
+
+  return undefined;
+}
+
 const MAMMOTH_WORKER_SOURCE = `
+  const path = require("node:path");
+  const { createRequire } = require("node:module");
   const { parentPort, workerData } = require("node:worker_threads");
-  const mammoth = require("mammoth");
-  const files = workerData;
+
+  function loadMammoth() {
+    if (workerData && typeof workerData.mammothPath === "string" && workerData.mammothPath) {
+      return require(workerData.mammothPath);
+    }
+    const loaders = [
+      () => require("mammoth"),
+      () => createRequire("/opt/function/package.json")("mammoth"),
+      () => createRequire(path.join(process.cwd(), "package.json"))("mammoth"),
+    ];
+    for (const load of loaders) {
+      try {
+        return load();
+      } catch {
+        // Try next resolution root.
+      }
+    }
+    throw new Error("Unable to resolve mammoth module inside worker.");
+  }
+
+  const mammoth = loadMammoth();
+  const files = workerData.files;
   const file = {
     exists: (name) => Object.prototype.hasOwnProperty.call(files, name),
     read: async (name, encoding) => {
@@ -338,9 +387,13 @@ const MAMMOTH_WORKER_SOURCE = `
 /** Parse bounded XML in an isolated worker so synchronous XML parsing can be terminated on timeout. */
 export async function extractSafeDocxText(buffer: Buffer, workerTimeoutMs = MAX_PROCESSING_MS): Promise<string> {
   const files = await readSafeDocxComponents(buffer);
+  const mammothPath = resolveMammothEntry();
   const worker = new Worker(MAMMOTH_WORKER_SOURCE, {
     eval: true,
-    workerData: Object.fromEntries(files),
+    workerData: {
+      files: Object.fromEntries(files),
+      mammothPath,
+    },
     resourceLimits: { maxOldGenerationSizeMb: 64, maxYoungGenerationSizeMb: 16, stackSizeMb: 4 },
   });
 
