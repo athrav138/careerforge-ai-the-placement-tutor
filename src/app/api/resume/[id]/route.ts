@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
+import { DeleteObjectCommand } from "@aws-sdk/client-s3";
 import { getCurrentUser } from "@/lib/auth-server";
 import { prisma } from "@/lib/prisma";
+import { UPLOADS_BUCKET, uploadsStorage } from "@/lib/uploads-storage";
 
 export async function GET(req: Request, context: { params: Promise<{ id: string }> }) {
   const params = await context.params;
@@ -58,6 +60,13 @@ export async function DELETE(req: Request, context: { params: Promise<{ id: stri
 
     if (resume.studentProfileId !== user.studentProfileId) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
+    if (resume.fileUrl?.startsWith("resumes/")) {
+      await uploadsStorage.send(new DeleteObjectCommand({
+        Bucket: UPLOADS_BUCKET,
+        Key: resume.fileUrl,
+      }));
     }
 
     await prisma.resume.delete({

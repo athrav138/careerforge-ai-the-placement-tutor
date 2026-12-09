@@ -1,17 +1,17 @@
 import { NextResponse } from "next/server";
+import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { getCurrentUser } from "@/lib/auth-server";
 import { prisma } from "@/lib/prisma";
 import { readBoundedRequestBody } from "@/lib/bounded-request-body";
 import { detectResumeFileType } from "@/lib/resume-file-type";
-import { extractSafeDocxText } from "@/lib/safe-docx";
-import pdfParse from "pdf-parse";
+import { createResumeObjectKey } from "@/lib/resume-object-key";
+import { UPLOADS_BUCKET, uploadsStorage } from "@/lib/uploads-storage";
+import { MAX_RESUME_FILE_BYTES } from "@/lib/resume-extraction";
 
 export const runtime = "nodejs";
 
-const MAX_FILE_BYTES = 5 * 1024 * 1024;
 const MAX_MULTIPART_OVERHEAD_BYTES = 64 * 1024;
-const MAX_REQUEST_BYTES = MAX_FILE_BYTES + MAX_MULTIPART_OVERHEAD_BYTES;
-const MAX_EXTRACTED_TEXT_CHARACTERS = 500_000;
+const MAX_REQUEST_BYTES = MAX_RESUME_FILE_BYTES + MAX_MULTIPART_OVERHEAD_BYTES;
 
 export async function POST(req: Request) {
   try {
@@ -45,7 +45,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Empty file uploaded" }, { status: 400 });
     }
 
-    if (file.size > MAX_FILE_BYTES) {
+    if (file.size > MAX_RESUME_FILE_BYTES) {
       return NextResponse.json({ error: "File too large (max 5MB)" }, { status: 400 });
     }
 
@@ -56,33 +56,9 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Unsupported file type. Please upload PDF or DOCX." }, { status: 400 });
     }
 
-    let extractedText = "";
-
-    try {
-      if (fileType === "PDF") {
-        const data = await pdfParse(buffer, { max: 100 });
-        if (data.numpages > 100) {
-          return NextResponse.json({ error: "Resume exceeds the 100-page limit." }, { status: 400 });
-        }
-        extractedText = data.text;
-      } else if (fileType === "DOCX") {
-        extractedText = await extractSafeDocxText(buffer);
-      }
-    } catch (error) {
-      console.error("Extraction error:", error);
-      return NextResponse.json({ error: "Unable to extract text from this resume. Please upload a readable PDF or DOCX file." }, { status: 400 });
-    }
-    
-    if (!extractedText || extractedText.trim().length === 0) {
-       return NextResponse.json({ error: "Unable to extract text from this resume. Please upload a readable PDF or DOCX file." }, { status: 400 });
-    }
-    if (extractedText.length > MAX_EXTRACTED_TEXT_CHARACTERS) {
-      return NextResponse.json({ error: "Extracted resume text exceeds the supported size." }, { status: 400 });
-    }
-
     const fileName = file.name.replace(/[\\/]/g, "_").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 255);
+    const storedFileName = fileName || `resume.${fileType.toLowerCase()}`;
 
-    // Determine target career from profile
     const profile = await prisma.studentProfile.findUnique({
       where: { id: user.studentProfileId },
       select: { targetCareerId: true },
@@ -91,16 +67,43 @@ export async function POST(req: Request) {
     const resume = await prisma.resume.create({
       data: {
         studentProfileId: user.studentProfileId,
-        fileName: fileName || `resume.${fileType.toLowerCase()}`,
+        fileName: storedFileName,
         fileType,
         fileSize: file.size,
-        extractedText: extractedText,
         targetCareerId: profile?.targetCareerId,
-        status: "UPLOADED",
+        status: "PENDING",
       },
     });
 
-    return NextResponse.json({ resumeId: resume.id });
+    const objectKey = createResumeObjectKey(user.studentProfileId, resume.id, storedFileName);
+    await prisma.resume.update({
+      where: { id: resume.id },
+      data: { fileUrl: objectKey },
+    });
+
+    try {
+      await uploadsStorage.send(new PutObjectCommand({
+        Bucket: UPLOADS_BUCKET,
+        Key: objectKey,
+        Body: buffer,
+        ContentLength: buffer.length,
+        ContentType: fileType === "PDF"
+          ? "application/pdf"
+          : "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      }));
+    } catch (error) {
+      console.error(
+        "Resume object upload failed:",
+        error instanceof Error ? error.message : "Unknown error",
+      );
+      await prisma.resume.update({
+        where: { id: resume.id },
+        data: { status: "FAILED" },
+      });
+      return NextResponse.json({ error: "Unable to store the uploaded resume." }, { status: 502 });
+    }
+
+    return NextResponse.json({ resumeId: resume.id }, { status: 202 });
   } catch (error) {
     console.error("Resume upload error:", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });

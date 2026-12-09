@@ -1,6 +1,7 @@
 import { deflateRawSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
 import { detectResumeFileType } from "@/lib/resume-file-type";
+import { extractResumeText } from "@/lib/resume-extraction";
 import { extractSafeDocxText } from "@/lib/safe-docx";
 
 type ZipFixtureEntry = {
@@ -79,6 +80,13 @@ const simpleDocument = `<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:
 test("extracts text from a valid bounded DOCX archive", async () => {
   const result = await extractSafeDocxText(docx(simpleDocument));
   expect(result).toContain("Safe resume text");
+});
+
+test("shared resume extraction retains the DOCX file type and text", async () => {
+  const result = await extractResumeText("resume.docx", docx(simpleDocument));
+
+  expect(result.fileType).toBe("DOCX");
+  expect(result.extractedText).toContain("Safe resume text");
 });
 
 test("rejects invalid DOCX archives and incorrect signatures", async () => {

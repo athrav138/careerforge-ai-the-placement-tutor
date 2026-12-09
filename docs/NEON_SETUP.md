@@ -36,6 +36,21 @@ Use `.env.example` as the variable list. Set:
 
 Do not commit `.env` or place database credentials in `NEXT_PUBLIC_*` variables.
 
+## Resume file processing
+
+The authenticated resume upload route stores original PDF and DOCX files in
+the private `uploads` bucket. A `storage_object_created` trigger invokes the
+`resumeproc` Neon Function, which reuses the app's bounded extraction and ATS
+scoring code and updates the existing resume records. The browser never gets
+bucket credentials or a public object URL.
+
+The Function and trigger are declared locally in `neon.ts`; they have not been
+deployed to the production branch. Production deployment remains deferred
+while the migration-history and schema blockers in
+[`MIGRATION_RECONCILIATION_RECOVERY_PLAN.md`](MIGRATION_RECONCILIATION_RECOVERY_PLAN.md)
+are unresolved. Do not run `neon deploy --env .env` until those blockers are
+cleared and production deployment is explicitly approved.
+
 ## Prisma and application profiles
 
 Neon Auth owns authentication credentials and sessions. CareerForge's Prisma
