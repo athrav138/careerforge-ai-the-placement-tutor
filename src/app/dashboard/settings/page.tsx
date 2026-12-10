@@ -330,7 +330,7 @@ export default function Settings() {
               <>
                 <Preference
                   label="Portfolio visibility preference"
-                  description="Controls your saved visibility preference only."
+                  description="Share only the profile details and completed project evidence shown on your public portfolio."
                   value={preferences.portfolioVisibility}
                   disabled={Boolean(working) || !preferencesWritable}
                   saving={working === "portfolioVisibility"}
@@ -341,8 +341,9 @@ export default function Settings() {
                   ]}
                 />
                 <p className="mt-2 text-xs text-slate-400">
-                  Portfolio visibility controls your saved preference. Public portfolio publishing is not
-                  currently available, and no student data is exposed publicly.
+                  When public, anyone with your portfolio link can view your selected education details,
+                  career goal, social links, and completed project evidence. Email, phone, resumes, and
+                  private learning data are not included.
                 </p>
               </>
             ) : (

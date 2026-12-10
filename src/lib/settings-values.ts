@@ -36,7 +36,7 @@ export const PREFERENCE_DESCRIPTIONS: Record<SettingsPreferenceKey, Record<strin
   },
   portfolioVisibility: {
     PRIVATE: "Keep your portfolio preference private.",
-    PUBLIC: "Mark your portfolio preference as public (publishing is not yet available).",
+    PUBLIC: "Anyone with your portfolio link can view your selected profile details and completed project evidence.",
   },
 };
 

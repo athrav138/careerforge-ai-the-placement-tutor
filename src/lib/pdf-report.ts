@@ -518,7 +518,7 @@ export async function renderPersonalDataExportPdf(data: UserExportData): Promise
   report.kv("Recommendation refresh preference", humanize(data.preferences.recommendationFrequency));
   report.kv(
     "Portfolio visibility",
-    `${humanize(data.preferences.portfolioVisibility)} — note: public portfolio publishing is not currently available.`,
+    `${humanize(data.preferences.portfolioVisibility)} — when visibility is Public, the shareable link is available from the Portfolio module.`,
   );
   if (!data.preferences.writable) {
     report.paragraph(
