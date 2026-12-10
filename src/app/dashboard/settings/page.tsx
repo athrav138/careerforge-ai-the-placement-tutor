@@ -20,8 +20,6 @@ type PreferencesResponse = {
 
 const fieldClass =
   "mt-1 w-full rounded-xl border border-white/10 bg-slate-950/70 px-3 py-2.5 text-sm text-white outline-none focus:border-cyan-400";
-const primaryButton =
-  "rounded-lg bg-cyan-400 px-4 py-2 text-sm font-semibold text-slate-950 transition-opacity hover:opacity-90 disabled:opacity-50";
 const secondaryButton =
   "rounded-lg border border-white/15 px-4 py-2 text-sm font-semibold text-slate-100 transition-colors hover:bg-white/5 disabled:opacity-50";
 
@@ -74,40 +72,6 @@ export default function Settings() {
       active = false;
     };
   }, []);
-
-  const submitEmail = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setError("");
-    setMessage("");
-    setWorking("email");
-    const form = event.currentTarget;
-    const newEmail = String(new FormData(form).get("newEmail") ?? "").trim().toLowerCase();
-    if (!/^\S+@\S+\.\S+$/.test(newEmail)) {
-      setError("Enter a valid email address.");
-      setWorking("");
-      return;
-    }
-    if (session?.email && newEmail === session.email.toLowerCase()) {
-      setError("Enter an email address different from your current one.");
-      setWorking("");
-      return;
-    }
-    try {
-      const { error: authError } = await authClient.changeEmail({
-        newEmail,
-        callbackURL: "/dashboard/settings",
-      });
-      if (authError) throw authError;
-      form.reset();
-      setMessage(
-        "Email change requested. A verification link was sent to the new address — your account email updates only after you confirm it there.",
-      );
-    } catch (cause) {
-      setError(authErrorMessage(cause, "Email change could not be requested. It may already be in use or the provider rejected it."));
-    } finally {
-      setWorking("");
-    }
-  };
 
   const submitPassword = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -264,26 +228,9 @@ export default function Settings() {
               </div>
             </dl>
             <p className="mb-4 text-xs text-slate-400">
-              Email and password are managed by Neon Auth. A pending email change completes only after the
-              verification link sent to the new address is confirmed.
+              Your email and password are managed by Neon Auth.
             </p>
-            <form onSubmit={submitEmail} className="space-y-3 border-t border-white/10 pt-4">
-              <label className="block text-sm text-slate-300">
-                New email
-                <input
-                  name="newEmail"
-                  type="email"
-                  required
-                  autoComplete="email"
-                  className={fieldClass}
-                  disabled={Boolean(working)}
-                />
-              </label>
-              <button type="submit" disabled={Boolean(working)} className={primaryButton}>
-                {working === "email" ? "Requesting…" : "Request email change"}
-              </button>
-            </form>
-            <form onSubmit={submitPassword} className="mt-5 space-y-3 border-t border-white/10 pt-4">
+            <form onSubmit={submitPassword} className="space-y-3 border-t border-white/10 pt-4">
               <label className="block text-sm text-slate-300">
                 Current password
                 <input
