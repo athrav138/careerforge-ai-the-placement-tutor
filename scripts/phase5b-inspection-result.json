@@ -1,0 +1,1245 @@
+{
+  "ranAt": "2026-12-10T06:55:15.079Z",
+  "host": "ep-fancy-bread-axzex13s-pooler.c-4.us-east-2.aws.neon.tech",
+  "sections": {
+    "identity": [
+      {
+        "db": "neondb",
+        "role": "neondb_owner",
+        "schema": "public",
+        "server_version": "PostgreSQL 18.7 (1a43115) on aarch64-unknown-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit",
+        "server_addr": "::1",
+        "server_port": 5432
+      }
+    ],
+    "migrations": [
+      {
+        "migration_name": "20260809173538_init",
+        "checksum": "2d597bc7fb9a48b010abb59a183aa90c60c6b3480ebcb38e715f6245072056b4",
+        "started_at": "2026-08-13T16:56:23.954Z",
+        "finished_at": "2026-08-13T16:56:25.704Z",
+        "rolled_back_at": null,
+        "applied_steps_count": 1,
+        "has_logs": false
+      },
+      {
+        "migration_name": "20260925210000_complete_student_profile",
+        "checksum": "80970c486e68c7b54964838b205454816733355b475a6c2c5d1ef3ed1ad987eb",
+        "started_at": "2026-09-25T15:35:47.445Z",
+        "finished_at": null,
+        "rolled_back_at": "2026-09-25T15:37:32.298Z",
+        "applied_steps_count": 0,
+        "has_logs": true
+      },
+      {
+        "migration_name": "20260925210000_complete_student_profile",
+        "checksum": "80970c486e68c7b54964838b205454816733355b475a6c2c5d1ef3ed1ad987eb",
+        "started_at": "2026-09-25T15:37:32.803Z",
+        "finished_at": "2026-09-25T15:37:32.803Z",
+        "rolled_back_at": null,
+        "applied_steps_count": 0,
+        "has_logs": true
+      },
+      {
+        "migration_name": "20260926150140_phase4_assessment_engine",
+        "checksum": "ba38ef984ee46bb5c86279fbdd8f61439b5d73a48e6aaad35015e52f9a35845c",
+        "started_at": "2026-09-26T15:01:41.856Z",
+        "finished_at": "2026-09-26T15:01:43.503Z",
+        "rolled_back_at": null,
+        "applied_steps_count": 1,
+        "has_logs": false
+      },
+      {
+        "migration_name": "20260926200000_phase4_2_assessment_questions",
+        "checksum": "0b14bcdc90057e3d2c27ec07fca8f7924923252b1e8e12e862e7e6f22060ce8a",
+        "started_at": "2026-09-26T15:29:35.318Z",
+        "finished_at": "2026-09-26T15:29:37.032Z",
+        "rolled_back_at": null,
+        "applied_steps_count": 1,
+        "has_logs": false
+      },
+      {
+        "migration_name": "20260926153000_phase4_2_assessment_engine",
+        "checksum": "ad3063bbbd2be5de6613072201402ed7e7bdfd586f46c1d2717ba672baf884f7",
+        "started_at": "2026-09-26T16:39:13.618Z",
+        "finished_at": null,
+        "rolled_back_at": "2026-09-26T16:48:50.876Z",
+        "applied_steps_count": 0,
+        "has_logs": true
+      },
+      {
+        "migration_name": "20260926153000_phase4_2_assessment_engine",
+        "checksum": "ad3063bbbd2be5de6613072201402ed7e7bdfd586f46c1d2717ba672baf884f7",
+        "started_at": "2026-09-26T16:48:51.508Z",
+        "finished_at": "2026-09-26T16:48:51.508Z",
+        "rolled_back_at": null,
+        "applied_steps_count": 0,
+        "has_logs": true
+      },
+      {
+        "migration_name": "20260927060409_add_roadmap_task_source_priority",
+        "checksum": "db6316ae4b540419d644b8b61ac014aea5e0a66c55ae3f320962e723b84bc525",
+        "started_at": "2026-09-27T06:04:11.250Z",
+        "finished_at": "2026-09-27T06:04:13.182Z",
+        "rolled_back_at": null,
+        "applied_steps_count": 1,
+        "has_logs": false
+      },
+      {
+        "migration_name": "20260927062000_interview_evaluation_improvements",
+        "checksum": "fd5106b9af7bc81b6d26a1160c359b1da62f437f74a5e5f5d0894c7a5b03d444",
+        "started_at": "2026-09-27T06:31:22.070Z",
+        "finished_at": "2026-09-27T06:31:23.790Z",
+        "rolled_back_at": null,
+        "applied_steps_count": 1,
+        "has_logs": false
+      },
+      {
+        "migration_name": "20260927070000_align_interview_schema",
+        "checksum": "37c056014e6b3ebaa44add351eeabbffd4a023fa5d5367fc513c73802564f701",
+        "started_at": "2026-09-27T07:25:06.419Z",
+        "finished_at": "2026-09-27T07:25:08.260Z",
+        "rolled_back_at": null,
+        "applied_steps_count": 1,
+        "has_logs": false
+      },
+      {
+        "migration_name": "20260927073000_add_readiness_snapshot_metrics",
+        "checksum": "670eb14500753830e7b7dcea18c6fc1b69c76593c7d1183ef4bab4f71ba5b9cd",
+        "started_at": "2026-09-27T08:31:29.117Z",
+        "finished_at": "2026-09-27T08:31:30.717Z",
+        "rolled_back_at": null,
+        "applied_steps_count": 1,
+        "has_logs": false
+      },
+      {
+        "migration_name": "20260927080000_add_project_recommendation_evidence",
+        "checksum": "a6a40466d150f3e5904d71a4b8cc425d6bf6e41d0fe46c36cae6e628b8999cec",
+        "started_at": "2026-09-27T09:44:31.146Z",
+        "finished_at": "2026-09-27T09:44:32.947Z",
+        "rolled_back_at": null,
+        "applied_steps_count": 1,
+        "has_logs": false
+      },
+      {
+        "migration_name": "20260927110000_add_mentor_message_actions",
+        "checksum": "3297f71ad01eda2f153d640034966e738722d905692678ba75b45f3b54a88193",
+        "started_at": "2026-09-27T11:47:47.325Z",
+        "finished_at": "2026-09-27T11:47:48.917Z",
+        "rolled_back_at": null,
+        "applied_steps_count": 1,
+        "has_logs": false
+      },
+      {
+        "migration_name": "20260927120540_add_github_linkedin_integration",
+        "checksum": "78a26606ccd3ab2b6bfbd33bcf1f39163fabfd4669e3bccc994b8cd45362c872",
+        "started_at": "2026-09-27T12:05:42.014Z",
+        "finished_at": "2026-09-27T12:05:43.423Z",
+        "rolled_back_at": null,
+        "applied_steps_count": 1,
+        "has_logs": false
+      },
+      {
+        "migration_name": "20260927121019_add_github_linkedin_to_readiness",
+        "checksum": "7df8a997ed2f9404de430edd2931aa4edd3935af97e24f0f83db0526143517fc",
+        "started_at": "2026-09-27T12:10:21.044Z",
+        "finished_at": "2026-09-27T12:10:22.553Z",
+        "rolled_back_at": null,
+        "applied_steps_count": 1,
+        "has_logs": false
+      },
+      {
+        "migration_name": "20260927210000_phase4_11_job_matching",
+        "checksum": "4965a7749ac539e0d70a3ffa1501104dea8141809772fd7a6cc45759be56995a",
+        "started_at": "2026-09-27T15:40:41.793Z",
+        "finished_at": "2026-09-27T15:40:43.133Z",
+        "rolled_back_at": null,
+        "applied_steps_count": 1,
+        "has_logs": false
+      },
+      {
+        "migration_name": "20260928100000_phase4_12_action_center",
+        "checksum": "9d4cf365c37ee88f241ad43b70f689d7edfa50237cef9d7f250f7d8aad9cbb29",
+        "started_at": "2026-09-27T16:45:16.054Z",
+        "finished_at": "2026-09-27T16:45:17.905Z",
+        "rolled_back_at": null,
+        "applied_steps_count": 1,
+        "has_logs": false
+      },
+      {
+        "migration_name": "20261205140000_add_settings_preferences",
+        "checksum": "ac1aec426a9104c1ee1e66e368f84f603c7a64d4e9f73a756138ce00f6f5d9fb",
+        "started_at": "2026-12-09T12:16:07.903Z",
+        "finished_at": "2026-12-09T12:16:07.903Z",
+        "rolled_back_at": null,
+        "applied_steps_count": 1,
+        "has_logs": false
+      }
+    ],
+    "tablesPresent": [
+      "CareerRole",
+      "JobApplication",
+      "JobOpportunity",
+      "JobRecommendation",
+      "Notification",
+      "Project",
+      "ProjectRecommendation",
+      "Skill",
+      "_CareerRoleRequiredSkills"
+    ],
+    "columns": {
+      "Project": [
+        {
+          "column_name": "id",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "title",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "description",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "column_default": null
+        },
+        {
+          "column_name": "difficulty",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "domain",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "technologies",
+          "data_type": "ARRAY",
+          "is_nullable": "YES",
+          "column_default": null
+        },
+        {
+          "column_name": "requiredSkills",
+          "data_type": "ARRAY",
+          "is_nullable": "YES",
+          "column_default": null
+        },
+        {
+          "column_name": "estimatedDuration",
+          "data_type": "integer",
+          "is_nullable": "YES",
+          "column_default": null
+        },
+        {
+          "column_name": "createdAt",
+          "data_type": "timestamp without time zone",
+          "is_nullable": "NO",
+          "column_default": "CURRENT_TIMESTAMP"
+        },
+        {
+          "column_name": "updatedAt",
+          "data_type": "timestamp without time zone",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "careerRoleId",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "column_default": null
+        }
+      ],
+      "ProjectRole": null,
+      "CareerRole": [
+        {
+          "column_name": "id",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "title",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "domain",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "description",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "column_default": null
+        },
+        {
+          "column_name": "requiredSkills",
+          "data_type": "ARRAY",
+          "is_nullable": "YES",
+          "column_default": null
+        },
+        {
+          "column_name": "createdAt",
+          "data_type": "timestamp without time zone",
+          "is_nullable": "NO",
+          "column_default": "CURRENT_TIMESTAMP"
+        },
+        {
+          "column_name": "updatedAt",
+          "data_type": "timestamp without time zone",
+          "is_nullable": "NO",
+          "column_default": null
+        }
+      ],
+      "Skill": [
+        {
+          "column_name": "id",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "name",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "category",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "createdAt",
+          "data_type": "timestamp without time zone",
+          "is_nullable": "NO",
+          "column_default": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "RoleSkill": null,
+      "ProjectRecommendation": [
+        {
+          "column_name": "id",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "studentProfileId",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "projectId",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "relevanceScore",
+          "data_type": "integer",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "reason",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "column_default": null
+        },
+        {
+          "column_name": "createdAt",
+          "data_type": "timestamp without time zone",
+          "is_nullable": "NO",
+          "column_default": "CURRENT_TIMESTAMP"
+        },
+        {
+          "column_name": "status",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "column_default": "'RECOMMENDED'::text"
+        },
+        {
+          "column_name": "repositoryUrl",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "column_default": null
+        },
+        {
+          "column_name": "demoUrl",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "column_default": null
+        },
+        {
+          "column_name": "summary",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "column_default": null
+        },
+        {
+          "column_name": "skillsDemonstrated",
+          "data_type": "ARRAY",
+          "is_nullable": "NO",
+          "column_default": "ARRAY[]::text[]"
+        },
+        {
+          "column_name": "startedAt",
+          "data_type": "timestamp without time zone",
+          "is_nullable": "YES",
+          "column_default": null
+        },
+        {
+          "column_name": "completedAt",
+          "data_type": "timestamp without time zone",
+          "is_nullable": "YES",
+          "column_default": null
+        }
+      ],
+      "DatasetImport": null,
+      "DataSource": null,
+      "LearningResource": null,
+      "SkillRelation": null,
+      "_CareerRoleRequiredSkills": [
+        {
+          "column_name": "A",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "B",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "column_default": null
+        }
+      ],
+      "JobApplication": [
+        {
+          "column_name": "id",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "studentProfileId",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "jobId",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "status",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "column_default": "'SAVED'::text"
+        },
+        {
+          "column_name": "appliedAt",
+          "data_type": "timestamp without time zone",
+          "is_nullable": "YES",
+          "column_default": null
+        },
+        {
+          "column_name": "notes",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "column_default": null
+        },
+        {
+          "column_name": "interviewDate",
+          "data_type": "timestamp without time zone",
+          "is_nullable": "YES",
+          "column_default": null
+        },
+        {
+          "column_name": "interviewNotes",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "column_default": null
+        },
+        {
+          "column_name": "followUpDate",
+          "data_type": "timestamp without time zone",
+          "is_nullable": "YES",
+          "column_default": null
+        },
+        {
+          "column_name": "createdAt",
+          "data_type": "timestamp without time zone",
+          "is_nullable": "NO",
+          "column_default": "CURRENT_TIMESTAMP"
+        },
+        {
+          "column_name": "updatedAt",
+          "data_type": "timestamp without time zone",
+          "is_nullable": "NO",
+          "column_default": null
+        }
+      ],
+      "JobOpportunity": [
+        {
+          "column_name": "id",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "title",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "company",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "location",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "column_default": null
+        },
+        {
+          "column_name": "workMode",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "column_default": null
+        },
+        {
+          "column_name": "description",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "column_default": null
+        },
+        {
+          "column_name": "requiredSkills",
+          "data_type": "ARRAY",
+          "is_nullable": "YES",
+          "column_default": "ARRAY[]::text[]"
+        },
+        {
+          "column_name": "preferredSkills",
+          "data_type": "ARRAY",
+          "is_nullable": "YES",
+          "column_default": "ARRAY[]::text[]"
+        },
+        {
+          "column_name": "experienceLevel",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "column_default": null
+        },
+        {
+          "column_name": "salaryRange",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "column_default": null
+        },
+        {
+          "column_name": "deadline",
+          "data_type": "timestamp without time zone",
+          "is_nullable": "YES",
+          "column_default": null
+        },
+        {
+          "column_name": "applicationUrl",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "source",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "column_default": null
+        },
+        {
+          "column_name": "isActive",
+          "data_type": "boolean",
+          "is_nullable": "NO",
+          "column_default": "true"
+        },
+        {
+          "column_name": "createdAt",
+          "data_type": "timestamp without time zone",
+          "is_nullable": "NO",
+          "column_default": "CURRENT_TIMESTAMP"
+        },
+        {
+          "column_name": "updatedAt",
+          "data_type": "timestamp without time zone",
+          "is_nullable": "NO",
+          "column_default": null
+        }
+      ],
+      "JobRecommendation": [
+        {
+          "column_name": "id",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "studentProfileId",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "jobId",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "matchScore",
+          "data_type": "integer",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "careerAlignment",
+          "data_type": "integer",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "skillCoverage",
+          "data_type": "integer",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "evidenceScore",
+          "data_type": "integer",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "resumeAlignment",
+          "data_type": "integer",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "projectRelevance",
+          "data_type": "integer",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "aptitudeReadiness",
+          "data_type": "integer",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "interviewReadiness",
+          "data_type": "integer",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "missingSkills",
+          "data_type": "ARRAY",
+          "is_nullable": "YES",
+          "column_default": "ARRAY[]::text[]"
+        },
+        {
+          "column_name": "explanation",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "createdAt",
+          "data_type": "timestamp without time zone",
+          "is_nullable": "NO",
+          "column_default": "CURRENT_TIMESTAMP"
+        },
+        {
+          "column_name": "updatedAt",
+          "data_type": "timestamp without time zone",
+          "is_nullable": "NO",
+          "column_default": null
+        }
+      ],
+      "Notification": [
+        {
+          "column_name": "id",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "studentProfileId",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "title",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "message",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "type",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "column_default": null
+        },
+        {
+          "column_name": "isRead",
+          "data_type": "boolean",
+          "is_nullable": "NO",
+          "column_default": "false"
+        },
+        {
+          "column_name": "createdAt",
+          "data_type": "timestamp without time zone",
+          "is_nullable": "NO",
+          "column_default": "CURRENT_TIMESTAMP"
+        }
+      ]
+    },
+    "indexes": {
+      "Project": [
+        {
+          "indexname": "Project_careerRoleId_idx",
+          "indexdef": "CREATE INDEX \"Project_careerRoleId_idx\" ON public.\"Project\" USING btree (\"careerRoleId\")"
+        },
+        {
+          "indexname": "Project_difficulty_idx",
+          "indexdef": "CREATE INDEX \"Project_difficulty_idx\" ON public.\"Project\" USING btree (difficulty)"
+        },
+        {
+          "indexname": "Project_domain_idx",
+          "indexdef": "CREATE INDEX \"Project_domain_idx\" ON public.\"Project\" USING btree (domain)"
+        },
+        {
+          "indexname": "Project_pkey",
+          "indexdef": "CREATE UNIQUE INDEX \"Project_pkey\" ON public.\"Project\" USING btree (id)"
+        }
+      ],
+      "ProjectRole": null,
+      "CareerRole": [
+        {
+          "indexname": "CareerRole_domain_idx",
+          "indexdef": "CREATE INDEX \"CareerRole_domain_idx\" ON public.\"CareerRole\" USING btree (domain)"
+        },
+        {
+          "indexname": "CareerRole_pkey",
+          "indexdef": "CREATE UNIQUE INDEX \"CareerRole_pkey\" ON public.\"CareerRole\" USING btree (id)"
+        }
+      ],
+      "Skill": [
+        {
+          "indexname": "Skill_category_idx",
+          "indexdef": "CREATE INDEX \"Skill_category_idx\" ON public.\"Skill\" USING btree (category)"
+        },
+        {
+          "indexname": "Skill_name_key",
+          "indexdef": "CREATE UNIQUE INDEX \"Skill_name_key\" ON public.\"Skill\" USING btree (name)"
+        },
+        {
+          "indexname": "Skill_pkey",
+          "indexdef": "CREATE UNIQUE INDEX \"Skill_pkey\" ON public.\"Skill\" USING btree (id)"
+        }
+      ],
+      "RoleSkill": null,
+      "ProjectRecommendation": [
+        {
+          "indexname": "ProjectRecommendation_pkey",
+          "indexdef": "CREATE UNIQUE INDEX \"ProjectRecommendation_pkey\" ON public.\"ProjectRecommendation\" USING btree (id)"
+        },
+        {
+          "indexname": "ProjectRecommendation_projectId_idx",
+          "indexdef": "CREATE INDEX \"ProjectRecommendation_projectId_idx\" ON public.\"ProjectRecommendation\" USING btree (\"projectId\")"
+        },
+        {
+          "indexname": "ProjectRecommendation_status_idx",
+          "indexdef": "CREATE INDEX \"ProjectRecommendation_status_idx\" ON public.\"ProjectRecommendation\" USING btree (status)"
+        },
+        {
+          "indexname": "ProjectRecommendation_studentProfileId_idx",
+          "indexdef": "CREATE INDEX \"ProjectRecommendation_studentProfileId_idx\" ON public.\"ProjectRecommendation\" USING btree (\"studentProfileId\")"
+        },
+        {
+          "indexname": "ProjectRecommendation_studentProfileId_projectId_key",
+          "indexdef": "CREATE UNIQUE INDEX \"ProjectRecommendation_studentProfileId_projectId_key\" ON public.\"ProjectRecommendation\" USING btree (\"studentProfileId\", \"projectId\")"
+        }
+      ],
+      "DatasetImport": null,
+      "DataSource": null,
+      "LearningResource": null,
+      "SkillRelation": null,
+      "_CareerRoleRequiredSkills": [
+        {
+          "indexname": "_CareerRoleRequiredSkills_AB_unique",
+          "indexdef": "CREATE UNIQUE INDEX \"_CareerRoleRequiredSkills_AB_unique\" ON public.\"_CareerRoleRequiredSkills\" USING btree (\"A\", \"B\")"
+        },
+        {
+          "indexname": "_CareerRoleRequiredSkills_B_index",
+          "indexdef": "CREATE INDEX \"_CareerRoleRequiredSkills_B_index\" ON public.\"_CareerRoleRequiredSkills\" USING btree (\"B\")"
+        }
+      ],
+      "JobApplication": [
+        {
+          "indexname": "JobApplication_jobId_idx",
+          "indexdef": "CREATE INDEX \"JobApplication_jobId_idx\" ON public.\"JobApplication\" USING btree (\"jobId\")"
+        },
+        {
+          "indexname": "JobApplication_pkey",
+          "indexdef": "CREATE UNIQUE INDEX \"JobApplication_pkey\" ON public.\"JobApplication\" USING btree (id)"
+        },
+        {
+          "indexname": "JobApplication_studentProfileId_jobId_key",
+          "indexdef": "CREATE UNIQUE INDEX \"JobApplication_studentProfileId_jobId_key\" ON public.\"JobApplication\" USING btree (\"studentProfileId\", \"jobId\")"
+        },
+        {
+          "indexname": "JobApplication_studentProfileId_status_idx",
+          "indexdef": "CREATE INDEX \"JobApplication_studentProfileId_status_idx\" ON public.\"JobApplication\" USING btree (\"studentProfileId\", status)"
+        }
+      ],
+      "JobOpportunity": [
+        {
+          "indexname": "JobOpportunity_company_idx",
+          "indexdef": "CREATE INDEX \"JobOpportunity_company_idx\" ON public.\"JobOpportunity\" USING btree (company)"
+        },
+        {
+          "indexname": "JobOpportunity_deadline_idx",
+          "indexdef": "CREATE INDEX \"JobOpportunity_deadline_idx\" ON public.\"JobOpportunity\" USING btree (deadline)"
+        },
+        {
+          "indexname": "JobOpportunity_isActive_idx",
+          "indexdef": "CREATE INDEX \"JobOpportunity_isActive_idx\" ON public.\"JobOpportunity\" USING btree (\"isActive\")"
+        },
+        {
+          "indexname": "JobOpportunity_pkey",
+          "indexdef": "CREATE UNIQUE INDEX \"JobOpportunity_pkey\" ON public.\"JobOpportunity\" USING btree (id)"
+        }
+      ],
+      "JobRecommendation": [
+        {
+          "indexname": "JobRecommendation_jobId_idx",
+          "indexdef": "CREATE INDEX \"JobRecommendation_jobId_idx\" ON public.\"JobRecommendation\" USING btree (\"jobId\")"
+        },
+        {
+          "indexname": "JobRecommendation_pkey",
+          "indexdef": "CREATE UNIQUE INDEX \"JobRecommendation_pkey\" ON public.\"JobRecommendation\" USING btree (id)"
+        },
+        {
+          "indexname": "JobRecommendation_studentProfileId_jobId_key",
+          "indexdef": "CREATE UNIQUE INDEX \"JobRecommendation_studentProfileId_jobId_key\" ON public.\"JobRecommendation\" USING btree (\"studentProfileId\", \"jobId\")"
+        },
+        {
+          "indexname": "JobRecommendation_studentProfileId_matchScore_idx",
+          "indexdef": "CREATE INDEX \"JobRecommendation_studentProfileId_matchScore_idx\" ON public.\"JobRecommendation\" USING btree (\"studentProfileId\", \"matchScore\")"
+        }
+      ],
+      "Notification": [
+        {
+          "indexname": "Notification_createdAt_idx",
+          "indexdef": "CREATE INDEX \"Notification_createdAt_idx\" ON public.\"Notification\" USING btree (\"createdAt\")"
+        },
+        {
+          "indexname": "Notification_isRead_idx",
+          "indexdef": "CREATE INDEX \"Notification_isRead_idx\" ON public.\"Notification\" USING btree (\"isRead\")"
+        },
+        {
+          "indexname": "Notification_pkey",
+          "indexdef": "CREATE UNIQUE INDEX \"Notification_pkey\" ON public.\"Notification\" USING btree (id)"
+        },
+        {
+          "indexname": "Notification_studentProfileId_idx",
+          "indexdef": "CREATE INDEX \"Notification_studentProfileId_idx\" ON public.\"Notification\" USING btree (\"studentProfileId\")"
+        }
+      ]
+    },
+    "constraints": {
+      "Project": [
+        {
+          "constraint_name": "Project_careerRoleId_fkey",
+          "constraint_type": "FOREIGN KEY"
+        },
+        {
+          "constraint_name": "Project_createdAt_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "Project_difficulty_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "Project_domain_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "Project_id_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "Project_pkey",
+          "constraint_type": "PRIMARY KEY"
+        },
+        {
+          "constraint_name": "Project_title_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "Project_updatedAt_not_null",
+          "constraint_type": "CHECK"
+        }
+      ],
+      "ProjectRole": null,
+      "CareerRole": [
+        {
+          "constraint_name": "CareerRole_createdAt_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "CareerRole_domain_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "CareerRole_id_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "CareerRole_pkey",
+          "constraint_type": "PRIMARY KEY"
+        },
+        {
+          "constraint_name": "CareerRole_title_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "CareerRole_updatedAt_not_null",
+          "constraint_type": "CHECK"
+        }
+      ],
+      "Skill": [
+        {
+          "constraint_name": "Skill_category_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "Skill_createdAt_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "Skill_id_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "Skill_name_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "Skill_pkey",
+          "constraint_type": "PRIMARY KEY"
+        }
+      ],
+      "RoleSkill": null,
+      "ProjectRecommendation": [
+        {
+          "constraint_name": "ProjectRecommendation_createdAt_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "ProjectRecommendation_id_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "ProjectRecommendation_pkey",
+          "constraint_type": "PRIMARY KEY"
+        },
+        {
+          "constraint_name": "ProjectRecommendation_projectId_fkey",
+          "constraint_type": "FOREIGN KEY"
+        },
+        {
+          "constraint_name": "ProjectRecommendation_projectId_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "ProjectRecommendation_relevanceScore_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "ProjectRecommendation_skillsDemonstrated_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "ProjectRecommendation_status_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "ProjectRecommendation_studentProfileId_fkey",
+          "constraint_type": "FOREIGN KEY"
+        },
+        {
+          "constraint_name": "ProjectRecommendation_studentProfileId_not_null",
+          "constraint_type": "CHECK"
+        }
+      ],
+      "DatasetImport": null,
+      "DataSource": null,
+      "LearningResource": null,
+      "SkillRelation": null,
+      "_CareerRoleRequiredSkills": [
+        {
+          "constraint_name": "_CareerRoleRequiredSkills_A_fkey",
+          "constraint_type": "FOREIGN KEY"
+        },
+        {
+          "constraint_name": "_CareerRoleRequiredSkills_A_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "_CareerRoleRequiredSkills_B_fkey",
+          "constraint_type": "FOREIGN KEY"
+        },
+        {
+          "constraint_name": "_CareerRoleRequiredSkills_B_not_null",
+          "constraint_type": "CHECK"
+        }
+      ],
+      "JobApplication": [
+        {
+          "constraint_name": "JobApplication_createdAt_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "JobApplication_id_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "JobApplication_jobId_fkey",
+          "constraint_type": "FOREIGN KEY"
+        },
+        {
+          "constraint_name": "JobApplication_jobId_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "JobApplication_pkey",
+          "constraint_type": "PRIMARY KEY"
+        },
+        {
+          "constraint_name": "JobApplication_status_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "JobApplication_studentProfileId_fkey",
+          "constraint_type": "FOREIGN KEY"
+        },
+        {
+          "constraint_name": "JobApplication_studentProfileId_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "JobApplication_updatedAt_not_null",
+          "constraint_type": "CHECK"
+        }
+      ],
+      "JobOpportunity": [
+        {
+          "constraint_name": "JobOpportunity_applicationUrl_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "JobOpportunity_company_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "JobOpportunity_createdAt_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "JobOpportunity_id_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "JobOpportunity_isActive_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "JobOpportunity_pkey",
+          "constraint_type": "PRIMARY KEY"
+        },
+        {
+          "constraint_name": "JobOpportunity_title_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "JobOpportunity_updatedAt_not_null",
+          "constraint_type": "CHECK"
+        }
+      ],
+      "JobRecommendation": [
+        {
+          "constraint_name": "JobRecommendation_aptitudeReadiness_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "JobRecommendation_careerAlignment_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "JobRecommendation_createdAt_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "JobRecommendation_evidenceScore_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "JobRecommendation_explanation_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "JobRecommendation_id_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "JobRecommendation_interviewReadiness_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "JobRecommendation_jobId_fkey",
+          "constraint_type": "FOREIGN KEY"
+        },
+        {
+          "constraint_name": "JobRecommendation_jobId_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "JobRecommendation_matchScore_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "JobRecommendation_pkey",
+          "constraint_type": "PRIMARY KEY"
+        },
+        {
+          "constraint_name": "JobRecommendation_projectRelevance_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "JobRecommendation_resumeAlignment_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "JobRecommendation_skillCoverage_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "JobRecommendation_studentProfileId_fkey",
+          "constraint_type": "FOREIGN KEY"
+        },
+        {
+          "constraint_name": "JobRecommendation_studentProfileId_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "JobRecommendation_updatedAt_not_null",
+          "constraint_type": "CHECK"
+        }
+      ],
+      "Notification": [
+        {
+          "constraint_name": "Notification_createdAt_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "Notification_id_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "Notification_isRead_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "Notification_message_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "Notification_pkey",
+          "constraint_type": "PRIMARY KEY"
+        },
+        {
+          "constraint_name": "Notification_studentProfileId_fkey",
+          "constraint_type": "FOREIGN KEY"
+        },
+        {
+          "constraint_name": "Notification_studentProfileId_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "Notification_title_not_null",
+          "constraint_type": "CHECK"
+        },
+        {
+          "constraint_name": "Notification_type_not_null",
+          "constraint_type": "CHECK"
+        }
+      ]
+    },
+    "counts": {
+      "projectTotal": 10,
+      "projectByDifficulty": [
+        {
+          "difficulty": "HARD",
+          "n": 5
+        },
+        {
+          "difficulty": "MEDIUM",
+          "n": 5
+        }
+      ],
+      "projectWithCareerRole": 10,
+      "projectRecommendationRows": 25,
+      "projectRecommendationByStatus": [
+        {
+          "status": "COMPLETED",
+          "n": 2
+        },
+        {
+          "status": "RECOMMENDED",
+          "n": 23
+        }
+      ],
+      "careerRoleRows": 74,
+      "skillRows": 222,
+      "legacyRoleSkillRows": 787
+    }
+  }
+}
