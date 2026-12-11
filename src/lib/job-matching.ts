@@ -9,6 +9,8 @@
 // A high score reflects skill overlap with available evidence only — it is not a
 // hiring-probability or eligibility guarantee.
 
+import { canonicalizeSkillKey } from "./skill-normalization";
+
 export type StudentSkillEvidence = {
   name: string;
   /** True when the skill has an assessed SkillPerformance or project/resume evidence. */
@@ -56,7 +58,7 @@ export type JobMatchResult = {
 };
 
 export function normalizeSkillKey(name: string): string {
-  return name.trim().toLowerCase().replace(/[^a-z0-9+#]+/g, " ").replace(/\s+/g, " ").trim();
+  return canonicalizeSkillKey(name);
 }
 
 const EXPERIENCE_RANK: Record<string, number> = {

@@ -1,0 +1,69 @@
+import { expect, test } from "@playwright/test";
+import { canonicalizeSkillKey, extractSkillsFromText } from "@/lib/skill-normalization";
+import { normalizeRemotiveJob, normalizeArbeitnowJob } from "@/lib/job-provider-fields";
+import { computeJobMatch } from "@/lib/job-matching";
+
+test.describe("Skill alias normalization and extraction", () => {
+  test("canonicalizeSkillKey resolves common technical aliases and synonyms", () => {
+    expect(canonicalizeSkillKey("JS")).toBe("javascript");
+    expect(canonicalizeSkillKey("ts")).toBe("typescript");
+    expect(canonicalizeSkillKey("py")).toBe("python");
+    expect(canonicalizeSkillKey("Postgres")).toBe("postgresql");
+    expect(canonicalizeSkillKey("DSA")).toBe("data structures");
+    expect(canonicalizeSkillKey("Data Structures and Algorithms")).toBe("data structures");
+    expect(canonicalizeSkillKey("k8s")).toBe("kubernetes");
+    expect(canonicalizeSkillKey("ReactJS")).toBe("react");
+  });
+
+  test("extractSkillsFromText extracts Python, SQL, and Data Structures from job descriptions without inventing absent skills", () => {
+    const extracted = extractSkillsFromText(
+      "Backend Intern: Strong foundation in Python, SQL, PostgreSQL, and Data Structures. Docker is a plus.",
+    );
+    expect(extracted).toEqual(["Python", "SQL", "PostgreSQL", "Data Structures", "Docker"]);
+    expect(extractSkillsFromText("Customer support representative for retail operations.")).toEqual([]);
+  });
+});
+
+test.describe("Job provider normalization and alias-aware matching", () => {
+  test("normalizeRemotiveJob extracts description skills when tags are empty", () => {
+    const job = normalizeRemotiveJob({
+      id: 101,
+      title: "Junior Python & SQL Developer",
+      company_name: "Acme",
+      url: "https://example.com/jobs/101",
+      tags: [],
+      description: "<p>Looking for Python, SQL, and Data Structures experience.</p>",
+    });
+    expect(job?.requiredSkills).toEqual(["Python", "SQL", "Data Structures"]);
+    expect(job?.preferredSkills).toEqual([]);
+  });
+
+  test("normalizeArbeitnowJob puts additional description skills into preferredSkills without duplicating tags", () => {
+    const job = normalizeArbeitnowJob({
+      slug: "backend-eng-1",
+      title: "Backend Engineer",
+      company_name: "BetaCorp",
+      url: "https://example.com/jobs/backend-eng-1",
+      tags: ["Python", "SQL"],
+      description: "<p>Work with Python, SQL, PostgreSQL, and Docker.</p>",
+    });
+    expect(job?.requiredSkills).toEqual(["Python", "SQL"]);
+    expect(job?.preferredSkills).toEqual(["PostgreSQL", "Docker"]);
+  });
+
+  test("computeJobMatch matches student assessed/portfolio/resume skills across aliases", () => {
+    const result = computeJobMatch(
+      { requiredSkills: ["Python", "SQL", "DSA"], preferredSkills: ["Postgres", "JS"] },
+      {
+        declaredSkills: [{ name: "Python", assessed: true, measuredScore: 85 }],
+        resumeSkills: ["SQL", "PostgreSQL"],
+        portfolioSkills: ["Data Structures", "JavaScript"],
+        targetRole: "Backend Developer",
+      },
+    );
+    expect(result.matchPercentage).toBe(100);
+    expect(result.missingRequired).toEqual([]);
+    expect(result.missingPreferred).toEqual([]);
+    expect(result.evidenceBacked).toEqual(["Python", "SQL", "DSA", "Postgres", "JS"]);
+  });
+});

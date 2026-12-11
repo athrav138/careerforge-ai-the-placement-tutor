@@ -2,6 +2,8 @@
 // server-only/network imports so both the sync pipeline and local tests can
 // exercise the exact production mapping.
 
+import { canonicalizeSkillKey, extractSkillsFromText } from "./skill-normalization";
+
 export type NormalizedJobListing = {
   source: string;
   externalId: string;
@@ -110,6 +112,22 @@ function parsePublishedAt(value: unknown): Date | null {
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
 
+function mergeExtractedJobSkills(
+  tagSkills: string[],
+  title: string,
+  description: string | null,
+): { requiredSkills: string[]; preferredSkills: string[] } {
+  const extracted = extractSkillsFromText(`${title} ${description ?? ""}`, MAX_SKILLS);
+  if (tagSkills.length === 0) {
+    return { requiredSkills: extracted, preferredSkills: [] };
+  }
+  const requiredKeys = new Set(tagSkills.map(canonicalizeSkillKey).filter(Boolean));
+  const preferredSkills = extracted
+    .filter((skill) => !requiredKeys.has(canonicalizeSkillKey(skill)))
+    .slice(0, MAX_SKILLS);
+  return { requiredSkills: tagSkills, preferredSkills };
+}
+
 export function normalizeRemotiveJob(job: unknown): NormalizedJobListing | null {
   if (!job || typeof job !== "object") return null;
   const record = job as Record<string, unknown>;
@@ -122,6 +140,12 @@ export function normalizeRemotiveJob(job: unknown): NormalizedJobListing | null 
   const company = cleanText(record.company_name, 200);
   const applicationUrl = validHttpUrl(record.url);
   if (!externalId || !title || !company || !applicationUrl) return null;
+  const description = sanitizeJobHtml(record.description);
+  const { requiredSkills, preferredSkills } = mergeExtractedJobSkills(
+    normalizeSkills(record.tags),
+    title,
+    description,
+  );
   return {
     source: "REMOTIVE",
     externalId,
@@ -131,9 +155,9 @@ export function normalizeRemotiveJob(job: unknown): NormalizedJobListing | null 
     workMode: "REMOTE",
     employmentType: mapEmploymentType(record.job_type),
     experienceLevel: null,
-    description: sanitizeJobHtml(record.description),
-    requiredSkills: normalizeSkills(record.tags),
-    preferredSkills: [],
+    description,
+    requiredSkills,
+    preferredSkills,
     educationLevel: null,
     salaryText: cleanText(record.salary, 200),
     applicationUrl,
@@ -151,6 +175,12 @@ export function normalizeArbeitnowJob(job: unknown): NormalizedJobListing | null
   if (!externalId || !title || !company || !applicationUrl) return null;
   const jobTypes = Array.isArray(record.job_types) ? record.job_types : [];
   const location = cleanText(record.location, 200);
+  const description = sanitizeJobHtml(record.description);
+  const { requiredSkills, preferredSkills } = mergeExtractedJobSkills(
+    normalizeSkills(record.tags),
+    title,
+    description,
+  );
   return {
     source: "ARBEITNOW",
     externalId,
@@ -160,9 +190,9 @@ export function normalizeArbeitnowJob(job: unknown): NormalizedJobListing | null
     workMode: mapWorkMode(record.remote, location),
     employmentType: mapEmploymentType(jobTypes[0]),
     experienceLevel: null,
-    description: sanitizeJobHtml(record.description),
-    requiredSkills: normalizeSkills(record.tags),
-    preferredSkills: [],
+    description,
+    requiredSkills,
+    preferredSkills,
     educationLevel: null,
     salaryText: null,
     applicationUrl,
