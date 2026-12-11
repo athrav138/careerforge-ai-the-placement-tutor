@@ -95,3 +95,87 @@ test("populated Phase 4 targets and changed applied-migration checksums block be
   expect(historyStrategy).toContain("B6B497684AE2CDC9CF466B34359A1B05A7F001515DBC362947BA545B350C3689");
   expect(historyStrategy).toContain("Never resolve a checksum mismatch");
 });
+
+test("Phase 4 checksum allowlist accepts only the exact documented migration and checksum pair", async () => {
+  const { APPLIED_CHECKSUM_ALLOWLIST, evaluateAppliedChecksums } = await import("../../scripts/migration-preflight.mjs");
+  const expectedLedger = "ba38ef984ee46bb5c86279fbdd8f61439b5d73a48e6aaad35015e52f9a35845c";
+  const expectedRepo = "f53295f2dabe9658477dbdeefe341ff9dd395dd5345abb157dbdedcea1c9285f";
+
+  expect(Object.keys(APPLIED_CHECKSUM_ALLOWLIST)).toEqual(["20260926150140_phase4_assessment_engine"]);
+
+  const accepted = evaluateAppliedChecksums(
+    [["20260926150140_phase4_assessment_engine", { checksum: expectedLedger }]],
+    () => expectedRepo,
+  );
+  expect(accepted.checksumMismatches).toEqual([]);
+  expect(accepted.allowlistedMatches).toEqual([
+    {
+      migration: "20260926150140_phase4_assessment_engine",
+      ledgerChecksum: expectedLedger,
+      repoChecksum: expectedRepo,
+    },
+  ]);
+
+  const wrongLedger = evaluateAppliedChecksums(
+    [["20260926150140_phase4_assessment_engine", { checksum: "0".repeat(64) }]],
+    () => expectedRepo,
+  );
+  expect(wrongLedger.checksumMismatches).toEqual(["20260926150140_phase4_assessment_engine"]);
+  expect(wrongLedger.allowlistedMatches).toEqual([]);
+
+  const wrongRepo = evaluateAppliedChecksums(
+    [["20260926150140_phase4_assessment_engine", { checksum: expectedLedger }]],
+    () => "1".repeat(64),
+  );
+  expect(wrongRepo.checksumMismatches).toEqual(["20260926150140_phase4_assessment_engine"]);
+  expect(wrongRepo.allowlistedMatches).toEqual([]);
+
+  const otherMigration = evaluateAppliedChecksums(
+    [["20260809173538_init", { checksum: expectedLedger }]],
+    () => expectedRepo,
+  );
+  expect(otherMigration.checksumMismatches).toEqual(["20260809173538_init"]);
+  expect(otherMigration.allowlistedMatches).toEqual([]);
+
+  const bothWrong = evaluateAppliedChecksums(
+    [["20260926150140_phase4_assessment_engine", { checksum: "2".repeat(64) }]],
+    () => "3".repeat(64),
+  );
+  expect(bothWrong.checksumMismatches).toEqual(["20260926150140_phase4_assessment_engine"]);
+  expect(bothWrong.allowlistedMatches).toEqual([]);
+
+  const missingLedgerChecksum = evaluateAppliedChecksums(
+    [["20260926150140_phase4_assessment_engine", { checksum: "" }]],
+    () => expectedRepo,
+  );
+  expect(missingLedgerChecksum.checksumMismatches).toEqual(["20260926150140_phase4_assessment_engine"]);
+  expect(missingLedgerChecksum.allowlistedMatches).toEqual([]);
+
+  const missingRepoChecksum = evaluateAppliedChecksums(
+    [["20260926150140_phase4_assessment_engine", { checksum: expectedLedger }]],
+    () => null,
+  );
+  expect(missingRepoChecksum.checksumMismatches).toEqual([]);
+  expect(missingRepoChecksum.allowlistedMatches).toEqual([]);
+
+  const multipleEntries = evaluateAppliedChecksums(
+    [
+      ["20260809173538_init", { checksum: "a".repeat(64) }],
+      ["20260926150140_phase4_assessment_engine", { checksum: expectedLedger }],
+      ["20260926200000_phase4_2_assessment_questions", { checksum: "b".repeat(64) }],
+    ],
+    (name) => {
+      if (name === "20260809173538_init") return "a".repeat(64);
+      if (name === "20260926150140_phase4_assessment_engine") return expectedRepo;
+      return "c".repeat(64);
+    },
+  );
+  expect(multipleEntries.checksumMismatches).toEqual(["20260926200000_phase4_2_assessment_questions"]);
+  expect(multipleEntries.allowlistedMatches).toEqual([
+    {
+      migration: "20260926150140_phase4_assessment_engine",
+      ledgerChecksum: expectedLedger,
+      repoChecksum: expectedRepo,
+    },
+  ]);
+});

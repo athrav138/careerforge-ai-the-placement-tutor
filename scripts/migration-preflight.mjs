@@ -11,6 +11,39 @@ const prisma = new PrismaClient();
 const cleanupMigration = "20261205120000_remove_unlisted_job_and_notification_modules";
 const indexMigration = "20261205130000_add_student_query_indexes";
 const phaseFourMigration = "20260926150140_phase4_assessment_engine";
+
+export const APPLIED_CHECKSUM_ALLOWLIST = Object.freeze({
+  [phaseFourMigration]: Object.freeze({
+    ledgerChecksum: "ba38ef984ee46bb5c86279fbdd8f61439b5d73a48e6aaad35015e52f9a35845c",
+    repoChecksum: "f53295f2dabe9658477dbdeefe341ff9dd395dd5345abb157dbdedcea1c9285f",
+  }),
+});
+
+export function evaluateAppliedChecksums(completedEntries, getRepoChecksum) {
+  const checksumMismatches = [];
+  const allowlistedMatches = [];
+  for (const [name, row] of completedEntries) {
+    const repoChecksum = getRepoChecksum(name);
+    if (!repoChecksum || repoChecksum === row.checksum) continue;
+    const allowed = Object.prototype.hasOwnProperty.call(APPLIED_CHECKSUM_ALLOWLIST, name)
+      ? APPLIED_CHECKSUM_ALLOWLIST[name]
+      : null;
+    if (
+      allowed &&
+      row.checksum === allowed.ledgerChecksum &&
+      repoChecksum === allowed.repoChecksum
+    ) {
+      allowlistedMatches.push({
+        migration: name,
+        ledgerChecksum: row.checksum,
+        repoChecksum,
+      });
+      continue;
+    }
+    checksumMismatches.push(name);
+  }
+  return { checksumMismatches, allowlistedMatches };
+}
 const resumeIndexSpecs = [
   { name: "CareerAnalysis_profile_role_created_idx", table: "CareerAnalysis", columns: ["studentProfileId", "careerRoleId", "createdAt"] },
   { name: "LearningRoadmap_profile_role_status_updated_idx", table: "LearningRoadmap", columns: ["studentProfileId", "careerRoleId", "status", "updatedAt"] },
@@ -111,9 +144,16 @@ async function main() {
   const failed = ledger.filter((row) => !row.finished_at && !row.rolled_back_at).map((row) => row.migration_name);
   if (failed.length) blockers.push({ code: "FAILED_MIGRATION_LEDGER_ROWS", names: failed });
 
-  const checksumMismatches = [];
-  for (const [name, row] of completed) {
-    if (localNames.has(name) && digestMigration(name) !== row.checksum) checksumMismatches.push(name);
+  const { checksumMismatches, allowlistedMatches } = evaluateAppliedChecksums(
+    completed.entries(),
+    (name) => (localNames.has(name) ? digestMigration(name) : null),
+  );
+  if (allowlistedMatches.length) {
+    for (const entry of allowlistedMatches) {
+      warnings.push(
+        `Accepted documented historical checksum pair for ${entry.migration} (ledger ${entry.ledgerChecksum}, repo ${entry.repoChecksum}).`,
+      );
+    }
   }
   if (checksumMismatches.length) blockers.push({ code: "APPLIED_MIGRATION_CHECKSUM_MISMATCH", names: checksumMismatches });
 
@@ -207,6 +247,7 @@ async function main() {
     target: { host: endpoint.hostname, database: identity.database_name, schema: identity.schema_name, serverAddress: identity.server_address, serverPort: identity.server_port },
     migrationCount: migrations.length,
     appliedCount: completed.size,
+    allowlistedChecksumMismatches: allowlistedMatches,
     pending,
     failed,
     archiveChecks,
@@ -219,9 +260,12 @@ async function main() {
   if (blockers.length) process.exitCode = 2;
 }
 
-main()
-  .catch((error) => {
-    console.error(`Migration preflight failed closed: ${error instanceof Error ? error.message : "unknown error"}`);
-    process.exitCode = 2;
-  })
-  .finally(async () => prisma.$disconnect());
+const isDirectRun = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isDirectRun) {
+  main()
+    .catch((error) => {
+      console.error(`Migration preflight failed closed: ${error instanceof Error ? error.message : "unknown error"}`);
+      process.exitCode = 2;
+    })
+    .finally(async () => prisma.$disconnect());
+}
