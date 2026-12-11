@@ -10,6 +10,18 @@ const nextConfig = {
   allowedDevOrigins: ['127.0.0.1'],
   outputFileTracingIncludes: {
     '/api/settings/export': ['./assets/fonts/**/*'],
+    '/dashboard/projects': [
+      './prisma/data/projects/projects.json',
+      './prisma/data/projects/project-learning-guides.v1.json',
+      './prisma/data/roles/roles.json',
+      './prisma/data/skills/skills.json',
+    ],
+    '/dashboard/projects/*': [
+      './prisma/data/projects/projects.json',
+      './prisma/data/projects/project-learning-guides.v1.json',
+      './prisma/data/roles/roles.json',
+      './prisma/data/skills/skills.json',
+    ],
   },
   ...(deploymentId ? { deploymentId } : {}),
 };

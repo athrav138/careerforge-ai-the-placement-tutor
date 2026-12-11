@@ -404,6 +404,631 @@
 			"command": "node scripts/download-career-hero-image.cjs",
 			"isBackground": false,
 			"problemMatcher": []
+		},
+		{
+			"label": "Install Neon CLI as requested",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"install",
+				"-g",
+				"neon@latest"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Initialize Neon Functions project",
+			"type": "shell",
+			"command": "npx",
+			"args": [
+				"--yes",
+				"neon@latest",
+				"init",
+				"-y",
+				"--project-id",
+				"frosty-star-74114153",
+				"--branch",
+				"production",
+				"--services",
+				"postgres,functions"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Inspect current worktree status",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"status",
+				"--short"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Locate installed Next.js docs",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"-e",
+				"const fs=require('node:fs');const path=require('node:path');const p=require.resolve('next/package.json');const root=path.dirname(p);console.log('package:',p);console.log('docs:',path.join(root,'dist','docs'));console.log('exists:',fs.existsSync(path.join(root,'dist','docs')));console.log(fs.readdirSync(path.join(root,'dist')).filter(x=>x.toLowerCase().includes('doc')).join('\\n'));"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Check processor dependencies",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"ls",
+				"@neon/functions",
+				"pg",
+				"@types/pg",
+				"--depth=0"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Locate Next.js docs for route runtime",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"-e",
+				"const fs=require(\"fs\");const path=require(\"path\");const p=require.resolve(\"next/package.json\");const root=path.dirname(p);console.log(\"package:\",p);console.log(\"docs:\",path.join(root,\"dist\",\"docs\"));console.log(\"exists:\",fs.existsSync(path.join(root,\"dist\",\"docs\")));"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Add Neon function runtime dependencies",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"install",
+				"@neon/functions",
+				"pg"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Add pg TypeScript definitions",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"install",
+				"-D",
+				"@types/pg"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Typecheck resume processor changes",
+			"type": "shell",
+			"command": "npx",
+			"args": [
+				"tsc",
+				"--noEmit"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Test resume processor unit cases",
+			"type": "shell",
+			"command": "npx",
+			"args": [
+				"playwright",
+				"test",
+				"--config=playwright.local-unit.config.ts",
+				"tests/local/resume-upload-processor.spec.ts"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Recheck resume processor types",
+			"type": "shell",
+			"command": "npx",
+			"args": [
+				"tsc",
+				"--noEmit"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Retest resume processor behavior",
+			"type": "shell",
+			"command": "npx",
+			"args": [
+				"playwright",
+				"test",
+				"--config=playwright.local-unit.config.ts",
+				"tests/local/resume-upload-processor.spec.ts",
+				"tests/local/safe-docx.spec.ts"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Lint local resume processor files",
+			"type": "shell",
+			"command": "npx",
+			"args": [
+				"eslint",
+				"src/functions/resume-processor.ts",
+				"src/lib/resume-analysis.ts",
+				"src/lib/resume-extraction.ts",
+				"src/lib/resume-object-key.ts",
+				"src/lib/uploads-storage.ts",
+				"src/app/api/resume/upload/route.ts",
+				"src/app/api/resume/[id]/route.ts",
+				"src/app/api/resume/[id]/analyze/route.ts",
+				"src/app/dashboard/resume/page.tsx",
+				"tests/local/resume-upload-processor.spec.ts",
+				"tests/local/safe-docx.spec.ts"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Typecheck local resume processor",
+			"type": "shell",
+			"command": "npx",
+			"args": [
+				"tsc",
+				"--noEmit"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Run resume processor and extraction tests",
+			"type": "shell",
+			"command": "npx",
+			"args": [
+				"playwright",
+				"test",
+				"--config=playwright.local-unit.config.ts",
+				"tests/local/resume-upload-processor.spec.ts",
+				"tests/local/safe-docx.spec.ts"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Review changed function files status",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"diff",
+				"--",
+				"src/app/api/resume/upload/route.ts",
+				"src/app/api/resume/[id]/route.ts",
+				"src/app/api/resume/[id]/analyze/route.ts",
+				"src/app/dashboard/resume/page.tsx",
+				"src/lib/resume-analysis.ts",
+				"src/lib/resume-extraction.ts",
+				"src/lib/resume-object-key.ts",
+				"src/lib/uploads-storage.ts",
+				"src/functions/resume-processor.ts",
+				"neon.ts",
+				"package.json",
+				"package-lock.json",
+				"tests/local/resume-upload-processor.spec.ts",
+				"tests/local/safe-docx.spec.ts"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Lint resume processor changes",
+			"type": "shell",
+			"command": "npx",
+			"args": [
+				"eslint",
+				"src/functions/resume-processor.ts",
+				"src/lib/resume-analysis.ts",
+				"src/lib/resume-constants.ts",
+				"src/lib/resume-extraction.ts",
+				"src/lib/resume-object-key.ts",
+				"src/lib/uploads-storage.ts",
+				"src/app/api/resume/upload/route.ts",
+				"src/app/api/resume/[id]/route.ts",
+				"src/app/api/resume/[id]/analyze/route.ts",
+				"src/app/dashboard/resume/page.tsx",
+				"tests/local/resume-upload-processor.spec.ts",
+				"tests/local/safe-docx.spec.ts"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Run local resume tests",
+			"type": "shell",
+			"command": "npx",
+			"args": [
+				"playwright",
+				"test",
+				"--config=playwright.local-unit.config.ts",
+				"tests/local/resume-upload-processor.spec.ts",
+				"tests/local/safe-docx.spec.ts"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Build app for resume processor verification",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"build"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Check changed files",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"status",
+				"--short"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Check whitespace in changed files",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"diff",
+				"--check"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Check local auth env key presence",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"-e",
+				"const fs=require('fs'); for (const f of ['.env.local','.env']) { if (!fs.existsSync(f)) { console.log(`${f}: absent`); continue; } const text=fs.readFileSync(f,'utf8'); console.log(`${f}: NEON_AUTH_BASE_URL=${/^\\s*NEON_AUTH_BASE_URL\\s*=/m.test(text)}, NEON_AUTH_COOKIE_SECRET=${/^\\s*NEON_AUTH_COOKIE_SECRET\\s*=/m.test(text)}`); }"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Report auth env key presence only",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"-e",
+				"const fs=require(\"fs\"); for (const f of [\".env.local\", \".env\"]) { if (!fs.existsSync(f)) { console.log(f+\": absent\"); continue; } const t=fs.readFileSync(f,\"utf8\"); const has=(k)=>new RegExp(\"^\\\\s*\"+k+\"\\\\s*=\",\"m\").test(t); console.log(f+\": base=\"+has(\"NEON_AUTH_BASE_URL\")+\", cookie=\"+has(\"NEON_AUTH_COOKIE_SECRET\")); }"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Locate auth env key safely",
+			"type": "shell",
+			"command": "rg",
+			"args": [
+				"--files-with-matches",
+				"--fixed-strings",
+				"NEON_AUTH_BASE_URL",
+				"--",
+				".env",
+				".env.local"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify environment file remains ignored",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"check-ignore",
+				".env"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Run full local unit suite",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"test:local"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Inspect Neon CLI local dev options",
+			"type": "shell",
+			"command": "neon",
+			"args": [
+				"dev",
+				"--help"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Read Neon dev command help",
+			"type": "shell",
+			"command": "npx",
+			"args": [
+				"--yes",
+				"neon@latest",
+				"dev",
+				"--help"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Check local Postgres and Docker tools",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/c",
+				"where docker & where pg_isready & where psql"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Inspect current worktree changes",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"status",
+				"--short"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Check Neon profile auth status",
+			"type": "shell",
+			"command": "npx",
+			"args": [
+				"--yes",
+				"neon@latest",
+				"profile",
+				"list",
+				"--output",
+				"json"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Find Node runtime executable",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"-p",
+				"process.execPath"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Start isolated Neon function dev",
+			"type": "shell",
+			"command": "$env:DATABASE_URL='postgresql://test:test@127.0.0.1:1/resume_processor_test'; $env:DATABASE_URL_UNPOOLED='postgresql://test:test@127.0.0.1:1/resume_processor_test'; $env:AWS_ACCESS_KEY_ID='local-test'; $env:AWS_SECRET_ACCESS_KEY='local-test'; $env:AWS_ENDPOINT_URL_S3='http://127.0.0.1:1'; $env:AWS_REGION='us-east-2'; $env:NEON_AUTH_BASE_URL='https://auth.invalid/neondb/auth'; $env:NEON_AUTH_JWKS_URL='https://auth.invalid/neondb/auth/.well-known/jwks.json'; npx --yes neon@latest dev --source src/functions/resume-processor.ts --port 18765",
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Prepare isolated CLI dev peer",
+			"type": "shell",
+			"command": "npx",
+			"args": [
+				"--yes",
+				"--package",
+				"neon@latest",
+				"--package",
+				"hono@latest",
+				"neon",
+				"--version"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Run isolated Neon dev server",
+			"type": "shell",
+			"command": "$env:DATABASE_URL='postgresql://test:test@127.0.0.1:1/resume_processor_test'; $env:DATABASE_URL_UNPOOLED='postgresql://test:test@127.0.0.1:1/resume_processor_test'; $env:AWS_ACCESS_KEY_ID='local-test'; $env:AWS_SECRET_ACCESS_KEY='local-test'; $env:AWS_ENDPOINT_URL_S3='http://127.0.0.1:1'; $env:AWS_REGION='us-east-2'; $env:NEON_AUTH_BASE_URL='https://auth.invalid/neondb/auth'; $env:NEON_AUTH_JWKS_URL='https://auth.invalid/neondb/auth/.well-known/jwks.json'; node 'C:\\Users\\Atharva Suryawanshi\\AppData\\Local\\npm-cache\\_npx\\0aa3ca032df4a048\\node_modules\\neon\\dist\\cli.js' dev --source src/functions/resume-processor.ts --port 18791",
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Probe isolated Neon function handler",
+			"type": "shell",
+			"command": "$uri='http://127.0.0.1:18791/'; $body='{\"version\":1,\"invocation_id\":\"local-dev\",\"trigger\":{\"type\":\"storage_object_created\",\"id\":\"trigger-local\",\"name\":\"resume-upload-created\"},\"data\":{\"bucket_name\":\"uploads\",\"object_key\":\"resumes/student_123/resume_456/resume.pdf\"}}'; try { $get=[int](Invoke-WebRequest -Uri $uri -Method GET -UseBasicParsing -TimeoutSec 5).StatusCode } catch { $get=[int]$_.Exception.Response.StatusCode }; try { $post=[int](Invoke-WebRequest -Uri $uri -Method POST -ContentType 'application/json' -Body $body -UseBasicParsing -TimeoutSec 5).StatusCode } catch { $post=[int]$_.Exception.Response.StatusCode }; Write-Output \"GET=$get POST=$post\"",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Identify exact Neon dev process",
+			"type": "shell",
+			"command": "Get-CimInstance -ClassName Win32_Process | Where-Object { $_.CommandLine -like '*neon\\dist\\cli.js*' -and $_.CommandLine -like '*18791*' } | Select-Object -ExpandProperty ProcessId",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Inspect isolated Neon process IDs",
+			"type": "shell",
+			"command": "Get-CimInstance -ClassName Win32_Process | Where-Object { $_.CommandLine -like '*neon\\dist\\cli.js*' -and $_.CommandLine -like '*18791*' } | Select-Object ProcessId,Name,ParentProcessId",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Stop isolated Neon dev server",
+			"type": "shell",
+			"command": "Stop-Process",
+			"args": [
+				"-Id",
+				"2964",
+				"-Force"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify Neon dev server stopped",
+			"type": "shell",
+			"command": "try { $null=Invoke-WebRequest -Uri 'http://127.0.0.1:18791/' -Method GET -UseBasicParsing -TimeoutSec 2; Write-Output 'still-listening' } catch { Write-Output 'closed' }",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Check for active Next build processes",
+			"type": "shell",
+			"command": "Get-CimInstance -ClassName Win32_Process | Where-Object { $_.Name -eq 'node.exe' -and $_.CommandLine -match 'next(.+)dev|next(.+)build' } | Select-Object ProcessId,Name,ParentProcessId",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Check Next build CLI options",
+			"type": "shell",
+			"command": "npx",
+			"args": [
+				"next",
+				"build",
+				"--help"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Build Next app in isolated temporary copy",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				".resume-build-isolated.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Retry isolated Next production build",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				".resume-build-isolated.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Build isolated app with webpack",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				".resume-build-isolated.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Build isolated Turbopack application",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				".resume-build-isolated.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify real local PDF extraction",
+			"type": "shell",
+			"command": "npx",
+			"args": [
+				"playwright",
+				"test",
+				"--config=playwright.local-unit.config.ts",
+				"tests/local/resume-extraction-pdf.spec.ts"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Inspect PDF parser error",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"-e",
+				"const pdfParse=require('pdf-parse'); const stream='BT /F1 12 Tf 72 72 Td (CareerForge local PDF extraction test) Tj ET'; const objects=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 144] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',`<< /Length ${Buffer.byteLength(stream)} >>\\nstream\\n${stream}\\nendstream`]; const chunks=[Buffer.from('%PDF-1.4\\n')]; const offsets=[0]; for(const [i,o] of objects.entries()){offsets.push(chunks.reduce((s,c)=>s+c.length,0));chunks.push(Buffer.from(`${i+1} 0 obj\\n${o}\\nendobj\\n`));} const xrefOffset=chunks.reduce((s,c)=>s+c.length,0); const xref=[`xref\\n0 ${objects.length+1}\\n`,'0000000000 65535 f \\n',...offsets.slice(1).map(o=>`${String(o).padStart(10,'0')} 00000 n \\n`)].join(''); chunks.push(Buffer.from(`${xref}trailer\\n<< /Size ${objects.length+1} /Root 1 0 R >>\\nstartxref\\n${xrefOffset}\\n%%EOF\\n`)); pdfParse(Buffer.concat(chunks),{max:100}).then(d=>console.log({text:d.text,pages:d.numpages})).catch(e=>{console.error(e.stack);process.exitCode=1;});"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Expose PDF parser error",
+			"type": "shell",
+			"command": "npx",
+			"args": [
+				"playwright",
+				"test",
+				"--config=playwright.local-unit.config.ts",
+				"tests/local/resume-extraction-pdf.spec.ts"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Inspect generated PDF bytes",
+			"type": "shell",
+			"command": "npx",
+			"args": [
+				"playwright",
+				"test",
+				"--config=playwright.local-unit.config.ts",
+				"tests/local/resume-extraction-pdf.spec.ts",
+				"--reporter=list"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Check final worktree status",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"status",
+				"--short"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Review task configuration diff",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"diff",
+				"--",
+				".vscode/tasks.json"
+			],
+			"isBackground": false,
+			"problemMatcher": []
 		}
 	]
 }
