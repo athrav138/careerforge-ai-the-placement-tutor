@@ -94,10 +94,14 @@ export function computeJobMatch(
   const matchList = (names: string[]) => {
     const matched: string[] = [];
     const missing: string[] = [];
+    const seen = new Set<string>();
     for (const name of names) {
       const trimmed = name.trim();
       if (!trimmed) continue;
-      if (universe.has(normalizeSkillKey(trimmed))) matched.push(trimmed);
+      const key = normalizeSkillKey(trimmed);
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      if (universe.has(key)) matched.push(trimmed);
       else missing.push(trimmed);
     }
     return { matched, missing };
@@ -115,8 +119,8 @@ export function computeJobMatch(
     else declaredUnverified.push(name);
   }
 
-  const reqTotal = requirements.requiredSkills.filter((s) => s.trim()).length;
-  const prefTotal = requirements.preferredSkills.filter((s) => s.trim()).length;
+  const reqTotal = required.matched.length + required.missing.length;
+  const prefTotal = preferred.matched.length + preferred.missing.length;
   const allMatched = [...required.matched, ...preferred.matched];
   const evidenceCoverage = allMatched.length === 0
     ? 0

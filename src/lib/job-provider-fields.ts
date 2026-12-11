@@ -118,10 +118,8 @@ function mergeExtractedJobSkills(
   description: string | null,
 ): { requiredSkills: string[]; preferredSkills: string[] } {
   const extracted = extractSkillsFromText(`${title} ${description ?? ""}`, MAX_SKILLS);
-  if (tagSkills.length === 0) {
-    return { requiredSkills: extracted, preferredSkills: [] };
-  }
   const requiredKeys = new Set(tagSkills.map(canonicalizeSkillKey).filter(Boolean));
+  // Never promote description-inferred skills to requiredSkills; keep them in preferredSkills.
   const preferredSkills = extracted
     .filter((skill) => !requiredKeys.has(canonicalizeSkillKey(skill)))
     .slice(0, MAX_SKILLS);

@@ -25,7 +25,7 @@ test.describe("Skill alias normalization and extraction", () => {
 });
 
 test.describe("Job provider normalization and alias-aware matching", () => {
-  test("normalizeRemotiveJob extracts description skills when tags are empty", () => {
+  test("normalizeRemotiveJob keeps inferred description skills in preferredSkills when tags are empty", () => {
     const job = normalizeRemotiveJob({
       id: 101,
       title: "Junior Python & SQL Developer",
@@ -34,8 +34,8 @@ test.describe("Job provider normalization and alias-aware matching", () => {
       tags: [],
       description: "<p>Looking for Python, SQL, and Data Structures experience.</p>",
     });
-    expect(job?.requiredSkills).toEqual(["Python", "SQL", "Data Structures"]);
-    expect(job?.preferredSkills).toEqual([]);
+    expect(job?.requiredSkills).toEqual([]);
+    expect(job?.preferredSkills).toEqual(["Python", "SQL", "Data Structures"]);
   });
 
   test("normalizeArbeitnowJob puts additional description skills into preferredSkills without duplicating tags", () => {
@@ -65,5 +65,36 @@ test.describe("Job provider normalization and alias-aware matching", () => {
     expect(result.missingRequired).toEqual([]);
     expect(result.missingPreferred).toEqual([]);
     expect(result.evidenceBacked).toEqual(["Python", "SQL", "DSA", "Postgres", "JS"]);
+  });
+
+  test("extractSkillsFromText avoids false positives for prose words like digital, next, and javascript-vs-java", () => {
+    expect(extractSkillsFromText("Digital marketing and next-generation JavaScript workflows.")).toEqual(["JavaScript"]);
+  });
+
+  test("computeJobMatch returns null matchPercentage when listing has no skills", () => {
+    const result = computeJobMatch(
+      { requiredSkills: [], preferredSkills: [] },
+      {
+        declaredSkills: [{ name: "Python", assessed: true, measuredScore: 90 }],
+        resumeSkills: [],
+        portfolioSkills: [],
+        targetRole: null,
+      },
+    );
+    expect(result.matchPercentage).toBeNull();
+  });
+
+  test("computeJobMatch deduplicates alias-equivalent required skills so scores are not inflated", () => {
+    const result = computeJobMatch(
+      { requiredSkills: ["JS", "JavaScript", "Python"], preferredSkills: [] },
+      {
+        declaredSkills: [{ name: "JavaScript", assessed: true, measuredScore: 80 }],
+        resumeSkills: [],
+        portfolioSkills: [],
+        targetRole: null,
+      },
+    );
+    expect(result.matchedRequired).toEqual(["JS"]);
+    expect(result.missingRequired).toEqual(["Python"]);
   });
 });
