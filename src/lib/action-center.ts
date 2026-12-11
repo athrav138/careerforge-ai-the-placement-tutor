@@ -195,6 +195,6 @@ export async function generateActions(studentProfileId: string) {
 }
 
 export async function getActionCenter(studentProfileId: string) {
-  const [actions, readiness] = await Promise.all([prisma.careerAction.findMany({ where: { studentProfileId, category: { notIn: ["JOB", "APPLICATION"] } }, orderBy: [{ completed: "asc" }, { priority: "asc" }, { updatedAt: "desc" }] }), calculateReadiness(studentProfileId)]);
+  const [actions, readiness] = await Promise.all([prisma.careerAction.findMany({ where: { studentProfileId, category: { notIn: ["APPLICATION"] } }, orderBy: [{ completed: "asc" }, { priority: "asc" }, { updatedAt: "desc" }] }), calculateReadiness(studentProfileId)]);
   return { actions, readiness };
 }

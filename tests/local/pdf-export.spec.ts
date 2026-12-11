@@ -29,6 +29,8 @@ function baseExport(overrides: Partial<UserExportData> = {}): UserExportData {
     readinessScores: unavailable,
     mentorConversations: unavailable,
     careerActions: unavailable,
+    portfolioProjects: unavailable,
+    opportunityApplications: unavailable,
     github: { status: "ok", data: null },
     linkedin: { status: "ok", data: null },
     professionalEvidence: unavailable,

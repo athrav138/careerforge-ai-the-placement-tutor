@@ -43,6 +43,8 @@ export type UserExportData = {
   readinessScores: ExportSection<unknown[]>;
   mentorConversations: ExportSection<unknown[]>;
   careerActions: ExportSection<unknown[]>;
+  portfolioProjects: ExportSection<unknown[]>;
+  opportunityApplications: ExportSection<unknown[]>;
   github: ExportSection<unknown>;
   linkedin: ExportSection<unknown>;
   professionalEvidence: ExportSection<unknown[]>;
@@ -143,6 +145,8 @@ export async function collectUserExportData(userId: string, emailVerified: boole
     readinessScores,
     mentorConversations,
     careerActions,
+    portfolioProjects,
+    opportunityApplications,
     github,
     linkedin,
     professionalEvidence,
@@ -419,6 +423,50 @@ export async function collectUserExportData(userId: string, emailVerified: boole
         },
       }),
     ),
+    scoped("portfolioProjects", (id) =>
+      prisma.portfolioProject.findMany({
+        where: { studentProfileId: id },
+        orderBy: [{ featured: "desc" }, { position: "asc" }],
+        take: 100,
+        select: {
+          title: true,
+          description: true,
+          problemStatement: true,
+          proposedSolution: true,
+          technologies: true,
+          skillsDemonstrated: true,
+          category: true,
+          contribution: true,
+          status: true,
+          repositoryUrl: true,
+          demoUrl: true,
+          outcomes: true,
+          learningOutcomes: true,
+          featured: true,
+          isPublic: true,
+          createdAt: true,
+          completedAt: true,
+        },
+      }),
+    ),
+    scoped("opportunityApplications", (id) =>
+      prisma.opportunityApplication.findMany({
+        where: { studentProfileId: id },
+        orderBy: { updatedAt: "desc" },
+        take: 200,
+        select: {
+          stage: true,
+          appliedAt: true,
+          deadline: true,
+          notes: true,
+          createdAt: true,
+          updatedAt: true,
+          jobListing: {
+            select: { title: true, company: true, source: true, applicationUrl: true },
+          },
+        },
+      }),
+    ),
     scoped("github", async (id) => {
       const connection = await prisma.gitHubConnection.findUnique({
         where: { studentProfileId: id },
@@ -516,6 +564,8 @@ export async function collectUserExportData(userId: string, emailVerified: boole
     readinessScores,
     mentorConversations,
     careerActions,
+    portfolioProjects,
+    opportunityApplications,
     github,
     linkedin,
     professionalEvidence,

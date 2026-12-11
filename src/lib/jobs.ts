@@ -283,10 +283,17 @@ export async function getOpportunityDetail(
   studentProfileId: string,
 ): Promise<OpportunityDetail> {
   const context = await loadStudentJobContext(studentProfileId);
-  const listing = await optionalQuery(
-    () => prisma.jobListing.findUnique({ where: { id: jobListingId }, select: LISTING_SELECT }),
-    null,
-  );
+  let listing: JobListingRecord | null = null;
+  let schemaMissing = false;
+  try {
+    listing = await prisma.jobListing.findUnique({ where: { id: jobListingId }, select: LISTING_SELECT });
+  } catch (error) {
+    if (!isMissingSchemaError(error)) throw error;
+    schemaMissing = true;
+  }
+  if (schemaMissing) {
+    return { schemaReady: false, listing: null, match: null, application: null, targetRole: context.targetRole };
+  }
   if (!listing) return { schemaReady: true, listing: null, match: null, application: null, targetRole: context.targetRole };
 
   const application = await optionalQuery(
@@ -413,16 +420,31 @@ export async function saveOpportunity(
     });
     if (existing) return { ok: true, id: existing.id };
 
-    const created = await prisma.opportunityApplication.create({
-      data: {
-        studentProfileId,
-        jobListingId,
-        stage,
-        appliedAt: stage === "APPLIED" ? new Date() : null,
-      },
-      select: { id: true },
-    });
-    return { ok: true, id: created.id };
+    try {
+      const created = await prisma.opportunityApplication.create({
+        data: {
+          studentProfileId,
+          jobListingId,
+          stage,
+          appliedAt: stage === "APPLIED" ? new Date() : null,
+        },
+        select: { id: true },
+      });
+      return { ok: true, id: created.id };
+    } catch (error) {
+      // Concurrent saves race past the existence check; the unique constraint
+      // decides — treat it as the duplicate it is.
+      if ((error as { code?: string })?.code === "P2002") {
+        const raced = await prisma.opportunityApplication.findUnique({
+          where: {
+            studentProfileId_jobListingId: { studentProfileId, jobListingId },
+          },
+          select: { id: true },
+        });
+        if (raced) return { ok: true, id: raced.id };
+      }
+      throw error;
+    }
   } catch (error) {
     if (isMissingSchemaError(error)) {
       return { ok: false, error: "Job matching requires a pending database migration.", status: 503 };

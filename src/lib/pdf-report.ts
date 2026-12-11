@@ -888,7 +888,65 @@ export async function renderPersonalDataExportPdf(data: UserExportData): Promise
     }
   }
 
-  report.startSection("12. Connected accounts and external profiles");
+  report.startSection("12. Portfolio projects and job applications");
+  {
+    const projects = sectionOk(data.portfolioProjects) ? (data.portfolioProjects.data as Row[]) : [];
+    if (projects.length) {
+      report.heading("Portfolio projects", 3);
+      report.table(
+        ["Project", "Status", "Featured", "Technologies", "Created"],
+        projects.slice(0, 60).map((p) => [
+          p.title ?? "",
+          humanize(p.status),
+          p.featured ? "Yes" : "No",
+          Array.isArray(p.technologies) ? (p.technologies as string[]).slice(0, 6).join(", ") : "",
+          fmtDate(p.createdAt),
+        ]),
+        [170, 80, 60, 150, 90],
+      );
+      const detailed = projects.filter((p) => p.description || p.problemStatement || p.outcomes?.length);
+      if (detailed.length) {
+        report.heading("Project details", 3);
+        detailed.slice(0, 20).forEach((p) => {
+          report.paragraph(`• ${p.title ?? "Project"}: ${p.description ?? p.problemStatement ?? ""}`, { size: 9 });
+        });
+      }
+    } else if (sectionOk(data.portfolioProjects)) {
+      report.emptyNote("No portfolio projects have been added yet.");
+    } else {
+      unavailableNote(report, data.portfolioProjects, "Portfolio projects");
+    }
+
+    const applications = sectionOk(data.opportunityApplications) ? (data.opportunityApplications.data as Row[]) : [];
+    if (applications.length) {
+      report.heading("Job applications tracker", 3);
+      report.table(
+        ["Opportunity", "Company", "Stage", "Applied", "Deadline", "Updated"],
+        applications.slice(0, 100).map((a) => [
+          a.jobListing?.title ?? "",
+          a.jobListing?.company ?? "",
+          humanize(a.stage),
+          fmtDate(a.appliedAt),
+          fmtDate(a.deadline),
+          fmtDate(a.updatedAt),
+        ]),
+        [170, 130, 90, 80, 80, 80],
+      );
+      const noted = applications.filter((a) => a.notes);
+      if (noted.length) {
+        report.heading("Application notes", 3);
+        noted.slice(0, 30).forEach((a) => {
+          report.paragraph(`• ${a.jobListing?.title ?? "Opportunity"}: ${String(a.notes).slice(0, 300)}`, { size: 9 });
+        });
+      }
+    } else if (sectionOk(data.opportunityApplications)) {
+      report.emptyNote("No job opportunities are being tracked.");
+    } else {
+      unavailableNote(report, data.opportunityApplications, "Job applications");
+    }
+  }
+
+  report.startSection("13. Connected accounts and external profiles");
   {
     const gh = sectionOk(data.github) ? (data.github.data as Row | null) : null;
     if (gh) {
@@ -979,7 +1037,7 @@ export async function renderPersonalDataExportPdf(data: UserExportData): Promise
     }
   }
 
-  report.startSection("13. Export notes");
+  report.startSection("14. Export notes");
   report.paragraph(`Export reference: ${data.exportId}`, { size: 9 });
   report.paragraph(`Generated: ${fmtDateTime(data.generatedAt)}`, { size: 9 });
   report.paragraph(

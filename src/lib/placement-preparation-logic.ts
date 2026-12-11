@@ -172,6 +172,7 @@ const CATEGORY_DESTINATIONS: Record<string, string> = {
   LINKEDIN: "/dashboard/linkedin",
   PROFILE: "/dashboard/profile",
   CAREER: "/dashboard/career",
+  JOB: "/dashboard/jobs",
 };
 
 const CATEGORY_DURATIONS: Record<string, number> = {
@@ -185,6 +186,7 @@ const CATEGORY_DURATIONS: Record<string, number> = {
   LINKEDIN: 20,
   PROFILE: 20,
   CAREER: 45,
+  JOB: 10,
 };
 
 const READINESS_DESTINATIONS: Record<string, string> = {
@@ -237,9 +239,17 @@ function actionKey(title: string, href: string) {
   return `${normalized(title)}|${href.toLocaleLowerCase()}`;
 }
 
+const SAFE_INTERNAL_ACTION_HREF = /^\/dashboard(\/[\w\-/[\]]*)?$/;
+
 function safeActionHref(action: PreparationActionRecord) {
-  const expectedDestination = CATEGORY_DESTINATIONS[action.category] ?? "/dashboard/placement-preparation";
-  return action.actionUrl === expectedDestination ? action.actionUrl : expectedDestination;
+  const fallback = CATEGORY_DESTINATIONS[action.category] ?? "/dashboard/placement-preparation";
+  // Action URLs are server-generated; accept any internal dashboard path so
+  // module-specific destinations (e.g. /dashboard/profile-optimization,
+  // /dashboard/jobs) survive, while external or malformed URLs fall back.
+  if (typeof action.actionUrl === "string" && SAFE_INTERNAL_ACTION_HREF.test(action.actionUrl)) {
+    return action.actionUrl;
+  }
+  return fallback;
 }
 
 /**

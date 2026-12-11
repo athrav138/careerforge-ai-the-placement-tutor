@@ -17,6 +17,12 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
 
   try {
     const detail = await getOpportunityDetail(id, user.studentProfileId);
+    if (!detail.schemaReady) {
+      return NextResponse.json(
+        { error: "Job matching requires a pending database migration." },
+        { status: 503 },
+      );
+    }
     if (!detail.listing) {
       return NextResponse.json({ error: "Opportunity not found." }, { status: 404 });
     }

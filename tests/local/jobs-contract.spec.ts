@@ -87,4 +87,19 @@ test("career action center surfaces job follow-ups without a second tracker", ()
   expect(actionCenter).toContain("prisma.opportunityApplication.findMany");
   expect(actionCenter).toContain("JOB:${application.id}");
   expect(actionCenter).toContain("/dashboard/jobs");
+  // JOB actions must remain visible; only the legacy APPLICATION category stays hidden.
+  expect(actionCenter).toContain('notIn: ["APPLICATION"]');
+  expect(actionCenter).not.toContain('notIn: ["JOB", "APPLICATION"]');
+});
+
+test("personal data export includes portfolio projects and job applications", () => {
+  const dataExport = read("src/lib/data-export.ts");
+  const pdfReport = read("src/lib/pdf-report.ts");
+
+  expect(dataExport).toContain("portfolioProjects: ExportSection<unknown[]>");
+  expect(dataExport).toContain("opportunityApplications: ExportSection<unknown[]>");
+  expect(dataExport).toContain("prisma.portfolioProject.findMany");
+  expect(dataExport).toContain("prisma.opportunityApplication.findMany");
+  expect(pdfReport).toContain("Portfolio projects and job applications");
+  expect(pdfReport).toContain("data.opportunityApplications");
 });

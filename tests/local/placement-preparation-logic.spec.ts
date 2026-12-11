@@ -165,6 +165,21 @@ test("recommendations deduplicate exact actions, keep distinct actions in a cate
   expect(result.some((item) => item.title === "Invalid recommendation")).toBe(false);
 });
 
+test("internal module destinations are preserved while external URLs still fall back", () => {
+  const actions = [
+    { id: "profile", title: "Improve your headline", description: "Draft in optimizer.", reason: "Presentation score low.", category: "PROFILE", priority: "HIGH", actionUrl: "/dashboard/profile-optimization", estimatedMinutes: 20, completed: false, source: "PROFILE:PRESENTATION" },
+    { id: "job", title: "Follow up on application", description: "Check for updates.", reason: "Applied over a week ago.", category: "JOB", priority: "MEDIUM", actionUrl: "/dashboard/jobs", estimatedMinutes: 10, completed: false, source: "JOB:abc" },
+    { id: "external", title: "Bad link", description: "x", reason: "x", category: "JOB", priority: "LOW", actionUrl: "https://evil.example", estimatedMinutes: null, completed: false, source: "JOB:bad" },
+    { id: "proto", title: "Proto", description: "x", reason: "x", category: "JOB", priority: "LOW", actionUrl: "javascript:alert(1)", estimatedMinutes: null, completed: false, source: "JOB:proto" },
+  ];
+  const result = buildPreparationActionItems(actions, []);
+
+  expect(result.find((item) => item.id === "profile")).toMatchObject({ href: "/dashboard/profile-optimization" });
+  expect(result.find((item) => item.id === "job")).toMatchObject({ href: "/dashboard/jobs", estimatedMinutes: 10 });
+  expect(result.find((item) => item.id === "external")).toMatchObject({ href: "/dashboard/jobs" });
+  expect(result.find((item) => item.id === "proto")).toMatchObject({ href: "/dashboard/jobs" });
+});
+
 test("action regeneration deletes obsolete open sources while preserving completed actions", () => {
   const calls: { method: string; args: unknown }[] = [];
   const delegate = {
