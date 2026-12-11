@@ -116,7 +116,7 @@ try {
 
   $specs = switch ($Suite) {
     'api' { @('tests/api/auth.spec.ts') }
-    'e2e' { @('tests/e2e/auth.spec.ts') }
+    'e2e' { @('tests/e2e/auth.spec.ts', 'tests/e2e/auth-otp-regression.spec.ts') }
     default { @('tests/api/auth.spec.ts', 'tests/e2e/auth.spec.ts', 'tests/e2e/careerforge-browser.spec.ts') }
   }
   if ($Spec) { $specs = @($Spec) }

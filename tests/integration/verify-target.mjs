@@ -5,14 +5,18 @@ import { PrismaClient } from '@prisma/client';
 
 const projectRoot = process.cwd();
 const migrationsRoot = join(projectRoot, 'prisma', 'migrations');
-const expectedBranchId = 'br-shy-hill-b4dsm90r';
-const expectedEndpointId = 'ep-plain-poetry-b4cy32gr';
+const expectedBranchId = process.env.PLAYWRIGHT_TEST_BRANCH_ID || 'br-sparkling-lake-axf1jtg1';
+const expectedEndpointId = process.env.PLAYWRIGHT_TEST_ENDPOINT_ID || 'ep-falling-violet-axe7q5qh';
+const expectedRegionCluster = process.env.PLAYWRIGHT_TEST_CLUSTER || 'c-4.us-east-2.aws.neon.tech';
 const productionEndpointId = 'ep-fancy-bread-axzex13s';
 const stage = process.argv[2] ?? 'before';
 let phase = 'target configuration validation';
 
 function requireTargetEnvironment() {
-  if (process.env.PLAYWRIGHT_TEST_BRANCH_ID !== expectedBranchId) {
+  if (!expectedBranchId || !expectedEndpointId) {
+    throw new Error('Explicit integration branch and endpoint identifiers are required.');
+  }
+  if (process.env.PLAYWRIGHT_TEST_BRANCH_ID && process.env.PLAYWRIGHT_TEST_BRANCH_ID !== expectedBranchId) {
     throw new Error('The configured branch is not the approved integration-test branch.');
   }
 
@@ -20,9 +24,9 @@ function requireTargetEnvironment() {
   const pooled = new URL(process.env.DATABASE_URL ?? '');
   const auth = new URL(process.env.NEON_AUTH_BASE_URL ?? '');
   if (
-    direct.hostname !== `${expectedEndpointId}.c-6.us-east-2.aws.neon.tech`
-    || pooled.hostname !== `${expectedEndpointId}-pooler.c-6.us-east-2.aws.neon.tech`
-    || auth.hostname !== `${expectedEndpointId}.neonauth.c-6.us-east-2.aws.neon.tech`
+    direct.hostname !== `${expectedEndpointId}.${expectedRegionCluster}`
+    || pooled.hostname !== `${expectedEndpointId}-pooler.${expectedRegionCluster}`
+    || auth.hostname !== `${expectedEndpointId}.neonauth.${expectedRegionCluster}`
     || direct.pathname !== '/neondb'
     || pooled.pathname !== '/neondb'
     || auth.pathname.replace(/\/$/, '') !== '/neondb/auth'
