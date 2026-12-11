@@ -1,0 +1,6 @@
+[mcp_servers.Neon]
+type = "http"
+url = "https://mcp.neon.tech/mcp"
+
+[mcp_servers.Neon.tools.run_sql]
+approval_mode = "approve"
