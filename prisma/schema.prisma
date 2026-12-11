@@ -56,6 +56,8 @@ model StudentProfile {
   github            String?
   linkedin          String?
   portfolio         String?
+  professionalHeadline String?
+  professionalSummary  String?
   mentorTone        String  @default("SUPPORTIVE")
   recommendationFrequency String @default("WEEKLY")
   portfolioVisibility String @default("PRIVATE")
@@ -66,6 +68,7 @@ model StudentProfile {
 
   user                    User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
   studentSkills           StudentSkill[]
+  portfolioSkills         PortfolioSkill[]
   careerRecommendations   CareerRecommendation[]
   skillGaps               SkillGap[]
   learningRoadmaps        LearningRoadmap[]
@@ -73,6 +76,7 @@ model StudentProfile {
   aptitudeAttempts        AptitudeAttempt[]
   interviewSessions       InterviewSession[]
   projectRecommendations  ProjectRecommendation[]
+  portfolioProjects      PortfolioProject[]
   readinessScores         ReadinessScore[]
   mentorConversations     MentorConversation[]
   targetCareer            CareerRole?            @relation(fields: [targetCareerId], references: [id], onDelete: SetNull)
@@ -106,6 +110,7 @@ model Skill {
   parentSkill     Skill?            @relation("SkillHierarchy", fields: [parentSkillId], references: [id], onDelete: SetNull)
   childSkills     Skill[]           @relation("SkillHierarchy")
   studentSkills StudentSkill[]
+  portfolioSelections PortfolioSkill[]
   skillGaps     SkillGap[]
   careerRoles   CareerRole[]          @relation("CareerRoleRequiredSkills")
   roleSkills    RoleSkill[]
@@ -765,6 +770,49 @@ model ProjectRecommendation {
   @@index([projectId])
   @@index([status])
   @@index([studentProfileId, status, relevanceScore], map: "ProjectRecommendation_profile_status_relevance_idx")
+}
+
+model PortfolioProject {
+  id               String   @id @default(cuid())
+  studentProfileId String
+  title            String
+  description      String?
+  problemStatement String?
+  proposedSolution String?
+  technologies     String[] @default([])
+  skillsDemonstrated String[] @default([])
+  category         String?
+  contribution     String?
+  status           String   @default("IN_PROGRESS")
+  repositoryUrl    String?
+  demoUrl          String?
+  startDate        DateTime?
+  completedAt      DateTime?
+  outcomes         String[] @default([])
+  learningOutcomes String[] @default([])
+  featured         Boolean  @default(false)
+  isPublic         Boolean  @default(true)
+  position         Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+
+  @@index([studentProfileId, isPublic, position])
+}
+
+model PortfolioSkill {
+  id               String   @id @default(cuid())
+  studentProfileId String
+  skillId          String
+  position         Int      @default(0)
+  createdAt        DateTime @default(now())
+
+  studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  skill          Skill          @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@unique([studentProfileId, skillId])
+  @@index([studentProfileId, position])
 }
 
 // ============================================================

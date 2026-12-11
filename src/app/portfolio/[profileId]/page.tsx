@@ -29,6 +29,8 @@ export default async function PublicPortfolioPage({
               {portfolio.targetCareer}
             </p>
           )}
+          {portfolio.headline && <p className="mt-3 text-lg text-slate-200">{portfolio.headline}</p>}
+          {portfolio.summary && <p className="mt-4 max-w-2xl whitespace-pre-wrap text-sm leading-7 text-slate-300">{portfolio.summary}</p>}
           {(portfolio.education.length > 0 || portfolio.graduationYear) && (
             <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-slate-400">
               <GraduationCap size={17} className="text-cyan-300" aria-hidden="true" />
@@ -53,6 +55,12 @@ export default async function PublicPortfolioPage({
             </nav>
           )}
         </header>
+
+        {portfolio.skills.length > 0 && <section className="mt-8" aria-labelledby="skills-heading"><h2 id="skills-heading" className="text-xl font-bold">Skills</h2><ul className="mt-4 flex flex-wrap gap-2">{portfolio.skills.map((skill: {name: string; category: string}, index: number) => <li key={`${skill.name}-${index}`} className="rounded-full border border-cyan-300/15 bg-cyan-300/5 px-3 py-1.5 text-sm text-cyan-100">{skill.name}</li>)}</ul></section>}
+
+        {portfolio.portfolioProjects.length > 0 && <section className="mt-8" aria-labelledby="portfolio-projects-heading"><h2 id="portfolio-projects-heading" className="text-xl font-bold">Portfolio projects</h2><div className="mt-4 grid gap-4 sm:grid-cols-2">{portfolio.portfolioProjects.map((project: {title: string; description: string | null; technologies: string[]; skillsDemonstrated: string[]; repositoryUrl: string | null; demoUrl: string | null; featured: boolean; status: string}, index: number) => <article key={`${project.title}-${index}`} className="rounded-2xl border border-white/10 bg-[#0b1728] p-5"><div className="flex items-start justify-between gap-3"><h3 className="text-lg font-semibold">{project.title}</h3>{project.featured && <span className="rounded-full bg-cyan-300/10 px-2 py-1 text-xs text-cyan-100">Featured</span>}</div><p className="mt-1 text-xs uppercase tracking-wide text-slate-400">{project.status.replaceAll("_", " ")}</p>{project.description && <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-300">{project.description}</p>}{project.technologies.length > 0 && <p className="mt-3 text-sm text-slate-300">{project.technologies.join(" · ")}</p>}{project.skillsDemonstrated.length > 0 && <p className="mt-2 text-xs text-slate-400">Skills: {project.skillsDemonstrated.join(", ")}</p>}{(project.repositoryUrl || project.demoUrl) && <div className="mt-4 flex gap-4 text-sm text-cyan-200">{project.repositoryUrl && <a href={project.repositoryUrl} target="_blank" rel="noopener noreferrer">Repository</a>}{project.demoUrl && <a href={project.demoUrl} target="_blank" rel="noopener noreferrer">Live demo</a>}</div>}</article>)}</div></section>}
+
+        {portfolio.github?.repositories?.length > 0 && <section className="mt-8" aria-labelledby="github-heading"><h2 id="github-heading" className="text-xl font-bold">Featured GitHub repositories</h2><div className="mt-4 grid gap-3 sm:grid-cols-2">{portfolio.github.repositories.map((repo: {id: string; name: string; url: string | null; description: string | null; primaryLanguage: string | null}) => <a key={repo.id} href={repo.url ?? undefined} target="_blank" rel="noopener noreferrer" className="rounded-xl border border-white/10 bg-[#0b1728] p-4 hover:border-cyan-300/30"><h3 className="font-semibold">{repo.name}</h3><p className="mt-1 text-sm text-slate-400">{repo.description || repo.primaryLanguage || "Public repository"}</p></a>)}</div></section>}
 
         <section className="mt-8" aria-labelledby="projects-heading">
           <div className="mb-4 flex items-center gap-3">
