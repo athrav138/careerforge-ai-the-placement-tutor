@@ -1,0 +1,176 @@
+{
+  "source": "Phase 5D skill/relationship manifests + canonical skill/role catalogs",
+  "result": "INSUFFICIENT_EVIDENCE",
+  "records": [
+    {
+      "productionSkillId": "cmuh4b9ye0002oe0wid11ubr9",
+      "exactProductionName": "excel",
+      "productionCategory": "CAREER",
+      "proposedCanonicalKey": "excel",
+      "canonicalSkill": {
+        "key": "excel",
+        "name": "Microsoft Excel",
+        "category": "DATA_ANALYTICS",
+        "aliases": [
+          "ms excel",
+          "advanced excel",
+          "spreadsheet"
+        ],
+        "isTechnical": true,
+        "description": "Spreadsheet tool for data cleaning, formulas, and reporting."
+      },
+      "phase5dClassification": "POSSIBLE_MATCH",
+      "phase5dEvidence": [
+        "Exact alias/key match only; display-name/category evidence differs."
+      ],
+      "relationshipCount": 1,
+      "distinctRoleIds": [
+        "seed-data-analyst"
+      ],
+      "roleUsage": [
+        {
+          "productionCareerRoleId": "seed-data-analyst",
+          "productionRoleTitle": "Data Analyst",
+          "candidateCanonicalRoleKey": "data-analyst"
+        }
+      ],
+      "otherProductionSkillId": "seed-skill-4172da3f-c5b2-48f7-adf1-2dc4c195c968",
+      "availableEvidenceForSameConcept": [
+        "Both rows propose canonical `excel`.",
+        "Names are `excel` and `Microsoft Excel`; the latter exactly matches canonical name.",
+        "The legacy row's name is a normalized alias/key match under Phase 5D's rule."
+      ],
+      "availableEvidenceAgainstOrComplicating": [
+        "Legacy row category CAREER differs from canonical DATA_ANALYTICS.",
+        "Role-skill usage differs: this ID links to Data Analyst only; the second ID links to six roles including Business Intelligence Analyst.",
+        "The IDs have different formats and creation dates; the second is `seed-skill-` plus a UUID generated at seed time, the first is a legacy CUID-like ID.",
+        "Phase 5D reports zero student, skill-gap, question, GitHub, LinkedIn, professional-evidence, and project link counts for both rows, but does not supply row-level historical meaning."
+      ],
+      "outcome": "INSUFFICIENT_EVIDENCE",
+      "recommendedOwnerTreatment": "DEFER_BOTH; KEEP_BOTH_IDS_AND_RELATIONSHIPS; DO_NOT_MERGE_OR_MAP_BOTH_AUTOMATICALLY",
+      "missingProductionFieldsForFutureReadOnlyReview": [
+        "Skill.description",
+        "Skill.aliases",
+        "Skill.parentSkillId",
+        "full row-level FK/association pairs from StudentSkill, SkillGap, Question, GitHubSkillEvidence, LinkedInSkill, ProfessionalEvidence, ProjectSkill and CareerRoleSkill for only these two IDs"
+      ],
+      "repositoryHistory": {
+        "canonicalDefinitionCommitSearch": [
+          "e2fe7a0 Agent host session bff7614b-6c5a-4235-baa9-5b40878209c9 - baseline checkpoint",
+          "ecf5900 Agent host session b4e30609-7424-4f5a-901b-b1580fbfca98 - baseline checkpoint",
+          "3ddfac8 Agent host session 4dadef80-dbcb-402f-8917-b7ad84dbdeb5 - baseline checkpoint",
+          "78307ab Agent host session 15e3d174-b131-4b5b-a457-93b283efd924 - baseline checkpoint",
+          "14b542d Stabilize CareerForge modules and migration safety"
+        ],
+        "canonicalDefinitionPresentIn14b542d": true,
+        "productionSkillIdSearchResults": [],
+        "conclusion": "Git history confirms the canonical Excel definition is repository content; the searched production ID has no matching occurrence in the canonical skill source or seed. This does not establish production row intent or merge safety."
+      },
+      "noRawStudentDataRequired": true,
+      "phase5eDecisionIds": [
+        "P5E-SKILL-cmuh4b9ye0002oe0wid11ubr9"
+      ]
+    },
+    {
+      "productionSkillId": "seed-skill-4172da3f-c5b2-48f7-adf1-2dc4c195c968",
+      "exactProductionName": "Microsoft Excel",
+      "productionCategory": "DATA_ANALYTICS",
+      "proposedCanonicalKey": "excel",
+      "canonicalSkill": {
+        "key": "excel",
+        "name": "Microsoft Excel",
+        "category": "DATA_ANALYTICS",
+        "aliases": [
+          "ms excel",
+          "advanced excel",
+          "spreadsheet"
+        ],
+        "isTechnical": true,
+        "description": "Spreadsheet tool for data cleaning, formulas, and reporting."
+      },
+      "phase5dClassification": "EXACT_MATCH",
+      "phase5dEvidence": [
+        "Exact normalized skill name.",
+        "Exact category match.",
+        "Canonical key is unique in repository source."
+      ],
+      "relationshipCount": 6,
+      "distinctRoleIds": [
+        "seed-bi-developer",
+        "seed-business-analyst",
+        "seed-business-intelligence-analyst",
+        "seed-data-visualization-specialist",
+        "seed-product-analyst",
+        "seed-statistical-analyst"
+      ],
+      "roleUsage": [
+        {
+          "productionCareerRoleId": "seed-bi-developer",
+          "productionRoleTitle": "BI Developer",
+          "candidateCanonicalRoleKey": "bi-developer"
+        },
+        {
+          "productionCareerRoleId": "seed-business-analyst",
+          "productionRoleTitle": "Business Analyst",
+          "candidateCanonicalRoleKey": "business-analyst"
+        },
+        {
+          "productionCareerRoleId": "seed-business-intelligence-analyst",
+          "productionRoleTitle": "Business Intelligence Analyst",
+          "candidateCanonicalRoleKey": null
+        },
+        {
+          "productionCareerRoleId": "seed-data-visualization-specialist",
+          "productionRoleTitle": "Data Visualization Specialist",
+          "candidateCanonicalRoleKey": "data-visualization-specialist"
+        },
+        {
+          "productionCareerRoleId": "seed-product-analyst",
+          "productionRoleTitle": "Product Analyst",
+          "candidateCanonicalRoleKey": "product-analyst"
+        },
+        {
+          "productionCareerRoleId": "seed-statistical-analyst",
+          "productionRoleTitle": "Statistical Analyst",
+          "candidateCanonicalRoleKey": "statistical-analyst"
+        }
+      ],
+      "otherProductionSkillId": "cmuh4b9ye0002oe0wid11ubr9",
+      "availableEvidenceForSameConcept": [
+        "Both rows propose canonical `excel`.",
+        "Names are `excel` and `Microsoft Excel`; the latter exactly matches canonical name.",
+        "The legacy row's name is a normalized alias/key match under Phase 5D's rule."
+      ],
+      "availableEvidenceAgainstOrComplicating": [
+        "Legacy row category CAREER differs from canonical DATA_ANALYTICS.",
+        "Role-skill usage differs: this ID links to Data Analyst only; the second ID links to six roles including Business Intelligence Analyst.",
+        "The IDs have different formats and creation dates; the second is `seed-skill-` plus a UUID generated at seed time, the first is a legacy CUID-like ID.",
+        "Phase 5D reports zero student, skill-gap, question, GitHub, LinkedIn, professional-evidence, and project link counts for both rows, but does not supply row-level historical meaning."
+      ],
+      "outcome": "INSUFFICIENT_EVIDENCE",
+      "recommendedOwnerTreatment": "DEFER_BOTH; KEEP_BOTH_IDS_AND_RELATIONSHIPS; DO_NOT_MERGE_OR_MAP_BOTH_AUTOMATICALLY",
+      "missingProductionFieldsForFutureReadOnlyReview": [
+        "Skill.description",
+        "Skill.aliases",
+        "Skill.parentSkillId",
+        "full row-level FK/association pairs from StudentSkill, SkillGap, Question, GitHubSkillEvidence, LinkedInSkill, ProfessionalEvidence, ProjectSkill and CareerRoleSkill for only these two IDs"
+      ],
+      "repositoryHistory": {
+        "canonicalDefinitionCommitSearch": [
+          "e2fe7a0 Agent host session bff7614b-6c5a-4235-baa9-5b40878209c9 - baseline checkpoint",
+          "ecf5900 Agent host session b4e30609-7424-4f5a-901b-b1580fbfca98 - baseline checkpoint",
+          "3ddfac8 Agent host session 4dadef80-dbcb-402f-8917-b7ad84dbdeb5 - baseline checkpoint",
+          "78307ab Agent host session 15e3d174-b131-4b5b-a457-93b283efd924 - baseline checkpoint",
+          "14b542d Stabilize CareerForge modules and migration safety"
+        ],
+        "canonicalDefinitionPresentIn14b542d": true,
+        "productionSkillIdSearchResults": [],
+        "conclusion": "Git history confirms the canonical Excel definition is repository content; the searched production ID has no matching occurrence in the canonical skill source or seed. This does not establish production row intent or merge safety."
+      },
+      "noRawStudentDataRequired": true,
+      "phase5eDecisionIds": [
+        "P5E-SKILL-seed-skill-4172da3f-c5b2-48f7-adf1-2dc4c195c968"
+      ]
+    }
+  ]
+}

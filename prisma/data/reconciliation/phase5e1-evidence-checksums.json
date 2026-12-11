@@ -1,0 +1,42 @@
+{
+  "algorithm": "SHA-256",
+  "files": {
+    "docs/PHASE5E1_PROJECT_MAPPING_EVIDENCE.md": {
+      "sha256": "1edccbfcc0cd9629d44db794b2acd04989586513c75f2a2a9d7a93db79898c5d",
+      "bytes": 4423
+    },
+    "docs/PHASE5E1_EXCEL_SKILL_IDENTITY_ANALYSIS.md": {
+      "sha256": "0e3d37004e7dad9d385b860be5351636c1d77a9ec94fe45f7a9962b6de991eb2",
+      "bytes": 2904
+    },
+    "docs/PHASE5E1_PHASE5D_METADATA_RECONCILIATION.md": {
+      "sha256": "1b20caecbdff0136a150f35dafa141a02792c78274509fa6359042f4eb47425d",
+      "bytes": 2596
+    },
+    "docs/PHASE5E1_VALIDATION_HISTORY.md": {
+      "sha256": "d8b715f00687c779f38561ae9a2828e86a7c267041b06730f906ab1bbf8ea8fa",
+      "bytes": 1433
+    },
+    "docs/PHASE5E1_OWNER_REGISTER_INTEGRITY.md": {
+      "sha256": "753019c464ff7cf7ee2f483798537d0ea3e41dacb61e9b506fc55b6f23c587eb",
+      "bytes": 2036
+    },
+    "docs/PHASE5E1_REMAINING_EVIDENCE_REQUEST.md": {
+      "sha256": "fec8fbd3646000e110335b78b8497e1281cf534a7a2756cebd32cf340e69cb3c",
+      "bytes": 2817
+    },
+    "prisma/data/reconciliation/phase5e1-project-evidence.json": {
+      "sha256": "954a73195ab0cc3f11a949a836d0e66097c7a8b549687ae36c02ae86062af704",
+      "bytes": 161329
+    },
+    "prisma/data/reconciliation/phase5e1-excel-skill-analysis.json": {
+      "sha256": "22713d4f3375d400d271dde21a5e5b5895189432de16674d98c563e4bcd6bec0",
+      "bytes": 8567
+    },
+    "prisma/data/reconciliation/phase5e1-validation-history.json": {
+      "sha256": "e97f394a96247cbde342bc34bcfbdfa0532e328d3f63bca4bbbddf71f1b376f4",
+      "bytes": 2726
+    }
+  },
+  "selfChecksum": "Omitted; report separately."
+}

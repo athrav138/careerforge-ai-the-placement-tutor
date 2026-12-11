@@ -1,0 +1,1254 @@
+{
+  "metadata": {
+    "inspectedAt": "2026-12-10T08:07:39.453Z",
+    "identity": {
+      "endpointId": "ep-fancy-bread-axzex13s",
+      "branch": "production",
+      "branchId": "br-wild-violet-axlka2p6",
+      "database": "neondb",
+      "role": "neondb_owner",
+      "postgresVersion": null,
+      "transactionReadOnly": "on",
+      "connectionHostWasNotRecorded": true
+    },
+    "queryMode": "BEGIN TRANSACTION READ ONLY; SELECT only; ROLLBACK",
+    "repositorySources": [
+      "prisma/data/projects/projects.json",
+      "prisma/seed.mjs"
+    ]
+  },
+  "productionRowCount": 10,
+  "uniqueProductionIdCount": 10,
+  "duplicateProductionIdCount": 0,
+  "orphanRelationshipCount": 0,
+  "repositoryProjectCount": 179,
+  "records": [
+    {
+      "productionProjectId": "project-backend-api-platform",
+      "title": "Secure REST API Platform",
+      "legacySeedFixture": true,
+      "canonicalProjectKey": null,
+      "mappingStatus": "UNSUPPORTED",
+      "ownerApprovalRequired": true,
+      "mappingEvidence": [
+        "Legacy seed fixture identity is known; no canonical project is proven by multiple attributes."
+      ],
+      "canonicalCandidates": [
+        {
+          "key": "load-testing-tool",
+          "classification": "UNSUPPORTED",
+          "matchedAttributes": 2,
+          "evidence": [
+            "Production ID is present in the legacy project seed and title agrees.",
+            "Difficulty matches after documented legacy vocabulary normalization.",
+            "Legacy role maps to a canonical role used by this project; role mapping remains under review."
+          ],
+          "attributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0.05,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": false,
+            "roleCompatible": true,
+            "skillOverlap": 0,
+            "skillSetExact": false
+          }
+        },
+        {
+          "key": "microservices-deployment",
+          "classification": "UNSUPPORTED",
+          "matchedAttributes": 2,
+          "evidence": [
+            "Production ID is present in the legacy project seed and title agrees.",
+            "Difficulty matches after documented legacy vocabulary normalization.",
+            "Legacy role maps to a canonical role used by this project; role mapping remains under review."
+          ],
+          "attributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": false,
+            "roleCompatible": true,
+            "skillOverlap": 0,
+            "skillSetExact": false
+          }
+        },
+        {
+          "key": "payment-integration-sandbox",
+          "classification": "UNSUPPORTED",
+          "matchedAttributes": 2,
+          "evidence": [
+            "Production ID is present in the legacy project seed and title agrees.",
+            "Difficulty matches after documented legacy vocabulary normalization.",
+            "Primary legacy career role maps to the canonical primary project role.",
+            "Canonical skill overlap 0.40."
+          ],
+          "attributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0.045,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": true,
+            "roleCompatible": true,
+            "skillOverlap": 0.4,
+            "skillSetExact": false
+          }
+        }
+      ],
+      "productionDescriptionSha256": "d2683a24c5c0c84483f51ca915e3b2c888984142d0d62c2f732b8d3d318ce0a4",
+      "difficulty": "HARD",
+      "domain": "Software Engineering",
+      "estimatedDuration": 24,
+      "careerRoleId": "seed-backend-developer",
+      "careerRoleTitle": "Backend Developer",
+      "projectSkillIds": [
+        "cmuh4b8y30001oe0wcl6de5cj",
+        "cmuh4br4v000foe0w650f2o0x",
+        "cmuh4bwmm000joe0ww8fazi7y",
+        "cmuh4c1m9000moe0wtk7dmhoc"
+      ],
+      "projectSkillNames": [
+        "apis",
+        "node.js",
+        "postgresql",
+        "sql"
+      ],
+      "relationshipCounts": {
+        "projectRecommendationRows": 2,
+        "projectSkillJoinRows": 4,
+        "projectRequiredSkillsArrayEntries": 0
+      },
+      "createdAt": "2026-09-27T04:22:03.951Z",
+      "updatedAt": "2026-10-17T23:35:52.850Z",
+      "preserveProductionId": true
+    },
+    {
+      "productionProjectId": "project-cloud-engineer-deployment",
+      "title": "Cloud Deployment Blueprint",
+      "legacySeedFixture": true,
+      "canonicalProjectKey": null,
+      "mappingStatus": "UNSUPPORTED",
+      "ownerApprovalRequired": true,
+      "mappingEvidence": [
+        "Legacy seed fixture identity is known; no canonical project is proven by multiple attributes."
+      ],
+      "canonicalCandidates": [
+        {
+          "key": "cloud-based-deployment",
+          "classification": "UNSUPPORTED",
+          "matchedAttributes": 2,
+          "evidence": [
+            "Production ID is present in the legacy project seed and title agrees.",
+            "Difficulty matches after documented legacy vocabulary normalization.",
+            "Primary legacy career role maps to the canonical primary project role.",
+            "Canonical skill overlap 0.20."
+          ],
+          "attributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0.4,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": true,
+            "roleCompatible": true,
+            "skillOverlap": 0.2,
+            "skillSetExact": false
+          }
+        },
+        {
+          "key": "infrastructure-automation-lab",
+          "classification": "UNSUPPORTED",
+          "matchedAttributes": 2,
+          "evidence": [
+            "Production ID is present in the legacy project seed and title agrees.",
+            "Difficulty matches after documented legacy vocabulary normalization.",
+            "Primary legacy career role maps to the canonical primary project role.",
+            "Canonical skill overlap 0.20."
+          ],
+          "attributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0.048,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": true,
+            "roleCompatible": true,
+            "skillOverlap": 0.2,
+            "skillSetExact": false
+          }
+        },
+        {
+          "key": "serverless-api",
+          "classification": "UNSUPPORTED",
+          "matchedAttributes": 2,
+          "evidence": [
+            "Production ID is present in the legacy project seed and title agrees.",
+            "Difficulty matches after documented legacy vocabulary normalization.",
+            "Primary legacy career role maps to the canonical primary project role."
+          ],
+          "attributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0.053,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": true,
+            "roleCompatible": true,
+            "skillOverlap": 0,
+            "skillSetExact": false
+          }
+        }
+      ],
+      "productionDescriptionSha256": "a0c15b718cdd731998f4813efdb6fa6b360f621d55eb98ee5f06a68a19ce3996",
+      "difficulty": "MEDIUM",
+      "domain": "Cloud and Infrastructure",
+      "estimatedDuration": 20,
+      "careerRoleId": "seed-cloud-engineer",
+      "careerRoleTitle": "Cloud Engineer",
+      "projectSkillIds": [
+        "cmuh4bs8c000goe0wbife4425",
+        "cmuh4ch1l000woe0wue4bsmxu",
+        "cmuh4cj9i000yoe0w4dowf5qp",
+        "cmuh4ckll000zoe0whrskgngk"
+      ],
+      "projectSkillNames": [
+        "cloud",
+        "docker",
+        "linux",
+        "networking"
+      ],
+      "relationshipCounts": {
+        "projectRecommendationRows": 2,
+        "projectSkillJoinRows": 4,
+        "projectRequiredSkillsArrayEntries": 0
+      },
+      "createdAt": "2026-09-27T04:22:29.238Z",
+      "updatedAt": "2026-10-17T23:36:18.845Z",
+      "preserveProductionId": true
+    },
+    {
+      "productionProjectId": "project-cybersecurity-security-audit",
+      "title": "Web Security Audit Lab",
+      "legacySeedFixture": true,
+      "canonicalProjectKey": null,
+      "mappingStatus": "UNSUPPORTED",
+      "ownerApprovalRequired": true,
+      "mappingEvidence": [
+        "Legacy seed fixture identity is known; no canonical project is proven by multiple attributes."
+      ],
+      "canonicalCandidates": [
+        {
+          "key": "network-topology",
+          "classification": "UNSUPPORTED",
+          "matchedAttributes": 2,
+          "evidence": [
+            "Production ID is present in the legacy project seed and title agrees.",
+            "Difficulty matches after documented legacy vocabulary normalization.",
+            "Legacy role maps to a canonical role used by this project; role mapping remains under review."
+          ],
+          "attributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0.059,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": false,
+            "roleCompatible": true,
+            "skillOverlap": 0,
+            "skillSetExact": false
+          }
+        },
+        {
+          "key": "accessibility-audit-tool",
+          "classification": "UNSUPPORTED",
+          "matchedAttributes": 1,
+          "evidence": [
+            "Production ID is present in the legacy project seed and title agrees.",
+            "Difficulty matches after documented legacy vocabulary normalization."
+          ],
+          "attributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0.167,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": false,
+            "roleCompatible": false,
+            "skillOverlap": 0,
+            "skillSetExact": false
+          }
+        },
+        {
+          "key": "ai-career-recommendation",
+          "classification": "UNSUPPORTED",
+          "matchedAttributes": 1,
+          "evidence": [
+            "Production ID is present in the legacy project seed and title agrees.",
+            "Difficulty matches after documented legacy vocabulary normalization."
+          ],
+          "attributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": false,
+            "roleCompatible": false,
+            "skillOverlap": 0,
+            "skillSetExact": false
+          }
+        }
+      ],
+      "productionDescriptionSha256": "526ac605ed9c0bfdfb5b851c6dbdf1c3924beab5ce8cfc6ae3ef79be4092963b",
+      "difficulty": "MEDIUM",
+      "domain": "Software Engineering",
+      "estimatedDuration": 16,
+      "careerRoleId": "seed-cybersecurity-analyst",
+      "careerRoleTitle": "Cybersecurity Analyst",
+      "projectSkillIds": [
+        "cmuh4ch1l000woe0wue4bsmxu",
+        "cmuh4cj9i000yoe0w4dowf5qp",
+        "cmuh4cvw50016oe0whqq52eyl"
+      ],
+      "projectSkillNames": [
+        "linux",
+        "networking",
+        "security"
+      ],
+      "relationshipCounts": {
+        "projectRecommendationRows": 2,
+        "projectSkillJoinRows": 3,
+        "projectRequiredSkillsArrayEntries": 0
+      },
+      "createdAt": "2026-09-27T04:22:43.665Z",
+      "updatedAt": "2026-10-17T23:36:34.777Z",
+      "preserveProductionId": true
+    },
+    {
+      "productionProjectId": "project-data-analyst-sales-dashboard",
+      "title": "Sales Performance Dashboard",
+      "legacySeedFixture": true,
+      "canonicalProjectKey": "sales-dashboard",
+      "mappingStatus": "PROBABLE_MATCH",
+      "ownerApprovalRequired": true,
+      "mappingEvidence": [
+        "Production ID is present in the legacy project seed and title agrees.",
+        "Project title token similarity 0.50.",
+        "Primary legacy career role maps to the canonical primary project role.",
+        "Canonical skill overlap 0.25."
+      ],
+      "canonicalCandidates": [
+        {
+          "key": "customer-churn-analysis",
+          "classification": "UNSUPPORTED",
+          "matchedAttributes": 2,
+          "evidence": [
+            "Production ID is present in the legacy project seed and title agrees.",
+            "Difficulty matches after documented legacy vocabulary normalization.",
+            "Legacy role maps to a canonical role used by this project; role mapping remains under review.",
+            "Canonical skill overlap 0.40."
+          ],
+          "attributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": false,
+            "roleCompatible": true,
+            "skillOverlap": 0.4,
+            "skillSetExact": false
+          }
+        },
+        {
+          "key": "hr-analytics-dashboard",
+          "classification": "UNSUPPORTED",
+          "matchedAttributes": 2,
+          "evidence": [
+            "Production ID is present in the legacy project seed and title agrees.",
+            "Difficulty matches after documented legacy vocabulary normalization.",
+            "Legacy role maps to a canonical role used by this project; role mapping remains under review.",
+            "Canonical skill overlap 0.80."
+          ],
+          "attributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0.25,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0.043,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": false,
+            "roleCompatible": true,
+            "skillOverlap": 0.8,
+            "skillSetExact": false
+          }
+        },
+        {
+          "key": "marketing-campaign-analysis",
+          "classification": "UNSUPPORTED",
+          "matchedAttributes": 2,
+          "evidence": [
+            "Production ID is present in the legacy project seed and title agrees.",
+            "Difficulty matches after documented legacy vocabulary normalization.",
+            "Primary legacy career role maps to the canonical primary project role.",
+            "Canonical skill overlap 0.40."
+          ],
+          "attributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": true,
+            "roleCompatible": true,
+            "skillOverlap": 0.4,
+            "skillSetExact": false
+          }
+        }
+      ],
+      "productionDescriptionSha256": "a6f2a8031acb695046d46d57ae4f2803855678f5c89f1402ff44a8280c29ed3c",
+      "difficulty": "MEDIUM",
+      "domain": "Data",
+      "estimatedDuration": 18,
+      "careerRoleId": "seed-data-analyst",
+      "careerRoleTitle": "Data Analyst",
+      "projectSkillIds": [
+        "cmuh4b7g60000oe0w1nmazzfw",
+        "cmuh4b8y30001oe0wcl6de5cj",
+        "cmuh4bavz0003oe0w6sm00z98",
+        "cmuh4bbv50004oe0wel0qqdt6"
+      ],
+      "projectSkillNames": [
+        "power bi",
+        "python",
+        "sql",
+        "statistics"
+      ],
+      "relationshipCounts": {
+        "projectRecommendationRows": 5,
+        "projectSkillJoinRows": 4,
+        "projectRequiredSkillsArrayEntries": 0
+      },
+      "createdAt": "2026-09-27T04:17:32.906Z",
+      "updatedAt": "2026-10-17T23:35:14.205Z",
+      "preserveProductionId": true
+    },
+    {
+      "productionProjectId": "project-data-engineer-etl-pipeline",
+      "title": "Incremental ETL Pipeline",
+      "legacySeedFixture": true,
+      "canonicalProjectKey": "etl-pipeline",
+      "mappingStatus": "PROBABLE_MATCH",
+      "ownerApprovalRequired": true,
+      "mappingEvidence": [
+        "Production ID is present in the legacy project seed and title agrees.",
+        "Project title token similarity 0.50.",
+        "Primary legacy career role maps to the canonical primary project role.",
+        "Canonical skill overlap 0.60."
+      ],
+      "canonicalCandidates": [
+        {
+          "key": "cloud-data-pipeline",
+          "classification": "UNSUPPORTED",
+          "matchedAttributes": 2,
+          "evidence": [
+            "Production ID is present in the legacy project seed and title agrees.",
+            "Difficulty matches after documented legacy vocabulary normalization.",
+            "Primary legacy career role maps to the canonical primary project role.",
+            "Canonical skill overlap 0.17."
+          ],
+          "attributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0.2,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0.091,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": true,
+            "roleCompatible": true,
+            "skillOverlap": 0.167,
+            "skillSetExact": false
+          }
+        },
+        {
+          "key": "data-warehouse",
+          "classification": "UNSUPPORTED",
+          "matchedAttributes": 2,
+          "evidence": [
+            "Production ID is present in the legacy project seed and title agrees.",
+            "Difficulty matches after documented legacy vocabulary normalization.",
+            "Primary legacy career role maps to the canonical primary project role.",
+            "Canonical skill overlap 0.60."
+          ],
+          "attributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0.1,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": true,
+            "roleCompatible": true,
+            "skillOverlap": 0.6,
+            "skillSetExact": false
+          }
+        },
+        {
+          "key": "kafka-streaming",
+          "classification": "UNSUPPORTED",
+          "matchedAttributes": 2,
+          "evidence": [
+            "Production ID is present in the legacy project seed and title agrees.",
+            "Difficulty matches after documented legacy vocabulary normalization.",
+            "Primary legacy career role maps to the canonical primary project role.",
+            "Canonical skill overlap 0.40."
+          ],
+          "attributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0.167,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0.105,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": true,
+            "roleCompatible": true,
+            "skillOverlap": 0.4,
+            "skillSetExact": false
+          }
+        }
+      ],
+      "productionDescriptionSha256": "399fb1407522c00f0559b5e4fee4d8738ebc373c90e0deca42799eb267702eab",
+      "difficulty": "HARD",
+      "domain": "Data",
+      "estimatedDuration": 26,
+      "careerRoleId": "seed-data-engineer",
+      "careerRoleTitle": "Data Engineer",
+      "projectSkillIds": [
+        "cmuh4b7g60000oe0w1nmazzfw",
+        "cmuh4b8y30001oe0wcl6de5cj",
+        "cmuh4bq5c000eoe0w6batopqr",
+        "cmuh4br4v000foe0w650f2o0x"
+      ],
+      "projectSkillNames": [
+        "etl",
+        "postgresql",
+        "python",
+        "sql"
+      ],
+      "relationshipCounts": {
+        "projectRecommendationRows": 2,
+        "projectSkillJoinRows": 4,
+        "projectRequiredSkillsArrayEntries": 0
+      },
+      "createdAt": "2026-09-27T04:21:47.026Z",
+      "updatedAt": "2026-10-17T23:35:35.748Z",
+      "preserveProductionId": true
+    },
+    {
+      "productionProjectId": "project-data-scientist-churn-model",
+      "title": "Customer Churn Prediction",
+      "legacySeedFixture": true,
+      "canonicalProjectKey": "customer-churn-analysis",
+      "mappingStatus": "PROBABLE_MATCH",
+      "ownerApprovalRequired": true,
+      "mappingEvidence": [
+        "Production ID is present in the legacy project seed and title agrees.",
+        "Project title token similarity 0.50.",
+        "Primary legacy career role maps to the canonical primary project role.",
+        "Canonical skill overlap 0.80."
+      ],
+      "canonicalCandidates": [
+        {
+          "key": "credit-risk-analysis",
+          "classification": "UNSUPPORTED",
+          "matchedAttributes": 2,
+          "evidence": [
+            "Production ID is present in the legacy project seed and title agrees.",
+            "Difficulty matches after documented legacy vocabulary normalization.",
+            "Primary legacy career role maps to the canonical primary project role.",
+            "Canonical skill overlap 0.67."
+          ],
+          "attributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0.043,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": true,
+            "roleCompatible": true,
+            "skillOverlap": 0.667,
+            "skillSetExact": false
+          }
+        },
+        {
+          "key": "fraud-detection",
+          "classification": "UNSUPPORTED",
+          "matchedAttributes": 2,
+          "evidence": [
+            "Production ID is present in the legacy project seed and title agrees.",
+            "Difficulty matches after documented legacy vocabulary normalization.",
+            "Primary legacy career role maps to the canonical primary project role.",
+            "Canonical skill overlap 0.60."
+          ],
+          "attributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": true,
+            "roleCompatible": true,
+            "skillOverlap": 0.6,
+            "skillSetExact": false
+          }
+        },
+        {
+          "key": "loan-default-prediction",
+          "classification": "UNSUPPORTED",
+          "matchedAttributes": 2,
+          "evidence": [
+            "Production ID is present in the legacy project seed and title agrees.",
+            "Difficulty matches after documented legacy vocabulary normalization.",
+            "Primary legacy career role maps to the canonical primary project role.",
+            "Canonical skill overlap 0.60."
+          ],
+          "attributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0.2,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": true,
+            "roleCompatible": true,
+            "skillOverlap": 0.6,
+            "skillSetExact": false
+          }
+        }
+      ],
+      "productionDescriptionSha256": "41b57e01083f993176510a1baa4b4f51a96e7c1eaeb1200cef5b4cda1f2ab1eb",
+      "difficulty": "HARD",
+      "domain": "Data",
+      "estimatedDuration": 28,
+      "careerRoleId": "seed-data-scientist",
+      "careerRoleTitle": "Data Scientist",
+      "projectSkillIds": [
+        "cmuh4b7g60000oe0w1nmazzfw",
+        "cmuh4bbv50004oe0wel0qqdt6",
+        "cmuh4bii40008oe0wv0e3977u",
+        "cmuh4bjlr0009oe0wlz90zq1q",
+        "cmuh4blim000boe0w7w6fuskr"
+      ],
+      "projectSkillNames": [
+        "machine learning",
+        "pandas",
+        "python",
+        "scikit-learn",
+        "statistics"
+      ],
+      "relationshipCounts": {
+        "projectRecommendationRows": 3,
+        "projectSkillJoinRows": 5,
+        "projectRequiredSkillsArrayEntries": 0
+      },
+      "createdAt": "2026-09-27T04:17:46.114Z",
+      "updatedAt": "2026-10-17T23:35:25.882Z",
+      "preserveProductionId": true
+    },
+    {
+      "productionProjectId": "project-devops-ci-pipeline",
+      "title": "Continuous Delivery Pipeline",
+      "legacySeedFixture": true,
+      "canonicalProjectKey": null,
+      "mappingStatus": "UNSUPPORTED",
+      "ownerApprovalRequired": true,
+      "mappingEvidence": [
+        "Legacy seed fixture identity is known; no canonical project is proven by multiple attributes."
+      ],
+      "canonicalCandidates": [
+        {
+          "key": "k8s-deployment",
+          "classification": "UNSUPPORTED",
+          "matchedAttributes": 2,
+          "evidence": [
+            "Production ID is present in the legacy project seed and title agrees.",
+            "Difficulty matches after documented legacy vocabulary normalization.",
+            "Primary legacy career role maps to the canonical primary project role.",
+            "Canonical skill overlap 0.20."
+          ],
+          "attributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0.105,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": true,
+            "roleCompatible": true,
+            "skillOverlap": 0.2,
+            "skillSetExact": false
+          }
+        },
+        {
+          "key": "microservices-deployment",
+          "classification": "UNSUPPORTED",
+          "matchedAttributes": 2,
+          "evidence": [
+            "Production ID is present in the legacy project seed and title agrees.",
+            "Difficulty matches after documented legacy vocabulary normalization.",
+            "Primary legacy career role maps to the canonical primary project role.",
+            "Canonical skill overlap 0.17."
+          ],
+          "attributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0.1,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": true,
+            "roleCompatible": true,
+            "skillOverlap": 0.167,
+            "skillSetExact": false
+          }
+        },
+        {
+          "key": "todo-microservices",
+          "classification": "UNSUPPORTED",
+          "matchedAttributes": 2,
+          "evidence": [
+            "Production ID is present in the legacy project seed and title agrees.",
+            "Difficulty matches after documented legacy vocabulary normalization.",
+            "Legacy role maps to a canonical role used by this project; role mapping remains under review.",
+            "Canonical skill overlap 0.17."
+          ],
+          "attributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0.048,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": false,
+            "roleCompatible": true,
+            "skillOverlap": 0.167,
+            "skillSetExact": false
+          }
+        }
+      ],
+      "productionDescriptionSha256": "fd737d827d4052cfc14c3d49ad212acdbddf94f06b9218b5117c18576b19eae4",
+      "difficulty": "HARD",
+      "domain": "Cloud and Infrastructure",
+      "estimatedDuration": 24,
+      "careerRoleId": "seed-devops-engineer",
+      "careerRoleTitle": "DevOps Engineer",
+      "projectSkillIds": [
+        "cmuh4bs8c000goe0wbife4425",
+        "cmuh4ch1l000woe0wue4bsmxu",
+        "cmuh4ckll000zoe0whrskgngk",
+        "cmuh4cora0012oe0wv1krqx2p"
+      ],
+      "projectSkillNames": [
+        "ci/cd",
+        "cloud",
+        "docker",
+        "linux"
+      ],
+      "relationshipCounts": {
+        "projectRecommendationRows": 2,
+        "projectSkillJoinRows": 4,
+        "projectRequiredSkillsArrayEntries": 0
+      },
+      "createdAt": "2026-09-27T04:22:37.557Z",
+      "updatedAt": "2026-10-17T23:36:27.415Z",
+      "preserveProductionId": true
+    },
+    {
+      "productionProjectId": "project-frontend-accessible-dashboard",
+      "title": "Accessible Analytics Dashboard",
+      "legacySeedFixture": true,
+      "canonicalProjectKey": null,
+      "mappingStatus": "UNSUPPORTED",
+      "ownerApprovalRequired": true,
+      "mappingEvidence": [
+        "Legacy seed fixture identity is known; no canonical project is proven by multiple attributes."
+      ],
+      "canonicalCandidates": [
+        {
+          "key": "accessibility-audit-tool",
+          "classification": "UNSUPPORTED",
+          "matchedAttributes": 2,
+          "evidence": [
+            "Production ID is present in the legacy project seed and title agrees.",
+            "Difficulty matches after documented legacy vocabulary normalization.",
+            "Primary legacy career role maps to the canonical primary project role.",
+            "Canonical skill overlap 0.75."
+          ],
+          "attributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0.045,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": true,
+            "roleCompatible": true,
+            "skillOverlap": 0.75,
+            "skillSetExact": false
+          }
+        },
+        {
+          "key": "blog-platform",
+          "classification": "UNSUPPORTED",
+          "matchedAttributes": 2,
+          "evidence": [
+            "Production ID is present in the legacy project seed and title agrees.",
+            "Difficulty matches after documented legacy vocabulary normalization.",
+            "Legacy role maps to a canonical role used by this project; role mapping remains under review.",
+            "Canonical skill overlap 0.17."
+          ],
+          "attributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0.095,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": false,
+            "roleCompatible": true,
+            "skillOverlap": 0.167,
+            "skillSetExact": false
+          }
+        },
+        {
+          "key": "job-portal",
+          "classification": "UNSUPPORTED",
+          "matchedAttributes": 2,
+          "evidence": [
+            "Production ID is present in the legacy project seed and title agrees.",
+            "Difficulty matches after documented legacy vocabulary normalization.",
+            "Legacy role maps to a canonical role used by this project; role mapping remains under review.",
+            "Canonical skill overlap 0.17."
+          ],
+          "attributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": false,
+            "roleCompatible": true,
+            "skillOverlap": 0.167,
+            "skillSetExact": false
+          }
+        }
+      ],
+      "productionDescriptionSha256": "914a41d138008816598fb0fdd5386d49c7225813f65af0f8d5a0851ca6fc6232",
+      "difficulty": "MEDIUM",
+      "domain": "Software Engineering",
+      "estimatedDuration": 18,
+      "careerRoleId": "seed-frontend-developer",
+      "careerRoleTitle": "Frontend Developer",
+      "projectSkillIds": [
+        "cmuh4bujc000hoe0wm6h2uxrq",
+        "cmuh4bvm8000ioe0w1vun7itd",
+        "cmuh4c5vc000poe0w2yesvqdq",
+        "cmuh4c6v5000qoe0wfrnje85m"
+      ],
+      "projectSkillNames": [
+        "css",
+        "html",
+        "javascript",
+        "react"
+      ],
+      "relationshipCounts": {
+        "projectRecommendationRows": 3,
+        "projectSkillJoinRows": 4,
+        "projectRequiredSkillsArrayEntries": 0
+      },
+      "createdAt": "2026-09-27T04:22:12.343Z",
+      "updatedAt": "2026-10-17T23:36:01.244Z",
+      "preserveProductionId": true
+    },
+    {
+      "productionProjectId": "project-full-stack-job-tracker",
+      "title": "Job Application Tracker",
+      "legacySeedFixture": true,
+      "canonicalProjectKey": null,
+      "mappingStatus": "UNSUPPORTED",
+      "ownerApprovalRequired": true,
+      "mappingEvidence": [
+        "Legacy seed fixture identity is known; no canonical project is proven by multiple attributes."
+      ],
+      "canonicalCandidates": [
+        {
+          "key": "blog-platform",
+          "classification": "UNSUPPORTED",
+          "matchedAttributes": 2,
+          "evidence": [
+            "Production ID is present in the legacy project seed and title agrees.",
+            "Difficulty matches after documented legacy vocabulary normalization.",
+            "Primary legacy career role maps to the canonical primary project role.",
+            "Canonical skill overlap 0.33."
+          ],
+          "attributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0.091,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": true,
+            "roleCompatible": true,
+            "skillOverlap": 0.333,
+            "skillSetExact": false
+          }
+        },
+        {
+          "key": "career-guidance-platform",
+          "classification": "UNSUPPORTED",
+          "matchedAttributes": 2,
+          "evidence": [
+            "Production ID is present in the legacy project seed and title agrees.",
+            "Difficulty matches after documented legacy vocabulary normalization.",
+            "Primary legacy career role maps to the canonical primary project role.",
+            "Canonical skill overlap 0.33."
+          ],
+          "attributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": true,
+            "roleCompatible": true,
+            "skillOverlap": 0.333,
+            "skillSetExact": false
+          }
+        },
+        {
+          "key": "chat-application",
+          "classification": "UNSUPPORTED",
+          "matchedAttributes": 2,
+          "evidence": [
+            "Production ID is present in the legacy project seed and title agrees.",
+            "Difficulty matches after documented legacy vocabulary normalization.",
+            "Primary legacy career role maps to the canonical primary project role.",
+            "Canonical skill overlap 0.60."
+          ],
+          "attributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0.095,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": true,
+            "roleCompatible": true,
+            "skillOverlap": 0.6,
+            "skillSetExact": false
+          }
+        }
+      ],
+      "productionDescriptionSha256": "58473db0cfdd4e04a73406f957a3bdd61789ca320a6f1d4f88897df1a50fd0af",
+      "difficulty": "MEDIUM",
+      "domain": "Software Engineering",
+      "estimatedDuration": 24,
+      "careerRoleId": "seed-full-stack-developer",
+      "careerRoleTitle": "Full Stack Developer",
+      "projectSkillIds": [
+        "cmuh4b8y30001oe0wcl6de5cj",
+        "cmuh4bujc000hoe0wm6h2uxrq",
+        "cmuh4bvm8000ioe0w1vun7itd",
+        "cmuh4bwmm000joe0ww8fazi7y"
+      ],
+      "projectSkillNames": [
+        "javascript",
+        "node.js",
+        "react",
+        "sql"
+      ],
+      "relationshipCounts": {
+        "projectRecommendationRows": 2,
+        "projectSkillJoinRows": 4,
+        "projectRequiredSkillsArrayEntries": 0
+      },
+      "createdAt": "2026-09-27T04:21:55.560Z",
+      "updatedAt": "2026-10-17T23:35:44.910Z",
+      "preserveProductionId": true
+    },
+    {
+      "productionProjectId": "project-ml-engineer-model-service",
+      "title": "Model Inference Service",
+      "legacySeedFixture": true,
+      "canonicalProjectKey": null,
+      "mappingStatus": "UNSUPPORTED",
+      "ownerApprovalRequired": true,
+      "mappingEvidence": [
+        "Legacy seed fixture identity is known; no canonical project is proven by multiple attributes."
+      ],
+      "canonicalCandidates": [
+        {
+          "key": "fraud-detection",
+          "classification": "UNSUPPORTED",
+          "matchedAttributes": 2,
+          "evidence": [
+            "Production ID is present in the legacy project seed and title agrees.",
+            "Difficulty matches after documented legacy vocabulary normalization.",
+            "Legacy role maps to a canonical role used by this project; role mapping remains under review.",
+            "Canonical skill overlap 0.20."
+          ],
+          "attributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": false,
+            "roleCompatible": true,
+            "skillOverlap": 0.2,
+            "skillSetExact": false
+          }
+        },
+        {
+          "key": "llm-finetuning",
+          "classification": "UNSUPPORTED",
+          "matchedAttributes": 2,
+          "evidence": [
+            "Production ID is present in the legacy project seed and title agrees.",
+            "Difficulty matches after documented legacy vocabulary normalization.",
+            "Primary legacy career role maps to the canonical primary project role.",
+            "Canonical skill overlap 0.20."
+          ],
+          "attributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": true,
+            "roleCompatible": true,
+            "skillOverlap": 0.2,
+            "skillSetExact": false
+          }
+        },
+        {
+          "key": "model-deployment-api",
+          "classification": "UNSUPPORTED",
+          "matchedAttributes": 2,
+          "evidence": [
+            "Production ID is present in the legacy project seed and title agrees.",
+            "Difficulty matches after documented legacy vocabulary normalization.",
+            "Primary legacy career role maps to the canonical primary project role.",
+            "Canonical skill overlap 0.20."
+          ],
+          "attributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0.2,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0.095,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": true,
+            "roleCompatible": true,
+            "skillOverlap": 0.2,
+            "skillSetExact": false
+          }
+        }
+      ],
+      "productionDescriptionSha256": "ff7c9ad4877e181cb30b1162f204e5acd3c55ba4491cf044262b51b510a6dbd8",
+      "difficulty": "HARD",
+      "domain": "Software Engineering",
+      "estimatedDuration": 30,
+      "careerRoleId": "seed-ml-engineer",
+      "careerRoleTitle": "ML Engineer",
+      "projectSkillIds": [
+        "cmuh4b7g60000oe0w1nmazzfw",
+        "cmuh4bii40008oe0wv0e3977u",
+        "cmuh4cdtq000voe0wq2jbb6ip"
+      ],
+      "projectSkillNames": [
+        "machine learning",
+        "python",
+        "tensorflow"
+      ],
+      "relationshipCounts": {
+        "projectRecommendationRows": 2,
+        "projectSkillJoinRows": 3,
+        "projectRequiredSkillsArrayEntries": 0
+      },
+      "createdAt": "2026-09-27T04:22:20.232Z",
+      "updatedAt": "2026-10-17T23:36:08.765Z",
+      "preserveProductionId": true
+    }
+  ],
+  "repositoryOnly": [
+    "accessibility-audit-tool",
+    "ai-career-recommendation",
+    "ai-document-qa",
+    "ai-interview-assistant",
+    "ai-job-description-analyzer",
+    "ai-resume-analyzer",
+    "ai-skill-gap-analyzer",
+    "ai-study-assistant",
+    "android-news-app",
+    "anomaly-detection-system",
+    "api-based-data-ingestion",
+    "api-documentation-site",
+    "api-rate-limiting",
+    "attendance-management-app",
+    "authentication-api",
+    "automated-cicd-pipeline",
+    "automated-data-transformation",
+    "backup-recovery-automation",
+    "batch-data-processing",
+    "blog-platform",
+    "business-kpi-dashboard",
+    "career-guidance-platform",
+    "chat-application",
+    "chatbot",
+    "cicd-pipeline",
+    "cloud-based-deployment",
+    "cloud-data-pipeline",
+    "college-admission-portal",
+    "container-monitoring-system",
+    "containerized-web-app",
+    "credit-risk-analysis",
+    "customer-segmentation",
+    "data-quality-monitoring",
+    "data-warehouse",
+    "dockerized-app",
+    "e-commerce-api",
+    "ecommerce-application",
+    "ecommerce-sales-analysis",
+    "embedded-weather-station",
+    "employee-attrition-prediction",
+    "expense-tracker",
+    "file-integrity-monitoring",
+    "file-management-api",
+    "flutter-learning-app",
+    "flutter-todo-app",
+    "fraud-detection",
+    "graphql-api",
+    "house-price-prediction",
+    "hr-analytics-dashboard",
+    "image-classifier",
+    "infrastructure-automation-lab",
+    "intrusion-detection-prototype",
+    "inventory-analysis",
+    "inventory-management-api",
+    "ios-fitness-tracker",
+    "iot-smart-monitoring",
+    "job-application-api",
+    "job-board",
+    "job-portal",
+    "k8s-deployment",
+    "kafka-streaming",
+    "learning-management-system",
+    "linux-hardening",
+    "llm-finetuning",
+    "load-testing-tool",
+    "loan-approval-prediction",
+    "loan-default-prediction",
+    "log-analytics-pipeline",
+    "marketing-campaign-analysis",
+    "microservices-deployment",
+    "mobile-job-search-app",
+    "model-deployment-api",
+    "model-monitoring-system",
+    "monitoring-stack",
+    "network-topology",
+    "network-traffic-analysis",
+    "notification-service",
+    "online-examination-platform",
+    "password-security-analyzer",
+    "payment-integration-sandbox",
+    "personal-finance-tracker",
+    "personal-portfolio-site",
+    "phishing-url-classification",
+    "placement-management-portal",
+    "project-collaboration-platform",
+    "quiz-app",
+    "rag-assistant",
+    "rbac-system",
+    "react-task-manager",
+    "real-time-data-processing",
+    "recipe-finder",
+    "recommendation-system",
+    "rest-api-crud",
+    "resume-builder",
+    "robotics-simulation",
+    "role-project-ai-application-developer-advanced",
+    "role-project-ai-researcher-beginner",
+    "role-project-analytics-engineer-beginner",
+    "role-project-android-developer-advanced",
+    "role-project-api-developer-advanced",
+    "role-project-application-developer-advanced",
+    "role-project-application-developer-beginner",
+    "role-project-application-security-engineer-beginner",
+    "role-project-ar-vr-developer-beginner",
+    "role-project-automation-test-engineer-beginner",
+    "role-project-bi-developer-advanced",
+    "role-project-big-data-engineer-beginner",
+    "role-project-blockchain-developer-beginner",
+    "role-project-business-analyst-advanced",
+    "role-project-cloud-engineer-beginner",
+    "role-project-cybersecurity-analyst-beginner",
+    "role-project-data-analyst-advanced",
+    "role-project-data-engineer-beginner",
+    "role-project-data-visualization-specialist-advanced",
+    "role-project-database-administrator-beginner",
+    "role-project-database-administrator-intermediate",
+    "role-project-database-developer-beginner",
+    "role-project-database-engineer-beginner",
+    "role-project-embedded-developer-beginner",
+    "role-project-embedded-developer-intermediate",
+    "role-project-embedded-systems-engineer-beginner",
+    "role-project-embedded-systems-engineer-intermediate",
+    "role-project-etl-developer-advanced",
+    "role-project-etl-developer-beginner",
+    "role-project-flutter-developer-advanced",
+    "role-project-frontend-developer-advanced",
+    "role-project-ios-developer-advanced",
+    "role-project-iot-developer-beginner",
+    "role-project-iot-developer-intermediate",
+    "role-project-iot-engineer-beginner",
+    "role-project-iot-engineer-intermediate",
+    "role-project-linux-system-administrator-beginner",
+    "role-project-machine-learning-engineer-beginner",
+    "role-project-mlops-engineer-beginner",
+    "role-project-network-administrator-beginner",
+    "role-project-network-engineer-beginner",
+    "role-project-performance-test-engineer-beginner",
+    "role-project-qa-engineer-beginner",
+    "role-project-react-native-developer-advanced",
+    "role-project-security-analyst-beginner",
+    "role-project-soc-analyst-beginner",
+    "role-project-software-architect-beginner",
+    "role-project-software-architect-intermediate",
+    "role-project-software-engineer-beginner",
+    "role-project-software-test-engineer-beginner",
+    "role-project-sre-advanced",
+    "role-project-sre-beginner",
+    "role-project-system-administrator-advanced",
+    "role-project-system-administrator-beginner",
+    "role-project-system-architect-beginner",
+    "role-project-system-architect-intermediate",
+    "role-project-technical-writer-intermediate",
+    "role-project-vulnerability-assessment-analyst-beginner",
+    "sales-forecasting",
+    "security-log-analyzer",
+    "sentiment-analysis",
+    "serverless-api",
+    "siem-lab",
+    "smart-agriculture-monitoring",
+    "social-media-app",
+    "spam-detection",
+    "streaming-analytics-pipeline",
+    "student-career-tracker",
+    "student-performance-analysis",
+    "student-performance-prediction",
+    "system-design-doc",
+    "task-management-system",
+    "terraform-infra",
+    "test-automation-suite",
+    "time-series-forecasting",
+    "todo-microservices",
+    "url-shortener",
+    "vulnerability-assessment-lab",
+    "vulnerability-scanner",
+    "weather-dashboard",
+    "web-security-testing-lab"
+  ]
+}

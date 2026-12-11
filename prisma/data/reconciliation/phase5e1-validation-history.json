@@ -1,0 +1,48 @@
+{
+  "entries": [
+    {
+      "validator": "Phase 5D validator as reported at completion",
+      "file": "docs/PHASE5D_PRODUCTION_INTEGRITY_REPORT.md",
+      "versionOrCommit": "Not recoverable; original source/run output not preserved as a committed file.",
+      "reportedChecks": 22,
+      "method": "Report prose; no original assertion listing or saved machine output.",
+      "result": "PASS according to report",
+      "scope": "Phase 5D manifests, privacy, row accounting, checksums (exact original checks unknown).",
+      "current": false
+    },
+    {
+      "validator": "Current Phase 5D validator",
+      "file": "scripts/validate-phase5d-manifests.mjs",
+      "versionOrCommit": "Untracked workspace script; not in Git history.",
+      "reportedChecks": 31,
+      "method": "Hard-coded checks field matches 31 static assertion call sites; runtime checksum loops add executions beyond 31.",
+      "result": "PASS was reported during Phase 5D; cannot rerun unchanged because Phase 5E JSON files now reside in same folder and validator demands exactly six JSON files.",
+      "scope": "Phase 5D row counts, ID uniqueness, refs, privacy, candidate keys, checksum values.",
+      "current": true
+    },
+    {
+      "validator": "Phase 5E owner review validator",
+      "file": "scripts/validate-phase5e-owner-review.mjs",
+      "versionOrCommit": "Untracked workspace script; dynamic counter increments for each executed assertion.",
+      "reportedChecks": 66,
+      "method": "Dynamic executed assertion count includes per-file checksum and JSON validity checks.",
+      "result": "Rerun during Phase 5E.1: PASS, 66 checks.",
+      "scope": "Phase 5E decision completeness, pending state, canonical references, relationships, recommendation invariants, privacy, Phase 5D checksums and Phase 5E checksums.",
+      "current": true
+    }
+  ],
+  "phaseDVersionEvidence": {
+    "reportSays": "PostgreSQL 18",
+    "phaseDJsonField": null,
+    "phaseBRecordedServerVersion": "PostgreSQL 18.7",
+    "cause": "Phase 5D script assigned rows.identity, then overwrote rows with an object that omitted identity; later serialization read rows.identity?.postgres_version and emitted null.",
+    "exactPhaseDMinorVersionFromPhaseDJson": null
+  },
+  "conclusions": {
+    "original22CheckNamesKnown": false,
+    "phaseD31AndPhaseE66AreSameValidatorRevision": false,
+    "sourceHistoryKnown": false,
+    "noEvidenceThatChecksWereRemovedOrRenamed": true,
+    "limitation": "Phase 5D validator was untracked and the original run's check list/output was not saved, so the exact composition of the original 22 cannot be reconstructed. Current 31 is a stale/hard-coded summary count; 66 is a separate dynamic Phase 5E validator scope."
+  }
+}

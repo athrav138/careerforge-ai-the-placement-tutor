@@ -1,0 +1,27 @@
+{
+  "algorithm": "SHA-256",
+  "generatedAt": "2026-12-10T08:07:39.453Z",
+  "files": {
+    "phase5d-projects.json": {
+      "sha256": "d2231ea5a13759cef388aa1df6b2ddff450972cea1ac008183842696c46c15a1",
+      "bytes": 45833
+    },
+    "phase5d-project-recommendations.json": {
+      "sha256": "9694ed80b88cc551313ef550e301f07cdc997dd93b4b65a1616efeb56d455c9e",
+      "bytes": 16836
+    },
+    "phase5d-roles.json": {
+      "sha256": "8601bc31af426154f32b1b50a286c48665d9d6c10c93e5541bb8efc8cd32ab10",
+      "bytes": 142540
+    },
+    "phase5d-skills.json": {
+      "sha256": "ed95aae09e681537513befd39a204e4de2e3d3ec761849c3e8f9d1075fa0c325",
+      "bytes": 244995
+    },
+    "phase5d-role-skill-relationships.json": {
+      "sha256": "79ba01691f403c8dbfaa2b212fd207307efe926f2fa47ddb643cb0af4bf18152",
+      "bytes": 356277
+    }
+  },
+  "selfChecksum": "Omitted because a file cannot contain its own final-content checksum; record it in PHASE5D_PRODUCTION_INTEGRITY_REPORT.md."
+}

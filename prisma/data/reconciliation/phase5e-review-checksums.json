@@ -1,0 +1,63 @@
+{
+  "algorithm": "SHA-256",
+  "generatedAt": "2026-12-10T08:07:39.453Z",
+  "files": {
+    "prisma/data/reconciliation/phase5e-project-decisions.json": {
+      "sha256": "0476340c73afb3d1ab2532814904fcbe70606b73144a265ee88c145df0585625",
+      "bytes": 18622
+    },
+    "prisma/data/reconciliation/phase5e-role-decisions.json": {
+      "sha256": "195ad6dc6e36d1782f80413a5984dfaf45ccd168b94af645eecef54cf1d04080",
+      "bytes": 125862
+    },
+    "prisma/data/reconciliation/phase5e-skill-decisions.json": {
+      "sha256": "a163d69acede0529b543f962d1de599e7f3adc052ad4e9550a515173d3483ec2",
+      "bytes": 337150
+    },
+    "prisma/data/reconciliation/phase5e-role-skill-decisions.json": {
+      "sha256": "1ed0285f085760677e3240e4a80aa1e7450e26715cc10cda377828108455e411",
+      "bytes": 989882
+    },
+    "prisma/data/reconciliation/phase5e-project-skill-decisions.json": {
+      "sha256": "f00cea2ee8c4cb1b82f3eb267dcbe745f3154521a6a2ddd326ffc2f52578466b",
+      "bytes": 54052
+    },
+    "prisma/data/reconciliation/phase5e-owner-decision-register.json": {
+      "sha256": "37e92cdaac550b91bbf052c1afe7b489976de2655faaf1bee91d045e355476ba",
+      "bytes": 2894703
+    },
+    "docs/PHASE5E_OWNER_REVIEW_GUIDE.md": {
+      "sha256": "3f38d7f2c23215828ffcfac47b2b53d2d8c24d6f1068e4af8b47bebed64a2653",
+      "bytes": 5361
+    },
+    "docs/PHASE5E_PROJECT_MAPPING_DECISIONS.md": {
+      "sha256": "13e45e2c8bc078b05b16bab1d4537586193071bae1b7a2f06bf690819253a005",
+      "bytes": 2558
+    },
+    "docs/PHASE5E_ROLE_MAPPING_DECISIONS.md": {
+      "sha256": "33e4191368e13483e9614091bbccd74a990e90ffddb4adfe27a5cbf4ac399c0f",
+      "bytes": 1446
+    },
+    "docs/PHASE5E_SKILL_MAPPING_DECISIONS.md": {
+      "sha256": "e57c4c7a426c8d9e38e24284899f74e52f40f2a684e3015dc4d076b07b9d3f38",
+      "bytes": 1395
+    },
+    "docs/PHASE5E_ROLE_SKILL_RECONCILIATION.md": {
+      "sha256": "847662da0912d41227de06d173781cb57c0c8025c90b28a77a551d686c23378f",
+      "bytes": 2358
+    },
+    "docs/PHASE5E_PROJECT_SKILL_RECONCILIATION.md": {
+      "sha256": "dc011df3d4984f2a7a649e645ac89d6c41bb9e9b20648992f7b6d299b5b602fe",
+      "bytes": 1365
+    },
+    "docs/PHASE5E_DATA_PRESERVATION_INVARIANTS.md": {
+      "sha256": "3f1dc69c5ff266beaa1def8879c71761c8fbe127ea70546d40c614133e1e6b15",
+      "bytes": 2038
+    },
+    "docs/PHASE5E_OWNER_DECISION_REGISTER.md": {
+      "sha256": "1b52b78e82d1aff20acf1b0c7d641f6d48e4648130889b0b47dfb6eb2d440ac3",
+      "bytes": 2569
+    }
+  },
+  "selfChecksum": "Omitted; checksum for this manifest is reported in the completion summary."
+}

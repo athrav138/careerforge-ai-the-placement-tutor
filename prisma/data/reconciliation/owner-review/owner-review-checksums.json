@@ -1,0 +1,45 @@
+{
+  "algorithm": "SHA-256",
+  "files": {
+    "prisma/data/reconciliation/owner-review/batch-a-high-impact-decisions.csv": {
+      "sha256": "7211c1fca504fafe5e0a3d7a62651789539c29bdf6fa2eff9c205a5e3e0fcd47",
+      "bytes": 28797,
+      "decisions": 25
+    },
+    "prisma/data/reconciliation/owner-review/batch-b-exact-role-decisions.csv": {
+      "sha256": "130d76b1ec6f562f2f9efd149918f04c7590ee1dff4e5a4d471a4720f3aa4da2",
+      "bytes": 10484,
+      "decisions": 6
+    },
+    "prisma/data/reconciliation/owner-review/batch-c-exact-skill-decisions.csv": {
+      "sha256": "16baa9f13c6cac882f22bf5ccb236647946d326f7f11d15e1f2d1a530c615dda",
+      "bytes": 363392,
+      "decisions": 176
+    },
+    "prisma/data/reconciliation/owner-review/batch-d-role-review-decisions.csv": {
+      "sha256": "fe9eb660ba814b5ce3541be96e118143b7fa9eae472c12769baeaaac183cf5ac",
+      "bytes": 233241,
+      "decisions": 63
+    },
+    "prisma/data/reconciliation/owner-review/batch-e-skill-review-decisions.csv": {
+      "sha256": "595bd8dddfa61b42c33b853cff0f7e29bd4f2d8b39f667070fa025ade060570a",
+      "bytes": 92489,
+      "decisions": 29
+    },
+    "prisma/data/reconciliation/owner-review/batch-f-unresolved-records.csv": {
+      "sha256": "4af87dd4d0436cef378cdd5865ddf3ae696ae2eab3bfb6bf1982f81fe2063f27",
+      "bytes": 3264829,
+      "decisions": 834
+    },
+    "prisma/data/reconciliation/owner-review/owner-review-progress.csv": {
+      "sha256": "15b6c431e1a53f358660aa37ce74d668b327e72fb53f8ef225549fc81d5b735d",
+      "bytes": 283,
+      "decisions": 0
+    },
+    "docs/PHASE5E2_OWNER_REVIEW_WORKBOOK_GUIDE.md": {
+      "sha256": "139b8c8ed821870ed39163708f42aaef82060019afc049d46245232ca0cfb9e1",
+      "bytes": 6197
+    }
+  },
+  "selfChecksum": "Omitted; report separately."
+}

@@ -1,0 +1,474 @@
+{
+  "generatedAt": "2026-12-10T08:07:39.453Z",
+  "sourceManifest": "phase5d-projects.json",
+  "productionRowCount": 10,
+  "records": [
+    {
+      "decisionId": "P5E-PROJECT-project-backend-api-platform",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "PROJECT",
+      "productionProjectId": "project-backend-api-platform",
+      "productionTitle": "Secure REST API Platform",
+      "proposedCanonicalProjectKey": null,
+      "canonicalTitle": null,
+      "phase5dMappingStatus": "UNSUPPORTED",
+      "mappingEvidence": [
+        "Legacy seed fixture identity is known; no canonical project is proven by multiple attributes."
+      ],
+      "canonicalCandidateEvidencePresentInPhase5dCandidateList": true,
+      "comparison": null,
+      "existingRecommendationCount": 2,
+      "preserveProductionProjectId": true,
+      "recommendedOwnerDecision": "KEEP_LEGACY",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "No canonical project passes the Phase 5D multi-attribute threshold; retain the production row until evidence is available."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_LEGACY",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-projects.json#/records/0"
+    },
+    {
+      "decisionId": "P5E-PROJECT-project-cloud-engineer-deployment",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "PROJECT",
+      "productionProjectId": "project-cloud-engineer-deployment",
+      "productionTitle": "Cloud Deployment Blueprint",
+      "proposedCanonicalProjectKey": null,
+      "canonicalTitle": null,
+      "phase5dMappingStatus": "UNSUPPORTED",
+      "mappingEvidence": [
+        "Legacy seed fixture identity is known; no canonical project is proven by multiple attributes."
+      ],
+      "canonicalCandidateEvidencePresentInPhase5dCandidateList": true,
+      "comparison": null,
+      "existingRecommendationCount": 2,
+      "preserveProductionProjectId": true,
+      "recommendedOwnerDecision": "KEEP_LEGACY",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "No canonical project passes the Phase 5D multi-attribute threshold; retain the production row until evidence is available."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_LEGACY",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-projects.json#/records/1"
+    },
+    {
+      "decisionId": "P5E-PROJECT-project-cybersecurity-security-audit",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "PROJECT",
+      "productionProjectId": "project-cybersecurity-security-audit",
+      "productionTitle": "Web Security Audit Lab",
+      "proposedCanonicalProjectKey": null,
+      "canonicalTitle": null,
+      "phase5dMappingStatus": "UNSUPPORTED",
+      "mappingEvidence": [
+        "Legacy seed fixture identity is known; no canonical project is proven by multiple attributes."
+      ],
+      "canonicalCandidateEvidencePresentInPhase5dCandidateList": true,
+      "comparison": null,
+      "existingRecommendationCount": 2,
+      "preserveProductionProjectId": true,
+      "recommendedOwnerDecision": "KEEP_LEGACY",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "No canonical project passes the Phase 5D multi-attribute threshold; retain the production row until evidence is available."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_LEGACY",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-projects.json#/records/2"
+    },
+    {
+      "decisionId": "P5E-PROJECT-project-data-analyst-sales-dashboard",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "PROJECT",
+      "productionProjectId": "project-data-analyst-sales-dashboard",
+      "productionTitle": "Sales Performance Dashboard",
+      "proposedCanonicalProjectKey": "sales-dashboard",
+      "canonicalTitle": "Sales Analytics Dashboard",
+      "phase5dMappingStatus": "PROBABLE_MATCH",
+      "mappingEvidence": [
+        "Production ID is present in the legacy project seed and title agrees.",
+        "Project title token similarity 0.50.",
+        "Primary legacy career role maps to the canonical primary project role.",
+        "Canonical skill overlap 0.25."
+      ],
+      "canonicalCandidateEvidencePresentInPhase5dCandidateList": false,
+      "comparison": {
+        "titleExact": false,
+        "difficulty": {
+          "production": "MEDIUM",
+          "canonical": "BEGINNER"
+        },
+        "domainVersusCategory": {
+          "productionDomain": "Data",
+          "canonicalProjectCategory": "ANALYTICS"
+        },
+        "estimatedDurationHours": {
+          "production": 18,
+          "canonical": 25
+        },
+        "productionRoleTitle": "Data Analyst",
+        "proposedCanonicalRoleKey": "data-analyst",
+        "candidateRoleIncludedInProject": true,
+        "productionMappedSkillKeys": [
+          "powerbi",
+          "python",
+          "sql",
+          "statistics"
+        ],
+        "canonicalSkillKeys": [
+          "excel",
+          "sql",
+          "data-visualization",
+          "dashboard-development"
+        ],
+        "productionMappedSkillKeysMissingFromCanonicalProject": [
+          "powerbi",
+          "python",
+          "statistics"
+        ],
+        "canonicalProjectSkillsNotProposedByProductionLinks": [
+          "excel",
+          "data-visualization",
+          "dashboard-development"
+        ],
+        "productionDescriptionAvailableForScopeComparison": false,
+        "descriptionEvidence": "Phase 5D retained only a production description SHA-256; do not infer objective/scope equivalence from title or digest.",
+        "canonicalOutcomes": [
+          "Sales KPIs",
+          "Interactive charts",
+          "Trend analysis"
+        ],
+        "canonicalLearningGuide": {
+          "title": "Sales Analytics Dashboard",
+          "primaryRoleId": "data-analyst",
+          "difficulty": "BEGINNER",
+          "problemStatement": "Build a solution that accepts realistic inputs for this use case and produces the outcomes promised by the project brief."
+        },
+        "productionObjectivesAvailableForComparison": false
+      },
+      "existingRecommendationCount": 5,
+      "preserveProductionProjectId": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Selected canonical candidate is omitted from Phase 5D's top-three candidate detail list.",
+        "Production description/objectives are unavailable in the manifest, so project scope equivalence cannot be confirmed."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_LEGACY",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-projects.json#/records/3"
+    },
+    {
+      "decisionId": "P5E-PROJECT-project-data-engineer-etl-pipeline",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "PROJECT",
+      "productionProjectId": "project-data-engineer-etl-pipeline",
+      "productionTitle": "Incremental ETL Pipeline",
+      "proposedCanonicalProjectKey": "etl-pipeline",
+      "canonicalTitle": "ETL Data Pipeline",
+      "phase5dMappingStatus": "PROBABLE_MATCH",
+      "mappingEvidence": [
+        "Production ID is present in the legacy project seed and title agrees.",
+        "Project title token similarity 0.50.",
+        "Primary legacy career role maps to the canonical primary project role.",
+        "Canonical skill overlap 0.60."
+      ],
+      "canonicalCandidateEvidencePresentInPhase5dCandidateList": false,
+      "comparison": {
+        "titleExact": false,
+        "difficulty": {
+          "production": "HARD",
+          "canonical": "INTERMEDIATE"
+        },
+        "domainVersusCategory": {
+          "productionDomain": "Data",
+          "canonicalProjectCategory": "DATA_ENGINEERING"
+        },
+        "estimatedDurationHours": {
+          "production": 26,
+          "canonical": 40
+        },
+        "productionRoleTitle": "Data Engineer",
+        "proposedCanonicalRoleKey": "data-engineer",
+        "candidateRoleIncludedInProject": true,
+        "productionMappedSkillKeys": [
+          "etl",
+          "postgresql",
+          "python",
+          "sql"
+        ],
+        "canonicalSkillKeys": [
+          "python",
+          "etl",
+          "pandas",
+          "postgresql",
+          "airflow"
+        ],
+        "productionMappedSkillKeysMissingFromCanonicalProject": [
+          "sql"
+        ],
+        "canonicalProjectSkillsNotProposedByProductionLinks": [
+          "pandas",
+          "airflow"
+        ],
+        "productionDescriptionAvailableForScopeComparison": false,
+        "descriptionEvidence": "Phase 5D retained only a production description SHA-256; do not infer objective/scope equivalence from title or digest.",
+        "canonicalOutcomes": [
+          "Working pipeline",
+          "Data warehouse",
+          "Automated scheduling"
+        ],
+        "canonicalLearningGuide": {
+          "title": "ETL Data Pipeline",
+          "primaryRoleId": "data-engineer",
+          "difficulty": "INTERMEDIATE",
+          "problemStatement": "Build a solution that accepts realistic inputs for this use case and produces the outcomes promised by the project brief."
+        },
+        "productionObjectivesAvailableForComparison": false
+      },
+      "existingRecommendationCount": 2,
+      "preserveProductionProjectId": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Selected canonical candidate is omitted from Phase 5D's top-three candidate detail list.",
+        "Production description/objectives are unavailable in the manifest, so project scope equivalence cannot be confirmed."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_LEGACY",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-projects.json#/records/4"
+    },
+    {
+      "decisionId": "P5E-PROJECT-project-data-scientist-churn-model",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "PROJECT",
+      "productionProjectId": "project-data-scientist-churn-model",
+      "productionTitle": "Customer Churn Prediction",
+      "proposedCanonicalProjectKey": "customer-churn-analysis",
+      "canonicalTitle": "Customer Churn Analysis",
+      "phase5dMappingStatus": "PROBABLE_MATCH",
+      "mappingEvidence": [
+        "Production ID is present in the legacy project seed and title agrees.",
+        "Project title token similarity 0.50.",
+        "Primary legacy career role maps to the canonical primary project role.",
+        "Canonical skill overlap 0.80."
+      ],
+      "canonicalCandidateEvidencePresentInPhase5dCandidateList": false,
+      "comparison": {
+        "titleExact": false,
+        "difficulty": {
+          "production": "HARD",
+          "canonical": "INTERMEDIATE"
+        },
+        "domainVersusCategory": {
+          "productionDomain": "Data",
+          "canonicalProjectCategory": "DATA_SCIENCE"
+        },
+        "estimatedDurationHours": {
+          "production": 28,
+          "canonical": 40
+        },
+        "productionRoleTitle": "Data Scientist",
+        "proposedCanonicalRoleKey": "data-scientist",
+        "candidateRoleIncludedInProject": true,
+        "productionMappedSkillKeys": [
+          "machine-learning",
+          "pandas",
+          "python",
+          "scikit-learn",
+          "statistics"
+        ],
+        "canonicalSkillKeys": [
+          "python",
+          "pandas",
+          "scikit-learn",
+          "statistics",
+          "data-visualization"
+        ],
+        "productionMappedSkillKeysMissingFromCanonicalProject": [
+          "machine-learning"
+        ],
+        "canonicalProjectSkillsNotProposedByProductionLinks": [
+          "data-visualization"
+        ],
+        "productionDescriptionAvailableForScopeComparison": false,
+        "descriptionEvidence": "Phase 5D retained only a production description SHA-256; do not infer objective/scope equivalence from title or digest.",
+        "canonicalOutcomes": [
+          "Churn model",
+          "Feature analysis",
+          "Business recommendations"
+        ],
+        "canonicalLearningGuide": {
+          "title": "Customer Churn Analysis",
+          "primaryRoleId": "data-scientist",
+          "difficulty": "INTERMEDIATE",
+          "problemStatement": "Build a solution that accepts realistic inputs for this use case and produces the outcomes promised by the project brief."
+        },
+        "productionObjectivesAvailableForComparison": false
+      },
+      "existingRecommendationCount": 3,
+      "preserveProductionProjectId": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Selected canonical candidate is omitted from Phase 5D's top-three candidate detail list.",
+        "Production description/objectives are unavailable in the manifest, so project scope equivalence cannot be confirmed."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_LEGACY",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-projects.json#/records/5"
+    },
+    {
+      "decisionId": "P5E-PROJECT-project-devops-ci-pipeline",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "PROJECT",
+      "productionProjectId": "project-devops-ci-pipeline",
+      "productionTitle": "Continuous Delivery Pipeline",
+      "proposedCanonicalProjectKey": null,
+      "canonicalTitle": null,
+      "phase5dMappingStatus": "UNSUPPORTED",
+      "mappingEvidence": [
+        "Legacy seed fixture identity is known; no canonical project is proven by multiple attributes."
+      ],
+      "canonicalCandidateEvidencePresentInPhase5dCandidateList": true,
+      "comparison": null,
+      "existingRecommendationCount": 2,
+      "preserveProductionProjectId": true,
+      "recommendedOwnerDecision": "KEEP_LEGACY",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "No canonical project passes the Phase 5D multi-attribute threshold; retain the production row until evidence is available."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_LEGACY",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-projects.json#/records/6"
+    },
+    {
+      "decisionId": "P5E-PROJECT-project-frontend-accessible-dashboard",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "PROJECT",
+      "productionProjectId": "project-frontend-accessible-dashboard",
+      "productionTitle": "Accessible Analytics Dashboard",
+      "proposedCanonicalProjectKey": null,
+      "canonicalTitle": null,
+      "phase5dMappingStatus": "UNSUPPORTED",
+      "mappingEvidence": [
+        "Legacy seed fixture identity is known; no canonical project is proven by multiple attributes."
+      ],
+      "canonicalCandidateEvidencePresentInPhase5dCandidateList": true,
+      "comparison": null,
+      "existingRecommendationCount": 3,
+      "preserveProductionProjectId": true,
+      "recommendedOwnerDecision": "KEEP_LEGACY",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "No canonical project passes the Phase 5D multi-attribute threshold; retain the production row until evidence is available."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_LEGACY",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-projects.json#/records/7"
+    },
+    {
+      "decisionId": "P5E-PROJECT-project-full-stack-job-tracker",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "PROJECT",
+      "productionProjectId": "project-full-stack-job-tracker",
+      "productionTitle": "Job Application Tracker",
+      "proposedCanonicalProjectKey": null,
+      "canonicalTitle": null,
+      "phase5dMappingStatus": "UNSUPPORTED",
+      "mappingEvidence": [
+        "Legacy seed fixture identity is known; no canonical project is proven by multiple attributes."
+      ],
+      "canonicalCandidateEvidencePresentInPhase5dCandidateList": true,
+      "comparison": null,
+      "existingRecommendationCount": 2,
+      "preserveProductionProjectId": true,
+      "recommendedOwnerDecision": "KEEP_LEGACY",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "No canonical project passes the Phase 5D multi-attribute threshold; retain the production row until evidence is available."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_LEGACY",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-projects.json#/records/8"
+    },
+    {
+      "decisionId": "P5E-PROJECT-project-ml-engineer-model-service",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "PROJECT",
+      "productionProjectId": "project-ml-engineer-model-service",
+      "productionTitle": "Model Inference Service",
+      "proposedCanonicalProjectKey": null,
+      "canonicalTitle": null,
+      "phase5dMappingStatus": "UNSUPPORTED",
+      "mappingEvidence": [
+        "Legacy seed fixture identity is known; no canonical project is proven by multiple attributes."
+      ],
+      "canonicalCandidateEvidencePresentInPhase5dCandidateList": true,
+      "comparison": null,
+      "existingRecommendationCount": 2,
+      "preserveProductionProjectId": true,
+      "recommendedOwnerDecision": "KEEP_LEGACY",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "No canonical project passes the Phase 5D multi-attribute threshold; retain the production row until evidence is available."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_LEGACY",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-projects.json#/records/9"
+    }
+  ]
+}

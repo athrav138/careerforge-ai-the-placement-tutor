@@ -1,0 +1,3023 @@
+{
+  "source": "Phase 5D manifests + canonical catalogs + legacy seed + learning guides",
+  "records": [
+    {
+      "productionProjectId": "project-data-analyst-sales-dashboard",
+      "productionTitle": "Sales Performance Dashboard",
+      "proposedCanonicalKey": "sales-dashboard",
+      "canonicalTitle": "Sales Analytics Dashboard",
+      "proposedCanonicalDefinition": {
+        "key": "sales-dashboard",
+        "title": "Sales Analytics Dashboard",
+        "description": "Interactive dashboard visualizing sales data and KPIs.",
+        "category": "ANALYTICS",
+        "difficulty": "BEGINNER",
+        "estimatedHours": 25,
+        "roles": [
+          {
+            "key": "data-analyst",
+            "isPrimary": true
+          },
+          {
+            "key": "data-visualization-specialist",
+            "isPrimary": false
+          },
+          {
+            "key": "bi-developer",
+            "isPrimary": false
+          },
+          {
+            "key": "business-analyst",
+            "isPrimary": false
+          }
+        ],
+        "skillDetails": [
+          {
+            "key": "excel",
+            "name": "Microsoft Excel"
+          },
+          {
+            "key": "sql",
+            "name": "SQL"
+          },
+          {
+            "key": "data-visualization",
+            "name": "Data Visualization"
+          },
+          {
+            "key": "dashboard-development",
+            "name": "Dashboard Development"
+          }
+        ],
+        "outcomes": [
+          "Sales KPIs",
+          "Interactive charts",
+          "Trend analysis"
+        ],
+        "prerequisites": [
+          "excel",
+          "sql"
+        ],
+        "technologies": [],
+        "portfolioValue": 4
+      },
+      "proposedCanonicalLearningGuide": {
+        "title": "Sales Analytics Dashboard",
+        "primaryRoleId": "data-analyst",
+        "difficulty": "BEGINNER",
+        "problemStatement": {
+          "context": "Data Analyst teams need a clear, testable way to address the workflow represented by Sales Analytics Dashboard.",
+          "problem": "Build a solution that accepts realistic inputs for this use case and produces the outcomes promised by the project brief.",
+          "limitations": "A prototype can fail through ambiguous requirements, invalid inputs, missing edge cases, inaccessible interaction or results that cannot be reproduced.",
+          "proposedSolution": "Implement Sales Analytics Dashboard as a small, documented system with explicit acceptance criteria, validation and a repeatable demonstration.",
+          "benefits": "The project should reduce manual ambiguity, make the relevant information or action easier to use, and provide observable evidence of correctness. Quantify benefits only with measured results."
+        },
+        "learningObjectives": [
+          "Translate the Sales Analytics Dashboard brief into at least five testable functional and quality requirements.",
+          "Design and document the data, component or workflow boundaries required by the selected solution.",
+          "Implement the primary user or operator flow and demonstrate each stated outcome.",
+          "Apply Microsoft Excel in a named artifact and explain the implementation choice.",
+          "Validate normal, boundary and invalid-input cases with repeatable tests or recorded checks.",
+          "Publish a reproducible README with setup, usage, limitations and evidence of completion."
+        ],
+        "prerequisites": {
+          "mandatory": [
+            {
+              "skillId": "excel",
+              "skillName": "Microsoft Excel"
+            },
+            {
+              "skillId": "sql",
+              "skillName": "SQL"
+            }
+          ],
+          "recommended": [],
+          "optional": [
+            "Version control fundamentals",
+            "Basic command-line use"
+          ]
+        },
+        "technologyStack": {
+          "recommended": [
+            "Microsoft Excel",
+            "SQL"
+          ],
+          "selectionGuidance": "Choose tools that fit the role, project constraints and student access. Record versions and justify material choices; this catalog does not require every listed skill name to be a software package."
+        },
+        "implementationPhases": [
+          {
+            "order": 1,
+            "name": "Discover and bound the problem",
+            "description": "Discover and bound the problem advances Sales Analytics Dashboard by turning the project brief into a reviewable artifact. Identify the intended user, workflow, constraints and the minimum useful scope for Sales Analytics Dashboard.",
+            "tasks": "Identify the intended user, workflow, constraints and the minimum useful scope for Sales Analytics Dashboard.",
+            "skillsPracticed": [],
+            "output": "A one-page brief with user, assumptions, exclusions and success measures.",
+            "completionCriteria": "A reviewer can decide whether each requirement is in scope and how it will be checked."
+          },
+          {
+            "order": 2,
+            "name": "Specify requirements and examples",
+            "description": "Specify requirements and examples advances Sales Analytics Dashboard by turning the project brief into a reviewable artifact. Write user stories or use cases, acceptance criteria, representative inputs and failure cases.",
+            "tasks": "Write user stories or use cases, acceptance criteria, representative inputs and failure cases.",
+            "skillsPracticed": [],
+            "output": "A prioritized requirement list and example scenarios.",
+            "completionCriteria": "Every core outcome maps to at least one observable acceptance check."
+          },
+          {
+            "order": 3,
+            "name": "Design the solution",
+            "description": "Design the solution advances Sales Analytics Dashboard by turning the project brief into a reviewable artifact. Sketch the analytics architecture, interfaces, data flow and validation points; select only tools that support the requirements.",
+            "tasks": "Sketch the analytics architecture, interfaces, data flow and validation points; select only tools that support the requirements.",
+            "skillsPracticed": [
+              "Microsoft Excel",
+              "SQL",
+              "Data Visualization",
+              "Dashboard Development"
+            ],
+            "output": "Architecture or workflow diagram, data model where relevant, and a justified stack decision.",
+            "completionCriteria": "A peer can trace an input through the system to its expected output."
+          },
+          {
+            "order": 4,
+            "name": "Build a thin end-to-end slice",
+            "description": "Build a thin end-to-end slice advances Sales Analytics Dashboard by turning the project brief into a reviewable artifact. Implement the smallest complete path from input to useful output before expanding secondary features.",
+            "tasks": "Implement the smallest complete path from input to useful output before expanding secondary features.",
+            "skillsPracticed": [],
+            "output": "A runnable vertical slice and setup instructions.",
+            "completionCriteria": "The main path works from a clean checkout using documented commands."
+          },
+          {
+            "order": 5,
+            "name": "Complete and harden core behavior",
+            "description": "Complete and harden core behavior advances Sales Analytics Dashboard by turning the project brief into a reviewable artifact. Implement remaining outcomes (Sales KPIs) and handle invalid, missing and boundary data.",
+            "tasks": "Implement remaining outcomes (Sales KPIs) and handle invalid, missing and boundary data.",
+            "skillsPracticed": [
+              "Microsoft Excel",
+              "SQL",
+              "Data Visualization",
+              "Dashboard Development"
+            ],
+            "output": "Feature-complete project with validation and useful error states.",
+            "completionCriteria": "Each in-scope requirement has a linked implementation and a demonstrated result."
+          },
+          {
+            "order": 6,
+            "name": "Test, review and improve",
+            "description": "Test, review and improve advances Sales Analytics Dashboard by turning the project brief into a reviewable artifact. Run unit or component checks plus a realistic end-to-end walkthrough; fix defects and record any unresolved limitation.",
+            "tasks": "Run unit or component checks plus a realistic end-to-end walkthrough; fix defects and record any unresolved limitation.",
+            "skillsPracticed": [],
+            "output": "Test evidence, defect notes and a short quality review.",
+            "completionCriteria": "The acceptance checks pass and a second person can reproduce the walkthrough."
+          },
+          {
+            "order": 7,
+            "name": "Package the portfolio submission",
+            "description": "Package the portfolio submission advances Sales Analytics Dashboard by turning the project brief into a reviewable artifact. Prepare the README, diagrams or report, screenshots or sample output, resume bullets and interview notes.",
+            "tasks": "Prepare the README, diagrams or report, screenshots or sample output, resume bullets and interview notes.",
+            "skillsPracticed": [],
+            "output": "A clean repository and presentation-ready evidence bundle.",
+            "completionCriteria": "A reviewer can set up the project, understand its purpose and verify its claims."
+          }
+        ],
+        "testingAndValidation": {
+          "functional": [
+            "Verify each stated outcome for Sales Analytics Dashboard using the acceptance checks defined in the requirements phase.",
+            "Exercise valid, empty, boundary and invalid inputs and record the expected result."
+          ],
+          "technical": [
+            "Reproducible query/analysis and checked sample outputs",
+            "Review the implementation of Microsoft Excel and SQL and make one representative test reproducible from the README."
+          ],
+          "security": [
+            "Use synthetic or public sample data; do not commit credentials, personal data or private tokens.",
+            "Check that errors and logs do not expose secrets or unintended user data."
+          ],
+          "quality": [
+            "Run the documented checks from a clean checkout and record tool versions and results.",
+            "Review accessibility or operator usability, failure recovery and known limitations relevant to this project."
+          ]
+        },
+        "deliverables": [
+          "Runnable source or reproducible analysis artifacts",
+          "Requirements and design notes or diagram",
+          "Automated tests or documented validation evidence",
+          "README with setup, usage, sample output and known limitations",
+          "Short reflection identifying one measured improvement"
+        ],
+        "assessmentRubric": [
+          {
+            "criterion": "Problem framing and project-specific acceptance criteria",
+            "points": 15,
+            "evidence": "Requirements identify the intended user, scope and measurable success checks for this project."
+          },
+          {
+            "criterion": "Data quality, defensible calculations and decision-relevant visualization",
+            "points": 25,
+            "evidence": "Reproducible query/analysis and checked sample outputs. Evidence must come from Sales Analytics Dashboard, not an unrelated demo."
+          },
+          {
+            "criterion": "Technical design and canonical skill application",
+            "points": 20,
+            "evidence": "Design choices are explained and at least one mapped skill (Microsoft Excel, SQL) is visible in a named artifact."
+          },
+          {
+            "criterion": "Testing, validation and reliability",
+            "points": 15,
+            "evidence": "Normal, boundary and failure cases have repeatable evidence; limitations are reported accurately."
+          },
+          {
+            "criterion": "Usability, accessibility or operational fit",
+            "points": 10,
+            "evidence": "The intended user or operator can complete the demonstrated workflow and relevant quality needs are addressed."
+          },
+          {
+            "criterion": "Documentation, reproducibility and reflection",
+            "points": 15,
+            "evidence": "A reviewer can reproduce the work, inspect evidence and understand one justified next improvement."
+          }
+        ]
+      },
+      "canonicalCandidates": [
+        {
+          "canonicalKey": "customer-churn-analysis",
+          "canonicalTitle": "Customer Churn Analysis",
+          "legacySeedDescriptionMatchesProductionDescriptionHash": true,
+          "candidateIncludedInPhase5dTopThree": true,
+          "phase5dCandidateClassification": "UNSUPPORTED",
+          "phase5dAttributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": false,
+            "roleCompatible": true,
+            "skillOverlap": 0.4,
+            "skillSetExact": false
+          },
+          "canonicalDescription": "Analysis predicting which customers are likely to churn.",
+          "category": "DATA_SCIENCE",
+          "difficulty": "INTERMEDIATE",
+          "estimatedHours": 40,
+          "roles": [
+            {
+              "key": "data-scientist",
+              "isPrimary": true
+            },
+            {
+              "key": "data-analyst",
+              "isPrimary": false
+            },
+            {
+              "key": "product-analyst",
+              "isPrimary": false
+            },
+            {
+              "key": "statistical-analyst",
+              "isPrimary": false
+            },
+            {
+              "key": "applied-data-scientist",
+              "isPrimary": false
+            }
+          ],
+          "skills": [
+            {
+              "key": "python",
+              "name": "Python"
+            },
+            {
+              "key": "pandas",
+              "name": "Pandas"
+            },
+            {
+              "key": "scikit-learn",
+              "name": "Scikit-learn"
+            },
+            {
+              "key": "statistics",
+              "name": "Statistics"
+            },
+            {
+              "key": "data-visualization",
+              "name": "Data Visualization"
+            }
+          ],
+          "outcomes": [
+            "Churn model",
+            "Feature analysis",
+            "Business recommendations"
+          ],
+          "prerequisites": [
+            "python",
+            "statistics",
+            "pandas"
+          ],
+          "technologies": [],
+          "guide": {
+            "learningObjectives": [
+              "Translate the Customer Churn Analysis brief into at least five testable functional and quality requirements.",
+              "Design and document the data, component or workflow boundaries required by the selected solution.",
+              "Implement the primary user or operator flow and demonstrate each stated outcome.",
+              "Apply Python in a named artifact and explain the implementation choice.",
+              "Validate normal, boundary and invalid-input cases with repeatable tests or recorded checks.",
+              "Publish a reproducible README with setup, usage, limitations and evidence of completion."
+            ],
+            "problemStatement": {
+              "context": "Data Scientist teams need a clear, testable way to address the workflow represented by Customer Churn Analysis.",
+              "problem": "Build a solution that accepts realistic inputs for this use case and produces the outcomes promised by the project brief.",
+              "limitations": "A prototype can fail through ambiguous requirements, invalid inputs, missing edge cases, inaccessible interaction or results that cannot be reproduced.",
+              "proposedSolution": "Implement Customer Churn Analysis as a small, documented system with explicit acceptance criteria, validation and a repeatable demonstration.",
+              "benefits": "The project should reduce manual ambiguity, make the relevant information or action easier to use, and provide observable evidence of correctness. Quantify benefits only with measured results."
+            },
+            "technologyStack": {
+              "recommended": [
+                "Python",
+                "Pandas"
+              ],
+              "selectionGuidance": "Choose tools that fit the role, project constraints and student access. Record versions and justify material choices; this catalog does not require every listed skill name to be a software package."
+            },
+            "deliverables": [
+              "Runnable source or reproducible analysis artifacts",
+              "Requirements and design notes or diagram",
+              "Automated tests or documented validation evidence",
+              "README with setup, usage, sample output and known limitations",
+              "Short reflection identifying one measured improvement"
+            ],
+            "implementationPhases": [
+              {
+                "order": 1,
+                "name": "Discover and bound the problem",
+                "description": "Discover and bound the problem advances Customer Churn Analysis by turning the project brief into a reviewable artifact. Identify the intended user, workflow, constraints and the minimum useful scope for Customer Churn Analysis.",
+                "tasks": "Identify the intended user, workflow, constraints and the minimum useful scope for Customer Churn Analysis.",
+                "skillsPracticed": [],
+                "output": "A one-page brief with user, assumptions, exclusions and success measures.",
+                "completionCriteria": "A reviewer can decide whether each requirement is in scope and how it will be checked."
+              },
+              {
+                "order": 2,
+                "name": "Specify requirements and examples",
+                "description": "Specify requirements and examples advances Customer Churn Analysis by turning the project brief into a reviewable artifact. Write user stories or use cases, acceptance criteria, representative inputs and failure cases.",
+                "tasks": "Write user stories or use cases, acceptance criteria, representative inputs and failure cases.",
+                "skillsPracticed": [],
+                "output": "A prioritized requirement list and example scenarios.",
+                "completionCriteria": "Every core outcome maps to at least one observable acceptance check."
+              },
+              {
+                "order": 3,
+                "name": "Design the solution",
+                "description": "Design the solution advances Customer Churn Analysis by turning the project brief into a reviewable artifact. Sketch the data science architecture, interfaces, data flow and validation points; select only tools that support the requirements.",
+                "tasks": "Sketch the data science architecture, interfaces, data flow and validation points; select only tools that support the requirements.",
+                "skillsPracticed": [
+                  "Python",
+                  "Pandas",
+                  "Scikit-learn",
+                  "Statistics",
+                  "Data Visualization"
+                ],
+                "output": "Architecture or workflow diagram, data model where relevant, and a justified stack decision.",
+                "completionCriteria": "A peer can trace an input through the system to its expected output."
+              },
+              {
+                "order": 4,
+                "name": "Build a thin end-to-end slice",
+                "description": "Build a thin end-to-end slice advances Customer Churn Analysis by turning the project brief into a reviewable artifact. Implement the smallest complete path from input to useful output before expanding secondary features.",
+                "tasks": "Implement the smallest complete path from input to useful output before expanding secondary features.",
+                "skillsPracticed": [],
+                "output": "A runnable vertical slice and setup instructions.",
+                "completionCriteria": "The main path works from a clean checkout using documented commands."
+              },
+              {
+                "order": 5,
+                "name": "Complete and harden core behavior",
+                "description": "Complete and harden core behavior advances Customer Churn Analysis by turning the project brief into a reviewable artifact. Implement remaining outcomes (Churn model) and handle invalid, missing and boundary data.",
+                "tasks": "Implement remaining outcomes (Churn model) and handle invalid, missing and boundary data.",
+                "skillsPracticed": [
+                  "Python",
+                  "Pandas",
+                  "Scikit-learn",
+                  "Statistics",
+                  "Data Visualization"
+                ],
+                "output": "Feature-complete project with validation and useful error states.",
+                "completionCriteria": "Each in-scope requirement has a linked implementation and a demonstrated result."
+              },
+              {
+                "order": 6,
+                "name": "Test, review and improve",
+                "description": "Test, review and improve advances Customer Churn Analysis by turning the project brief into a reviewable artifact. Run unit or component checks plus a realistic end-to-end walkthrough; fix defects and record any unresolved limitation.",
+                "tasks": "Run unit or component checks plus a realistic end-to-end walkthrough; fix defects and record any unresolved limitation.",
+                "skillsPracticed": [],
+                "output": "Test evidence, defect notes and a short quality review.",
+                "completionCriteria": "The acceptance checks pass and a second person can reproduce the walkthrough."
+              },
+              {
+                "order": 7,
+                "name": "Package the portfolio submission",
+                "description": "Package the portfolio submission advances Customer Churn Analysis by turning the project brief into a reviewable artifact. Prepare the README, diagrams or report, screenshots or sample output, resume bullets and interview notes.",
+                "tasks": "Prepare the README, diagrams or report, screenshots or sample output, resume bullets and interview notes.",
+                "skillsPracticed": [],
+                "output": "A clean repository and presentation-ready evidence bundle.",
+                "completionCriteria": "A reviewer can set up the project, understand its purpose and verify its claims."
+              }
+            ],
+            "testingAndValidation": {
+              "functional": [
+                "Verify each stated outcome for Customer Churn Analysis using the acceptance checks defined in the requirements phase.",
+                "Exercise valid, empty, boundary and invalid inputs and record the expected result."
+              ],
+              "technical": [
+                "Reproducible evaluation split, metrics and error analysis",
+                "Review the implementation of Python and Pandas and make one representative test reproducible from the README."
+              ],
+              "security": [
+                "Use synthetic or public sample data; do not commit credentials, personal data or private tokens.",
+                "Check that errors and logs do not expose secrets or unintended user data."
+              ],
+              "quality": [
+                "Run the documented checks from a clean checkout and record tool versions and results.",
+                "Review accessibility or operator usability, failure recovery and known limitations relevant to this project."
+              ]
+            }
+          }
+        },
+        {
+          "canonicalKey": "hr-analytics-dashboard",
+          "canonicalTitle": "HR Analytics Dashboard",
+          "legacySeedDescriptionMatchesProductionDescriptionHash": true,
+          "candidateIncludedInPhase5dTopThree": true,
+          "phase5dCandidateClassification": "UNSUPPORTED",
+          "phase5dAttributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0.25,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0.043,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": false,
+            "roleCompatible": true,
+            "skillOverlap": 0.8,
+            "skillSetExact": false
+          },
+          "canonicalDescription": "HR Analytics Dashboard — curated portfolio project for analytics skill development.",
+          "category": "ANALYTICS",
+          "difficulty": "INTERMEDIATE",
+          "estimatedHours": 35,
+          "roles": [
+            {
+              "key": "bi-developer",
+              "isPrimary": true
+            },
+            {
+              "key": "data-analyst",
+              "isPrimary": false
+            },
+            {
+              "key": "data-visualization-specialist",
+              "isPrimary": false
+            }
+          ],
+          "skills": [
+            {
+              "key": "sql",
+              "name": "SQL"
+            },
+            {
+              "key": "powerbi",
+              "name": "Power BI"
+            },
+            {
+              "key": "data-visualization",
+              "name": "Data Visualization"
+            },
+            {
+              "key": "statistics",
+              "name": "Statistics"
+            },
+            {
+              "key": "python",
+              "name": "Python"
+            }
+          ],
+          "outcomes": [
+            "Attrition overview",
+            "Department metrics",
+            "Interactive dashboard"
+          ],
+          "prerequisites": [
+            "sql",
+            "powerbi"
+          ],
+          "technologies": [],
+          "guide": {
+            "learningObjectives": [
+              "Translate the HR Analytics Dashboard brief into at least five testable functional and quality requirements.",
+              "Design and document the data, component or workflow boundaries required by the selected solution.",
+              "Implement the primary user or operator flow and demonstrate each stated outcome.",
+              "Apply SQL in a named artifact and explain the implementation choice.",
+              "Validate normal, boundary and invalid-input cases with repeatable tests or recorded checks.",
+              "Publish a reproducible README with setup, usage, limitations and evidence of completion."
+            ],
+            "problemStatement": {
+              "context": "BI Developer teams need a clear, testable way to address the workflow represented by HR Analytics Dashboard.",
+              "problem": "Build a solution that accepts realistic inputs for this use case and produces the outcomes promised by the project brief.",
+              "limitations": "A prototype can fail through ambiguous requirements, invalid inputs, missing edge cases, inaccessible interaction or results that cannot be reproduced.",
+              "proposedSolution": "Implement HR Analytics Dashboard as a small, documented system with explicit acceptance criteria, validation and a repeatable demonstration.",
+              "benefits": "The project should reduce manual ambiguity, make the relevant information or action easier to use, and provide observable evidence of correctness. Quantify benefits only with measured results."
+            },
+            "technologyStack": {
+              "recommended": [
+                "SQL",
+                "Power BI"
+              ],
+              "selectionGuidance": "Choose tools that fit the role, project constraints and student access. Record versions and justify material choices; this catalog does not require every listed skill name to be a software package."
+            },
+            "deliverables": [
+              "Runnable source or reproducible analysis artifacts",
+              "Requirements and design notes or diagram",
+              "Automated tests or documented validation evidence",
+              "README with setup, usage, sample output and known limitations",
+              "Short reflection identifying one measured improvement"
+            ],
+            "implementationPhases": [
+              {
+                "order": 1,
+                "name": "Discover and bound the problem",
+                "description": "Discover and bound the problem advances HR Analytics Dashboard by turning the project brief into a reviewable artifact. Identify the intended user, workflow, constraints and the minimum useful scope for HR Analytics Dashboard.",
+                "tasks": "Identify the intended user, workflow, constraints and the minimum useful scope for HR Analytics Dashboard.",
+                "skillsPracticed": [],
+                "output": "A one-page brief with user, assumptions, exclusions and success measures.",
+                "completionCriteria": "A reviewer can decide whether each requirement is in scope and how it will be checked."
+              },
+              {
+                "order": 2,
+                "name": "Specify requirements and examples",
+                "description": "Specify requirements and examples advances HR Analytics Dashboard by turning the project brief into a reviewable artifact. Write user stories or use cases, acceptance criteria, representative inputs and failure cases.",
+                "tasks": "Write user stories or use cases, acceptance criteria, representative inputs and failure cases.",
+                "skillsPracticed": [],
+                "output": "A prioritized requirement list and example scenarios.",
+                "completionCriteria": "Every core outcome maps to at least one observable acceptance check."
+              },
+              {
+                "order": 3,
+                "name": "Design the solution",
+                "description": "Design the solution advances HR Analytics Dashboard by turning the project brief into a reviewable artifact. Sketch the analytics architecture, interfaces, data flow and validation points; select only tools that support the requirements.",
+                "tasks": "Sketch the analytics architecture, interfaces, data flow and validation points; select only tools that support the requirements.",
+                "skillsPracticed": [
+                  "SQL",
+                  "Power BI",
+                  "Data Visualization",
+                  "Statistics",
+                  "Python"
+                ],
+                "output": "Architecture or workflow diagram, data model where relevant, and a justified stack decision.",
+                "completionCriteria": "A peer can trace an input through the system to its expected output."
+              },
+              {
+                "order": 4,
+                "name": "Build a thin end-to-end slice",
+                "description": "Build a thin end-to-end slice advances HR Analytics Dashboard by turning the project brief into a reviewable artifact. Implement the smallest complete path from input to useful output before expanding secondary features.",
+                "tasks": "Implement the smallest complete path from input to useful output before expanding secondary features.",
+                "skillsPracticed": [],
+                "output": "A runnable vertical slice and setup instructions.",
+                "completionCriteria": "The main path works from a clean checkout using documented commands."
+              },
+              {
+                "order": 5,
+                "name": "Complete and harden core behavior",
+                "description": "Complete and harden core behavior advances HR Analytics Dashboard by turning the project brief into a reviewable artifact. Implement remaining outcomes (Attrition overview) and handle invalid, missing and boundary data.",
+                "tasks": "Implement remaining outcomes (Attrition overview) and handle invalid, missing and boundary data.",
+                "skillsPracticed": [
+                  "SQL",
+                  "Power BI",
+                  "Data Visualization",
+                  "Statistics",
+                  "Python"
+                ],
+                "output": "Feature-complete project with validation and useful error states.",
+                "completionCriteria": "Each in-scope requirement has a linked implementation and a demonstrated result."
+              },
+              {
+                "order": 6,
+                "name": "Test, review and improve",
+                "description": "Test, review and improve advances HR Analytics Dashboard by turning the project brief into a reviewable artifact. Run unit or component checks plus a realistic end-to-end walkthrough; fix defects and record any unresolved limitation.",
+                "tasks": "Run unit or component checks plus a realistic end-to-end walkthrough; fix defects and record any unresolved limitation.",
+                "skillsPracticed": [],
+                "output": "Test evidence, defect notes and a short quality review.",
+                "completionCriteria": "The acceptance checks pass and a second person can reproduce the walkthrough."
+              },
+              {
+                "order": 7,
+                "name": "Package the portfolio submission",
+                "description": "Package the portfolio submission advances HR Analytics Dashboard by turning the project brief into a reviewable artifact. Prepare the README, diagrams or report, screenshots or sample output, resume bullets and interview notes.",
+                "tasks": "Prepare the README, diagrams or report, screenshots or sample output, resume bullets and interview notes.",
+                "skillsPracticed": [],
+                "output": "A clean repository and presentation-ready evidence bundle.",
+                "completionCriteria": "A reviewer can set up the project, understand its purpose and verify its claims."
+              }
+            ],
+            "testingAndValidation": {
+              "functional": [
+                "Verify each stated outcome for HR Analytics Dashboard using the acceptance checks defined in the requirements phase.",
+                "Exercise valid, empty, boundary and invalid inputs and record the expected result."
+              ],
+              "technical": [
+                "Reproducible query/analysis and checked sample outputs",
+                "Review the implementation of SQL and Power BI and make one representative test reproducible from the README."
+              ],
+              "security": [
+                "Use synthetic or public sample data; do not commit credentials, personal data or private tokens.",
+                "Check that errors and logs do not expose secrets or unintended user data."
+              ],
+              "quality": [
+                "Run the documented checks from a clean checkout and record tool versions and results.",
+                "Review accessibility or operator usability, failure recovery and known limitations relevant to this project."
+              ]
+            }
+          }
+        },
+        {
+          "canonicalKey": "marketing-campaign-analysis",
+          "canonicalTitle": "Marketing Campaign Analysis",
+          "legacySeedDescriptionMatchesProductionDescriptionHash": true,
+          "candidateIncludedInPhase5dTopThree": true,
+          "phase5dCandidateClassification": "UNSUPPORTED",
+          "phase5dAttributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": true,
+            "roleCompatible": true,
+            "skillOverlap": 0.4,
+            "skillSetExact": false
+          },
+          "canonicalDescription": "Marketing Campaign Analysis — curated portfolio project for analytics skill development.",
+          "category": "ANALYTICS",
+          "difficulty": "INTERMEDIATE",
+          "estimatedHours": 30,
+          "roles": [
+            {
+              "key": "data-analyst",
+              "isPrimary": true
+            },
+            {
+              "key": "product-analyst",
+              "isPrimary": false
+            }
+          ],
+          "skills": [
+            {
+              "key": "sql",
+              "name": "SQL"
+            },
+            {
+              "key": "excel",
+              "name": "Microsoft Excel"
+            },
+            {
+              "key": "statistics",
+              "name": "Statistics"
+            },
+            {
+              "key": "data-visualization",
+              "name": "Data Visualization"
+            },
+            {
+              "key": "a-b-testing",
+              "name": "A/B Testing"
+            }
+          ],
+          "outcomes": [
+            "Campaign ROI analysis",
+            "A/B test report",
+            "Visualization deck"
+          ],
+          "prerequisites": [
+            "sql",
+            "excel"
+          ],
+          "technologies": [],
+          "guide": {
+            "learningObjectives": [
+              "Translate the Marketing Campaign Analysis brief into at least five testable functional and quality requirements.",
+              "Design and document the data, component or workflow boundaries required by the selected solution.",
+              "Implement the primary user or operator flow and demonstrate each stated outcome.",
+              "Apply SQL in a named artifact and explain the implementation choice.",
+              "Validate normal, boundary and invalid-input cases with repeatable tests or recorded checks.",
+              "Publish a reproducible README with setup, usage, limitations and evidence of completion."
+            ],
+            "problemStatement": {
+              "context": "Data Analyst teams need a clear, testable way to address the workflow represented by Marketing Campaign Analysis.",
+              "problem": "Build a solution that accepts realistic inputs for this use case and produces the outcomes promised by the project brief.",
+              "limitations": "A prototype can fail through ambiguous requirements, invalid inputs, missing edge cases, inaccessible interaction or results that cannot be reproduced.",
+              "proposedSolution": "Implement Marketing Campaign Analysis as a small, documented system with explicit acceptance criteria, validation and a repeatable demonstration.",
+              "benefits": "The project should reduce manual ambiguity, make the relevant information or action easier to use, and provide observable evidence of correctness. Quantify benefits only with measured results."
+            },
+            "technologyStack": {
+              "recommended": [
+                "SQL",
+                "Microsoft Excel"
+              ],
+              "selectionGuidance": "Choose tools that fit the role, project constraints and student access. Record versions and justify material choices; this catalog does not require every listed skill name to be a software package."
+            },
+            "deliverables": [
+              "Runnable source or reproducible analysis artifacts",
+              "Requirements and design notes or diagram",
+              "Automated tests or documented validation evidence",
+              "README with setup, usage, sample output and known limitations",
+              "Short reflection identifying one measured improvement"
+            ],
+            "implementationPhases": [
+              {
+                "order": 1,
+                "name": "Discover and bound the problem",
+                "description": "Discover and bound the problem advances Marketing Campaign Analysis by turning the project brief into a reviewable artifact. Identify the intended user, workflow, constraints and the minimum useful scope for Marketing Campaign Analysis.",
+                "tasks": "Identify the intended user, workflow, constraints and the minimum useful scope for Marketing Campaign Analysis.",
+                "skillsPracticed": [],
+                "output": "A one-page brief with user, assumptions, exclusions and success measures.",
+                "completionCriteria": "A reviewer can decide whether each requirement is in scope and how it will be checked."
+              },
+              {
+                "order": 2,
+                "name": "Specify requirements and examples",
+                "description": "Specify requirements and examples advances Marketing Campaign Analysis by turning the project brief into a reviewable artifact. Write user stories or use cases, acceptance criteria, representative inputs and failure cases.",
+                "tasks": "Write user stories or use cases, acceptance criteria, representative inputs and failure cases.",
+                "skillsPracticed": [],
+                "output": "A prioritized requirement list and example scenarios.",
+                "completionCriteria": "Every core outcome maps to at least one observable acceptance check."
+              },
+              {
+                "order": 3,
+                "name": "Design the solution",
+                "description": "Design the solution advances Marketing Campaign Analysis by turning the project brief into a reviewable artifact. Sketch the analytics architecture, interfaces, data flow and validation points; select only tools that support the requirements.",
+                "tasks": "Sketch the analytics architecture, interfaces, data flow and validation points; select only tools that support the requirements.",
+                "skillsPracticed": [
+                  "SQL",
+                  "Microsoft Excel",
+                  "Statistics",
+                  "Data Visualization",
+                  "A/B Testing"
+                ],
+                "output": "Architecture or workflow diagram, data model where relevant, and a justified stack decision.",
+                "completionCriteria": "A peer can trace an input through the system to its expected output."
+              },
+              {
+                "order": 4,
+                "name": "Build a thin end-to-end slice",
+                "description": "Build a thin end-to-end slice advances Marketing Campaign Analysis by turning the project brief into a reviewable artifact. Implement the smallest complete path from input to useful output before expanding secondary features.",
+                "tasks": "Implement the smallest complete path from input to useful output before expanding secondary features.",
+                "skillsPracticed": [],
+                "output": "A runnable vertical slice and setup instructions.",
+                "completionCriteria": "The main path works from a clean checkout using documented commands."
+              },
+              {
+                "order": 5,
+                "name": "Complete and harden core behavior",
+                "description": "Complete and harden core behavior advances Marketing Campaign Analysis by turning the project brief into a reviewable artifact. Implement remaining outcomes (Campaign ROI analysis) and handle invalid, missing and boundary data.",
+                "tasks": "Implement remaining outcomes (Campaign ROI analysis) and handle invalid, missing and boundary data.",
+                "skillsPracticed": [
+                  "SQL",
+                  "Microsoft Excel",
+                  "Statistics",
+                  "Data Visualization",
+                  "A/B Testing"
+                ],
+                "output": "Feature-complete project with validation and useful error states.",
+                "completionCriteria": "Each in-scope requirement has a linked implementation and a demonstrated result."
+              },
+              {
+                "order": 6,
+                "name": "Test, review and improve",
+                "description": "Test, review and improve advances Marketing Campaign Analysis by turning the project brief into a reviewable artifact. Run unit or component checks plus a realistic end-to-end walkthrough; fix defects and record any unresolved limitation.",
+                "tasks": "Run unit or component checks plus a realistic end-to-end walkthrough; fix defects and record any unresolved limitation.",
+                "skillsPracticed": [],
+                "output": "Test evidence, defect notes and a short quality review.",
+                "completionCriteria": "The acceptance checks pass and a second person can reproduce the walkthrough."
+              },
+              {
+                "order": 7,
+                "name": "Package the portfolio submission",
+                "description": "Package the portfolio submission advances Marketing Campaign Analysis by turning the project brief into a reviewable artifact. Prepare the README, diagrams or report, screenshots or sample output, resume bullets and interview notes.",
+                "tasks": "Prepare the README, diagrams or report, screenshots or sample output, resume bullets and interview notes.",
+                "skillsPracticed": [],
+                "output": "A clean repository and presentation-ready evidence bundle.",
+                "completionCriteria": "A reviewer can set up the project, understand its purpose and verify its claims."
+              }
+            ],
+            "testingAndValidation": {
+              "functional": [
+                "Verify each stated outcome for Marketing Campaign Analysis using the acceptance checks defined in the requirements phase.",
+                "Exercise valid, empty, boundary and invalid inputs and record the expected result."
+              ],
+              "technical": [
+                "Reproducible query/analysis and checked sample outputs",
+                "Review the implementation of SQL and Microsoft Excel and make one representative test reproducible from the README."
+              ],
+              "security": [
+                "Use synthetic or public sample data; do not commit credentials, personal data or private tokens.",
+                "Check that errors and logs do not expose secrets or unintended user data."
+              ],
+              "quality": [
+                "Run the documented checks from a clean checkout and record tool versions and results.",
+                "Review accessibility or operator usability, failure recovery and known limitations relevant to this project."
+              ]
+            }
+          }
+        }
+      ],
+      "legacySeed": {
+        "id": "project-data-analyst-sales-dashboard",
+        "title": "Sales Performance Dashboard",
+        "career": "Data Analyst",
+        "difficulty": "MEDIUM",
+        "technologies": [
+          "Python",
+          "SQL",
+          "Power BI"
+        ],
+        "skills": [
+          "python",
+          "sql",
+          "statistics",
+          "power bi"
+        ],
+        "estimatedDurationHours": 18,
+        "description": "Transform a raw sales dataset into a documented dashboard with business questions, SQL queries, and clear visual findings.",
+        "normalizedDescriptionSha256": "a6f2a8031acb695046d46d57ae4f2803855678f5c89f1402ff44a8280c29ed3c"
+      },
+      "productionEvidence": {
+        "productionDescriptionSha256": "a6f2a8031acb695046d46d57ae4f2803855678f5c89f1402ff44a8280c29ed3c",
+        "productionDescriptionWasRetrievedInPhase5d": true,
+        "hashMatchesLegacySeed": true,
+        "productionDomain": "Data",
+        "productionDifficulty": "MEDIUM",
+        "productionEstimatedDurationHours": 18,
+        "productionCareerRoleId": "seed-data-analyst",
+        "productionCareerRoleTitle": "Data Analyst",
+        "productionSkillIds": [
+          "cmuh4b7g60000oe0w1nmazzfw",
+          "cmuh4b8y30001oe0wcl6de5cj",
+          "cmuh4bavz0003oe0w6sm00z98",
+          "cmuh4bbv50004oe0wel0qqdt6"
+        ],
+        "mappedSkillCandidates": [
+          "powerbi",
+          "python",
+          "sql",
+          "statistics"
+        ],
+        "recommendationCount": 5
+      },
+      "proposedCanonicalComparison": {
+        "scope": {
+          "legacySeed": "Transform a raw sales dataset into a documented dashboard with business questions, SQL queries, and clear visual findings.",
+          "canonicalDescription": "Interactive dashboard visualizing sales data and KPIs.",
+          "canonicalGuideProblem": "Build a solution that accepts realistic inputs for this use case and produces the outcomes promised by the project brief."
+        },
+        "objectives": {
+          "legacySeedDescription": "Transform a raw sales dataset into a documented dashboard with business questions, SQL queries, and clear visual findings.",
+          "canonicalOutcomes": [
+            "Sales KPIs",
+            "Interactive charts",
+            "Trend analysis"
+          ],
+          "canonicalLearningObjectives": [
+            "Translate the Sales Analytics Dashboard brief into at least five testable functional and quality requirements.",
+            "Design and document the data, component or workflow boundaries required by the selected solution.",
+            "Implement the primary user or operator flow and demonstrate each stated outcome.",
+            "Apply Microsoft Excel in a named artifact and explain the implementation choice.",
+            "Validate normal, boundary and invalid-input cases with repeatable tests or recorded checks.",
+            "Publish a reproducible README with setup, usage, limitations and evidence of completion."
+          ]
+        },
+        "domain": {
+          "legacyProductionDomain": "Data",
+          "seedRole": "Data Analyst",
+          "canonicalCategory": "ANALYTICS",
+          "canonicalPrimaryRole": "data-analyst",
+          "productionRoleCanonicalCandidate": "data-analyst"
+        },
+        "difficulty": {
+          "legacy": "MEDIUM",
+          "normalizedLegacy": "INTERMEDIATE",
+          "canonical": "BEGINNER",
+          "equivalent": false
+        },
+        "technologies": {
+          "legacy": [
+            "Python",
+            "SQL",
+            "Power BI"
+          ],
+          "canonicalExplicitOrDerived": [],
+          "exactLabelOverlap": [],
+          "productionSkillLabels": [
+            "python",
+            "sql",
+            "statistics",
+            "power bi"
+          ],
+          "productionMappedSkillCandidates": [
+            "powerbi",
+            "python",
+            "sql",
+            "statistics"
+          ]
+        },
+        "deliverables": {
+          "legacyDescription": "Transform a raw sales dataset into a documented dashboard with business questions, SQL queries, and clear visual findings.",
+          "canonicalOutcomes": [
+            "Sales KPIs",
+            "Interactive charts",
+            "Trend analysis"
+          ],
+          "canonicalGuideDeliverables": [
+            "Runnable source or reproducible analysis artifacts",
+            "Requirements and design notes or diagram",
+            "Automated tests or documented validation evidence",
+            "README with setup, usage, sample output and known limitations",
+            "Short reflection identifying one measured improvement"
+          ]
+        },
+        "prerequisites": {
+          "legacySkillLabels": [
+            "python",
+            "sql",
+            "statistics",
+            "power bi"
+          ],
+          "canonicalPrerequisites": [
+            "excel",
+            "sql"
+          ],
+          "guidePrerequisites": {
+            "mandatory": [
+              {
+                "skillId": "excel",
+                "skillName": "Microsoft Excel"
+              },
+              {
+                "skillId": "sql",
+                "skillName": "SQL"
+              }
+            ],
+            "recommended": [],
+            "optional": [
+              "Version control fundamentals",
+              "Basic command-line use"
+            ]
+          }
+        },
+        "estimatedDurationHours": {
+          "legacy": 18,
+          "canonical": 25
+        },
+        "portfolioValue": 4,
+        "sameStableIdMappingFound": false
+      },
+      "seedDescriptionHashMatchesProduction": true,
+      "hashComparisonMeaning": "The normalized production description is byte-for-byte equal after NFKC/case/whitespace normalization to the repository legacy seed description; this supports exact legacy fixture content provenance.",
+      "evidenceStatus": "SUFFICIENT_FOR_OWNER_REVIEW",
+      "reviewRecommendation": "OWNER_REVIEW_REQUIRED; PROPOSED MAPPING IS NOT APPROVED",
+      "ownerDecisionRemainsPending": true,
+      "missingOrConflictingEvidence": [
+        "No stable legacy Project ID to canonical key mapping was found in seed definitions or repository history; mapping still requires owner/domain judgment.",
+        "The seed fixture and canonical project differ in difficulty, duration, skill set, category/role breadth, or stated outcomes; the owner must decide whether these are acceptable enrichment differences or different projects."
+      ],
+      "phase5eDecisionId": "P5E-PROJECT-project-data-analyst-sales-dashboard"
+    },
+    {
+      "productionProjectId": "project-data-engineer-etl-pipeline",
+      "productionTitle": "Incremental ETL Pipeline",
+      "proposedCanonicalKey": "etl-pipeline",
+      "canonicalTitle": "ETL Data Pipeline",
+      "proposedCanonicalDefinition": {
+        "key": "etl-pipeline",
+        "title": "ETL Data Pipeline",
+        "description": "End-to-end ETL pipeline extracting, transforming, and loading data.",
+        "category": "DATA_ENGINEERING",
+        "difficulty": "INTERMEDIATE",
+        "estimatedHours": 40,
+        "roles": [
+          {
+            "key": "data-engineer",
+            "isPrimary": true
+          },
+          {
+            "key": "etl-developer",
+            "isPrimary": false
+          },
+          {
+            "key": "analytics-engineer",
+            "isPrimary": false
+          },
+          {
+            "key": "big-data-engineer",
+            "isPrimary": false
+          },
+          {
+            "key": "database-engineer",
+            "isPrimary": false
+          },
+          {
+            "key": "database-developer",
+            "isPrimary": false
+          }
+        ],
+        "skillDetails": [
+          {
+            "key": "python",
+            "name": "Python"
+          },
+          {
+            "key": "etl",
+            "name": "ETL"
+          },
+          {
+            "key": "pandas",
+            "name": "Pandas"
+          },
+          {
+            "key": "postgresql",
+            "name": "PostgreSQL"
+          },
+          {
+            "key": "airflow",
+            "name": "Apache Airflow"
+          }
+        ],
+        "outcomes": [
+          "Working pipeline",
+          "Data warehouse",
+          "Automated scheduling"
+        ],
+        "prerequisites": [
+          "python",
+          "sql",
+          "etl"
+        ],
+        "technologies": [],
+        "portfolioValue": 4
+      },
+      "proposedCanonicalLearningGuide": {
+        "title": "ETL Data Pipeline",
+        "primaryRoleId": "data-engineer",
+        "difficulty": "INTERMEDIATE",
+        "problemStatement": {
+          "context": "Data Engineer teams need a clear, testable way to address the workflow represented by ETL Data Pipeline.",
+          "problem": "Build a solution that accepts realistic inputs for this use case and produces the outcomes promised by the project brief.",
+          "limitations": "A prototype can fail through ambiguous requirements, invalid inputs, missing edge cases, inaccessible interaction or results that cannot be reproduced.",
+          "proposedSolution": "Implement ETL Data Pipeline as a small, documented system with explicit acceptance criteria, validation and a repeatable demonstration.",
+          "benefits": "The project should reduce manual ambiguity, make the relevant information or action easier to use, and provide observable evidence of correctness. Quantify benefits only with measured results."
+        },
+        "learningObjectives": [
+          "Translate the ETL Data Pipeline brief into at least five testable functional and quality requirements.",
+          "Design and document the data, component or workflow boundaries required by the selected solution.",
+          "Implement the primary user or operator flow and demonstrate each stated outcome.",
+          "Apply Python in a named artifact and explain the implementation choice.",
+          "Validate normal, boundary and invalid-input cases with repeatable tests or recorded checks.",
+          "Publish a reproducible README with setup, usage, limitations and evidence of completion."
+        ],
+        "prerequisites": {
+          "mandatory": [
+            {
+              "skillId": "python",
+              "skillName": "Python"
+            },
+            {
+              "skillId": "sql",
+              "skillName": "SQL"
+            },
+            {
+              "skillId": "etl",
+              "skillName": "ETL"
+            }
+          ],
+          "recommended": [],
+          "optional": [
+            "Version control fundamentals",
+            "Basic command-line use"
+          ]
+        },
+        "technologyStack": {
+          "recommended": [
+            "Python",
+            "ETL"
+          ],
+          "selectionGuidance": "Choose tools that fit the role, project constraints and student access. Record versions and justify material choices; this catalog does not require every listed skill name to be a software package."
+        },
+        "implementationPhases": [
+          {
+            "order": 1,
+            "name": "Discover and bound the problem",
+            "description": "Discover and bound the problem advances ETL Data Pipeline by turning the project brief into a reviewable artifact. Identify the intended user, workflow, constraints and the minimum useful scope for ETL Data Pipeline.",
+            "tasks": "Identify the intended user, workflow, constraints and the minimum useful scope for ETL Data Pipeline.",
+            "skillsPracticed": [],
+            "output": "A one-page brief with user, assumptions, exclusions and success measures.",
+            "completionCriteria": "A reviewer can decide whether each requirement is in scope and how it will be checked."
+          },
+          {
+            "order": 2,
+            "name": "Specify requirements and examples",
+            "description": "Specify requirements and examples advances ETL Data Pipeline by turning the project brief into a reviewable artifact. Write user stories or use cases, acceptance criteria, representative inputs and failure cases.",
+            "tasks": "Write user stories or use cases, acceptance criteria, representative inputs and failure cases.",
+            "skillsPracticed": [],
+            "output": "A prioritized requirement list and example scenarios.",
+            "completionCriteria": "Every core outcome maps to at least one observable acceptance check."
+          },
+          {
+            "order": 3,
+            "name": "Design the solution",
+            "description": "Design the solution advances ETL Data Pipeline by turning the project brief into a reviewable artifact. Sketch the data engineering architecture, interfaces, data flow and validation points; select only tools that support the requirements.",
+            "tasks": "Sketch the data engineering architecture, interfaces, data flow and validation points; select only tools that support the requirements.",
+            "skillsPracticed": [
+              "Python",
+              "ETL",
+              "Pandas",
+              "PostgreSQL",
+              "Apache Airflow"
+            ],
+            "output": "Architecture or workflow diagram, data model where relevant, and a justified stack decision.",
+            "completionCriteria": "A peer can trace an input through the system to its expected output."
+          },
+          {
+            "order": 4,
+            "name": "Build a thin end-to-end slice",
+            "description": "Build a thin end-to-end slice advances ETL Data Pipeline by turning the project brief into a reviewable artifact. Implement the smallest complete path from input to useful output before expanding secondary features.",
+            "tasks": "Implement the smallest complete path from input to useful output before expanding secondary features.",
+            "skillsPracticed": [],
+            "output": "A runnable vertical slice and setup instructions.",
+            "completionCriteria": "The main path works from a clean checkout using documented commands."
+          },
+          {
+            "order": 5,
+            "name": "Complete and harden core behavior",
+            "description": "Complete and harden core behavior advances ETL Data Pipeline by turning the project brief into a reviewable artifact. Implement remaining outcomes (Working pipeline) and handle invalid, missing and boundary data.",
+            "tasks": "Implement remaining outcomes (Working pipeline) and handle invalid, missing and boundary data.",
+            "skillsPracticed": [
+              "Python",
+              "ETL",
+              "Pandas",
+              "PostgreSQL",
+              "Apache Airflow"
+            ],
+            "output": "Feature-complete project with validation and useful error states.",
+            "completionCriteria": "Each in-scope requirement has a linked implementation and a demonstrated result."
+          },
+          {
+            "order": 6,
+            "name": "Test, review and improve",
+            "description": "Test, review and improve advances ETL Data Pipeline by turning the project brief into a reviewable artifact. Run unit or component checks plus a realistic end-to-end walkthrough; fix defects and record any unresolved limitation.",
+            "tasks": "Run unit or component checks plus a realistic end-to-end walkthrough; fix defects and record any unresolved limitation.",
+            "skillsPracticed": [],
+            "output": "Test evidence, defect notes and a short quality review.",
+            "completionCriteria": "The acceptance checks pass and a second person can reproduce the walkthrough."
+          },
+          {
+            "order": 7,
+            "name": "Package the portfolio submission",
+            "description": "Package the portfolio submission advances ETL Data Pipeline by turning the project brief into a reviewable artifact. Prepare the README, diagrams or report, screenshots or sample output, resume bullets and interview notes.",
+            "tasks": "Prepare the README, diagrams or report, screenshots or sample output, resume bullets and interview notes.",
+            "skillsPracticed": [],
+            "output": "A clean repository and presentation-ready evidence bundle.",
+            "completionCriteria": "A reviewer can set up the project, understand its purpose and verify its claims."
+          }
+        ],
+        "testingAndValidation": {
+          "functional": [
+            "Verify each stated outcome for ETL Data Pipeline using the acceptance checks defined in the requirements phase.",
+            "Exercise valid, empty, boundary and invalid inputs and record the expected result."
+          ],
+          "technical": [
+            "Validation checks, rerun evidence and documented data contracts",
+            "Review the implementation of Python and ETL and make one representative test reproducible from the README."
+          ],
+          "security": [
+            "Use synthetic or public sample data; do not commit credentials, personal data or private tokens.",
+            "Check that errors and logs do not expose secrets or unintended user data."
+          ],
+          "quality": [
+            "Run the documented checks from a clean checkout and record tool versions and results.",
+            "Review accessibility or operator usability, failure recovery and known limitations relevant to this project."
+          ]
+        },
+        "deliverables": [
+          "Runnable source or reproducible analysis artifacts",
+          "Requirements and design notes or diagram",
+          "Automated tests or documented validation evidence",
+          "README with setup, usage, sample output and known limitations",
+          "Short reflection identifying one measured improvement"
+        ],
+        "assessmentRubric": [
+          {
+            "criterion": "Problem framing and project-specific acceptance criteria",
+            "points": 15,
+            "evidence": "Requirements identify the intended user, scope and measurable success checks for this project."
+          },
+          {
+            "criterion": "Pipeline correctness, schema handling and recoverable failures",
+            "points": 25,
+            "evidence": "Validation checks, rerun evidence and documented data contracts. Evidence must come from ETL Data Pipeline, not an unrelated demo."
+          },
+          {
+            "criterion": "Technical design and canonical skill application",
+            "points": 20,
+            "evidence": "Design choices are explained and at least one mapped skill (Python, ETL) is visible in a named artifact."
+          },
+          {
+            "criterion": "Testing, validation and reliability",
+            "points": 15,
+            "evidence": "Normal, boundary and failure cases have repeatable evidence; limitations are reported accurately."
+          },
+          {
+            "criterion": "Usability, accessibility or operational fit",
+            "points": 10,
+            "evidence": "The intended user or operator can complete the demonstrated workflow and relevant quality needs are addressed."
+          },
+          {
+            "criterion": "Documentation, reproducibility and reflection",
+            "points": 15,
+            "evidence": "A reviewer can reproduce the work, inspect evidence and understand one justified next improvement."
+          }
+        ]
+      },
+      "canonicalCandidates": [
+        {
+          "canonicalKey": "cloud-data-pipeline",
+          "canonicalTitle": "Cloud Data Pipeline",
+          "legacySeedDescriptionMatchesProductionDescriptionHash": true,
+          "candidateIncludedInPhase5dTopThree": true,
+          "phase5dCandidateClassification": "UNSUPPORTED",
+          "phase5dAttributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0.2,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0.091,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": true,
+            "roleCompatible": true,
+            "skillOverlap": 0.167,
+            "skillSetExact": false
+          },
+          "canonicalDescription": "Cloud Data Pipeline — curated portfolio project for data engineering skill development.",
+          "category": "DATA_ENGINEERING",
+          "difficulty": "ADVANCED",
+          "estimatedHours": 50,
+          "roles": [
+            {
+              "key": "data-engineer",
+              "isPrimary": true
+            },
+            {
+              "key": "cloud-engineer",
+              "isPrimary": false
+            }
+          ],
+          "skills": [
+            {
+              "key": "python",
+              "name": "Python"
+            },
+            {
+              "key": "aws",
+              "name": "AWS"
+            },
+            {
+              "key": "s3",
+              "name": "AWS S3"
+            },
+            {
+              "key": "lambda",
+              "name": "AWS Lambda"
+            },
+            {
+              "key": "airflow",
+              "name": "Apache Airflow"
+            },
+            {
+              "key": "dbt",
+              "name": "dbt"
+            }
+          ],
+          "outcomes": [
+            "Cloud-native pipeline",
+            "Serverless transforms",
+            "Cost report"
+          ],
+          "prerequisites": [
+            "python",
+            "aws",
+            "etl"
+          ],
+          "technologies": [],
+          "guide": {
+            "learningObjectives": [
+              "Translate the Cloud Data Pipeline brief into at least five testable functional and quality requirements.",
+              "Design and document the data, component or workflow boundaries required by the selected solution.",
+              "Implement the primary user or operator flow and demonstrate each stated outcome.",
+              "Apply Python in a named artifact and explain the implementation choice.",
+              "Validate normal, boundary and invalid-input cases with repeatable tests or recorded checks.",
+              "Publish a reproducible README with setup, usage, limitations and evidence of completion."
+            ],
+            "problemStatement": {
+              "context": "Data Engineer teams need a clear, testable way to address the workflow represented by Cloud Data Pipeline.",
+              "problem": "Build a solution that accepts realistic inputs for this use case and produces the outcomes promised by the project brief.",
+              "limitations": "A prototype can fail through ambiguous requirements, invalid inputs, missing edge cases, inaccessible interaction or results that cannot be reproduced.",
+              "proposedSolution": "Implement Cloud Data Pipeline as a small, documented system with explicit acceptance criteria, validation and a repeatable demonstration.",
+              "benefits": "The project should reduce manual ambiguity, make the relevant information or action easier to use, and provide observable evidence of correctness. Quantify benefits only with measured results."
+            },
+            "technologyStack": {
+              "recommended": [
+                "Python",
+                "AWS"
+              ],
+              "selectionGuidance": "Choose tools that fit the role, project constraints and student access. Record versions and justify material choices; this catalog does not require every listed skill name to be a software package."
+            },
+            "deliverables": [
+              "Runnable source or reproducible analysis artifacts",
+              "Requirements and design notes or diagram",
+              "Automated tests or documented validation evidence",
+              "README with setup, usage, sample output and known limitations",
+              "Short reflection identifying one measured improvement"
+            ],
+            "implementationPhases": [
+              {
+                "order": 1,
+                "name": "Discover and bound the problem",
+                "description": "Discover and bound the problem advances Cloud Data Pipeline by turning the project brief into a reviewable artifact. Identify the intended user, workflow, constraints and the minimum useful scope for Cloud Data Pipeline.",
+                "tasks": "Identify the intended user, workflow, constraints and the minimum useful scope for Cloud Data Pipeline.",
+                "skillsPracticed": [],
+                "output": "A one-page brief with user, assumptions, exclusions and success measures.",
+                "completionCriteria": "A reviewer can decide whether each requirement is in scope and how it will be checked."
+              },
+              {
+                "order": 2,
+                "name": "Specify requirements and examples",
+                "description": "Specify requirements and examples advances Cloud Data Pipeline by turning the project brief into a reviewable artifact. Write user stories or use cases, acceptance criteria, representative inputs and failure cases.",
+                "tasks": "Write user stories or use cases, acceptance criteria, representative inputs and failure cases.",
+                "skillsPracticed": [],
+                "output": "A prioritized requirement list and example scenarios.",
+                "completionCriteria": "Every core outcome maps to at least one observable acceptance check."
+              },
+              {
+                "order": 3,
+                "name": "Design the solution",
+                "description": "Design the solution advances Cloud Data Pipeline by turning the project brief into a reviewable artifact. Sketch the data engineering architecture, interfaces, data flow and validation points; select only tools that support the requirements.",
+                "tasks": "Sketch the data engineering architecture, interfaces, data flow and validation points; select only tools that support the requirements.",
+                "skillsPracticed": [
+                  "Python",
+                  "AWS",
+                  "AWS S3",
+                  "AWS Lambda",
+                  "Apache Airflow",
+                  "dbt"
+                ],
+                "output": "Architecture or workflow diagram, data model where relevant, and a justified stack decision.",
+                "completionCriteria": "A peer can trace an input through the system to its expected output."
+              },
+              {
+                "order": 4,
+                "name": "Build a thin end-to-end slice",
+                "description": "Build a thin end-to-end slice advances Cloud Data Pipeline by turning the project brief into a reviewable artifact. Implement the smallest complete path from input to useful output before expanding secondary features.",
+                "tasks": "Implement the smallest complete path from input to useful output before expanding secondary features.",
+                "skillsPracticed": [],
+                "output": "A runnable vertical slice and setup instructions.",
+                "completionCriteria": "The main path works from a clean checkout using documented commands."
+              },
+              {
+                "order": 5,
+                "name": "Complete and harden core behavior",
+                "description": "Complete and harden core behavior advances Cloud Data Pipeline by turning the project brief into a reviewable artifact. Implement remaining outcomes (Cloud-native pipeline) and handle invalid, missing and boundary data.",
+                "tasks": "Implement remaining outcomes (Cloud-native pipeline) and handle invalid, missing and boundary data.",
+                "skillsPracticed": [
+                  "Python",
+                  "AWS",
+                  "AWS S3",
+                  "AWS Lambda",
+                  "Apache Airflow",
+                  "dbt"
+                ],
+                "output": "Feature-complete project with validation and useful error states.",
+                "completionCriteria": "Each in-scope requirement has a linked implementation and a demonstrated result."
+              },
+              {
+                "order": 6,
+                "name": "Test, review and improve",
+                "description": "Test, review and improve advances Cloud Data Pipeline by turning the project brief into a reviewable artifact. Run unit or component checks plus a realistic end-to-end walkthrough; fix defects and record any unresolved limitation.",
+                "tasks": "Run unit or component checks plus a realistic end-to-end walkthrough; fix defects and record any unresolved limitation.",
+                "skillsPracticed": [],
+                "output": "Test evidence, defect notes and a short quality review.",
+                "completionCriteria": "The acceptance checks pass and a second person can reproduce the walkthrough."
+              },
+              {
+                "order": 7,
+                "name": "Package the portfolio submission",
+                "description": "Package the portfolio submission advances Cloud Data Pipeline by turning the project brief into a reviewable artifact. Prepare the README, diagrams or report, screenshots or sample output, resume bullets and interview notes.",
+                "tasks": "Prepare the README, diagrams or report, screenshots or sample output, resume bullets and interview notes.",
+                "skillsPracticed": [],
+                "output": "A clean repository and presentation-ready evidence bundle.",
+                "completionCriteria": "A reviewer can set up the project, understand its purpose and verify its claims."
+              }
+            ],
+            "testingAndValidation": {
+              "functional": [
+                "Verify each stated outcome for Cloud Data Pipeline using the acceptance checks defined in the requirements phase.",
+                "Exercise valid, empty, boundary and invalid inputs and record the expected result."
+              ],
+              "technical": [
+                "Validation checks, rerun evidence and documented data contracts",
+                "Review the implementation of Python and AWS and make one representative test reproducible from the README."
+              ],
+              "security": [
+                "Use synthetic or public sample data; do not commit credentials, personal data or private tokens.",
+                "Check that errors and logs do not expose secrets or unintended user data."
+              ],
+              "quality": [
+                "Run the documented checks from a clean checkout and record tool versions and results.",
+                "Review accessibility or operator usability, failure recovery and known limitations relevant to this project."
+              ]
+            }
+          }
+        },
+        {
+          "canonicalKey": "data-warehouse",
+          "canonicalTitle": "Data Warehouse Setup",
+          "legacySeedDescriptionMatchesProductionDescriptionHash": true,
+          "candidateIncludedInPhase5dTopThree": true,
+          "phase5dCandidateClassification": "UNSUPPORTED",
+          "phase5dAttributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0.1,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": true,
+            "roleCompatible": true,
+            "skillOverlap": 0.6,
+            "skillSetExact": false
+          },
+          "canonicalDescription": "Design and populate a data warehouse with dimensional models.",
+          "category": "DATA_ENGINEERING",
+          "difficulty": "ADVANCED",
+          "estimatedHours": 60,
+          "roles": [
+            {
+              "key": "data-engineer",
+              "isPrimary": true
+            },
+            {
+              "key": "database-administrator",
+              "isPrimary": false
+            },
+            {
+              "key": "analytics-engineer",
+              "isPrimary": false
+            },
+            {
+              "key": "big-data-engineer",
+              "isPrimary": false
+            },
+            {
+              "key": "database-developer",
+              "isPrimary": false
+            },
+            {
+              "key": "database-engineer",
+              "isPrimary": false
+            }
+          ],
+          "skills": [
+            {
+              "key": "sql",
+              "name": "SQL"
+            },
+            {
+              "key": "postgresql",
+              "name": "PostgreSQL"
+            },
+            {
+              "key": "data-warehousing",
+              "name": "Data Warehousing"
+            },
+            {
+              "key": "database-design",
+              "name": "Database Design"
+            },
+            {
+              "key": "etl",
+              "name": "ETL"
+            }
+          ],
+          "outcomes": [
+            "Star schema",
+            "ETL processes",
+            "Analytics queries"
+          ],
+          "prerequisites": [
+            "sql",
+            "database-design"
+          ],
+          "technologies": [],
+          "guide": {
+            "learningObjectives": [
+              "Translate the Data Warehouse Setup brief into at least five testable functional and quality requirements.",
+              "Design and document the data, component or workflow boundaries required by the selected solution.",
+              "Implement the primary user or operator flow and demonstrate each stated outcome.",
+              "Apply SQL in a named artifact and explain the implementation choice.",
+              "Validate normal, boundary and invalid-input cases with repeatable tests or recorded checks.",
+              "Publish a reproducible README with setup, usage, limitations and evidence of completion."
+            ],
+            "problemStatement": {
+              "context": "Data Engineer teams need a clear, testable way to address the workflow represented by Data Warehouse Setup.",
+              "problem": "Build a solution that accepts realistic inputs for this use case and produces the outcomes promised by the project brief.",
+              "limitations": "A prototype can fail through ambiguous requirements, invalid inputs, missing edge cases, inaccessible interaction or results that cannot be reproduced.",
+              "proposedSolution": "Implement Data Warehouse Setup as a small, documented system with explicit acceptance criteria, validation and a repeatable demonstration.",
+              "benefits": "The project should reduce manual ambiguity, make the relevant information or action easier to use, and provide observable evidence of correctness. Quantify benefits only with measured results."
+            },
+            "technologyStack": {
+              "recommended": [
+                "SQL",
+                "PostgreSQL"
+              ],
+              "selectionGuidance": "Choose tools that fit the role, project constraints and student access. Record versions and justify material choices; this catalog does not require every listed skill name to be a software package."
+            },
+            "deliverables": [
+              "Runnable source or reproducible analysis artifacts",
+              "Requirements and design notes or diagram",
+              "Automated tests or documented validation evidence",
+              "README with setup, usage, sample output and known limitations",
+              "Short reflection identifying one measured improvement"
+            ],
+            "implementationPhases": [
+              {
+                "order": 1,
+                "name": "Discover and bound the problem",
+                "description": "Discover and bound the problem advances Data Warehouse Setup by turning the project brief into a reviewable artifact. Identify the intended user, workflow, constraints and the minimum useful scope for Data Warehouse Setup.",
+                "tasks": "Identify the intended user, workflow, constraints and the minimum useful scope for Data Warehouse Setup.",
+                "skillsPracticed": [],
+                "output": "A one-page brief with user, assumptions, exclusions and success measures.",
+                "completionCriteria": "A reviewer can decide whether each requirement is in scope and how it will be checked."
+              },
+              {
+                "order": 2,
+                "name": "Specify requirements and examples",
+                "description": "Specify requirements and examples advances Data Warehouse Setup by turning the project brief into a reviewable artifact. Write user stories or use cases, acceptance criteria, representative inputs and failure cases.",
+                "tasks": "Write user stories or use cases, acceptance criteria, representative inputs and failure cases.",
+                "skillsPracticed": [],
+                "output": "A prioritized requirement list and example scenarios.",
+                "completionCriteria": "Every core outcome maps to at least one observable acceptance check."
+              },
+              {
+                "order": 3,
+                "name": "Design the solution",
+                "description": "Design the solution advances Data Warehouse Setup by turning the project brief into a reviewable artifact. Sketch the data engineering architecture, interfaces, data flow and validation points; select only tools that support the requirements.",
+                "tasks": "Sketch the data engineering architecture, interfaces, data flow and validation points; select only tools that support the requirements.",
+                "skillsPracticed": [
+                  "SQL",
+                  "PostgreSQL",
+                  "Data Warehousing",
+                  "Database Design",
+                  "ETL"
+                ],
+                "output": "Architecture or workflow diagram, data model where relevant, and a justified stack decision.",
+                "completionCriteria": "A peer can trace an input through the system to its expected output."
+              },
+              {
+                "order": 4,
+                "name": "Build a thin end-to-end slice",
+                "description": "Build a thin end-to-end slice advances Data Warehouse Setup by turning the project brief into a reviewable artifact. Implement the smallest complete path from input to useful output before expanding secondary features.",
+                "tasks": "Implement the smallest complete path from input to useful output before expanding secondary features.",
+                "skillsPracticed": [],
+                "output": "A runnable vertical slice and setup instructions.",
+                "completionCriteria": "The main path works from a clean checkout using documented commands."
+              },
+              {
+                "order": 5,
+                "name": "Complete and harden core behavior",
+                "description": "Complete and harden core behavior advances Data Warehouse Setup by turning the project brief into a reviewable artifact. Implement remaining outcomes (Star schema) and handle invalid, missing and boundary data.",
+                "tasks": "Implement remaining outcomes (Star schema) and handle invalid, missing and boundary data.",
+                "skillsPracticed": [
+                  "SQL",
+                  "PostgreSQL",
+                  "Data Warehousing",
+                  "Database Design",
+                  "ETL"
+                ],
+                "output": "Feature-complete project with validation and useful error states.",
+                "completionCriteria": "Each in-scope requirement has a linked implementation and a demonstrated result."
+              },
+              {
+                "order": 6,
+                "name": "Test, review and improve",
+                "description": "Test, review and improve advances Data Warehouse Setup by turning the project brief into a reviewable artifact. Run unit or component checks plus a realistic end-to-end walkthrough; fix defects and record any unresolved limitation.",
+                "tasks": "Run unit or component checks plus a realistic end-to-end walkthrough; fix defects and record any unresolved limitation.",
+                "skillsPracticed": [],
+                "output": "Test evidence, defect notes and a short quality review.",
+                "completionCriteria": "The acceptance checks pass and a second person can reproduce the walkthrough."
+              },
+              {
+                "order": 7,
+                "name": "Package the portfolio submission",
+                "description": "Package the portfolio submission advances Data Warehouse Setup by turning the project brief into a reviewable artifact. Prepare the README, diagrams or report, screenshots or sample output, resume bullets and interview notes.",
+                "tasks": "Prepare the README, diagrams or report, screenshots or sample output, resume bullets and interview notes.",
+                "skillsPracticed": [],
+                "output": "A clean repository and presentation-ready evidence bundle.",
+                "completionCriteria": "A reviewer can set up the project, understand its purpose and verify its claims."
+              }
+            ],
+            "testingAndValidation": {
+              "functional": [
+                "Verify each stated outcome for Data Warehouse Setup using the acceptance checks defined in the requirements phase.",
+                "Exercise valid, empty, boundary and invalid inputs and record the expected result."
+              ],
+              "technical": [
+                "Validation checks, rerun evidence and documented data contracts",
+                "Review the implementation of SQL and PostgreSQL and make one representative test reproducible from the README."
+              ],
+              "security": [
+                "Use synthetic or public sample data; do not commit credentials, personal data or private tokens.",
+                "Check that errors and logs do not expose secrets or unintended user data."
+              ],
+              "quality": [
+                "Run the documented checks from a clean checkout and record tool versions and results.",
+                "Review accessibility or operator usability, failure recovery and known limitations relevant to this project."
+              ]
+            }
+          }
+        },
+        {
+          "canonicalKey": "kafka-streaming",
+          "canonicalTitle": "Real-Time Streaming Pipeline",
+          "legacySeedDescriptionMatchesProductionDescriptionHash": true,
+          "candidateIncludedInPhase5dTopThree": true,
+          "phase5dCandidateClassification": "UNSUPPORTED",
+          "phase5dAttributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0.167,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0.105,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": true,
+            "roleCompatible": true,
+            "skillOverlap": 0.4,
+            "skillSetExact": false
+          },
+          "canonicalDescription": "Stream processing pipeline using Kafka and Spark.",
+          "category": "DATA_ENGINEERING",
+          "difficulty": "ADVANCED",
+          "estimatedHours": 50,
+          "roles": [
+            {
+              "key": "data-engineer",
+              "isPrimary": true
+            },
+            {
+              "key": "analytics-engineer",
+              "isPrimary": false
+            },
+            {
+              "key": "big-data-engineer",
+              "isPrimary": false
+            }
+          ],
+          "skills": [
+            {
+              "key": "python",
+              "name": "Python"
+            },
+            {
+              "key": "kafka",
+              "name": "Apache Kafka"
+            },
+            {
+              "key": "spark",
+              "name": "Apache Spark"
+            },
+            {
+              "key": "stream-processing",
+              "name": "Stream Processing"
+            },
+            {
+              "key": "etl",
+              "name": "ETL"
+            }
+          ],
+          "outcomes": [
+            "Streaming ingestion",
+            "Real-time processing",
+            "Monitoring"
+          ],
+          "prerequisites": [
+            "python",
+            "etl",
+            "kafka"
+          ],
+          "technologies": [],
+          "guide": {
+            "learningObjectives": [
+              "Translate the Real-Time Streaming Pipeline brief into at least five testable functional and quality requirements.",
+              "Design and document the data, component or workflow boundaries required by the selected solution.",
+              "Implement the primary user or operator flow and demonstrate each stated outcome.",
+              "Apply Python in a named artifact and explain the implementation choice.",
+              "Validate normal, boundary and invalid-input cases with repeatable tests or recorded checks.",
+              "Publish a reproducible README with setup, usage, limitations and evidence of completion."
+            ],
+            "problemStatement": {
+              "context": "Data Engineer teams need a clear, testable way to address the workflow represented by Real-Time Streaming Pipeline.",
+              "problem": "Build a solution that accepts realistic inputs for this use case and produces the outcomes promised by the project brief.",
+              "limitations": "A prototype can fail through ambiguous requirements, invalid inputs, missing edge cases, inaccessible interaction or results that cannot be reproduced.",
+              "proposedSolution": "Implement Real-Time Streaming Pipeline as a small, documented system with explicit acceptance criteria, validation and a repeatable demonstration.",
+              "benefits": "The project should reduce manual ambiguity, make the relevant information or action easier to use, and provide observable evidence of correctness. Quantify benefits only with measured results."
+            },
+            "technologyStack": {
+              "recommended": [
+                "Python",
+                "Apache Kafka"
+              ],
+              "selectionGuidance": "Choose tools that fit the role, project constraints and student access. Record versions and justify material choices; this catalog does not require every listed skill name to be a software package."
+            },
+            "deliverables": [
+              "Runnable source or reproducible analysis artifacts",
+              "Requirements and design notes or diagram",
+              "Automated tests or documented validation evidence",
+              "README with setup, usage, sample output and known limitations",
+              "Short reflection identifying one measured improvement"
+            ],
+            "implementationPhases": [
+              {
+                "order": 1,
+                "name": "Discover and bound the problem",
+                "description": "Discover and bound the problem advances Real-Time Streaming Pipeline by turning the project brief into a reviewable artifact. Identify the intended user, workflow, constraints and the minimum useful scope for Real-Time Streaming Pipeline.",
+                "tasks": "Identify the intended user, workflow, constraints and the minimum useful scope for Real-Time Streaming Pipeline.",
+                "skillsPracticed": [],
+                "output": "A one-page brief with user, assumptions, exclusions and success measures.",
+                "completionCriteria": "A reviewer can decide whether each requirement is in scope and how it will be checked."
+              },
+              {
+                "order": 2,
+                "name": "Specify requirements and examples",
+                "description": "Specify requirements and examples advances Real-Time Streaming Pipeline by turning the project brief into a reviewable artifact. Write user stories or use cases, acceptance criteria, representative inputs and failure cases.",
+                "tasks": "Write user stories or use cases, acceptance criteria, representative inputs and failure cases.",
+                "skillsPracticed": [],
+                "output": "A prioritized requirement list and example scenarios.",
+                "completionCriteria": "Every core outcome maps to at least one observable acceptance check."
+              },
+              {
+                "order": 3,
+                "name": "Design the solution",
+                "description": "Design the solution advances Real-Time Streaming Pipeline by turning the project brief into a reviewable artifact. Sketch the data engineering architecture, interfaces, data flow and validation points; select only tools that support the requirements.",
+                "tasks": "Sketch the data engineering architecture, interfaces, data flow and validation points; select only tools that support the requirements.",
+                "skillsPracticed": [
+                  "Python",
+                  "Apache Kafka",
+                  "Apache Spark",
+                  "Stream Processing",
+                  "ETL"
+                ],
+                "output": "Architecture or workflow diagram, data model where relevant, and a justified stack decision.",
+                "completionCriteria": "A peer can trace an input through the system to its expected output."
+              },
+              {
+                "order": 4,
+                "name": "Build a thin end-to-end slice",
+                "description": "Build a thin end-to-end slice advances Real-Time Streaming Pipeline by turning the project brief into a reviewable artifact. Implement the smallest complete path from input to useful output before expanding secondary features.",
+                "tasks": "Implement the smallest complete path from input to useful output before expanding secondary features.",
+                "skillsPracticed": [],
+                "output": "A runnable vertical slice and setup instructions.",
+                "completionCriteria": "The main path works from a clean checkout using documented commands."
+              },
+              {
+                "order": 5,
+                "name": "Complete and harden core behavior",
+                "description": "Complete and harden core behavior advances Real-Time Streaming Pipeline by turning the project brief into a reviewable artifact. Implement remaining outcomes (Streaming ingestion) and handle invalid, missing and boundary data.",
+                "tasks": "Implement remaining outcomes (Streaming ingestion) and handle invalid, missing and boundary data.",
+                "skillsPracticed": [
+                  "Python",
+                  "Apache Kafka",
+                  "Apache Spark",
+                  "Stream Processing",
+                  "ETL"
+                ],
+                "output": "Feature-complete project with validation and useful error states.",
+                "completionCriteria": "Each in-scope requirement has a linked implementation and a demonstrated result."
+              },
+              {
+                "order": 6,
+                "name": "Test, review and improve",
+                "description": "Test, review and improve advances Real-Time Streaming Pipeline by turning the project brief into a reviewable artifact. Run unit or component checks plus a realistic end-to-end walkthrough; fix defects and record any unresolved limitation.",
+                "tasks": "Run unit or component checks plus a realistic end-to-end walkthrough; fix defects and record any unresolved limitation.",
+                "skillsPracticed": [],
+                "output": "Test evidence, defect notes and a short quality review.",
+                "completionCriteria": "The acceptance checks pass and a second person can reproduce the walkthrough."
+              },
+              {
+                "order": 7,
+                "name": "Package the portfolio submission",
+                "description": "Package the portfolio submission advances Real-Time Streaming Pipeline by turning the project brief into a reviewable artifact. Prepare the README, diagrams or report, screenshots or sample output, resume bullets and interview notes.",
+                "tasks": "Prepare the README, diagrams or report, screenshots or sample output, resume bullets and interview notes.",
+                "skillsPracticed": [],
+                "output": "A clean repository and presentation-ready evidence bundle.",
+                "completionCriteria": "A reviewer can set up the project, understand its purpose and verify its claims."
+              }
+            ],
+            "testingAndValidation": {
+              "functional": [
+                "Verify each stated outcome for Real-Time Streaming Pipeline using the acceptance checks defined in the requirements phase.",
+                "Exercise valid, empty, boundary and invalid inputs and record the expected result."
+              ],
+              "technical": [
+                "Validation checks, rerun evidence and documented data contracts",
+                "Review the implementation of Python and Apache Kafka and make one representative test reproducible from the README."
+              ],
+              "security": [
+                "Use synthetic or public sample data; do not commit credentials, personal data or private tokens.",
+                "Check that errors and logs do not expose secrets or unintended user data."
+              ],
+              "quality": [
+                "Run the documented checks from a clean checkout and record tool versions and results.",
+                "Review accessibility or operator usability, failure recovery and known limitations relevant to this project."
+              ]
+            }
+          }
+        }
+      ],
+      "legacySeed": {
+        "id": "project-data-engineer-etl-pipeline",
+        "title": "Incremental ETL Pipeline",
+        "career": "Data Engineer",
+        "difficulty": "HARD",
+        "technologies": [
+          "Python",
+          "PostgreSQL",
+          "Docker"
+        ],
+        "skills": [
+          "python",
+          "sql",
+          "etl",
+          "postgresql"
+        ],
+        "estimatedDurationHours": 26,
+        "description": "Create a containerized ingestion pipeline that validates source data, loads PostgreSQL, and records run outcomes.",
+        "normalizedDescriptionSha256": "399fb1407522c00f0559b5e4fee4d8738ebc373c90e0deca42799eb267702eab"
+      },
+      "productionEvidence": {
+        "productionDescriptionSha256": "399fb1407522c00f0559b5e4fee4d8738ebc373c90e0deca42799eb267702eab",
+        "productionDescriptionWasRetrievedInPhase5d": true,
+        "hashMatchesLegacySeed": true,
+        "productionDomain": "Data",
+        "productionDifficulty": "HARD",
+        "productionEstimatedDurationHours": 26,
+        "productionCareerRoleId": "seed-data-engineer",
+        "productionCareerRoleTitle": "Data Engineer",
+        "productionSkillIds": [
+          "cmuh4b7g60000oe0w1nmazzfw",
+          "cmuh4b8y30001oe0wcl6de5cj",
+          "cmuh4bq5c000eoe0w6batopqr",
+          "cmuh4br4v000foe0w650f2o0x"
+        ],
+        "mappedSkillCandidates": [
+          "etl",
+          "postgresql",
+          "python",
+          "sql"
+        ],
+        "recommendationCount": 2
+      },
+      "proposedCanonicalComparison": {
+        "scope": {
+          "legacySeed": "Create a containerized ingestion pipeline that validates source data, loads PostgreSQL, and records run outcomes.",
+          "canonicalDescription": "End-to-end ETL pipeline extracting, transforming, and loading data.",
+          "canonicalGuideProblem": "Build a solution that accepts realistic inputs for this use case and produces the outcomes promised by the project brief."
+        },
+        "objectives": {
+          "legacySeedDescription": "Create a containerized ingestion pipeline that validates source data, loads PostgreSQL, and records run outcomes.",
+          "canonicalOutcomes": [
+            "Working pipeline",
+            "Data warehouse",
+            "Automated scheduling"
+          ],
+          "canonicalLearningObjectives": [
+            "Translate the ETL Data Pipeline brief into at least five testable functional and quality requirements.",
+            "Design and document the data, component or workflow boundaries required by the selected solution.",
+            "Implement the primary user or operator flow and demonstrate each stated outcome.",
+            "Apply Python in a named artifact and explain the implementation choice.",
+            "Validate normal, boundary and invalid-input cases with repeatable tests or recorded checks.",
+            "Publish a reproducible README with setup, usage, limitations and evidence of completion."
+          ]
+        },
+        "domain": {
+          "legacyProductionDomain": "Data",
+          "seedRole": "Data Engineer",
+          "canonicalCategory": "DATA_ENGINEERING",
+          "canonicalPrimaryRole": "data-engineer",
+          "productionRoleCanonicalCandidate": "data-engineer"
+        },
+        "difficulty": {
+          "legacy": "HARD",
+          "normalizedLegacy": "ADVANCED",
+          "canonical": "INTERMEDIATE",
+          "equivalent": false
+        },
+        "technologies": {
+          "legacy": [
+            "Python",
+            "PostgreSQL",
+            "Docker"
+          ],
+          "canonicalExplicitOrDerived": [],
+          "exactLabelOverlap": [],
+          "productionSkillLabels": [
+            "python",
+            "sql",
+            "etl",
+            "postgresql"
+          ],
+          "productionMappedSkillCandidates": [
+            "etl",
+            "postgresql",
+            "python",
+            "sql"
+          ]
+        },
+        "deliverables": {
+          "legacyDescription": "Create a containerized ingestion pipeline that validates source data, loads PostgreSQL, and records run outcomes.",
+          "canonicalOutcomes": [
+            "Working pipeline",
+            "Data warehouse",
+            "Automated scheduling"
+          ],
+          "canonicalGuideDeliverables": [
+            "Runnable source or reproducible analysis artifacts",
+            "Requirements and design notes or diagram",
+            "Automated tests or documented validation evidence",
+            "README with setup, usage, sample output and known limitations",
+            "Short reflection identifying one measured improvement"
+          ]
+        },
+        "prerequisites": {
+          "legacySkillLabels": [
+            "python",
+            "sql",
+            "etl",
+            "postgresql"
+          ],
+          "canonicalPrerequisites": [
+            "python",
+            "sql",
+            "etl"
+          ],
+          "guidePrerequisites": {
+            "mandatory": [
+              {
+                "skillId": "python",
+                "skillName": "Python"
+              },
+              {
+                "skillId": "sql",
+                "skillName": "SQL"
+              },
+              {
+                "skillId": "etl",
+                "skillName": "ETL"
+              }
+            ],
+            "recommended": [],
+            "optional": [
+              "Version control fundamentals",
+              "Basic command-line use"
+            ]
+          }
+        },
+        "estimatedDurationHours": {
+          "legacy": 26,
+          "canonical": 40
+        },
+        "portfolioValue": 4,
+        "sameStableIdMappingFound": false
+      },
+      "seedDescriptionHashMatchesProduction": true,
+      "hashComparisonMeaning": "The normalized production description is byte-for-byte equal after NFKC/case/whitespace normalization to the repository legacy seed description; this supports exact legacy fixture content provenance.",
+      "evidenceStatus": "SUFFICIENT_FOR_OWNER_REVIEW",
+      "reviewRecommendation": "OWNER_REVIEW_REQUIRED; PROPOSED MAPPING IS NOT APPROVED",
+      "ownerDecisionRemainsPending": true,
+      "missingOrConflictingEvidence": [
+        "No stable legacy Project ID to canonical key mapping was found in seed definitions or repository history; mapping still requires owner/domain judgment.",
+        "The seed fixture and canonical project differ in difficulty, duration, skill set, category/role breadth, or stated outcomes; the owner must decide whether these are acceptable enrichment differences or different projects."
+      ],
+      "phase5eDecisionId": "P5E-PROJECT-project-data-engineer-etl-pipeline"
+    },
+    {
+      "productionProjectId": "project-data-scientist-churn-model",
+      "productionTitle": "Customer Churn Prediction",
+      "proposedCanonicalKey": "customer-churn-analysis",
+      "canonicalTitle": "Customer Churn Analysis",
+      "proposedCanonicalDefinition": {
+        "key": "customer-churn-analysis",
+        "title": "Customer Churn Analysis",
+        "description": "Analysis predicting which customers are likely to churn.",
+        "category": "DATA_SCIENCE",
+        "difficulty": "INTERMEDIATE",
+        "estimatedHours": 40,
+        "roles": [
+          {
+            "key": "data-scientist",
+            "isPrimary": true
+          },
+          {
+            "key": "data-analyst",
+            "isPrimary": false
+          },
+          {
+            "key": "product-analyst",
+            "isPrimary": false
+          },
+          {
+            "key": "statistical-analyst",
+            "isPrimary": false
+          },
+          {
+            "key": "applied-data-scientist",
+            "isPrimary": false
+          }
+        ],
+        "skillDetails": [
+          {
+            "key": "python",
+            "name": "Python"
+          },
+          {
+            "key": "pandas",
+            "name": "Pandas"
+          },
+          {
+            "key": "scikit-learn",
+            "name": "Scikit-learn"
+          },
+          {
+            "key": "statistics",
+            "name": "Statistics"
+          },
+          {
+            "key": "data-visualization",
+            "name": "Data Visualization"
+          }
+        ],
+        "outcomes": [
+          "Churn model",
+          "Feature analysis",
+          "Business recommendations"
+        ],
+        "prerequisites": [
+          "python",
+          "statistics",
+          "pandas"
+        ],
+        "technologies": [],
+        "portfolioValue": 5
+      },
+      "proposedCanonicalLearningGuide": {
+        "title": "Customer Churn Analysis",
+        "primaryRoleId": "data-scientist",
+        "difficulty": "INTERMEDIATE",
+        "problemStatement": {
+          "context": "Data Scientist teams need a clear, testable way to address the workflow represented by Customer Churn Analysis.",
+          "problem": "Build a solution that accepts realistic inputs for this use case and produces the outcomes promised by the project brief.",
+          "limitations": "A prototype can fail through ambiguous requirements, invalid inputs, missing edge cases, inaccessible interaction or results that cannot be reproduced.",
+          "proposedSolution": "Implement Customer Churn Analysis as a small, documented system with explicit acceptance criteria, validation and a repeatable demonstration.",
+          "benefits": "The project should reduce manual ambiguity, make the relevant information or action easier to use, and provide observable evidence of correctness. Quantify benefits only with measured results."
+        },
+        "learningObjectives": [
+          "Translate the Customer Churn Analysis brief into at least five testable functional and quality requirements.",
+          "Design and document the data, component or workflow boundaries required by the selected solution.",
+          "Implement the primary user or operator flow and demonstrate each stated outcome.",
+          "Apply Python in a named artifact and explain the implementation choice.",
+          "Validate normal, boundary and invalid-input cases with repeatable tests or recorded checks.",
+          "Publish a reproducible README with setup, usage, limitations and evidence of completion."
+        ],
+        "prerequisites": {
+          "mandatory": [
+            {
+              "skillId": "python",
+              "skillName": "Python"
+            },
+            {
+              "skillId": "statistics",
+              "skillName": "Statistics"
+            },
+            {
+              "skillId": "pandas",
+              "skillName": "Pandas"
+            }
+          ],
+          "recommended": [],
+          "optional": [
+            "Version control fundamentals",
+            "Basic command-line use"
+          ]
+        },
+        "technologyStack": {
+          "recommended": [
+            "Python",
+            "Pandas"
+          ],
+          "selectionGuidance": "Choose tools that fit the role, project constraints and student access. Record versions and justify material choices; this catalog does not require every listed skill name to be a software package."
+        },
+        "implementationPhases": [
+          {
+            "order": 1,
+            "name": "Discover and bound the problem",
+            "description": "Discover and bound the problem advances Customer Churn Analysis by turning the project brief into a reviewable artifact. Identify the intended user, workflow, constraints and the minimum useful scope for Customer Churn Analysis.",
+            "tasks": "Identify the intended user, workflow, constraints and the minimum useful scope for Customer Churn Analysis.",
+            "skillsPracticed": [],
+            "output": "A one-page brief with user, assumptions, exclusions and success measures.",
+            "completionCriteria": "A reviewer can decide whether each requirement is in scope and how it will be checked."
+          },
+          {
+            "order": 2,
+            "name": "Specify requirements and examples",
+            "description": "Specify requirements and examples advances Customer Churn Analysis by turning the project brief into a reviewable artifact. Write user stories or use cases, acceptance criteria, representative inputs and failure cases.",
+            "tasks": "Write user stories or use cases, acceptance criteria, representative inputs and failure cases.",
+            "skillsPracticed": [],
+            "output": "A prioritized requirement list and example scenarios.",
+            "completionCriteria": "Every core outcome maps to at least one observable acceptance check."
+          },
+          {
+            "order": 3,
+            "name": "Design the solution",
+            "description": "Design the solution advances Customer Churn Analysis by turning the project brief into a reviewable artifact. Sketch the data science architecture, interfaces, data flow and validation points; select only tools that support the requirements.",
+            "tasks": "Sketch the data science architecture, interfaces, data flow and validation points; select only tools that support the requirements.",
+            "skillsPracticed": [
+              "Python",
+              "Pandas",
+              "Scikit-learn",
+              "Statistics",
+              "Data Visualization"
+            ],
+            "output": "Architecture or workflow diagram, data model where relevant, and a justified stack decision.",
+            "completionCriteria": "A peer can trace an input through the system to its expected output."
+          },
+          {
+            "order": 4,
+            "name": "Build a thin end-to-end slice",
+            "description": "Build a thin end-to-end slice advances Customer Churn Analysis by turning the project brief into a reviewable artifact. Implement the smallest complete path from input to useful output before expanding secondary features.",
+            "tasks": "Implement the smallest complete path from input to useful output before expanding secondary features.",
+            "skillsPracticed": [],
+            "output": "A runnable vertical slice and setup instructions.",
+            "completionCriteria": "The main path works from a clean checkout using documented commands."
+          },
+          {
+            "order": 5,
+            "name": "Complete and harden core behavior",
+            "description": "Complete and harden core behavior advances Customer Churn Analysis by turning the project brief into a reviewable artifact. Implement remaining outcomes (Churn model) and handle invalid, missing and boundary data.",
+            "tasks": "Implement remaining outcomes (Churn model) and handle invalid, missing and boundary data.",
+            "skillsPracticed": [
+              "Python",
+              "Pandas",
+              "Scikit-learn",
+              "Statistics",
+              "Data Visualization"
+            ],
+            "output": "Feature-complete project with validation and useful error states.",
+            "completionCriteria": "Each in-scope requirement has a linked implementation and a demonstrated result."
+          },
+          {
+            "order": 6,
+            "name": "Test, review and improve",
+            "description": "Test, review and improve advances Customer Churn Analysis by turning the project brief into a reviewable artifact. Run unit or component checks plus a realistic end-to-end walkthrough; fix defects and record any unresolved limitation.",
+            "tasks": "Run unit or component checks plus a realistic end-to-end walkthrough; fix defects and record any unresolved limitation.",
+            "skillsPracticed": [],
+            "output": "Test evidence, defect notes and a short quality review.",
+            "completionCriteria": "The acceptance checks pass and a second person can reproduce the walkthrough."
+          },
+          {
+            "order": 7,
+            "name": "Package the portfolio submission",
+            "description": "Package the portfolio submission advances Customer Churn Analysis by turning the project brief into a reviewable artifact. Prepare the README, diagrams or report, screenshots or sample output, resume bullets and interview notes.",
+            "tasks": "Prepare the README, diagrams or report, screenshots or sample output, resume bullets and interview notes.",
+            "skillsPracticed": [],
+            "output": "A clean repository and presentation-ready evidence bundle.",
+            "completionCriteria": "A reviewer can set up the project, understand its purpose and verify its claims."
+          }
+        ],
+        "testingAndValidation": {
+          "functional": [
+            "Verify each stated outcome for Customer Churn Analysis using the acceptance checks defined in the requirements phase.",
+            "Exercise valid, empty, boundary and invalid inputs and record the expected result."
+          ],
+          "technical": [
+            "Reproducible evaluation split, metrics and error analysis",
+            "Review the implementation of Python and Pandas and make one representative test reproducible from the README."
+          ],
+          "security": [
+            "Use synthetic or public sample data; do not commit credentials, personal data or private tokens.",
+            "Check that errors and logs do not expose secrets or unintended user data."
+          ],
+          "quality": [
+            "Run the documented checks from a clean checkout and record tool versions and results.",
+            "Review accessibility or operator usability, failure recovery and known limitations relevant to this project."
+          ]
+        },
+        "deliverables": [
+          "Runnable source or reproducible analysis artifacts",
+          "Requirements and design notes or diagram",
+          "Automated tests or documented validation evidence",
+          "README with setup, usage, sample output and known limitations",
+          "Short reflection identifying one measured improvement"
+        ],
+        "assessmentRubric": [
+          {
+            "criterion": "Problem framing and project-specific acceptance criteria",
+            "points": 15,
+            "evidence": "Requirements identify the intended user, scope and measurable success checks for this project."
+          },
+          {
+            "criterion": "Baseline comparison, leakage control and metric selection",
+            "points": 25,
+            "evidence": "Reproducible evaluation split, metrics and error analysis. Evidence must come from Customer Churn Analysis, not an unrelated demo."
+          },
+          {
+            "criterion": "Technical design and canonical skill application",
+            "points": 20,
+            "evidence": "Design choices are explained and at least one mapped skill (Python, Pandas) is visible in a named artifact."
+          },
+          {
+            "criterion": "Testing, validation and reliability",
+            "points": 15,
+            "evidence": "Normal, boundary and failure cases have repeatable evidence; limitations are reported accurately."
+          },
+          {
+            "criterion": "Usability, accessibility or operational fit",
+            "points": 10,
+            "evidence": "The intended user or operator can complete the demonstrated workflow and relevant quality needs are addressed."
+          },
+          {
+            "criterion": "Documentation, reproducibility and reflection",
+            "points": 15,
+            "evidence": "A reviewer can reproduce the work, inspect evidence and understand one justified next improvement."
+          }
+        ]
+      },
+      "canonicalCandidates": [
+        {
+          "canonicalKey": "credit-risk-analysis",
+          "canonicalTitle": "Credit Risk Analysis",
+          "legacySeedDescriptionMatchesProductionDescriptionHash": true,
+          "candidateIncludedInPhase5dTopThree": true,
+          "phase5dCandidateClassification": "UNSUPPORTED",
+          "phase5dAttributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0.043,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": true,
+            "roleCompatible": true,
+            "skillOverlap": 0.667,
+            "skillSetExact": false
+          },
+          "canonicalDescription": "Credit Risk Analysis — curated portfolio project for data science skill development.",
+          "category": "DATA_SCIENCE",
+          "difficulty": "ADVANCED",
+          "estimatedHours": 45,
+          "roles": [
+            {
+              "key": "data-scientist",
+              "isPrimary": true
+            },
+            {
+              "key": "ai-researcher",
+              "isPrimary": false
+            },
+            {
+              "key": "product-analyst",
+              "isPrimary": false
+            },
+            {
+              "key": "statistical-analyst",
+              "isPrimary": false
+            },
+            {
+              "key": "applied-data-scientist",
+              "isPrimary": false
+            }
+          ],
+          "skills": [
+            {
+              "key": "python",
+              "name": "Python"
+            },
+            {
+              "key": "pandas",
+              "name": "Pandas"
+            },
+            {
+              "key": "scikit-learn",
+              "name": "Scikit-learn"
+            },
+            {
+              "key": "classification",
+              "name": "Classification"
+            },
+            {
+              "key": "model-evaluation",
+              "name": "Model Evaluation"
+            },
+            {
+              "key": "statistics",
+              "name": "Statistics"
+            }
+          ],
+          "outcomes": [
+            "Risk model",
+            "ROC analysis",
+            "Mitigation strategies"
+          ],
+          "prerequisites": [
+            "python",
+            "ml-fundamentals",
+            "statistics"
+          ],
+          "technologies": [],
+          "guide": {
+            "learningObjectives": [
+              "Translate the Credit Risk Analysis brief into at least five testable functional and quality requirements.",
+              "Design and document the data, component or workflow boundaries required by the selected solution.",
+              "Implement the primary user or operator flow and demonstrate each stated outcome.",
+              "Apply Python in a named artifact and explain the implementation choice.",
+              "Validate normal, boundary and invalid-input cases with repeatable tests or recorded checks.",
+              "Publish a reproducible README with setup, usage, limitations and evidence of completion."
+            ],
+            "problemStatement": {
+              "context": "Data Scientist teams need a clear, testable way to address the workflow represented by Credit Risk Analysis.",
+              "problem": "Build a solution that accepts realistic inputs for this use case and produces the outcomes promised by the project brief.",
+              "limitations": "A prototype can fail through ambiguous requirements, invalid inputs, missing edge cases, inaccessible interaction or results that cannot be reproduced.",
+              "proposedSolution": "Implement Credit Risk Analysis as a small, documented system with explicit acceptance criteria, validation and a repeatable demonstration.",
+              "benefits": "The project should reduce manual ambiguity, make the relevant information or action easier to use, and provide observable evidence of correctness. Quantify benefits only with measured results."
+            },
+            "technologyStack": {
+              "recommended": [
+                "Python",
+                "Pandas"
+              ],
+              "selectionGuidance": "Choose tools that fit the role, project constraints and student access. Record versions and justify material choices; this catalog does not require every listed skill name to be a software package."
+            },
+            "deliverables": [
+              "Runnable source or reproducible analysis artifacts",
+              "Requirements and design notes or diagram",
+              "Automated tests or documented validation evidence",
+              "README with setup, usage, sample output and known limitations",
+              "Short reflection identifying one measured improvement"
+            ],
+            "implementationPhases": [
+              {
+                "order": 1,
+                "name": "Discover and bound the problem",
+                "description": "Discover and bound the problem advances Credit Risk Analysis by turning the project brief into a reviewable artifact. Identify the intended user, workflow, constraints and the minimum useful scope for Credit Risk Analysis.",
+                "tasks": "Identify the intended user, workflow, constraints and the minimum useful scope for Credit Risk Analysis.",
+                "skillsPracticed": [],
+                "output": "A one-page brief with user, assumptions, exclusions and success measures.",
+                "completionCriteria": "A reviewer can decide whether each requirement is in scope and how it will be checked."
+              },
+              {
+                "order": 2,
+                "name": "Specify requirements and examples",
+                "description": "Specify requirements and examples advances Credit Risk Analysis by turning the project brief into a reviewable artifact. Write user stories or use cases, acceptance criteria, representative inputs and failure cases.",
+                "tasks": "Write user stories or use cases, acceptance criteria, representative inputs and failure cases.",
+                "skillsPracticed": [],
+                "output": "A prioritized requirement list and example scenarios.",
+                "completionCriteria": "Every core outcome maps to at least one observable acceptance check."
+              },
+              {
+                "order": 3,
+                "name": "Design the solution",
+                "description": "Design the solution advances Credit Risk Analysis by turning the project brief into a reviewable artifact. Sketch the data science architecture, interfaces, data flow and validation points; select only tools that support the requirements.",
+                "tasks": "Sketch the data science architecture, interfaces, data flow and validation points; select only tools that support the requirements.",
+                "skillsPracticed": [
+                  "Python",
+                  "Pandas",
+                  "Scikit-learn",
+                  "Classification",
+                  "Model Evaluation",
+                  "Statistics"
+                ],
+                "output": "Architecture or workflow diagram, data model where relevant, and a justified stack decision.",
+                "completionCriteria": "A peer can trace an input through the system to its expected output."
+              },
+              {
+                "order": 4,
+                "name": "Build a thin end-to-end slice",
+                "description": "Build a thin end-to-end slice advances Credit Risk Analysis by turning the project brief into a reviewable artifact. Implement the smallest complete path from input to useful output before expanding secondary features.",
+                "tasks": "Implement the smallest complete path from input to useful output before expanding secondary features.",
+                "skillsPracticed": [],
+                "output": "A runnable vertical slice and setup instructions.",
+                "completionCriteria": "The main path works from a clean checkout using documented commands."
+              },
+              {
+                "order": 5,
+                "name": "Complete and harden core behavior",
+                "description": "Complete and harden core behavior advances Credit Risk Analysis by turning the project brief into a reviewable artifact. Implement remaining outcomes (Risk model) and handle invalid, missing and boundary data.",
+                "tasks": "Implement remaining outcomes (Risk model) and handle invalid, missing and boundary data.",
+                "skillsPracticed": [
+                  "Python",
+                  "Pandas",
+                  "Scikit-learn",
+                  "Classification",
+                  "Model Evaluation",
+                  "Statistics"
+                ],
+                "output": "Feature-complete project with validation and useful error states.",
+                "completionCriteria": "Each in-scope requirement has a linked implementation and a demonstrated result."
+              },
+              {
+                "order": 6,
+                "name": "Test, review and improve",
+                "description": "Test, review and improve advances Credit Risk Analysis by turning the project brief into a reviewable artifact. Run unit or component checks plus a realistic end-to-end walkthrough; fix defects and record any unresolved limitation.",
+                "tasks": "Run unit or component checks plus a realistic end-to-end walkthrough; fix defects and record any unresolved limitation.",
+                "skillsPracticed": [],
+                "output": "Test evidence, defect notes and a short quality review.",
+                "completionCriteria": "The acceptance checks pass and a second person can reproduce the walkthrough."
+              },
+              {
+                "order": 7,
+                "name": "Package the portfolio submission",
+                "description": "Package the portfolio submission advances Credit Risk Analysis by turning the project brief into a reviewable artifact. Prepare the README, diagrams or report, screenshots or sample output, resume bullets and interview notes.",
+                "tasks": "Prepare the README, diagrams or report, screenshots or sample output, resume bullets and interview notes.",
+                "skillsPracticed": [],
+                "output": "A clean repository and presentation-ready evidence bundle.",
+                "completionCriteria": "A reviewer can set up the project, understand its purpose and verify its claims."
+              }
+            ],
+            "testingAndValidation": {
+              "functional": [
+                "Verify each stated outcome for Credit Risk Analysis using the acceptance checks defined in the requirements phase.",
+                "Exercise valid, empty, boundary and invalid inputs and record the expected result."
+              ],
+              "technical": [
+                "Reproducible evaluation split, metrics and error analysis",
+                "Review the implementation of Python and Pandas and make one representative test reproducible from the README."
+              ],
+              "security": [
+                "Use synthetic or public sample data; do not commit credentials, personal data or private tokens.",
+                "Check that errors and logs do not expose secrets or unintended user data."
+              ],
+              "quality": [
+                "Run the documented checks from a clean checkout and record tool versions and results.",
+                "Review accessibility or operator usability, failure recovery and known limitations relevant to this project."
+              ]
+            }
+          }
+        },
+        {
+          "canonicalKey": "fraud-detection",
+          "canonicalTitle": "Fraud Detection System",
+          "legacySeedDescriptionMatchesProductionDescriptionHash": true,
+          "candidateIncludedInPhase5dTopThree": true,
+          "phase5dCandidateClassification": "UNSUPPORTED",
+          "phase5dAttributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": true,
+            "roleCompatible": true,
+            "skillOverlap": 0.6,
+            "skillSetExact": false
+          },
+          "canonicalDescription": "ML system detecting fraudulent transactions.",
+          "category": "AI_ML",
+          "difficulty": "ADVANCED",
+          "estimatedHours": 50,
+          "roles": [
+            {
+              "key": "data-scientist",
+              "isPrimary": true
+            },
+            {
+              "key": "machine-learning-engineer",
+              "isPrimary": false
+            }
+          ],
+          "skills": [
+            {
+              "key": "python",
+              "name": "Python"
+            },
+            {
+              "key": "scikit-learn",
+              "name": "Scikit-learn"
+            },
+            {
+              "key": "pandas",
+              "name": "Pandas"
+            },
+            {
+              "key": "model-evaluation",
+              "name": "Model Evaluation"
+            },
+            {
+              "key": "anomaly-detection",
+              "name": "Anomaly Detection"
+            }
+          ],
+          "outcomes": [
+            "Fraud classifier",
+            "Imbalanced data handling",
+            "Risk scoring"
+          ],
+          "prerequisites": [
+            "python",
+            "ml-fundamentals",
+            "statistics"
+          ],
+          "technologies": [],
+          "guide": {
+            "learningObjectives": [
+              "Translate the Fraud Detection System brief into at least five testable functional and quality requirements.",
+              "Design and document the data, component or workflow boundaries required by the selected solution.",
+              "Implement the primary user or operator flow and demonstrate each stated outcome.",
+              "Apply Python in a named artifact and explain the implementation choice.",
+              "Validate normal, boundary and invalid-input cases with repeatable tests or recorded checks.",
+              "Publish a reproducible README with setup, usage, limitations and evidence of completion."
+            ],
+            "problemStatement": {
+              "context": "Data Scientist teams need a clear, testable way to address the workflow represented by Fraud Detection System.",
+              "problem": "Build a solution that accepts realistic inputs for this use case and produces the outcomes promised by the project brief.",
+              "limitations": "A prototype can fail through ambiguous requirements, invalid inputs, missing edge cases, inaccessible interaction or results that cannot be reproduced.",
+              "proposedSolution": "Implement Fraud Detection System as a small, documented system with explicit acceptance criteria, validation and a repeatable demonstration.",
+              "benefits": "The project should reduce manual ambiguity, make the relevant information or action easier to use, and provide observable evidence of correctness. Quantify benefits only with measured results."
+            },
+            "technologyStack": {
+              "recommended": [
+                "Python",
+                "Scikit-learn"
+              ],
+              "selectionGuidance": "Choose tools that fit the role, project constraints and student access. Record versions and justify material choices; this catalog does not require every listed skill name to be a software package."
+            },
+            "deliverables": [
+              "Runnable source or reproducible analysis artifacts",
+              "Requirements and design notes or diagram",
+              "Automated tests or documented validation evidence",
+              "README with setup, usage, sample output and known limitations",
+              "Short reflection identifying one measured improvement"
+            ],
+            "implementationPhases": [
+              {
+                "order": 1,
+                "name": "Discover and bound the problem",
+                "description": "Discover and bound the problem advances Fraud Detection System by turning the project brief into a reviewable artifact. Identify the intended user, workflow, constraints and the minimum useful scope for Fraud Detection System.",
+                "tasks": "Identify the intended user, workflow, constraints and the minimum useful scope for Fraud Detection System.",
+                "skillsPracticed": [],
+                "output": "A one-page brief with user, assumptions, exclusions and success measures.",
+                "completionCriteria": "A reviewer can decide whether each requirement is in scope and how it will be checked."
+              },
+              {
+                "order": 2,
+                "name": "Specify requirements and examples",
+                "description": "Specify requirements and examples advances Fraud Detection System by turning the project brief into a reviewable artifact. Write user stories or use cases, acceptance criteria, representative inputs and failure cases.",
+                "tasks": "Write user stories or use cases, acceptance criteria, representative inputs and failure cases.",
+                "skillsPracticed": [],
+                "output": "A prioritized requirement list and example scenarios.",
+                "completionCriteria": "Every core outcome maps to at least one observable acceptance check."
+              },
+              {
+                "order": 3,
+                "name": "Design the solution",
+                "description": "Design the solution advances Fraud Detection System by turning the project brief into a reviewable artifact. Sketch the ai ml architecture, interfaces, data flow and validation points; select only tools that support the requirements.",
+                "tasks": "Sketch the ai ml architecture, interfaces, data flow and validation points; select only tools that support the requirements.",
+                "skillsPracticed": [
+                  "Python",
+                  "Scikit-learn",
+                  "Pandas",
+                  "Model Evaluation",
+                  "Anomaly Detection"
+                ],
+                "output": "Architecture or workflow diagram, data model where relevant, and a justified stack decision.",
+                "completionCriteria": "A peer can trace an input through the system to its expected output."
+              },
+              {
+                "order": 4,
+                "name": "Build a thin end-to-end slice",
+                "description": "Build a thin end-to-end slice advances Fraud Detection System by turning the project brief into a reviewable artifact. Implement the smallest complete path from input to useful output before expanding secondary features.",
+                "tasks": "Implement the smallest complete path from input to useful output before expanding secondary features.",
+                "skillsPracticed": [],
+                "output": "A runnable vertical slice and setup instructions.",
+                "completionCriteria": "The main path works from a clean checkout using documented commands."
+              },
+              {
+                "order": 5,
+                "name": "Complete and harden core behavior",
+                "description": "Complete and harden core behavior advances Fraud Detection System by turning the project brief into a reviewable artifact. Implement remaining outcomes (Fraud classifier) and handle invalid, missing and boundary data.",
+                "tasks": "Implement remaining outcomes (Fraud classifier) and handle invalid, missing and boundary data.",
+                "skillsPracticed": [
+                  "Python",
+                  "Scikit-learn",
+                  "Pandas",
+                  "Model Evaluation",
+                  "Anomaly Detection"
+                ],
+                "output": "Feature-complete project with validation and useful error states.",
+                "completionCriteria": "Each in-scope requirement has a linked implementation and a demonstrated result."
+              },
+              {
+                "order": 6,
+                "name": "Test, review and improve",
+                "description": "Test, review and improve advances Fraud Detection System by turning the project brief into a reviewable artifact. Run unit or component checks plus a realistic end-to-end walkthrough; fix defects and record any unresolved limitation.",
+                "tasks": "Run unit or component checks plus a realistic end-to-end walkthrough; fix defects and record any unresolved limitation.",
+                "skillsPracticed": [],
+                "output": "Test evidence, defect notes and a short quality review.",
+                "completionCriteria": "The acceptance checks pass and a second person can reproduce the walkthrough."
+              },
+              {
+                "order": 7,
+                "name": "Package the portfolio submission",
+                "description": "Package the portfolio submission advances Fraud Detection System by turning the project brief into a reviewable artifact. Prepare the README, diagrams or report, screenshots or sample output, resume bullets and interview notes.",
+                "tasks": "Prepare the README, diagrams or report, screenshots or sample output, resume bullets and interview notes.",
+                "skillsPracticed": [],
+                "output": "A clean repository and presentation-ready evidence bundle.",
+                "completionCriteria": "A reviewer can set up the project, understand its purpose and verify its claims."
+              }
+            ],
+            "testingAndValidation": {
+              "functional": [
+                "Verify each stated outcome for Fraud Detection System using the acceptance checks defined in the requirements phase.",
+                "Exercise valid, empty, boundary and invalid inputs and record the expected result."
+              ],
+              "technical": [
+                "Baseline metrics, representative error cases and reproducible runs",
+                "Review the implementation of Python and Scikit-learn and make one representative test reproducible from the README."
+              ],
+              "security": [
+                "Use synthetic or public sample data; do not commit credentials, personal data or private tokens.",
+                "Check that errors and logs do not expose secrets or unintended user data."
+              ],
+              "quality": [
+                "Run the documented checks from a clean checkout and record tool versions and results.",
+                "Review accessibility or operator usability, failure recovery and known limitations relevant to this project."
+              ]
+            }
+          }
+        },
+        {
+          "canonicalKey": "loan-default-prediction",
+          "canonicalTitle": "Loan Default Prediction",
+          "legacySeedDescriptionMatchesProductionDescriptionHash": true,
+          "candidateIncludedInPhase5dTopThree": true,
+          "phase5dCandidateClassification": "UNSUPPORTED",
+          "phase5dAttributeChecks": {
+            "titleExact": false,
+            "titleSimilarity": 0.2,
+            "descriptionExact": false,
+            "descriptionSimilarity": 0,
+            "difficultyEquivalent": true,
+            "primaryRoleExact": true,
+            "roleCompatible": true,
+            "skillOverlap": 0.6,
+            "skillSetExact": false
+          },
+          "canonicalDescription": "Loan Default Prediction — curated portfolio project for data science skill development.",
+          "category": "DATA_SCIENCE",
+          "difficulty": "ADVANCED",
+          "estimatedHours": 45,
+          "roles": [
+            {
+              "key": "data-scientist",
+              "isPrimary": true
+            }
+          ],
+          "skills": [
+            {
+              "key": "python",
+              "name": "Python"
+            },
+            {
+              "key": "pandas",
+              "name": "Pandas"
+            },
+            {
+              "key": "scikit-learn",
+              "name": "Scikit-learn"
+            },
+            {
+              "key": "classification",
+              "name": "Classification"
+            },
+            {
+              "key": "model-evaluation",
+              "name": "Model Evaluation"
+            }
+          ],
+          "outcomes": [
+            "Default classifier",
+            "Calibration analysis",
+            "Risk scoring"
+          ],
+          "prerequisites": [
+            "python",
+            "ml-fundamentals"
+          ],
+          "technologies": [],
+          "guide": {
+            "learningObjectives": [
+              "Translate the Loan Default Prediction brief into at least five testable functional and quality requirements.",
+              "Design and document the data, component or workflow boundaries required by the selected solution.",
+              "Implement the primary user or operator flow and demonstrate each stated outcome.",
+              "Apply Python in a named artifact and explain the implementation choice.",
+              "Validate normal, boundary and invalid-input cases with repeatable tests or recorded checks.",
+              "Publish a reproducible README with setup, usage, limitations and evidence of completion."
+            ],
+            "problemStatement": {
+              "context": "Data Scientist teams need a clear, testable way to address the workflow represented by Loan Default Prediction.",
+              "problem": "Build a solution that accepts realistic inputs for this use case and produces the outcomes promised by the project brief.",
+              "limitations": "A prototype can fail through ambiguous requirements, invalid inputs, missing edge cases, inaccessible interaction or results that cannot be reproduced.",
+              "proposedSolution": "Implement Loan Default Prediction as a small, documented system with explicit acceptance criteria, validation and a repeatable demonstration.",
+              "benefits": "The project should reduce manual ambiguity, make the relevant information or action easier to use, and provide observable evidence of correctness. Quantify benefits only with measured results."
+            },
+            "technologyStack": {
+              "recommended": [
+                "Python",
+                "Pandas"
+              ],
+              "selectionGuidance": "Choose tools that fit the role, project constraints and student access. Record versions and justify material choices; this catalog does not require every listed skill name to be a software package."
+            },
+            "deliverables": [
+              "Runnable source or reproducible analysis artifacts",
+              "Requirements and design notes or diagram",
+              "Automated tests or documented validation evidence",
+              "README with setup, usage, sample output and known limitations",
+              "Short reflection identifying one measured improvement"
+            ],
+            "implementationPhases": [
+              {
+                "order": 1,
+                "name": "Discover and bound the problem",
+                "description": "Discover and bound the problem advances Loan Default Prediction by turning the project brief into a reviewable artifact. Identify the intended user, workflow, constraints and the minimum useful scope for Loan Default Prediction.",
+                "tasks": "Identify the intended user, workflow, constraints and the minimum useful scope for Loan Default Prediction.",
+                "skillsPracticed": [],
+                "output": "A one-page brief with user, assumptions, exclusions and success measures.",
+                "completionCriteria": "A reviewer can decide whether each requirement is in scope and how it will be checked."
+              },
+              {
+                "order": 2,
+                "name": "Specify requirements and examples",
+                "description": "Specify requirements and examples advances Loan Default Prediction by turning the project brief into a reviewable artifact. Write user stories or use cases, acceptance criteria, representative inputs and failure cases.",
+                "tasks": "Write user stories or use cases, acceptance criteria, representative inputs and failure cases.",
+                "skillsPracticed": [],
+                "output": "A prioritized requirement list and example scenarios.",
+                "completionCriteria": "Every core outcome maps to at least one observable acceptance check."
+              },
+              {
+                "order": 3,
+                "name": "Design the solution",
+                "description": "Design the solution advances Loan Default Prediction by turning the project brief into a reviewable artifact. Sketch the data science architecture, interfaces, data flow and validation points; select only tools that support the requirements.",
+                "tasks": "Sketch the data science architecture, interfaces, data flow and validation points; select only tools that support the requirements.",
+                "skillsPracticed": [
+                  "Python",
+                  "Pandas",
+                  "Scikit-learn",
+                  "Classification",
+                  "Model Evaluation"
+                ],
+                "output": "Architecture or workflow diagram, data model where relevant, and a justified stack decision.",
+                "completionCriteria": "A peer can trace an input through the system to its expected output."
+              },
+              {
+                "order": 4,
+                "name": "Build a thin end-to-end slice",
+                "description": "Build a thin end-to-end slice advances Loan Default Prediction by turning the project brief into a reviewable artifact. Implement the smallest complete path from input to useful output before expanding secondary features.",
+                "tasks": "Implement the smallest complete path from input to useful output before expanding secondary features.",
+                "skillsPracticed": [],
+                "output": "A runnable vertical slice and setup instructions.",
+                "completionCriteria": "The main path works from a clean checkout using documented commands."
+              },
+              {
+                "order": 5,
+                "name": "Complete and harden core behavior",
+                "description": "Complete and harden core behavior advances Loan Default Prediction by turning the project brief into a reviewable artifact. Implement remaining outcomes (Default classifier) and handle invalid, missing and boundary data.",
+                "tasks": "Implement remaining outcomes (Default classifier) and handle invalid, missing and boundary data.",
+                "skillsPracticed": [
+                  "Python",
+                  "Pandas",
+                  "Scikit-learn",
+                  "Classification",
+                  "Model Evaluation"
+                ],
+                "output": "Feature-complete project with validation and useful error states.",
+                "completionCriteria": "Each in-scope requirement has a linked implementation and a demonstrated result."
+              },
+              {
+                "order": 6,
+                "name": "Test, review and improve",
+                "description": "Test, review and improve advances Loan Default Prediction by turning the project brief into a reviewable artifact. Run unit or component checks plus a realistic end-to-end walkthrough; fix defects and record any unresolved limitation.",
+                "tasks": "Run unit or component checks plus a realistic end-to-end walkthrough; fix defects and record any unresolved limitation.",
+                "skillsPracticed": [],
+                "output": "Test evidence, defect notes and a short quality review.",
+                "completionCriteria": "The acceptance checks pass and a second person can reproduce the walkthrough."
+              },
+              {
+                "order": 7,
+                "name": "Package the portfolio submission",
+                "description": "Package the portfolio submission advances Loan Default Prediction by turning the project brief into a reviewable artifact. Prepare the README, diagrams or report, screenshots or sample output, resume bullets and interview notes.",
+                "tasks": "Prepare the README, diagrams or report, screenshots or sample output, resume bullets and interview notes.",
+                "skillsPracticed": [],
+                "output": "A clean repository and presentation-ready evidence bundle.",
+                "completionCriteria": "A reviewer can set up the project, understand its purpose and verify its claims."
+              }
+            ],
+            "testingAndValidation": {
+              "functional": [
+                "Verify each stated outcome for Loan Default Prediction using the acceptance checks defined in the requirements phase.",
+                "Exercise valid, empty, boundary and invalid inputs and record the expected result."
+              ],
+              "technical": [
+                "Reproducible evaluation split, metrics and error analysis",
+                "Review the implementation of Python and Pandas and make one representative test reproducible from the README."
+              ],
+              "security": [
+                "Use synthetic or public sample data; do not commit credentials, personal data or private tokens.",
+                "Check that errors and logs do not expose secrets or unintended user data."
+              ],
+              "quality": [
+                "Run the documented checks from a clean checkout and record tool versions and results.",
+                "Review accessibility or operator usability, failure recovery and known limitations relevant to this project."
+              ]
+            }
+          }
+        }
+      ],
+      "legacySeed": {
+        "id": "project-data-scientist-churn-model",
+        "title": "Customer Churn Prediction",
+        "career": "Data Scientist",
+        "difficulty": "HARD",
+        "technologies": [
+          "Python",
+          "Pandas",
+          "Scikit-learn"
+        ],
+        "skills": [
+          "python",
+          "statistics",
+          "machine learning",
+          "pandas",
+          "scikit-learn"
+        ],
+        "estimatedDurationHours": 28,
+        "description": "Build and evaluate a churn classifier with feature analysis, reproducible experiments, and a concise model report.",
+        "normalizedDescriptionSha256": "41b57e01083f993176510a1baa4b4f51a96e7c1eaeb1200cef5b4cda1f2ab1eb"
+      },
+      "productionEvidence": {
+        "productionDescriptionSha256": "41b57e01083f993176510a1baa4b4f51a96e7c1eaeb1200cef5b4cda1f2ab1eb",
+        "productionDescriptionWasRetrievedInPhase5d": true,
+        "hashMatchesLegacySeed": true,
+        "productionDomain": "Data",
+        "productionDifficulty": "HARD",
+        "productionEstimatedDurationHours": 28,
+        "productionCareerRoleId": "seed-data-scientist",
+        "productionCareerRoleTitle": "Data Scientist",
+        "productionSkillIds": [
+          "cmuh4b7g60000oe0w1nmazzfw",
+          "cmuh4bbv50004oe0wel0qqdt6",
+          "cmuh4bii40008oe0wv0e3977u",
+          "cmuh4bjlr0009oe0wlz90zq1q",
+          "cmuh4blim000boe0w7w6fuskr"
+        ],
+        "mappedSkillCandidates": [
+          "machine-learning",
+          "pandas",
+          "python",
+          "scikit-learn",
+          "statistics"
+        ],
+        "recommendationCount": 3
+      },
+      "proposedCanonicalComparison": {
+        "scope": {
+          "legacySeed": "Build and evaluate a churn classifier with feature analysis, reproducible experiments, and a concise model report.",
+          "canonicalDescription": "Analysis predicting which customers are likely to churn.",
+          "canonicalGuideProblem": "Build a solution that accepts realistic inputs for this use case and produces the outcomes promised by the project brief."
+        },
+        "objectives": {
+          "legacySeedDescription": "Build and evaluate a churn classifier with feature analysis, reproducible experiments, and a concise model report.",
+          "canonicalOutcomes": [
+            "Churn model",
+            "Feature analysis",
+            "Business recommendations"
+          ],
+          "canonicalLearningObjectives": [
+            "Translate the Customer Churn Analysis brief into at least five testable functional and quality requirements.",
+            "Design and document the data, component or workflow boundaries required by the selected solution.",
+            "Implement the primary user or operator flow and demonstrate each stated outcome.",
+            "Apply Python in a named artifact and explain the implementation choice.",
+            "Validate normal, boundary and invalid-input cases with repeatable tests or recorded checks.",
+            "Publish a reproducible README with setup, usage, limitations and evidence of completion."
+          ]
+        },
+        "domain": {
+          "legacyProductionDomain": "Data",
+          "seedRole": "Data Scientist",
+          "canonicalCategory": "DATA_SCIENCE",
+          "canonicalPrimaryRole": "data-scientist",
+          "productionRoleCanonicalCandidate": "data-scientist"
+        },
+        "difficulty": {
+          "legacy": "HARD",
+          "normalizedLegacy": "ADVANCED",
+          "canonical": "INTERMEDIATE",
+          "equivalent": false
+        },
+        "technologies": {
+          "legacy": [
+            "Python",
+            "Pandas",
+            "Scikit-learn"
+          ],
+          "canonicalExplicitOrDerived": [],
+          "exactLabelOverlap": [],
+          "productionSkillLabels": [
+            "python",
+            "statistics",
+            "machine learning",
+            "pandas",
+            "scikit-learn"
+          ],
+          "productionMappedSkillCandidates": [
+            "machine-learning",
+            "pandas",
+            "python",
+            "scikit-learn",
+            "statistics"
+          ]
+        },
+        "deliverables": {
+          "legacyDescription": "Build and evaluate a churn classifier with feature analysis, reproducible experiments, and a concise model report.",
+          "canonicalOutcomes": [
+            "Churn model",
+            "Feature analysis",
+            "Business recommendations"
+          ],
+          "canonicalGuideDeliverables": [
+            "Runnable source or reproducible analysis artifacts",
+            "Requirements and design notes or diagram",
+            "Automated tests or documented validation evidence",
+            "README with setup, usage, sample output and known limitations",
+            "Short reflection identifying one measured improvement"
+          ]
+        },
+        "prerequisites": {
+          "legacySkillLabels": [
+            "python",
+            "statistics",
+            "machine learning",
+            "pandas",
+            "scikit-learn"
+          ],
+          "canonicalPrerequisites": [
+            "python",
+            "statistics",
+            "pandas"
+          ],
+          "guidePrerequisites": {
+            "mandatory": [
+              {
+                "skillId": "python",
+                "skillName": "Python"
+              },
+              {
+                "skillId": "statistics",
+                "skillName": "Statistics"
+              },
+              {
+                "skillId": "pandas",
+                "skillName": "Pandas"
+              }
+            ],
+            "recommended": [],
+            "optional": [
+              "Version control fundamentals",
+              "Basic command-line use"
+            ]
+          }
+        },
+        "estimatedDurationHours": {
+          "legacy": 28,
+          "canonical": 40
+        },
+        "portfolioValue": 5,
+        "sameStableIdMappingFound": false
+      },
+      "seedDescriptionHashMatchesProduction": true,
+      "hashComparisonMeaning": "The normalized production description is byte-for-byte equal after NFKC/case/whitespace normalization to the repository legacy seed description; this supports exact legacy fixture content provenance.",
+      "evidenceStatus": "SUFFICIENT_FOR_OWNER_REVIEW",
+      "reviewRecommendation": "OWNER_REVIEW_REQUIRED; PROPOSED MAPPING IS NOT APPROVED",
+      "ownerDecisionRemainsPending": true,
+      "missingOrConflictingEvidence": [
+        "No stable legacy Project ID to canonical key mapping was found in seed definitions or repository history; mapping still requires owner/domain judgment.",
+        "The seed fixture and canonical project differ in difficulty, duration, skill set, category/role breadth, or stated outcomes; the owner must decide whether these are acceptable enrichment differences or different projects."
+      ],
+      "phase5eDecisionId": "P5E-PROJECT-project-data-scientist-churn-model"
+    }
+  ]
+}

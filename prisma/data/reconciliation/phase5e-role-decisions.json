@@ -1,0 +1,3237 @@
+{
+  "generatedAt": "2026-12-10T08:07:39.453Z",
+  "sourceManifest": "phase5d-roles.json",
+  "productionRowCount": 74,
+  "records": [
+    {
+      "decisionId": "P5E-ROLE-seed-ai-application-developer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-ai-application-developer",
+      "productionTitle": "AI Application Developer",
+      "proposedCanonicalRoleKey": "ai-application-developer",
+      "canonicalTitle": "AI Application Developer",
+      "canonicalFamily": "AI_ML",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Artificial Intelligence & Machine Learning",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 12,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 12,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/0"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-ai-engineer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-ai-engineer",
+      "productionTitle": "AI Engineer",
+      "proposedCanonicalRoleKey": "ai-engineer",
+      "canonicalTitle": "AI Engineer",
+      "canonicalFamily": "AI_ML",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Artificial Intelligence & Machine Learning",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 11,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 11,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/1"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-ai-researcher",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-ai-researcher",
+      "productionTitle": "AI Researcher",
+      "proposedCanonicalRoleKey": "ai-researcher",
+      "canonicalTitle": "AI Researcher",
+      "canonicalFamily": "AI_ML",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Artificial Intelligence & Machine Learning",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 10,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 10,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/2"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-analytics-engineer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-analytics-engineer",
+      "productionTitle": "Analytics Engineer",
+      "proposedCanonicalRoleKey": "analytics-engineer",
+      "canonicalTitle": "Analytics Engineer",
+      "canonicalFamily": "DATA_ENGINEERING",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Data Engineering",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 12,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 12,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/3"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-android-developer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-android-developer",
+      "productionTitle": "Android Developer",
+      "proposedCanonicalRoleKey": "android-developer",
+      "canonicalTitle": "Android Developer",
+      "canonicalFamily": "SOFTWARE_ENGINEERING",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Software Engineering",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 11,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 11,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/4"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-api-developer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-api-developer",
+      "productionTitle": "API Developer",
+      "proposedCanonicalRoleKey": "api-developer",
+      "canonicalTitle": "API Developer",
+      "canonicalFamily": "SOFTWARE_ENGINEERING",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Software Engineering",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 10,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 10,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/5"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-application-developer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-application-developer",
+      "productionTitle": "Application Developer",
+      "proposedCanonicalRoleKey": "application-developer",
+      "canonicalTitle": "Application Developer",
+      "canonicalFamily": "SOFTWARE_ENGINEERING",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Software Engineering",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 13,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 13,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/6"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-application-security-engineer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-application-security-engineer",
+      "productionTitle": "Application Security Engineer",
+      "proposedCanonicalRoleKey": "application-security-engineer",
+      "canonicalTitle": "Application Security Engineer",
+      "canonicalFamily": "CYBERSECURITY",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Cybersecurity",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 16,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 16,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/7"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-applied-ai-engineer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-applied-ai-engineer",
+      "productionTitle": "Applied AI Engineer",
+      "proposedCanonicalRoleKey": "applied-ai-engineer",
+      "canonicalTitle": "Applied AI Engineer",
+      "canonicalFamily": "AI_ML",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Artificial Intelligence & Machine Learning",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 11,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 11,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/8"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-applied-data-scientist",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-applied-data-scientist",
+      "productionTitle": "Applied Data Scientist",
+      "proposedCanonicalRoleKey": "applied-data-scientist",
+      "canonicalTitle": "Applied Data Scientist",
+      "canonicalFamily": "DATA_SCIENCE",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Data Science",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 11,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 11,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/9"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-ar-vr-developer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-ar-vr-developer",
+      "productionTitle": "AR/VR Developer",
+      "proposedCanonicalRoleKey": "ar-vr-developer",
+      "canonicalTitle": "AR/VR Developer",
+      "canonicalFamily": "EMERGING_TECHNOLOGIES",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Emerging Technologies",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 17,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 17,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/10"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-automation-test-engineer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-automation-test-engineer",
+      "productionTitle": "Automation Test Engineer",
+      "proposedCanonicalRoleKey": "automation-test-engineer",
+      "canonicalTitle": "Automation Test Engineer",
+      "canonicalFamily": "TESTING_QA",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Testing & Quality Assurance",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 14,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 14,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/11"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-backend-developer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-backend-developer",
+      "productionTitle": "Backend Developer",
+      "proposedCanonicalRoleKey": "backend-developer",
+      "canonicalTitle": "Backend Developer",
+      "canonicalFamily": "SOFTWARE_ENGINEERING",
+      "classification": "POSSIBLE_MATCH",
+      "confidence": "LOW",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule."
+      ],
+      "productionDomain": "Software Engineering",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 4,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 4,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 1,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/12"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-bi-developer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-bi-developer",
+      "productionTitle": "BI Developer",
+      "proposedCanonicalRoleKey": "bi-developer",
+      "canonicalTitle": "BI Developer",
+      "canonicalFamily": "DATA_ANALYTICS",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Data Analytics",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 13,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 13,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 1,
+        "skillGaps": 0,
+        "studentTargetProfiles": 1,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/13"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-big-data-engineer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-big-data-engineer",
+      "productionTitle": "Big Data Engineer",
+      "proposedCanonicalRoleKey": "big-data-engineer",
+      "canonicalTitle": "Big Data Engineer",
+      "canonicalFamily": "DATA_ENGINEERING",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Data Engineering",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 14,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 14,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/14"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-blockchain-developer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-blockchain-developer",
+      "productionTitle": "Blockchain Developer",
+      "proposedCanonicalRoleKey": "blockchain-developer",
+      "canonicalTitle": "Blockchain Developer",
+      "canonicalFamily": "EMERGING_TECHNOLOGIES",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Emerging Technologies",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 17,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 17,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/15"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-business-analyst",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-business-analyst",
+      "productionTitle": "Business Analyst",
+      "proposedCanonicalRoleKey": "business-analyst",
+      "canonicalTitle": "Business Analyst",
+      "canonicalFamily": "DATA_ANALYTICS",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Data Analytics",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 9,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 9,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/16"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-business-intelligence-analyst",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-business-intelligence-analyst",
+      "productionTitle": "Business Intelligence Analyst",
+      "proposedCanonicalRoleKey": null,
+      "canonicalTitle": null,
+      "canonicalFamily": null,
+      "classification": "PRODUCTION_ONLY",
+      "confidence": "NONE",
+      "evidence": [
+        "No exact canonical role title or documented alternative-title match."
+      ],
+      "productionDomain": "Data and Analytics",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 6,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 6,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "KEEP_PRODUCTION_ROLE",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/17"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-cloud-architect",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-cloud-architect",
+      "productionTitle": "Cloud Architect",
+      "proposedCanonicalRoleKey": "cloud-architect",
+      "canonicalTitle": "Cloud Architect",
+      "canonicalFamily": "CLOUD_DEVOPS",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Cloud & DevOps",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 18,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 18,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/18"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-cloud-developer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-cloud-developer",
+      "productionTitle": "Cloud Developer",
+      "proposedCanonicalRoleKey": "cloud-developer",
+      "canonicalTitle": "Cloud Developer",
+      "canonicalFamily": "CLOUD_DEVOPS",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Cloud & DevOps",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 15,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 15,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/19"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-cloud-engineer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-cloud-engineer",
+      "productionTitle": "Cloud Engineer",
+      "proposedCanonicalRoleKey": "cloud-engineer",
+      "canonicalTitle": "Cloud Engineer",
+      "canonicalFamily": "CLOUD_DEVOPS",
+      "classification": "POSSIBLE_MATCH",
+      "confidence": "LOW",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule."
+      ],
+      "productionDomain": "Cloud and Infrastructure",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 4,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 4,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 1,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/20"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-cloud-security-engineer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-cloud-security-engineer",
+      "productionTitle": "Cloud Security Engineer",
+      "proposedCanonicalRoleKey": null,
+      "canonicalTitle": null,
+      "canonicalFamily": null,
+      "classification": "PRODUCTION_ONLY",
+      "confidence": "NONE",
+      "evidence": [
+        "No exact canonical role title or documented alternative-title match."
+      ],
+      "productionDomain": "Cybersecurity",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 5,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 5,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 1,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 2
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "KEEP_PRODUCTION_ROLE",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/21"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-computer-vision-engineer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-computer-vision-engineer",
+      "productionTitle": "Computer Vision Engineer",
+      "proposedCanonicalRoleKey": "computer-vision-engineer",
+      "canonicalTitle": "Computer Vision Engineer",
+      "canonicalFamily": "AI_ML",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Artificial Intelligence & Machine Learning",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 17,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 17,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/22"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-cybersecurity-analyst",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-cybersecurity-analyst",
+      "productionTitle": "Cybersecurity Analyst",
+      "proposedCanonicalRoleKey": "cybersecurity-analyst",
+      "canonicalTitle": "Cybersecurity Analyst",
+      "canonicalFamily": "CYBERSECURITY",
+      "classification": "POSSIBLE_MATCH",
+      "confidence": "LOW",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule."
+      ],
+      "productionDomain": "Software Engineering",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 3,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 3,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 1,
+        "careerAnalyses": 6,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/23"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-data-analyst",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-data-analyst",
+      "productionTitle": "Data Analyst",
+      "proposedCanonicalRoleKey": "data-analyst",
+      "canonicalTitle": "Data Analyst",
+      "canonicalFamily": "DATA_ANALYTICS",
+      "classification": "POSSIBLE_MATCH",
+      "confidence": "LOW",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule."
+      ],
+      "productionDomain": "Data",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 5,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 5,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 1,
+        "careerAnalyses": 6,
+        "skillGaps": 0,
+        "studentTargetProfiles": 3,
+        "resumeTargets": 1
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/24"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-data-engineer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-data-engineer",
+      "productionTitle": "Data Engineer",
+      "proposedCanonicalRoleKey": "data-engineer",
+      "canonicalTitle": "Data Engineer",
+      "canonicalFamily": "DATA_ENGINEERING",
+      "classification": "POSSIBLE_MATCH",
+      "confidence": "LOW",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule."
+      ],
+      "productionDomain": "Data",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 5,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 5,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 1,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/25"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-data-scientist",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-data-scientist",
+      "productionTitle": "Data Scientist",
+      "proposedCanonicalRoleKey": "data-scientist",
+      "canonicalTitle": "Data Scientist",
+      "canonicalFamily": "DATA_SCIENCE",
+      "classification": "POSSIBLE_MATCH",
+      "confidence": "LOW",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule."
+      ],
+      "productionDomain": "Data",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 7,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 7,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 1,
+        "careerAnalyses": 8,
+        "skillGaps": 0,
+        "studentTargetProfiles": 13,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/26"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-data-visualization-specialist",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-data-visualization-specialist",
+      "productionTitle": "Data Visualization Specialist",
+      "proposedCanonicalRoleKey": "data-visualization-specialist",
+      "canonicalTitle": "Data Visualization Specialist",
+      "canonicalFamily": "DATA_ANALYTICS",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Data Analytics",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 9,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 9,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/27"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-database-administrator",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-database-administrator",
+      "productionTitle": "Database Administrator",
+      "proposedCanonicalRoleKey": "database-administrator",
+      "canonicalTitle": "Database Administrator",
+      "canonicalFamily": "DATABASES",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Databases",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 10,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 10,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/28"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-database-developer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-database-developer",
+      "productionTitle": "Database Developer",
+      "proposedCanonicalRoleKey": "database-developer",
+      "canonicalTitle": "Database Developer",
+      "canonicalFamily": "DATABASES",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Databases",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 13,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 13,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/29"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-database-engineer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-database-engineer",
+      "productionTitle": "Database Engineer",
+      "proposedCanonicalRoleKey": "database-engineer",
+      "canonicalTitle": "Database Engineer",
+      "canonicalFamily": "DATABASES",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Databases",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 13,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 13,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/30"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-deep-learning-engineer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-deep-learning-engineer",
+      "productionTitle": "Deep Learning Engineer",
+      "proposedCanonicalRoleKey": "deep-learning-engineer",
+      "canonicalTitle": "Deep Learning Engineer",
+      "canonicalFamily": "AI_ML",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Artificial Intelligence & Machine Learning",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 18,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 18,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/31"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-devops-engineer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-devops-engineer",
+      "productionTitle": "DevOps Engineer",
+      "proposedCanonicalRoleKey": "devops-engineer",
+      "canonicalTitle": "DevOps Engineer",
+      "canonicalFamily": "CLOUD_DEVOPS",
+      "classification": "POSSIBLE_MATCH",
+      "confidence": "LOW",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule."
+      ],
+      "productionDomain": "Cloud and Infrastructure",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 4,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 4,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 1,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/32"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-embedded-developer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-embedded-developer",
+      "productionTitle": "Embedded Developer",
+      "proposedCanonicalRoleKey": "embedded-developer",
+      "canonicalTitle": "Embedded Developer",
+      "canonicalFamily": "EMERGING_TECHNOLOGIES",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Emerging Technologies",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 9,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 9,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/33"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-embedded-systems-engineer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-embedded-systems-engineer",
+      "productionTitle": "Embedded Systems Engineer",
+      "proposedCanonicalRoleKey": "embedded-systems-engineer",
+      "canonicalTitle": "Embedded Systems Engineer",
+      "canonicalFamily": "EMERGING_TECHNOLOGIES",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Emerging Technologies",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 10,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 10,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/34"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-etl-developer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-etl-developer",
+      "productionTitle": "ETL Developer",
+      "proposedCanonicalRoleKey": "etl-developer",
+      "canonicalTitle": "ETL Developer",
+      "canonicalFamily": "DATA_ENGINEERING",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Data Engineering",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 11,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 11,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/35"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-fintech-engineer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-fintech-engineer",
+      "productionTitle": "FinTech Engineer",
+      "proposedCanonicalRoleKey": null,
+      "canonicalTitle": null,
+      "canonicalFamily": null,
+      "classification": "PRODUCTION_ONLY",
+      "confidence": "NONE",
+      "evidence": [
+        "No exact canonical role title or documented alternative-title match."
+      ],
+      "productionDomain": "FinTech",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 5,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 5,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "KEEP_PRODUCTION_ROLE",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/36"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-flutter-developer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-flutter-developer",
+      "productionTitle": "Flutter Developer",
+      "proposedCanonicalRoleKey": "flutter-developer",
+      "canonicalTitle": "Flutter Developer",
+      "canonicalFamily": "SOFTWARE_ENGINEERING",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Software Engineering",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 11,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 11,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/37"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-frontend-developer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-frontend-developer",
+      "productionTitle": "Frontend Developer",
+      "proposedCanonicalRoleKey": "frontend-developer",
+      "canonicalTitle": "Frontend Developer",
+      "canonicalFamily": "SOFTWARE_ENGINEERING",
+      "classification": "POSSIBLE_MATCH",
+      "confidence": "LOW",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule."
+      ],
+      "productionDomain": "Software Engineering",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 4,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 4,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 1,
+        "careerAnalyses": 2,
+        "skillGaps": 0,
+        "studentTargetProfiles": 1,
+        "resumeTargets": 1
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/38"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-full-stack-developer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-full-stack-developer",
+      "productionTitle": "Full Stack Developer",
+      "proposedCanonicalRoleKey": "fullstack-developer",
+      "canonicalTitle": "Full Stack Developer",
+      "canonicalFamily": "SOFTWARE_ENGINEERING",
+      "classification": "POSSIBLE_MATCH",
+      "confidence": "LOW",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule."
+      ],
+      "productionDomain": "Software Engineering",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 4,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 4,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 1,
+        "careerAnalyses": 2,
+        "skillGaps": 0,
+        "studentTargetProfiles": 1,
+        "resumeTargets": 1
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/39"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-game-developer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-game-developer",
+      "productionTitle": "Game Developer",
+      "proposedCanonicalRoleKey": null,
+      "canonicalTitle": null,
+      "canonicalFamily": null,
+      "classification": "PRODUCTION_ONLY",
+      "confidence": "NONE",
+      "evidence": [
+        "No exact canonical role title or documented alternative-title match."
+      ],
+      "productionDomain": "Game Development",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 5,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 5,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "KEEP_PRODUCTION_ROLE",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/40"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-generative-ai-engineer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-generative-ai-engineer",
+      "productionTitle": "Generative AI Engineer",
+      "proposedCanonicalRoleKey": "generative-ai-engineer",
+      "canonicalTitle": "Generative AI Engineer",
+      "canonicalFamily": "AI_ML",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Artificial Intelligence & Machine Learning",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 14,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 14,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/41"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-information-security-analyst",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-information-security-analyst",
+      "productionTitle": "Information Security Analyst",
+      "proposedCanonicalRoleKey": "information-security-analyst",
+      "canonicalTitle": "Information Security Analyst",
+      "canonicalFamily": "CYBERSECURITY",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Cybersecurity",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 14,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 14,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/42"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-infrastructure-engineer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-infrastructure-engineer",
+      "productionTitle": "Infrastructure Engineer",
+      "proposedCanonicalRoleKey": "infrastructure-engineer",
+      "canonicalTitle": "Infrastructure Engineer",
+      "canonicalFamily": "CLOUD_DEVOPS",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Cloud & DevOps",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 16,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 16,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/43"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-ios-developer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-ios-developer",
+      "productionTitle": "iOS Developer",
+      "proposedCanonicalRoleKey": "ios-developer",
+      "canonicalTitle": "iOS Developer",
+      "canonicalFamily": "SOFTWARE_ENGINEERING",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Software Engineering",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 11,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 11,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/44"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-iot-developer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-iot-developer",
+      "productionTitle": "IoT Developer",
+      "proposedCanonicalRoleKey": "iot-developer",
+      "canonicalTitle": "IoT Developer",
+      "canonicalFamily": "EMERGING_TECHNOLOGIES",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Emerging Technologies",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 13,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 13,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/45"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-iot-engineer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-iot-engineer",
+      "productionTitle": "IoT Engineer",
+      "proposedCanonicalRoleKey": "iot-engineer",
+      "canonicalTitle": "IoT Engineer",
+      "canonicalFamily": "EMERGING_TECHNOLOGIES",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Emerging Technologies",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 7,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 7,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/46"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-linux-system-administrator",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-linux-system-administrator",
+      "productionTitle": "Linux System Administrator",
+      "proposedCanonicalRoleKey": "linux-system-administrator",
+      "canonicalTitle": "Linux System Administrator",
+      "canonicalFamily": "NETWORKING",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Networking & Systems",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 15,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 15,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/47"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-ml-engineer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-ml-engineer",
+      "productionTitle": "ML Engineer",
+      "proposedCanonicalRoleKey": "machine-learning-engineer",
+      "canonicalTitle": "Machine Learning Engineer",
+      "canonicalFamily": "AI_ML",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact role-title alias declared in prisma/seed.mjs.",
+        "Production ID matches deterministic seed title-to-ID rule."
+      ],
+      "productionDomain": "Software Engineering",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 3,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 3,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 1,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/48"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-mlops-engineer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-mlops-engineer",
+      "productionTitle": "MLOps Engineer",
+      "proposedCanonicalRoleKey": "mlops-engineer",
+      "canonicalTitle": "MLOps Engineer",
+      "canonicalFamily": "AI_ML",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Artificial Intelligence & Machine Learning",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 14,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 14,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/49"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-mobile-developer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-mobile-developer",
+      "productionTitle": "Mobile Developer",
+      "proposedCanonicalRoleKey": "mobile-developer",
+      "canonicalTitle": "Mobile Developer",
+      "canonicalFamily": "SOFTWARE_ENGINEERING",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Software Engineering",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 10,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 10,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/50"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-network-administrator",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-network-administrator",
+      "productionTitle": "Network Administrator",
+      "proposedCanonicalRoleKey": "network-administrator",
+      "canonicalTitle": "Network Administrator",
+      "canonicalFamily": "NETWORKING",
+      "classification": "EXACT_MATCH",
+      "confidence": "HIGH",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization.",
+        "Mapped production role-skill key set equals the canonical role-skill key set."
+      ],
+      "productionDomain": "Networking & Systems",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 10,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 10,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "APPROVE_MAPPING",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/51"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-network-engineer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-network-engineer",
+      "productionTitle": "Network Engineer",
+      "proposedCanonicalRoleKey": "network-engineer",
+      "canonicalTitle": "Network Engineer",
+      "canonicalFamily": "NETWORKING",
+      "classification": "EXACT_MATCH",
+      "confidence": "HIGH",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization.",
+        "Mapped production role-skill key set equals the canonical role-skill key set."
+      ],
+      "productionDomain": "Networking & Systems",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 10,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 10,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "APPROVE_MAPPING",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/52"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-network-security-engineer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-network-security-engineer",
+      "productionTitle": "Network Security Engineer",
+      "proposedCanonicalRoleKey": "network-security-engineer",
+      "canonicalTitle": "Network Security Engineer",
+      "canonicalFamily": "CYBERSECURITY",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Cybersecurity",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 14,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 14,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/53"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-nlp-engineer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-nlp-engineer",
+      "productionTitle": "NLP Engineer",
+      "proposedCanonicalRoleKey": "nlp-engineer",
+      "canonicalTitle": "NLP Engineer",
+      "canonicalFamily": "AI_ML",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Artificial Intelligence & Machine Learning",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 17,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 17,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/54"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-penetration-tester",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-penetration-tester",
+      "productionTitle": "Penetration Tester",
+      "proposedCanonicalRoleKey": "penetration-tester",
+      "canonicalTitle": "Penetration Tester",
+      "canonicalFamily": "CYBERSECURITY",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Cybersecurity",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 10,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 10,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/55"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-performance-test-engineer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-performance-test-engineer",
+      "productionTitle": "Performance Test Engineer",
+      "proposedCanonicalRoleKey": "performance-test-engineer",
+      "canonicalTitle": "Performance Test Engineer",
+      "canonicalFamily": "TESTING_QA",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Testing & Quality Assurance",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 14,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 14,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/56"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-platform-engineer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-platform-engineer",
+      "productionTitle": "Platform Engineer",
+      "proposedCanonicalRoleKey": "platform-engineer",
+      "canonicalTitle": "Platform Engineer",
+      "canonicalFamily": "CLOUD_DEVOPS",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Cloud & DevOps",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 14,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 14,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/57"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-product-analyst",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-product-analyst",
+      "productionTitle": "Product Analyst",
+      "proposedCanonicalRoleKey": "product-analyst",
+      "canonicalTitle": "Product Analyst",
+      "canonicalFamily": "DATA_ANALYTICS",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Data Analytics",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 11,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 11,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/58"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-qa-engineer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-qa-engineer",
+      "productionTitle": "QA Engineer",
+      "proposedCanonicalRoleKey": "qa-engineer",
+      "canonicalTitle": "QA Engineer",
+      "canonicalFamily": "TESTING_QA",
+      "classification": "EXACT_MATCH",
+      "confidence": "HIGH",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization.",
+        "Mapped production role-skill key set equals the canonical role-skill key set."
+      ],
+      "productionDomain": "Testing & Quality Assurance",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 9,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 9,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "APPROVE_MAPPING",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/59"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-react-native-developer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-react-native-developer",
+      "productionTitle": "React Native Developer",
+      "proposedCanonicalRoleKey": "react-native-developer",
+      "canonicalTitle": "React Native Developer",
+      "canonicalFamily": "SOFTWARE_ENGINEERING",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Software Engineering",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 13,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 13,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/60"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-robotics-software-engineer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-robotics-software-engineer",
+      "productionTitle": "Robotics Software Engineer",
+      "proposedCanonicalRoleKey": null,
+      "canonicalTitle": null,
+      "canonicalFamily": null,
+      "classification": "PRODUCTION_ONLY",
+      "confidence": "NONE",
+      "evidence": [
+        "No exact canonical role title or documented alternative-title match."
+      ],
+      "productionDomain": "Embedded and Robotics",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 6,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 6,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "KEEP_PRODUCTION_ROLE",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/61"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-security-analyst",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-security-analyst",
+      "productionTitle": "Security Analyst",
+      "proposedCanonicalRoleKey": "security-analyst",
+      "canonicalTitle": "Security Analyst",
+      "canonicalFamily": "CYBERSECURITY",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Cybersecurity",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 10,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 10,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/62"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-security-engineer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-security-engineer",
+      "productionTitle": "Security Engineer",
+      "proposedCanonicalRoleKey": "security-engineer",
+      "canonicalTitle": "Security Engineer",
+      "canonicalFamily": "CYBERSECURITY",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Cybersecurity",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 11,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 11,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/63"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-site-reliability-engineer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-site-reliability-engineer",
+      "productionTitle": "Site Reliability Engineer",
+      "proposedCanonicalRoleKey": "sre",
+      "canonicalTitle": "Site Reliability Engineer",
+      "canonicalFamily": "CLOUD_DEVOPS",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Cloud & DevOps",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 10,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 10,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/64"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-soc-analyst",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-soc-analyst",
+      "productionTitle": "SOC Analyst",
+      "proposedCanonicalRoleKey": "soc-analyst",
+      "canonicalTitle": "SOC Analyst",
+      "canonicalFamily": "CYBERSECURITY",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Cybersecurity",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 8,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 8,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/65"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-software-architect",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-software-architect",
+      "productionTitle": "Software Architect",
+      "proposedCanonicalRoleKey": "software-architect",
+      "canonicalTitle": "Software Architect",
+      "canonicalFamily": "SOFTWARE_ENGINEERING",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Software Engineering",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 16,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 16,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/66"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-software-engineer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-software-engineer",
+      "productionTitle": "Software Engineer",
+      "proposedCanonicalRoleKey": "software-engineer",
+      "canonicalTitle": "Software Engineer",
+      "canonicalFamily": "SOFTWARE_ENGINEERING",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Software Engineering",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 13,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 13,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/67"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-software-test-engineer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-software-test-engineer",
+      "productionTitle": "Software Test Engineer",
+      "proposedCanonicalRoleKey": "software-test-engineer",
+      "canonicalTitle": "Software Test Engineer",
+      "canonicalFamily": "TESTING_QA",
+      "classification": "EXACT_MATCH",
+      "confidence": "HIGH",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization.",
+        "Mapped production role-skill key set equals the canonical role-skill key set."
+      ],
+      "productionDomain": "Testing & Quality Assurance",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 9,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 9,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "APPROVE_MAPPING",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/68"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-statistical-analyst",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-statistical-analyst",
+      "productionTitle": "Statistical Analyst",
+      "proposedCanonicalRoleKey": "statistical-analyst",
+      "canonicalTitle": "Statistical Analyst",
+      "canonicalFamily": "DATA_SCIENCE",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Data Science",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 14,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 14,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/69"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-system-administrator",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-system-administrator",
+      "productionTitle": "System Administrator",
+      "proposedCanonicalRoleKey": "system-administrator",
+      "canonicalTitle": "System Administrator",
+      "canonicalFamily": "NETWORKING",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Networking & Systems",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 9,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 9,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/70"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-system-architect",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-system-architect",
+      "productionTitle": "System Architect",
+      "proposedCanonicalRoleKey": "system-architect",
+      "canonicalTitle": "System Architect",
+      "canonicalFamily": "SOFTWARE_ENGINEERING",
+      "classification": "EXACT_MATCH",
+      "confidence": "HIGH",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization.",
+        "Mapped production role-skill key set equals the canonical role-skill key set."
+      ],
+      "productionDomain": "Software Engineering",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 7,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 7,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "APPROVE_MAPPING",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/71"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-technical-writer",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-technical-writer",
+      "productionTitle": "Technical Writer",
+      "proposedCanonicalRoleKey": "technical-writer",
+      "canonicalTitle": "Technical Writer",
+      "canonicalFamily": "PROFESSIONAL",
+      "classification": "EXACT_MATCH",
+      "confidence": "HIGH",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization.",
+        "Mapped production role-skill key set equals the canonical role-skill key set."
+      ],
+      "productionDomain": "Professional Skills",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 6,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 6,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "APPROVE_MAPPING",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/72"
+    },
+    {
+      "decisionId": "P5E-ROLE-seed-vulnerability-assessment-analyst",
+      "ownerDecision": "PENDING_OWNER_REVIEW",
+      "reviewStatus": "PENDING_OWNER_REVIEW",
+      "entityType": "CAREER_ROLE",
+      "productionRoleId": "seed-vulnerability-assessment-analyst",
+      "productionTitle": "Vulnerability Assessment Analyst",
+      "proposedCanonicalRoleKey": "vulnerability-assessment-analyst",
+      "canonicalTitle": "Vulnerability Assessment Analyst",
+      "canonicalFamily": "CYBERSECURITY",
+      "classification": "STRONG_MATCH_REQUIRES_REVIEW",
+      "confidence": "MEDIUM",
+      "evidence": [
+        "Exact normalized role title.",
+        "Production ID matches deterministic seed title-to-ID rule.",
+        "Role description matches canonical source after whitespace/case normalization."
+      ],
+      "productionDomain": "Cybersecurity",
+      "productionDescriptionAvailable": false,
+      "existingRoleSkillRelationshipCount": 13,
+      "otherRelationshipCounts": {
+        "legacyJoinRoleSkillRows": 13,
+        "requiredSkillsArrayEntries": 0,
+        "projectsUsingAsPrimary": 0,
+        "careerAnalyses": 0,
+        "skillGaps": 0,
+        "studentTargetProfiles": 0,
+        "resumeTargets": 0
+      },
+      "manyToOneCandidateConflict": false,
+      "preserveProductionRoleIdAndRelationships": true,
+      "recommendedOwnerDecision": "DEFER_REVIEW",
+      "decisionRationale": "",
+      "additionalEvidenceNeeded": [
+        "Confirm intended role scope and relationship semantics before applying the candidate mapping."
+      ],
+      "allowedOwnerDecisions": [
+        "APPROVE_MAPPING",
+        "REJECT_MAPPING",
+        "KEEP_PRODUCTION_ROLE",
+        "DEFER_REVIEW"
+      ],
+      "evidenceReference": "phase5d-roles.json#/productionRecords/73"
+    }
+  ]
+}
