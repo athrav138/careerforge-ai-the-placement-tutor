@@ -32,14 +32,35 @@ test("job APIs are authenticated, ownership-scoped, and validate untrusted input
 
 test("job providers sanitize external content and validate application URLs", () => {
   const providers = read("src/lib/job-providers.ts");
+  const fields = read("src/lib/job-provider-fields.ts");
 
   expect(providers).toContain("sanitizeJobHtml");
-  expect(providers).toContain("<script");
-  expect(providers).toContain("validHttpUrl");
-  expect(providers).toContain('url.protocol !== "https:"');
+  expect(fields).toContain("<script");
+  expect(fields).toContain("validHttpUrl");
+  expect(fields).toContain('url.protocol !== "https:"');
   expect(providers).toContain("AbortSignal.timeout");
   expect(providers).toContain("remotive.com/api/remote-jobs");
   expect(providers).toContain("arbeitnow.com/api/job-board-api");
+});
+
+test("Remotive numeric job ids are accepted as external identifiers", async () => {
+  const { normalizeRemotiveJob, normalizeArbeitnowJob } = await import("../../src/lib/job-provider-fields");
+  const remotive = normalizeRemotiveJob({
+    id: 2086540,
+    url: "https://remotive.com/remote-jobs/sales/inside-sales-contractor-2086540",
+    title: "Inside Sales Contractor",
+    company_name: "Credit Wellness, LLC",
+    tags: ["Sales", "CRM"],
+    job_type: "contract",
+    publication_date: "2026-12-10T00:00:00Z",
+  });
+  expect(remotive?.externalId).toBe("2086540");
+  expect(remotive?.title).toBe("Inside Sales Contractor");
+  expect(remotive?.source).toBe("REMOTIVE");
+  expect(remotive?.applicationUrl).toContain("remotive.com");
+  expect(remotive?.employmentType).toBe("CONTRACT");
+  expect(normalizeRemotiveJob({ id: "x" })).toBeNull();
+  expect(normalizeArbeitnowJob({ slug: "s", title: "t", company_name: "c", url: "https://a.b/j" })?.externalId).toBe("s");
 });
 
 test("job sync dedupes listings and expires stale provider records", () => {
