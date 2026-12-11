@@ -72,7 +72,7 @@ test("integration preflight migration guard matches the checked-in migration inv
   expect(guardCount).toBe(String(migrationCount));
 });
 
-test("migration preflight pins the exact seven-migration tail and prior checksums", () => {
+test("migration preflight pins the exact eight-migration tail and prior checksums", () => {
   const directories = readdirSync(migrationsDirectory, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
@@ -86,12 +86,13 @@ test("migration preflight pins the exact seven-migration tail and prior checksum
     "20261205151000_resume_analysis_legacy_compatibility",
     "20261210120000_github_portfolio_intelligence",
     "20261211120000_career_portfolio_core",
+    "20261212120000_job_matching_core",
   ];
   const migrationPreflight = preflight.slice(preflight.indexOf("if (stage === 'migration-before')"), preflight.indexOf("if (stage === 'before')"));
 
-  expect(directories.slice(-7)).toEqual(tail);
-  expect(migrationPreflight).toContain("expected.slice(-7)");
-  expect(migrationPreflight).toContain("assertMigrationHistory(records, expected.slice(0, -7))");
+  expect(directories.slice(-8)).toEqual(tail);
+  expect(migrationPreflight).toContain("expected.slice(-8)");
+  expect(migrationPreflight).toContain("assertMigrationHistory(records, expected.slice(0, -8))");
   expect(preflight).toContain("record.checksum !== migration.checksum");
   expect(migrationPreflight).toContain('GROUP BY "connectionId", "repositoryId"');
 });
@@ -136,7 +137,7 @@ test("Neon deploy path checks exact prior migration history and reports read-onl
 
   expect(runner).toContain("'migration-before'");
   expect(runner).toContain("if ($Task -eq 'review')");
-  expect(migrationPreflight).toContain("assertMigrationHistory(records, expected.slice(0, -7))");
+  expect(migrationPreflight).toContain("assertMigrationHistory(records, expected.slice(0, -8))");
   expect(migrationPreflight).toContain('"JobApplication"');
   expect(migrationPreflight).toContain('"Notification"');
   expect(migrationPreflight).toContain('"CareerAction"');

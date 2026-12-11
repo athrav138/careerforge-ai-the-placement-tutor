@@ -1,0 +1,215 @@
+// Job matching engine — pure, deterministic, client-safe.
+// Scores a JobListing against a student's existing CareerForge evidence.
+//
+// Formula (documented for transparency):
+//   requiredCoverage = matchedRequired / totalRequired        (1.0 when none required)
+//   preferredCoverage = matchedPreferred / totalPreferred      (inherits requiredCoverage when none preferred)
+//   evidenceScore = evidenceBackedRequired / matchedRequired    (1.0 when nothing matched)
+//   matchPercentage = round(0.70 * req% + 0.20 * pref% + 0.10 * evidence%)
+// A high score reflects skill overlap with available evidence only — it is not a
+// hiring-probability or eligibility guarantee.
+
+export type StudentSkillEvidence = {
+  name: string;
+  /** True when the skill has an assessed SkillPerformance or project/resume evidence. */
+  assessed: boolean;
+  measuredScore: number | null;
+};
+
+export type StudentJobEvidence = {
+  /** Declared skills (StudentSkill -> Skill). */
+  declaredSkills: StudentSkillEvidence[];
+  /** Skill names detected/matched by the latest resume analysis. */
+  resumeSkills: string[];
+  /** Skill names demonstrated by portfolio projects (skillsDemonstrated). */
+  portfolioSkills: string[];
+  targetRole: string | null;
+};
+
+export type JobSkillRequirements = {
+  requiredSkills: string[];
+  preferredSkills: string[];
+};
+
+export type JobCompatibilityInput = {
+  experienceLevel: string | null;
+  educationLevel: string | null;
+  /** Student has a recorded degree/qualification. */
+  hasEducation: boolean;
+};
+
+export type JobMatchResult = {
+  /** Null when the listing states no skills at all — there is nothing honest to score. */
+  matchPercentage: number | null;
+  matchedRequired: string[];
+  missingRequired: string[];
+  matchedPreferred: string[];
+  missingPreferred: string[];
+  /** Matched skills backed by assessment, resume, or portfolio evidence. */
+  evidenceBacked: string[];
+  /** Matched skills known only from self-declaration. */
+  declaredUnverified: string[];
+  educationCompatible: boolean | null;
+  experienceCompatible: boolean | null;
+  eligibilityNotes: string[];
+  improvements: string[];
+};
+
+export function normalizeSkillKey(name: string): string {
+  return name.trim().toLowerCase().replace(/[^a-z0-9+#]+/g, " ").replace(/\s+/g, " ").trim();
+}
+
+const EXPERIENCE_RANK: Record<string, number> = {
+  FRESHER: 0,
+  JUNIOR: 1,
+  MID: 2,
+  SENIOR: 3,
+};
+
+const STUDENT_EXPERIENCE_RANK = 0; // students are treated as fresher-level
+
+export function computeJobMatch(
+  requirements: JobSkillRequirements,
+  student: StudentJobEvidence,
+  compatibility?: JobCompatibilityInput,
+): JobMatchResult {
+  // Build normalized skill universe: name -> evidence flags.
+  const universe = new Map<string, { declared: boolean; evidence: boolean }>();
+  const add = (name: string, declared: boolean, evidence: boolean) => {
+    const key = normalizeSkillKey(name);
+    if (!key) return;
+    const entry = universe.get(key) ?? { declared: false, evidence: false };
+    entry.declared = entry.declared || declared;
+    entry.evidence = entry.evidence || evidence;
+    universe.set(key, entry);
+  };
+  for (const skill of student.declaredSkills) {
+    add(skill.name, true, skill.assessed);
+  }
+  for (const name of student.resumeSkills) add(name, false, true);
+  for (const name of student.portfolioSkills) add(name, false, true);
+
+  const matchList = (names: string[]) => {
+    const matched: string[] = [];
+    const missing: string[] = [];
+    for (const name of names) {
+      const trimmed = name.trim();
+      if (!trimmed) continue;
+      if (universe.has(normalizeSkillKey(trimmed))) matched.push(trimmed);
+      else missing.push(trimmed);
+    }
+    return { matched, missing };
+  };
+
+  const required = matchList(requirements.requiredSkills);
+  const preferred = matchList(requirements.preferredSkills);
+
+  const evidenceBacked: string[] = [];
+  const declaredUnverified: string[] = [];
+  for (const name of [...required.matched, ...preferred.matched]) {
+    const entry = universe.get(normalizeSkillKey(name));
+    if (!entry) continue;
+    if (entry.evidence) evidenceBacked.push(name);
+    else declaredUnverified.push(name);
+  }
+
+  const reqTotal = requirements.requiredSkills.filter((s) => s.trim()).length;
+  const prefTotal = requirements.preferredSkills.filter((s) => s.trim()).length;
+  const allMatched = [...required.matched, ...preferred.matched];
+  const evidenceCoverage = allMatched.length === 0
+    ? 0
+    : allMatched.filter((name) => evidenceBacked.includes(name)).length / allMatched.length;
+
+  // When one skill list is empty its coverage inherits the other so a single
+  // stated list still produces a meaningful score. When both are empty there
+  // is no skill signal and the score is honestly unavailable (null).
+  let matchPercentage: number | null = null;
+  if (reqTotal > 0 || prefTotal > 0) {
+    const reqCoverage = reqTotal > 0 ? required.matched.length / reqTotal : null;
+    const prefCoverage = prefTotal > 0 ? preferred.matched.length / prefTotal : null;
+    const effectiveReq = reqCoverage ?? prefCoverage ?? 0;
+    const effectivePref = prefCoverage ?? reqCoverage ?? 0;
+    matchPercentage = Math.max(0, Math.min(100, Math.round(
+      effectiveReq * 70 + effectivePref * 20 + evidenceCoverage * 10,
+    )));
+  }
+
+  const eligibilityNotes: string[] = [];
+  const improvements: string[] = [];
+  let educationCompatible: boolean | null = null;
+  let experienceCompatible: boolean | null = null;
+
+  if (compatibility?.experienceLevel) {
+    const level = compatibility.experienceLevel.toUpperCase();
+    if (level === "ANY") {
+      experienceCompatible = true;
+    } else if (level in EXPERIENCE_RANK) {
+      const requiredRank = EXPERIENCE_RANK[level];
+      experienceCompatible = requiredRank <= STUDENT_EXPERIENCE_RANK + 1; // JUNIOR ok, MID+ flagged
+      if (!experienceCompatible) {
+        eligibilityNotes.push(`This role typically expects ${level.toLowerCase()}-level experience; your profile is student/fresher level.`);
+      } else if (requiredRank === EXPERIENCE_RANK.JUNIOR) {
+        eligibilityNotes.push("Entry-level friendly, but some junior experience may be expected.");
+      }
+    }
+  }
+
+  if (compatibility?.educationLevel) {
+    const edu = compatibility.educationLevel.toUpperCase();
+    const requiresDegree = !edu.includes("NONE") && !edu.includes("DIPLOMA") && edu.length > 0;
+    if (requiresDegree) {
+      educationCompatible = compatibility.hasEducation ? true : null;
+      if (educationCompatible === null) {
+        eligibilityNotes.push("Education requirement is unverified — add your degree details to your profile.");
+      }
+    }
+  }
+
+  const topMissing = required.missing.slice(0, 3);
+  for (const skill of topMissing) {
+    improvements.push(`Learn or get assessed on "${skill}" — it is a required skill for this role.`);
+  }
+  const unverified = declaredUnverified.slice(0, 3);
+  for (const skill of unverified) {
+    improvements.push(`Verify your declared skill "${skill}" through an assessment or project evidence.`);
+  }
+  if (improvements.length === 0 && required.missing.length === 0) {
+    improvements.push(
+      matchPercentage === null
+        ? "This listing does not state skill requirements, so a match score is unavailable — review the job description directly."
+        : "Your profile covers the stated requirements — review the job description and prepare interview answers.",
+    );
+  }
+
+  return {
+    matchPercentage,
+    matchedRequired: required.matched,
+    missingRequired: required.missing,
+    matchedPreferred: preferred.matched,
+    missingPreferred: preferred.missing,
+    evidenceBacked,
+    declaredUnverified,
+    educationCompatible,
+    experienceCompatible,
+    eligibilityNotes,
+    improvements: improvements.slice(0, 5),
+  };
+}
+
+export const JOB_APPLICATION_STAGES = [
+  "SAVED",
+  "INTERESTED",
+  "PREPARING",
+  "APPLIED",
+  "ASSESSMENT",
+  "INTERVIEW",
+  "OFFER",
+  "REJECTED",
+  "WITHDRAWN",
+] as const;
+
+export type JobApplicationStage = (typeof JOB_APPLICATION_STAGES)[number];
+
+export function isJobApplicationStage(value: unknown): value is JobApplicationStage {
+  return typeof value === "string" && (JOB_APPLICATION_STAGES as readonly string[]).includes(value);
+}

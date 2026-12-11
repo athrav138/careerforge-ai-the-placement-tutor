@@ -87,6 +87,7 @@ model StudentProfile {
   linkedinProfile        LinkedInProfile?
   professionalEvidence    ProfessionalEvidence[]
   careerActions           CareerAction[]
+  opportunityApplications OpportunityApplication[]
 
   @@index([userId])
   @@index([targetDomain])
@@ -1144,4 +1145,58 @@ model CareerAction {
   @@unique([studentProfileId, source])
   @@index([studentProfileId])
   @@index([studentProfileId, completed])
+}
+
+// ============================================================
+// JOB MATCHING & OPPORTUNITIES (PHASE 10)
+// ============================================================
+
+model JobListing {
+  id               String    @id @default(cuid())
+  source           String    // REMOTIVE, ARBEITNOW, MANUAL
+  externalId       String
+  title            String
+  company          String
+  location         String?
+  workMode         String?   // REMOTE, HYBRID, ONSITE
+  employmentType   String?   // FULL_TIME, PART_TIME, INTERNSHIP, CONTRACT, OTHER
+  experienceLevel  String?   // FRESHER, JUNIOR, MID, SENIOR, ANY
+  description      String?
+  requiredSkills   String[]  @default([])
+  preferredSkills  String[]  @default([])
+  educationLevel   String?
+  salaryText       String?
+  applicationUrl   String
+  publishedAt      DateTime?
+  expiresAt        DateTime?
+  lastVerifiedAt   DateTime?
+  status           String    @default("ACTIVE") // ACTIVE, EXPIRED, REMOVED
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  applications OpportunityApplication[]
+
+  @@unique([source, externalId])
+  @@index([status, publishedAt])
+  @@index([company])
+  @@index([employmentType])
+}
+
+model OpportunityApplication {
+  id               String    @id @default(cuid())
+  studentProfileId String
+  jobListingId     String
+  stage            String    @default("SAVED") // SAVED, INTERESTED, PREPARING, APPLIED, ASSESSMENT, INTERVIEW, OFFER, REJECTED, WITHDRAWN
+  appliedAt        DateTime?
+  deadline         DateTime?
+  notes            String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  jobListing     JobListing     @relation(fields: [jobListingId], references: [id], onDelete: Cascade)
+
+  @@unique([studentProfileId, jobListingId])
+  @@index([studentProfileId, stage])
+  @@index([jobListingId])
 }

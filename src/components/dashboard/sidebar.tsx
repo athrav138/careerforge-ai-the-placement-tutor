@@ -11,6 +11,7 @@ import {
   Award,
   BarChart3,
   BookOpenCheck,
+  Briefcase,
   BriefcaseBusiness,
   Calculator,
   ChevronLeft,
@@ -59,6 +60,7 @@ const groups = [
   {
     label: "Grow your career",
     items: [
+      { href: "/dashboard/jobs", label: "Job matches", icon: Briefcase },
       { href: "/dashboard/analytics", label: "Readiness analytics", icon: Activity },
       { href: "/dashboard/mentor", label: "AI mentor", icon: Bot },
       { href: "/dashboard/profile-optimization", label: "Profile optimizer", icon: Sparkles },

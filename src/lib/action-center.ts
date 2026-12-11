@@ -10,7 +10,7 @@ import { getCurrentSkillGapAnalysis } from "@/lib/skill-gap-service";
 import { getProfileOptimizerAnalysis } from "@/lib/profile-optimizer";
 import { isMissingSchemaError, warnLegacyFallback } from "@/lib/schema-compat";
 
-export const ACTION_CATEGORIES = ["SKILL", "RESUME", "APTITUDE", "INTERVIEW", "ROADMAP", "PROJECT", "GITHUB", "LINKEDIN", "PROFILE"] as const;
+export const ACTION_CATEGORIES = ["SKILL", "RESUME", "APTITUDE", "INTERVIEW", "ROADMAP", "PROJECT", "GITHUB", "LINKEDIN", "PROFILE", "JOB"] as const;
 export const ACTION_PRIORITIES = ["HIGH", "MEDIUM", "LOW"] as const;
 
 async function readOptionalActionSource<T>(
@@ -58,7 +58,7 @@ export async function buildActionDrafts(studentProfileId: string): Promise<Actio
     console.warn("Action generation is using saved project recommendations after a refresh failure.");
   }
 
-  const [skillAnalysis, projectRecommendations, inProgressRoadmap, notStartedRoadmap, latestRoadmap, resume, interviews, github, linkedin, readiness, profileQuality] = await Promise.all([
+  const [skillAnalysis, projectRecommendations, inProgressRoadmap, notStartedRoadmap, latestRoadmap, resume, interviews, github, linkedin, readiness, profileQuality, jobFollowUps] = await Promise.all([
     readOptionalActionSource(studentProfileId, "SKILL", () => getCurrentSkillGapAnalysis(studentProfileId), null),
     readOptionalActionSource(studentProfileId, "PROJECT", () => prisma.projectRecommendation.findMany({ where: { studentProfileId, status: { not: "COMPLETED" }, project: { is: { OR: [{ careerRoleId: profile?.targetCareerId ?? "" }, { careerRoleId: null }] } } }, include: { project: { select: { title: true, description: true, estimatedDuration: true } } }, orderBy: { relevanceScore: "desc" }, take: 3 }), []),
     prisma.learningRoadmap.findFirst({ where: { studentProfileId, careerRoleId: profile?.targetCareerId ?? "", status: "IN_PROGRESS" }, orderBy: { updatedAt: "desc" }, select: { status: true, updatedAt: true, tasks: { select: { id: true, title: true, description: true, category: true, source: true, skillId: true, status: true, dueDate: true, estimatedMinutes: true, priority: true } } } }),
@@ -70,6 +70,18 @@ export async function buildActionDrafts(studentProfileId: string): Promise<Actio
     prisma.linkedInProfile.findUnique({ where: { studentProfileId }, select: { id: true, skills: { select: { id: true } }, experience: { select: { id: true } }, education: { select: { id: true } } } }),
     calculateReadiness(studentProfileId),
     readOptionalActionSource(studentProfileId, "PROFILE", async () => (await getProfileOptimizerAnalysis(studentProfileId))?.report ?? null, null),
+    readOptionalActionSource(
+      studentProfileId,
+      "JOB",
+      () =>
+        prisma.opportunityApplication.findMany({
+          where: { studentProfileId, stage: { in: ["APPLIED", "ASSESSMENT", "INTERVIEW"] } },
+          include: { jobListing: { select: { title: true } } },
+          orderBy: { updatedAt: "desc" },
+          take: 10,
+        }),
+      [] as { id: string; stage: string; appliedAt: Date | null; createdAt: Date; deadline: Date | null; jobListing: { title: string } }[],
+    ),
   ]);
 
   const roadmap = selectPreferredRoadmap(
@@ -147,7 +159,28 @@ export async function buildActionDrafts(studentProfileId: string): Promise<Actio
     });
   }
 
-  drafts.push(...skillAnalysis.retained, ...projectRecommendations.retained, ...profileQuality.retained);
+  const followUpCutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  for (const application of jobFollowUps.value) {
+    const appliedAt = application.appliedAt ?? application.createdAt;
+    const deadlinePassed = application.deadline !== null && application.deadline.getTime() < Date.now();
+    const awaitingReply = appliedAt.getTime() < followUpCutoff && !deadlinePassed;
+    if (!deadlinePassed && !awaitingReply) continue;
+    drafts.push({
+      source: `JOB:${application.id}`,
+      sourceId: application.id,
+      title: `Follow up on your ${application.jobListing.title} application`,
+      description: deadlinePassed
+        ? "The deadline recorded for this application has passed — confirm the outcome and update the stage."
+        : "It has been over a week since you applied. Check the employer portal for updates and record the outcome.",
+      category: "JOB",
+      priority: deadlinePassed ? "HIGH" : "MEDIUM",
+      reason: "Your tracked application is awaiting a recorded outcome.",
+      actionUrl: "/dashboard/jobs",
+      estimatedMinutes: 10,
+    });
+  }
+
+  drafts.push(...skillAnalysis.retained, ...projectRecommendations.retained, ...profileQuality.retained, ...jobFollowUps.retained);
 
   return drafts;
 }
