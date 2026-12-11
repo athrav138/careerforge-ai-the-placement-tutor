@@ -96,7 +96,7 @@ async function main() {
     }
 
     const expected = expectedMigrations();
-    if (expected.length !== 27) throw new Error('Expected 27 reviewed checked-in Prisma migrations.');
+    if (expected.length !== 28) throw new Error('Expected 28 reviewed checked-in Prisma migrations.');
     let applicationUserCount = 0;
     if (identity.has_user_table) {
       const [applicationUsers] = await prisma.$queryRaw`SELECT count(*)::int AS count FROM public."User"`;
@@ -111,24 +111,26 @@ async function main() {
       const relationMigration = '20261205150000_reconcile_learning_resource_skill_relation';
       const resumeMigration = '20261205151000_resume_analysis_legacy_compatibility';
       const githubMigration = '20261210120000_github_portfolio_intelligence';
+      const portfolioMigration = '20261211120000_career_portfolio_core';
       if (
-        expected.slice(-6).map(({ name }) => name).join(',') !== [
+        expected.slice(-7).map(({ name }) => name).join(',') !== [
           cleanupMigration,
           indexMigration,
           settingsMigration,
           relationMigration,
           resumeMigration,
           githubMigration,
+          portfolioMigration,
         ].join(',')
         || !identity.has_migration_history
       ) {
-        throw new Error('The reviewed cleanup, index, settings, compatibility, and GitHub migrations are not the final migrations or the target has no migration history.');
+        throw new Error('The reviewed cleanup, index, settings, compatibility, GitHub, and portfolio migrations are not the final migrations or the target has no migration history.');
       }
       const records = await prisma.$queryRaw`
         SELECT migration_name, checksum, finished_at, rolled_back_at
         FROM public."_prisma_migrations"
       `;
-      assertMigrationHistory(records, expected.slice(0, -6));
+      assertMigrationHistory(records, expected.slice(0, -7));
 
       phase = 'GitHub repository duplicate preflight';
       const [githubTables] = await prisma.$queryRaw`

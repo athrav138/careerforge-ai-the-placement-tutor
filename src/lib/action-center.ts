@@ -7,6 +7,7 @@ import { buildCareerActionTransaction, type ActionDraft } from "@/lib/action-cen
 import { refreshProjectRecommendations } from "@/lib/projects";
 import { roadmapActionPriority, selectPreferredRoadmap, summarizeRoadmapTasks } from "@/lib/placement-preparation-logic";
 import { getCurrentSkillGapAnalysis } from "@/lib/skill-gap-service";
+import { getProfileOptimizerAnalysis } from "@/lib/profile-optimizer";
 import { isMissingSchemaError, warnLegacyFallback } from "@/lib/schema-compat";
 
 export const ACTION_CATEGORIES = ["SKILL", "RESUME", "APTITUDE", "INTERVIEW", "ROADMAP", "PROJECT", "GITHUB", "LINKEDIN", "PROFILE"] as const;
@@ -57,7 +58,7 @@ export async function buildActionDrafts(studentProfileId: string): Promise<Actio
     console.warn("Action generation is using saved project recommendations after a refresh failure.");
   }
 
-  const [skillAnalysis, projectRecommendations, inProgressRoadmap, notStartedRoadmap, latestRoadmap, resume, interviews, github, linkedin, readiness] = await Promise.all([
+  const [skillAnalysis, projectRecommendations, inProgressRoadmap, notStartedRoadmap, latestRoadmap, resume, interviews, github, linkedin, readiness, profileQuality] = await Promise.all([
     readOptionalActionSource(studentProfileId, "SKILL", () => getCurrentSkillGapAnalysis(studentProfileId), null),
     readOptionalActionSource(studentProfileId, "PROJECT", () => prisma.projectRecommendation.findMany({ where: { studentProfileId, status: { not: "COMPLETED" }, project: { is: { OR: [{ careerRoleId: profile?.targetCareerId ?? "" }, { careerRoleId: null }] } } }, include: { project: { select: { title: true, description: true, estimatedDuration: true } } }, orderBy: { relevanceScore: "desc" }, take: 3 }), []),
     prisma.learningRoadmap.findFirst({ where: { studentProfileId, careerRoleId: profile?.targetCareerId ?? "", status: "IN_PROGRESS" }, orderBy: { updatedAt: "desc" }, select: { status: true, updatedAt: true, tasks: { select: { id: true, title: true, description: true, category: true, source: true, skillId: true, status: true, dueDate: true, estimatedMinutes: true, priority: true } } } }),
@@ -68,6 +69,7 @@ export async function buildActionDrafts(studentProfileId: string): Promise<Actio
     prisma.gitHubConnection.findUnique({ where: { studentProfileId }, select: { repositories: { select: { id: true, name: true, hasReadme: true } } } }),
     prisma.linkedInProfile.findUnique({ where: { studentProfileId }, select: { id: true, skills: { select: { id: true } }, experience: { select: { id: true } }, education: { select: { id: true } } } }),
     calculateReadiness(studentProfileId),
+    readOptionalActionSource(studentProfileId, "PROFILE", async () => (await getProfileOptimizerAnalysis(studentProfileId))?.report ?? null, null),
   ]);
 
   const roadmap = selectPreferredRoadmap(
@@ -117,7 +119,35 @@ export async function buildActionDrafts(studentProfileId: string): Promise<Actio
   const linkedinComplete = linkedin && linkedin.skills.length > 0 && linkedin.experience.length > 0 && linkedin.education.length > 0;
   if (!linkedinComplete) drafts.push({ source: "LINKEDIN:PROFILE_COMPLETION", sourceId: linkedin?.id, title: "Complete your LinkedIn profile", description: "Add the missing profile evidence that helps recruiters understand your skills and experience.", category: "LINKEDIN", priority: "LOW", reason: linkedin ? "Your LinkedIn profile is missing skills, experience, or education evidence." : "No LinkedIn profile has been imported yet.", actionUrl: "/dashboard/linkedin", estimatedMinutes: 20 });
 
-  drafts.push(...skillAnalysis.retained, ...projectRecommendations.retained);
+  const quality = profileQuality.value;
+  const presentation = quality?.categories.find((category) => category.key === "presentation");
+  const projectEvidence = quality?.categories.find((category) => category.key === "projects");
+  if (presentation && presentation.score < 70) {
+    drafts.push({
+      source: "PROFILE:PRESENTATION",
+      title: "Improve your professional headline and summary",
+      description: "Use the Profile Optimizer to draft a more specific headline and summary, then review before saving.",
+      category: "PROFILE",
+      priority: presentation.score < 45 ? "HIGH" : "MEDIUM",
+      reason: presentation.issues[0]?.detail ?? "Your professional presentation score is below the profile-quality target.",
+      actionUrl: "/dashboard/profile-optimization",
+      estimatedMinutes: 20,
+    });
+  }
+  if (projectEvidence && projectEvidence.score < 60 && (quality.editable.projects.length > 0 || quality.missingEvidence.includes("Project evidence"))) {
+    drafts.push({
+      source: "PROFILE:PROJECT_EVIDENCE",
+      title: "Strengthen portfolio project evidence",
+      description: "Add or expand project problem, solution, technology, and outcome details in the Profile Optimizer.",
+      category: "PROFILE",
+      priority: "MEDIUM",
+      reason: projectEvidence.issues[0]?.detail ?? "Project evidence is a major missing signal for your target role.",
+      actionUrl: "/dashboard/profile-optimization",
+      estimatedMinutes: 30,
+    });
+  }
+
+  drafts.push(...skillAnalysis.retained, ...projectRecommendations.retained, ...profileQuality.retained);
 
   return drafts;
 }
