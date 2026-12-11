@@ -217,7 +217,7 @@
    },
    {
     "key": "application-developer",
-    "isPrimary": true
+    "isPrimary": false
    }
   ],
   "skills": [

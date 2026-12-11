@@ -1,18 +1,106 @@
-import { PrismaClient } from "@prisma/client";
+import { readFileSync } from "node:fs";
+import { Prisma, PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
+const canonicalSkills = JSON.parse(readFileSync(new URL("./data/skills/skills.json", import.meta.url), "utf8"));
+const canonicalRoles = JSON.parse(readFileSync(new URL("./data/roles/roles.json", import.meta.url), "utf8"));
+const normalizeSkillTag = (value) => value.normalize("NFKC").trim().toLocaleLowerCase("en-US").replace(/\s+/g, " ");
+const canonicalSkillNames = new Map();
+for (const skill of canonicalSkills) {
+  canonicalSkillNames.set(normalizeSkillTag(skill.name), skill.name);
+  canonicalSkillNames.set(normalizeSkillTag(skill.key), skill.name);
+  for (const alias of skill.aliases ?? []) canonicalSkillNames.set(normalizeSkillTag(alias), skill.name);
+}
 
 const roles = {
   "Data Analyst": ["Python", "SQL", "Excel", "Power BI", "Statistics"],
   "Data Scientist": ["Python", "SQL", "Statistics", "Machine Learning", "Pandas", "NumPy", "Scikit-learn"],
-  "Data Engineer": ["Python", "SQL", "ETL", "PostgreSQL", "Cloud"],
+  "Data Engineer": ["Python", "SQL", "ETL", "PostgreSQL", "Cloud Computing"],
+  "Business Intelligence Analyst": ["SQL", "Power BI", "Tableau", "Excel", "Data Modeling", "Data Visualization"],
+  "Analytics Engineer": ["SQL", "Python", "dbt", "Data Modeling", "Data Warehousing", "Git"],
+  "Product Analyst": ["SQL", "Excel", "Statistics", "Product Thinking", "A/B Testing", "Data Visualization"],
   "Full Stack Developer": ["JavaScript", "React", "Node.js", "SQL"],
-  "Backend Developer": ["Node.js", "APIs", "SQL", "PostgreSQL"],
+  "Software Engineer": ["Data Structures", "Algorithms", "Java", "Python", "Git", "Test Automation"],
+  "Backend Developer": ["Node.js", "REST API Development", "SQL", "PostgreSQL"],
   "Frontend Developer": ["HTML", "CSS", "JavaScript", "React"],
-  "ML Engineer": ["Python", "Machine Learning", "TensorFlow"],
-  "Cloud Engineer": ["Linux", "Cloud", "Networking", "Docker"],
-  "DevOps Engineer": ["Linux", "Docker", "CI/CD", "Cloud"],
-  "Cybersecurity Analyst": ["Networking", "Linux", "Security"],
+  "Mobile Developer": ["Kotlin", "Android Development", "Swift", "iOS Development", "React Native", "REST API Development"],
+  "Automation Test Engineer": ["Test Automation", "Playwright", "Selenium", "JavaScript", "REST API Development", "CI/CD"],
+  "Machine Learning Engineer": ["Python", "Machine Learning", "TensorFlow"],
+  "AI Engineer": ["Python", "Machine Learning", "REST API Development", "LLM APIs", "Prompt Engineering", "Vector Databases"],
+  "Generative AI Engineer": ["Python", "LLM APIs", "Prompt Engineering", "Vector Databases", "REST API Development", "Cloud Computing"],
+  "NLP Engineer": ["Python", "Natural Language Processing", "Machine Learning", "LLMs", "PyTorch"],
+  "Computer Vision Engineer": ["Python", "Computer Vision", "OpenCV", "Deep Learning", "PyTorch"],
+  "MLOps Engineer": ["Python", "Machine Learning", "Docker", "Kubernetes", "CI/CD", "Cloud Computing"],
+  "Cloud Engineer": ["Linux", "Cloud Computing", "Networking Fundamentals", "Docker"],
+  "DevOps Engineer": ["Linux", "Docker", "CI/CD", "Cloud Computing"],
+  "Platform Engineer": ["Linux", "Kubernetes", "Docker", "Terraform", "CI/CD", "Cloud Computing"],
+  "Site Reliability Engineer": ["Linux", "Cloud Computing", "Kubernetes", "Monitoring", "Python", "Incident Response"],
+  "Database Engineer": ["SQL", "PostgreSQL", "Database Administration", "Data Modeling", "Cloud Computing"],
+  "Network Engineer": ["Networking Fundamentals", "Linux", "Cloud Computing", "Information Security", "Network Administration"],
+  "Cybersecurity Analyst": ["Networking Fundamentals", "Linux", "Information Security"],
+  "SOC Analyst": ["Information Security", "Networking Fundamentals", "Linux", "SIEM", "Incident Response"],
+  "Penetration Tester": ["Information Security", "Networking Fundamentals", "Linux", "OWASP", "Python"],
+  "Application Security Engineer": ["Information Security", "Secure Coding", "OWASP", "REST API Development", "Test Automation"],
+  "Cloud Security Engineer": ["Information Security", "Cloud Security", "Networking Fundamentals", "Linux", "Identity and Access Management"],
+  "Embedded Systems Engineer": ["C", "C++", "Linux", "Embedded Systems", "Microcontrollers", "RTOS"],
+  "IoT Engineer": ["C++", "Python", "IoT", "Networking Fundamentals", "Cloud Computing", "Embedded Systems"],
+  "Robotics Software Engineer": ["Python", "C++", "Robotics", "Embedded Systems", "Computer Vision", "Linux"],
+  "Game Developer": ["C#", "C++", "Unity", "Algorithms", "Test Automation"],
+  "FinTech Engineer": ["Java", "REST API Development", "SQL", "Information Security", "Payment Gateways"],
+};
+
+const roleDomains = {
+  "Data Analyst": "Data and Analytics",
+  "Data Scientist": "Data and Analytics",
+  "Data Engineer": "Data and Analytics",
+  "Business Intelligence Analyst": "Data and Analytics",
+  "Analytics Engineer": "Data and Analytics",
+  "Product Analyst": "Data and Analytics",
+  "Mobile Developer": "Software Engineering",
+  "Automation Test Engineer": "Testing and Quality Engineering",
+  "Machine Learning Engineer": "AI and Machine Learning",
+  "AI Engineer": "AI and Machine Learning",
+  "Generative AI Engineer": "AI and Machine Learning",
+  "NLP Engineer": "AI and Machine Learning",
+  "Computer Vision Engineer": "AI and Machine Learning",
+  "MLOps Engineer": "AI and Machine Learning",
+  "Cloud Engineer": "Cloud and Infrastructure",
+  "DevOps Engineer": "Cloud and Infrastructure",
+  "Platform Engineer": "Cloud and Infrastructure",
+  "Site Reliability Engineer": "Cloud and Infrastructure",
+  "Cybersecurity Analyst": "Cybersecurity",
+  "SOC Analyst": "Cybersecurity",
+  "Penetration Tester": "Cybersecurity",
+  "Application Security Engineer": "Cybersecurity",
+  "Cloud Security Engineer": "Cybersecurity",
+  "Network Engineer": "Cloud and Infrastructure",
+  "Database Engineer": "Data and Analytics",
+  "Embedded Systems Engineer": "Embedded and IoT",
+  "IoT Engineer": "Embedded and IoT",
+  "Robotics Software Engineer": "Embedded and Robotics",
+  "Game Developer": "Game Development",
+  "FinTech Engineer": "FinTech",
+};
+
+const roleFamilyDomains = {
+  SOFTWARE_ENGINEERING: "Software Engineering",
+  DATA_ANALYTICS: "Data Analytics",
+  DATA_SCIENCE: "Data Science",
+  DATA_ENGINEERING: "Data Engineering",
+  AI_ML: "Artificial Intelligence & Machine Learning",
+  CYBERSECURITY: "Cybersecurity",
+  CLOUD_DEVOPS: "Cloud & DevOps",
+  TESTING_QA: "Testing & Quality Assurance",
+  NETWORKING: "Networking & Systems",
+  DATABASES: "Databases",
+  PROFESSIONAL: "Professional Skills",
+  EMERGING_TECHNOLOGIES: "Emerging Technologies",
+};
+
+const roleTitleAliases = {
+  "Machine Learning Engineer": ["ML Engineer"],
+  "Mobile Developer": ["Mobile App Developer"],
+  "Automation Test Engineer": ["QA Automation Engineer"],
 };
 
 const aptitudeSkills = {
@@ -92,7 +180,7 @@ const projects = [
   {
     id: "project-ml-engineer-model-service",
     title: "Model Inference Service",
-    career: "ML Engineer",
+    career: "Machine Learning Engineer",
     difficulty: "HARD",
     technologies: ["Python", "TensorFlow", "Docker"],
     skills: ["python", "machine learning", "tensorflow"],
@@ -455,31 +543,193 @@ const questions = [
   },
 ];
 
+async function seedCareerRolesOnly() {
+  const normalize = (value) => value.normalize("NFKC").trim().toLocaleLowerCase("en-US").replace(/\s+/g, " ");
+  const skillNamesByKey = new Map(canonicalSkills.map((skill) => [skill.key, skill.name]));
+  const canonicalRoleTitles = new Set(canonicalRoles.map((role) => normalize(role.title)));
+  const catalog = [
+    ...canonicalRoles.map((sourceRole) => ({ title: sourceRole.title, sourceRole })),
+    ...Object.entries(roles)
+      .filter(([title]) => !canonicalRoleTitles.has(normalize(title)))
+      .map(([title]) => ({ title, sourceRole: null })),
+  ].map(({ title, sourceRole }) => {
+    const tags = sourceRole
+      ? sourceRole.skills.map(({ skill }) => skillNamesByKey.get(skill) ?? ("Unknown skill key " + skill))
+      : roles[title];
+    const skillNames = tags.map((tag) => canonicalSkillNames.get(normalizeSkillTag(tag)));
+    const domain = sourceRole
+      ? roleFamilyDomains[sourceRole.family] ?? roleDomains[title] ?? "Software Engineering"
+      : roleDomains[title] ?? "Software Engineering";
+    return {
+      title,
+      domain,
+      description: sourceRole?.description ?? ("A CSE career path focused on " + domain + ". Core skills include " + tags.join(", ") + "."),
+      skillNames,
+      unknownTags: tags.filter((tag) => !canonicalSkillNames.has(normalizeSkillTag(tag))),
+      sourceRole,
+    };
+  });
+
+  const catalogIssues = catalog.flatMap((role) => [
+    ...(!role.title.trim() ? ["Role has no name."] : []),
+    ...(!role.domain.trim() ? [role.title + ": role domain is missing."] : []),
+    ...(!role.description.trim() ? [role.title + ": role description is missing."] : []),
+    ...(!role.skillNames.length ? [role.title + ": no skill tags."] : []),
+    ...role.unknownTags.map((tag) => role.title + " -> " + tag + ": not found in prisma/data/skills/skills.json"),
+    ...(new Set(role.skillNames).size !== role.skillNames.length ? [role.title + ": duplicate canonical skill mapping."] : []),
+  ]);
+  if (catalogIssues.length) {
+    throw new Error("Career-role catalog validation failed:\n" + catalogIssues.map((issue) => "- " + issue).join("\n"));
+  }
+
+  await prisma.$transaction(async (tx) => {
+  await tx.$queryRaw`SELECT 1 AS locked FROM (SELECT pg_advisory_xact_lock(hashtext('careerforge.catalog-write'))) AS seed_lock`;
+  const localOnlyTitles = catalog.filter((role) => !canonicalRoleTitles.has(normalize(role.title))).map((role) => role.title);
+  const existingRoles = await tx.careerRole.findMany({ select: { id: true, title: true } });
+  const rolesToCreate = [];
+  const preservedRoles = [];
+  const ambiguousRoles = [];
+
+  for (const role of catalog) {
+    const exactMatches = existingRoles.filter((existing) => normalize(existing.title) === normalize(role.title));
+    const aliases = (roleTitleAliases[role.title] ?? []).map(normalize);
+    const matches = exactMatches.length
+      ? exactMatches
+      : existingRoles.filter((existing) => aliases.includes(normalize(existing.title)));
+    const distinctMatches = [...new Map(matches.map((match) => [match.id, match])).values()];
+    if (distinctMatches.length > 1) ambiguousRoles.push(role.title);
+    else if (distinctMatches.length === 1) preservedRoles.push(role.title);
+    else rolesToCreate.push(role);
+  }
+  if (ambiguousRoles.length) {
+    throw new Error("Career-role database preflight failed; multiple existing rows match these titles:\n" + ambiguousRoles.map((title) => "- " + title).join("\n"));
+  }
+
+  const dryRun = process.argv.includes("--dry-run");
+  console.log("Career-role seed plan: " + catalog.length + " catalog entries, " + preservedRoles.length + " existing rows preserved, " + rolesToCreate.length + " rows to add.");
+  if (localOnlyTitles.length) {
+    console.log("Additional role titles outside the " + canonicalRoles.length + "-role dataset: " + localOnlyTitles.join(", "));
+  }
+  if (!rolesToCreate.length) return;
+
+  const requiredSkillNames = [...new Set(rolesToCreate.flatMap((role) => role.skillNames))];
+  const existingSkills = await tx.skill.findMany({ select: { id: true, name: true } });
+  const skillIdsByName = new Map();
+  const duplicateDatabaseSkills = new Set();
+  for (const skill of existingSkills) {
+    const key = normalize(skill.name);
+    if (!requiredSkillNames.some((name) => normalize(name) === key)) continue;
+    if (skillIdsByName.has(key)) duplicateDatabaseSkills.add(skill.name);
+    else skillIdsByName.set(key, skill.id);
+  }
+
+  const missingDatabaseSkills = requiredSkillNames.filter((name) => !skillIdsByName.has(normalize(name)));
+  if (duplicateDatabaseSkills.size) {
+    const issues = [...duplicateDatabaseSkills].map((name) => "Ambiguous duplicate Skill rows: " + name);
+    throw new Error("Career-role database preflight failed; no rows were written:\n" + issues.map((issue) => "- " + issue).join("\n"));
+  }
+
+  const canonicalSkillByName = new Map(canonicalSkills.map((skill) => [normalize(skill.name), skill]));
+  const skillRowsToCreate = missingDatabaseSkills.map((name) => canonicalSkillByName.get(normalize(name)));
+  const missingCanonicalDefinitions = missingDatabaseSkills.filter((name, index) => !skillRowsToCreate[index]);
+  if (missingCanonicalDefinitions.length) {
+    throw new Error("Career-role database preflight failed; no rows were written. Missing canonical skill definitions:\n" + missingCanonicalDefinitions.map((name) => "- " + name).join("\n"));
+  }
+
+  if (dryRun) {
+    console.log("Would add: " + rolesToCreate.map((role) => role.title).join(", "));
+    console.log("Would add " + skillRowsToCreate.length + " missing canonical Skill rows.");
+    return;
+  }
+
+    if (skillRowsToCreate.length) {
+      const skillValues = skillRowsToCreate.map((skill) => Prisma.sql`(${"seed-skill-" + skill.key}, ${skill.name}, ${skill.category})`);
+      await tx.$executeRaw`INSERT INTO "Skill" ("id", "name", "category") VALUES ${Prisma.join(skillValues)} ON CONFLICT ("name") DO NOTHING`;
+    }
+    const transactionSkills = await tx.skill.findMany({ select: { id: true, name: true } });
+    const transactionSkillIdsByName = new Map(transactionSkills.map((skill) => [normalize(skill.name), skill.id]));
+    const roleValues = [];
+    const roleSkillValues = [];
+    for (const role of rolesToCreate) {
+      const id = "seed-" + role.title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      const skillIds = role.skillNames.map((name) => transactionSkillIdsByName.get(normalize(name)));
+      if (skillIds.some((skillId) => !skillId)) throw new Error("Canonical skills changed during seed preflight for " + role.title + ".");
+      roleValues.push(Prisma.sql`(${id}, ${role.title}, ${role.domain}, ${role.description}, ARRAY[${Prisma.join(skillIds)}]::TEXT[], CURRENT_TIMESTAMP)`);
+      for (const skillId of skillIds) roleSkillValues.push(Prisma.sql`(${id}, ${skillId})`);
+    }
+    if (roleValues.length) {
+      await tx.$executeRaw`INSERT INTO "CareerRole" ("id", "title", "domain", "description", "requiredSkills", "updatedAt") VALUES ${Prisma.join(roleValues)}`;
+      await tx.$executeRaw`INSERT INTO "_CareerRoleRequiredSkills" ("A", "B") VALUES ${Prisma.join(roleSkillValues)} ON CONFLICT ("A", "B") DO NOTHING`;
+    }
+  console.log("Added " + rolesToCreate.length + " CareerRole rows; preserved " + preservedRoles.length + " existing rows and their IDs and mappings.");
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, timeout: 60000, maxWait: 15000 });
+}
 async function main() {
-  // Seed career roles and skills
+  if (process.argv.includes("--career-roles-only")) {
+    await seedCareerRolesOnly();
+    return;
+  }
+
+  // This path has no database-free dry run: it upserts roles, skills,
+  // questions and projects unconditionally. Report the plan and stop so a
+  // stray `--dry-run` cannot write to the configured database.
+  if (process.argv.includes("--dry-run")) {
+    console.log("Dry run (main seed path): no writes performed.");
+    console.log("Would upsert " + Object.keys(roles).length + " career roles,");
+    console.log("  " + Object.keys(aptitudeSkills).length + " aptitude skills,");
+    console.log("  " + questions.length + " questions, and");
+    console.log("  " + projects.length + " legacy projects (skipped unless --include-legacy-projects).");
+    console.log("The canonical 179-project catalog is owned by prisma/data/projects/projects.json");
+    console.log("and imported by scripts/import-career-intelligence.mjs, not by this seed.");
+    return;
+  }
+
+  // Every write in this seed run is atomic. The advisory lock also serializes
+  // this seed's case-insensitive skill preflight against concurrent seed runs.
+  await prisma.$transaction(async (tx) => {
+  await tx.$queryRaw`SELECT 1 AS locked FROM (SELECT pg_advisory_xact_lock(hashtext('careerforge.catalog-write'))) AS seed_lock`;
+
+  const skillRows = await tx.skill.findMany({ select: { id: true, name: true, category: true } });
+  const normalize = (value) => value.normalize("NFKC").trim().toLocaleLowerCase("en-US").replace(/\s+/g, " ");
+  async function resolveSkill(name, category) {
+    const canonicalName = canonicalSkillNames.get(normalizeSkillTag(name)) ?? name.toLowerCase();
+    const key = normalize(canonicalName);
+    const matches = skillRows.filter((skill) => normalize(skill.name) === key);
+    if (matches.length > 1) throw new Error("Ambiguous case-insensitive Skill match for " + canonicalName + ". No seed writes were committed.");
+    if (matches.length === 1) return matches[0];
+    const created = await tx.skill.create({ data: { name: canonicalName, category } });
+    skillRows.push(created);
+    return created;
+  }
+
+  // Seed career roles and skills without creating case-variant Skill rows.
   for (const [title, skillNames] of Object.entries(roles)) {
     const skills = [];
     for (const name of skillNames) {
-      skills.push(await prisma.skill.upsert({
-        where: { name: name.toLowerCase() },
-        create: { name: name.toLowerCase(), category: "CAREER" },
-        update: {},
-      }));
+      skills.push(await resolveSkill(name, "CAREER"));
     }
+    const id = `seed-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+    const existingRole = await tx.careerRole.findUnique({ where: { id }, select: { title: true, requiredSkills: true } });
+    if (existingRole && normalize(existingRole.title) !== normalize(title)) {
+      throw new Error("CareerRole seed ID collision for " + title + "; transaction rolled back.");
+    }
+    const requiredSkills = [...new Set([...(existingRole?.requiredSkills ?? []), ...skills.map((skill) => skill.id)])];
 
-    await prisma.careerRole.upsert({
-      where: { id: `seed-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}` },
+    await tx.careerRole.upsert({
+      where: { id },
       create: {
         id: `seed-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
         title,
-        domain: title.includes("Data") ? "Data" : title.includes("Cloud") || title.includes("DevOps") ? "Cloud and Infrastructure" : "Software Engineering",
-        description: `Required skills for a ${title} career path.`,
+        domain: roleDomains[title] ?? "Software Engineering",
+        description: `A CSE career path focused on ${roleDomains[title] ?? "software engineering"}. Core skills include ${skillNames.join(", ")}.`,
         requiredSkills: skills.map((skill) => skill.id),
         skillRelations: { connect: skills.map((skill) => ({ id: skill.id })) },
       },
       update: {
-        requiredSkills: skills.map((skill) => skill.id),
-        skillRelations: { set: skills.map((skill) => ({ id: skill.id })) },
+        domain: roleDomains[title] ?? "Software Engineering",
+        description: `A CSE career path focused on ${roleDomains[title] ?? "software engineering"}. Core skills include ${skillNames.join(", ")}.`,
+        requiredSkills,
+        skillRelations: { connect: skills.map((skill) => ({ id: skill.id })) },
       },
     });
   }
@@ -487,24 +737,22 @@ async function main() {
   // Seed aptitude skills
   const skillMap = {};
   for (const [skillName, category] of Object.entries(aptitudeSkills)) {
-    const skill = await prisma.skill.upsert({
-      where: { name: skillName.toLowerCase() },
-      create: { name: skillName.toLowerCase(), category },
-      update: {},
-    });
+    const skill = await resolveSkill(skillName, category);
     skillMap[skillName] = skill;
   }
 
   // Seed questions
   for (const q of questions) {
     const skill = skillMap[q.skillName] ? skillMap[q.skillName].id : null;
-    
-    await prisma.question.upsert({
-      where: { 
-        id: `question-${q.category}-${q.difficulty}-${q.question.substring(0, 20).replace(/[^a-zA-Z0-9]/g, '').toLowerCase()}` 
-      },
+    const questionId = `question-${q.category}-${q.difficulty}-${q.question.substring(0, 20).replace(/[^a-zA-Z0-9]/g, '').toLowerCase()}`;
+    const existingQuestion = await tx.question.findUnique({ where: { id: questionId }, select: { question: true } });
+    if (existingQuestion && existingQuestion.question !== q.question) {
+      throw new Error("Question seed ID collision; transaction rolled back.");
+    }
+    await tx.question.upsert({
+      where: { id: questionId },
       create: {
-        id: `question-${q.category}-${q.difficulty}-${q.question.substring(0, 20).replace(/[^a-zA-Z0-9]/g, '').toLowerCase()}`,
+        id: questionId,
         question: q.question,
         category: q.category,
         difficulty: q.difficulty,
@@ -516,33 +764,33 @@ async function main() {
         explanation: q.explanation,
         skillId: skill,
       },
-      update: {
-        question: q.question,
-        category: q.category,
-        difficulty: q.difficulty,
-        optionA: q.optionA,
-        optionB: q.optionB,
-        optionC: q.optionC,
-        optionD: q.optionD,
-        correctAnswer: q.correctAnswer,
-        explanation: q.explanation,
-        skillId: skill,
-      },
+      update: {},
     });
   }
 
-  // Seed a stable project catalog connected to career roles and reusable skills.
-  for (const project of projects) {
-    const career = await prisma.careerRole.findFirst({ where: { title: project.career } });
+  // Legacy fixture projects. These are NOT part of the canonical 179-project
+  // catalog (prisma/data/projects/projects.json) and write Project rows keyed
+  // by hand-maintained `project-*` ids with no canonicalKey. They are skipped
+  // by default so this seed cannot become a competing production catalog;
+  // pass --include-legacy-projects to opt in for local development fixtures.
+  const includeLegacyProjects = process.argv.includes("--include-legacy-projects");
+  if (!includeLegacyProjects) {
+    console.log("Skipped " + projects.length + " legacy seed projects (pass --include-legacy-projects to include them).");
+  }
+  for (const project of includeLegacyProjects ? projects : []) {
+      const careerMatches = await tx.careerRole.findMany({ where: { title: project.career }, take: 2 });
+      if (careerMatches.length > 1) throw new Error("Ambiguous exact CareerRole title for legacy seed project " + project.id + ".");
+      const career = careerMatches[0] ?? null;
     const projectSkills = [];
     for (const skillName of project.skills) {
-      projectSkills.push(await prisma.skill.upsert({
-        where: { name: skillName.toLowerCase() },
-        create: { name: skillName.toLowerCase(), category: "CAREER" },
-        update: {},
-      }));
+        projectSkills.push(await resolveSkill(skillName, "CAREER"));
     }
-    await prisma.project.upsert({
+      const existingProject = await tx.project.findUnique({ where: { id: project.id }, select: { title: true, requiredSkills: true } });
+      if (existingProject && existingProject.title !== project.title) {
+        throw new Error("Legacy project seed ID collision for " + project.id + "; transaction rolled back.");
+      }
+      const requiredSkills = [...new Set([...(existingProject?.requiredSkills ?? []), ...projectSkills.map((skill) => skill.id)])];
+      await tx.project.upsert({
       where: { id: project.id },
       create: {
         id: project.id,
@@ -551,27 +799,21 @@ async function main() {
         difficulty: project.difficulty,
         domain: career?.domain ?? "Software Engineering",
         technologies: project.technologies,
-        requiredSkills: projectSkills.map((skill) => skill.id),
+          requiredSkills,
         estimatedDuration: project.estimatedDuration,
         careerRoleId: career?.id ?? null,
         skillRelations: { connect: projectSkills.map((skill) => ({ id: skill.id })) },
       },
       update: {
-        title: project.title,
-        description: project.description,
-        difficulty: project.difficulty,
-        domain: career?.domain ?? "Software Engineering",
-        technologies: project.technologies,
-        requiredSkills: projectSkills.map((skill) => skill.id),
-        estimatedDuration: project.estimatedDuration,
-        careerRoleId: career?.id ?? null,
-        skillRelations: { set: projectSkills.map((skill) => ({ id: skill.id })) },
+        requiredSkills,
+        skillRelations: { connect: projectSkills.map((skill) => ({ id: skill.id })) },
       },
     });
   }
 
   console.log("Seeded questions:", questions.length, "across", Object.keys(aptitudeSkills).length, "skills");
-  console.log("Seeded projects:", projects.length);
+  console.log("Seeded legacy projects:", includeLegacyProjects ? projects.length : 0, "(canonical catalog: use scripts/import-career-intelligence.mjs)");
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, timeout: 120000, maxWait: 15000 });
 }
 
 main()

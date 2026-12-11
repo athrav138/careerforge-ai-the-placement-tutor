@@ -11,15 +11,15 @@
  *   node scripts/import-career-intelligence.mjs --batch=career-intel-v1
  */
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DATA = join(root, "prisma", "data");
 const dryRun = process.argv.includes("--dry-run");
 const batchArg = process.argv.find((a) => a.startsWith("--batch="));
-const BATCH_KEY = batchArg ? batchArg.split("=")[1] : `career-intel-${new Date().toISOString().slice(0, 10)}`;
 
 const loadJson = (rel) => JSON.parse(readFileSync(join(DATA, rel), "utf8"));
 
@@ -90,6 +90,22 @@ for (const p of projectsData) {
   for (const r of p.roles || []) if (!roleKeys.has(r.key)) err(`Project ${p.key} references unknown role: ${r.key}`);
   for (const pr of p.prerequisites || []) if (!skillKeys.has(pr)) warn(`Project ${p.key} prerequisite not a catalogue skill: ${pr}`);
   if (!Number.isInteger(p.estimatedHours) || p.estimatedHours <= 0) err(`Project ${p.key} estimatedHours must be a positive integer`);
+  // Catalog integrity: every project needs role links, at most one duplicate
+  // role entry, and exactly one primary role. The guide's primaryRoleId must
+  // name that same role (checked after guides load below).
+  const roleEntries = p.roles || [];
+  const seenRoleKeys = new Set();
+  for (const r of roleEntries) {
+    if (seenRoleKeys.has(r.key)) err(`Project ${p.key} has duplicate role link: ${r.key}`);
+    seenRoleKeys.add(r.key);
+  }
+  const primaryCount = roleEntries.filter((r) => r.isPrimary).length;
+  if (roleEntries.length > 0 && primaryCount !== 1) {
+    err(`Project ${p.key} must have exactly one primary role (found ${primaryCount}).`);
+  }
+  if (p.technologies !== undefined && (!Array.isArray(p.technologies) || p.technologies.some((t) => typeof t !== "string" || !t.trim()))) {
+    err(`Project ${p.key} technologies must be an array of non-empty strings when present.`);
+  }
 }
 
 // The current Prisma Project model does not persist these guide fields. Validate
@@ -97,17 +113,28 @@ for (const p of projectsData) {
 // for imported database content.
 const guides = projectGuidesData.guides || [];
 const guideByKey = new Map();
+const projectByKey = new Map(projectsData.map((p) => [p.key, p]));
 for (const guide of guides) {
   if (guideByKey.has(guide.projectKey)) err(`Duplicate learning guide: ${guide.projectKey}`);
   guideByKey.set(guide.projectKey, guide);
-  if (!projectKeys.has(guide.projectKey)) err(`Learning guide references unknown project: ${guide.projectKey}`);
+  const linkedProject = projectByKey.get(guide.projectKey);
+  if (!linkedProject) err(`Learning guide references unknown project: ${guide.projectKey}`);
   const words = (guide.overview || "").trim().split(/\s+/).filter(Boolean).length;
   if (words < 150 || words > 250) err(`Learning guide ${guide.projectKey} overview must contain 150-250 words (found ${words})`);
   if ((guide.learningObjectives || []).length < 5 || guide.learningObjectives.length > 8) err(`Learning guide ${guide.projectKey} needs 5-8 objectives`);
   if ((guide.implementationPhases || []).length < 6 || guide.implementationPhases.length > 10) err(`Learning guide ${guide.projectKey} needs 6-10 implementation phases`);
+  if ((guide.implementationPhases || []).some((phase) => !phase.description || !Array.isArray(phase.skillsPracticed))) err(`Learning guide ${guide.projectKey} phases need descriptions and skillsPracticed lists`);
   if ((guide.assessmentRubric || []).reduce((sum, row) => sum + row.points, 0) !== 100) err(`Learning guide ${guide.projectKey} rubric must total 100 points`);
   if ((guide.placementGuidance?.interviewQuestions || []).length !== 5) err(`Learning guide ${guide.projectKey} needs five interview questions`);
+  if ((guide.placementGuidance?.technicalDiscussionTopics || []).length !== 3) err(`Learning guide ${guide.projectKey} needs three technical discussion topics`);
+  if (!guide.testingAndValidation || !Array.isArray(guide.extensionOpportunities) || guide.extensionOpportunities.length < 3) err(`Learning guide ${guide.projectKey} needs testing, validation, and extension guidance`);
   if (guide.primaryRoleId && !roleKeys.has(guide.primaryRoleId)) err(`Learning guide ${guide.projectKey} references unknown primary role ${guide.primaryRoleId}`);
+  if (linkedProject) {
+    const projectPrimary = (linkedProject.roles || []).find((r) => r.isPrimary)?.key;
+    if (projectPrimary && guide.primaryRoleId !== projectPrimary) {
+      err(`Learning guide ${guide.projectKey} primaryRoleId ${guide.primaryRoleId} does not match project primary role ${projectPrimary}.`);
+    }
+  }
   for (const mapping of guide.skillMappings || []) if (!skillKeys.has(mapping.skillId)) err(`Learning guide ${guide.projectKey} references unknown skill ${mapping.skillId}`);
 }
 if (guides.length !== projectsData.length || projectsData.some((p) => !guideByKey.has(p.key))) {
@@ -174,6 +201,70 @@ const relTypeMap = { REQUIRES: "PREREQUISITE", RELATED_TO: "RELATED" };
 const verifyMap = { VERIFIED: "VERIFIED_EXTERNAL", CURATED: "CURATED_CONCEPT", UNVERIFIED: "UNVERIFIED" };
 const resTypeMap = { REFERENCE: "ARTICLE", PRACTICE: "COURSE" };
 
+// ---------------------------------------------------------------------------
+// Project.technologies semantics
+//
+// `Project.technologies` is a TEXT[] of concrete technology/tool names. It is
+// NOT a skill list: canonical skills include competencies and concepts (e.g.
+// "communication", "api-design", "data-cleaning") that are not technologies.
+//
+// Mapping strategy, in priority order:
+//   1. An explicit `technologies` array on the project record wins verbatim.
+//   2. Otherwise derive names only from project skills whose canonical key is
+//      in TECHNOLOGY_SKILL_KEYS below — a curated allowlist of skills that name
+//      a concrete language, framework, library, tool, platform, database,
+//      protocol, or named product.
+//   3. Skills outside the allowlist remain represented exclusively through
+//      requiredSkills / prerequisiteSkillIds / skillRelations; nothing is
+//      silently discarded and no technology is fabricated.
+// ---------------------------------------------------------------------------
+const TECHNOLOGY_SKILL_KEYS = new Set([
+  // Programming languages and shells
+  "bash", "c", "cpp", "dart", "javascript", "kotlin", "python", "sql", "swift", "typescript",
+  // Frontend frameworks and platform technologies
+  "css", "html", "react",
+  // Backend frameworks, libraries and protocols
+  "django", "elasticsearch", "express", "fastapi", "flask", "graphql", "jwt", "nodejs", "requests", "websockets",
+  // Databases and data stores
+  "mysql", "postgresql", "redis",
+  // Analytics tools
+  "excel", "matplotlib", "numpy", "pandas", "powerbi", "tableau",
+  // ML/AI frameworks, libraries and services
+  "huggingface", "langchain", "mlflow", "openai-api", "pytorch", "scikit-learn", "vector-databases",
+  // Data engineering platforms
+  "airflow", "dbt", "great-expectations", "kafka", "spark", "spark-streaming",
+  // Cloud, DevOps and platform tooling
+  "ansible", "aws", "azure", "cron", "docker", "docker-compose", "firebase", "gcp", "github-actions", "git", "grafana", "helm", "istio", "kibana", "kubernetes", "lambda", "linux", "nginx", "prometheus", "s3", "terraform",
+  // Networking protocol
+  "tcp-ip",
+  // Security tools and libraries
+  "bcrypt", "burp-suite", "nmap", "tcpdump", "wireshark",
+  // Testing tools
+  "selenium",
+  // Mobile platforms and frameworks
+  "android", "core-data", "flutter", "healthkit", "ios", "react-native", "riverpod", "sqflite",
+  // Embedded / emerging concrete technologies
+  "microcontrollers", "mqtt",
+]);
+
+const technologySkillKeys = new Set([...TECHNOLOGY_SKILL_KEYS].filter((k) => skillKeys.has(k)));
+const unknownTechKeys = [...TECHNOLOGY_SKILL_KEYS].filter((k) => !skillKeys.has(k));
+if (unknownTechKeys.length) warn(`Technology allowlist references unknown skill keys: ${unknownTechKeys.join(", ")}`);
+
+/** Resolve a project's technology names without fabricating entries. */
+const technologiesFor = (p) => {
+  if (Array.isArray(p.technologies)) return [...new Set(p.technologies.map((t) => t.trim()).filter(Boolean))];
+  const names = [];
+  for (const skillKey of p.skills || []) {
+    const resolved = resolveSkillKey(skillKey);
+    if (technologySkillKeys.has(resolved)) {
+      const name = skillKeyToName.get(resolved);
+      if (name) names.push(name);
+    }
+  }
+  return [...new Set(names)];
+};
+
 if (errors.length) {
   console.error("VALIDATION FAILED");
   for (const e of errors) console.error("  ERROR:", e);
@@ -197,6 +288,40 @@ const summary = {
 };
 console.log("Dataset summary:", summary);
 
+// Content hash over the exact source bytes so an import can be traced to the
+// precise catalog snapshot that produced it.
+const contentHash = createHash("sha256")
+  .update(readFileSync(join(DATA, "skills/skills.json")))
+  .update(readFileSync(join(DATA, "roles/roles.json")))
+  .update(readFileSync(join(DATA, "skill-relations/skill-relations.json")))
+  .update(readFileSync(join(DATA, "projects/projects.json")))
+  .update(readFileSync(join(DATA, "projects/project-learning-guides.v1.json")))
+  .update(readFileSync(join(DATA, "learning-resources/learning-resources.json")))
+  .update(readFileSync(join(DATA, "sources/sources.json")))
+  .digest("hex");
+const BATCH_KEY = batchArg ? batchArg.split("=")[1] : `career-intel-${contentHash}`;
+console.log("Catalog content hash (sha256):", contentHash);
+
+// Planned write operations. CREATE/UPDATE/UNCHANGED classification requires a
+// target-database read and is only possible in an authorized write run; the
+// dry run reports upsert intent per entity type.
+const writePlan = {
+  dataSourceUpserts: sourcesData.length + 1,
+  skillUpserts: canonicalSkills.length,
+  careerRoleUpserts: rolesData.length,
+  roleSkillUpserts: rolesData.reduce((a, r) => a + r.skills.length, 0),
+  skillRelationUpserts: relationsData.length,
+  projectUpserts: projectsData.length,
+  projectRoleUpserts: projectsData.reduce((a, p) => a + p.roles.length, 0),
+  learningResourceUpserts: resourcesData.length,
+  datasetImportRecords: 8,
+};
+const projectsWithExplicitTech = projectsData.filter((p) => Array.isArray(p.technologies)).length;
+const projectsWithDerivedTech = projectsData.filter((p) => !Array.isArray(p.technologies) && technologiesFor(p).length > 0).length;
+const projectsWithoutTech = projectsData.length - projectsWithExplicitTech - projectsWithDerivedTech;
+console.log("Planned upserts (write mode):", writePlan);
+console.log(`Project technologies: ${projectsWithExplicitTech} explicit, ${projectsWithDerivedTech} derived from the technology allowlist, ${projectsWithoutTech} empty (no fabricated values).`);
+
 if (dryRun) {
   console.log("Project learning guides validated locally; guide fields remain in the versioned JSON catalog and are not persisted by the current Prisma Project model/importer.");
   console.log("DRY RUN: validation passed. No Prisma Client initialized and no database writes performed.");
@@ -208,16 +333,54 @@ const prisma = new PrismaClient();
 const counts = { skills: 0, roles: 0, roleSkills: 0, relations: 0, projects: 0, projectRoles: 0, resources: 0, sources: 0 };
 
 try {
+  // The entire catalog write set runs inside one interactive transaction so a
+  // failure at any point rolls back all catalog changes. The transaction is
+  // large (~2k upserts); the timeout is raised accordingly. If the target
+  // database cannot sustain a transaction this size, split per entity type —
+  // every write is an idempotent upsert, so re-running the same --batch key
+  // converges without duplicates.
+  await prisma.$transaction(async (tx) => {
+  await tx.$queryRaw`SELECT 1 AS locked FROM (SELECT pg_advisory_xact_lock(hashtext('careerforge.catalog-write'))) AS import_lock`;
+
+  const normalizeIdentity = (value) => value.normalize("NFKC").trim().toLocaleLowerCase("en-US").replace(/\s+/g, " ");
+  const existingSkills = await tx.skill.findMany({ select: { id: true, name: true } });
+  for (const skill of canonicalSkills) {
+    const normalizedMatches = existingSkills.filter((row) => normalizeIdentity(row.name) === normalizeIdentity(skill.name));
+    if (normalizedMatches.length > 1 || (normalizedMatches.length === 1 && normalizedMatches[0].name !== skill.name)) {
+      throw new Error(`Skill identity collision for ${skill.name}; case-insensitive name matching is ambiguous. No import rows were committed.`);
+    }
+  }
+
+  const existingRoles = await tx.careerRole.findMany({ select: { id: true, canonicalKey: true, title: true, alternativeTitles: true } });
+  for (const role of rolesData) {
+    const canonical = existingRoles.find((row) => row.canonicalKey === role.key);
+    if (canonical) continue;
+    const names = new Set([role.title, ...(role.altTitles || [])].map(normalizeIdentity));
+    const conflicts = existingRoles.filter((row) => row.canonicalKey !== role.key && [row.title, ...(row.alternativeTitles || [])].some((name) => names.has(normalizeIdentity(name))));
+    if (conflicts.length) {
+      throw new Error(`CareerRole ${role.key} has exact-title legacy candidates (${conflicts.map((row) => row.id).join(", ")}); provide an owner-verified stable-ID reconciliation before import. No import rows were committed.`);
+    }
+  }
+
+  const existingProjects = await tx.project.findMany({ select: { id: true, canonicalKey: true, title: true } });
+  for (const project of projectsData) {
+    if (existingProjects.some((row) => row.canonicalKey === project.key)) continue;
+    const conflicts = existingProjects.filter((row) => row.canonicalKey !== project.key && normalizeIdentity(row.title) === normalizeIdentity(project.title));
+    if (conflicts.length) {
+      throw new Error(`Project ${project.key} has an exact-title legacy candidate (${conflicts.map((row) => row.id).join(", ")}); provide an owner-verified stable-ID reconciliation before import. No import rows were committed.`);
+    }
+  }
+
   // Data sources (provenance)
   for (const src of sourcesData) {
-    await prisma.dataSource.upsert({
+    await tx.dataSource.upsert({
       where: { name: src.name },
       update: { url: src.url, license: src.license, attribution: src.attribution, notes: src.notes },
       create: { name: src.name, url: src.url, license: src.license, attribution: src.attribution, notes: src.notes },
     });
     counts.sources++;
   }
-  const kbSource = await prisma.dataSource.upsert({
+  const kbSource = await tx.dataSource.upsert({
     where: { name: "Career Intelligence Knowledge Base (curated)" },
     update: {},
     create: { name: "Career Intelligence Knowledge Base (curated)", notes: "Hand-curated datasets under prisma/data imported by scripts/import-career-intelligence.mjs", license: "Project-internal", attribution: "CareerForge" },
@@ -227,14 +390,11 @@ try {
   const skillIdByKey = new Map();
   const skillIdByName = new Map();
   for (const s of canonicalSkills) {
-    const rec = await prisma.skill.upsert({
+    const rec = await tx.skill.upsert({
       where: { name: s.name },
-      update: {
-        category: s.category,
-        description: s.description ?? null,
-        aliases: s.aliases || [],
-        isTechnical: s.isTechnical ?? null,
-      },
+      // Exact-name matches retain their existing catalog metadata. New rows
+      // receive the source fields below; owner or user edits are not replaced.
+      update: {},
       create: {
         name: s.name,
         category: s.category,
@@ -258,7 +418,9 @@ try {
   const roleByKey = new Map(rolesData.map((r) => [r.key, r]));
   for (const r of rolesData) {
     const skillIds = r.skills.map((m) => skillIdByKey.get(resolveSkillKey(m.skill))).filter(Boolean);
-    const rec = await prisma.careerRole.upsert({
+    const existingRole = await tx.careerRole.findUnique({ where: { canonicalKey: r.key }, select: { requiredSkills: true } });
+    const requiredSkills = [...new Set([...(existingRole?.requiredSkills ?? []), ...skillIds])];
+    const rec = await tx.careerRole.upsert({
       where: { canonicalKey: r.key },
       update: {
         title: r.title,
@@ -270,7 +432,8 @@ try {
         responsibilities: r.responsibilities || [],
         entryLevelSuitability: suitabilityMap(r.experienceLevel, r.entryLevel),
         experienceLevel: r.experienceLevel || null,
-        requiredSkills: skillIds,
+        requiredSkills,
+        skillRelations: { connect: skillIds.map((id) => ({ id })) },
         source: "CURATED_DATASET",
         verifiedAt: new Date(),
       },
@@ -285,7 +448,8 @@ try {
         responsibilities: r.responsibilities || [],
         entryLevelSuitability: suitabilityMap(r.experienceLevel, r.entryLevel),
         experienceLevel: r.experienceLevel || null,
-        requiredSkills: skillIds,
+        requiredSkills,
+        skillRelations: { connect: skillIds.map((id) => ({ id })) },
         source: "CURATED_DATASET",
         verifiedAt: new Date(),
       },
@@ -296,9 +460,11 @@ try {
     for (const m of r.skills) {
       const skillId = skillIdByKey.get(resolveSkillKey(m.skill));
       if (!skillId) continue;
-      await prisma.roleSkill.upsert({
+      const existingRelationship = await tx.roleSkill.findUnique({
         where: { careerRoleId_skillId: { careerRoleId: rec.id, skillId } },
-        update: {
+        select: { id: true, source: true },
+      });
+      const relationshipData = {
           importance: importanceMap(m.importance),
           requiredProficiency: profMap(m.proficiency),
           requiredScore: profScoreMap[profMap(m.proficiency)],
@@ -306,19 +472,16 @@ try {
           reason: m.reason ?? null,
           source: "CURATED_DATASET",
           verifiedAt: new Date(),
-        },
-        create: {
+      };
+      if (!existingRelationship) {
+        await tx.roleSkill.create({ data: {
           careerRoleId: rec.id,
           skillId,
-          importance: importanceMap(m.importance),
-          requiredProficiency: profMap(m.proficiency),
-          requiredScore: profScoreMap[profMap(m.proficiency)],
-          mandatory: !!m.mandatory,
-          reason: m.reason ?? null,
-          source: "CURATED_DATASET",
-          verifiedAt: new Date(),
-        },
-      });
+          ...relationshipData,
+        } });
+      } else if (existingRelationship.source === "CURATED_DATASET") {
+        await tx.roleSkill.update({ where: { id: existingRelationship.id }, data: relationshipData });
+      }
       counts.roleSkills++;
     }
   }
@@ -329,7 +492,7 @@ try {
     const toId = skillIdByKey.get(resolveSkillKey(rel.to));
     if (!fromId || !toId) continue;
     const type = relTypeMap[rel.type] || rel.type;
-    await prisma.skillRelation.upsert({
+    await tx.skillRelation.upsert({
       where: { fromSkillId_toSkillId_type: { fromSkillId: fromId, toSkillId: toId, type } },
       update: {},
       create: { fromSkillId: fromId, toSkillId: toId, type },
@@ -338,21 +501,38 @@ try {
   }
 
   // Projects + project-role links
+  // Removal/deprecation policy: catalog rows whose canonicalKey is absent from
+  // the source are REPORTED, never silently deleted or rewritten. Deprecation
+  // needs an agreed verificationStatus vocabulary and is an owner decision;
+  // ProjectRecommendation history must be preserved regardless.
+  const existingCatalogProjects = await tx.project.findMany({
+    where: { canonicalKey: { not: null } },
+    select: { canonicalKey: true, title: true },
+  });
+  const orphanedCatalogKeys = existingCatalogProjects
+    .map((row) => row.canonicalKey)
+    .filter((key) => key && !projectKeys.has(key));
+  if (orphanedCatalogKeys.length) {
+    console.warn(`REMOVED_CANDIDATE: ${orphanedCatalogKeys.length} database project(s) have canonicalKeys absent from the source catalog: ${orphanedCatalogKeys.join(", ")}`);
+    console.warn("No rows were modified for these keys; deprecation requires an approved status policy.");
+  }
   for (const p of projectsData) {
     const primaryRole = p.roles.find((r) => r.isPrimary) || p.roles[0];
     const careerRoleId = primaryRole ? roleIdByKey.get(primaryRole.key) || null : null;
     const skillIds = (p.skills || []).map((k) => skillIdByKey.get(resolveSkillKey(k))).filter(Boolean);
     const prereqIds = (p.prerequisites || []).map((k) => skillIdByKey.get(resolveSkillKey(k))).filter(Boolean);
-    const rec = await prisma.project.upsert({
+    const existingProject = await tx.project.findUnique({ where: { canonicalKey: p.key }, select: { requiredSkills: true } });
+    const requiredSkills = [...new Set([...(existingProject?.requiredSkills ?? []), ...skillIds])];
+    const rec = await tx.project.upsert({
       where: { canonicalKey: p.key },
       update: {
         title: p.title,
         description: p.description ?? null,
         difficulty: p.difficulty || "INTERMEDIATE",
-        domain: careerRoleId ? (await prisma.careerRole.findUnique({ where: { id: careerRoleId }, select: { domain: true } }))?.domain || "General" : "General",
-        technologies: p.skills?.map((k) => skillKeyToName.get(k)).filter(Boolean) || [],
-        requiredSkills: skillIds,
-        skillRelations: { set: skillIds.map((id) => ({ id })) },
+        domain: careerRoleId ? (await tx.careerRole.findUnique({ where: { id: careerRoleId }, select: { domain: true } }))?.domain || "General" : "General",
+        technologies: technologiesFor(p),
+        requiredSkills,
+        skillRelations: { connect: skillIds.map((id) => ({ id })) },
         estimatedDuration: p.estimatedHours ?? null,
         careerRoleId,
         shortDescription: p.description?.slice(0, 200) || null,
@@ -368,10 +548,10 @@ try {
         title: p.title,
         description: p.description ?? null,
         difficulty: p.difficulty || "INTERMEDIATE",
-        domain: careerRoleId ? (await prisma.careerRole.findUnique({ where: { id: careerRoleId }, select: { domain: true } }))?.domain || "General" : "General",
-        technologies: p.skills?.map((k) => skillKeyToName.get(k)).filter(Boolean) || [],
-        requiredSkills: skillIds,
-        skillRelations: { set: skillIds.map((id) => ({ id })) },
+        domain: careerRoleId ? (await tx.careerRole.findUnique({ where: { id: careerRoleId }, select: { domain: true } }))?.domain || "General" : "General",
+        technologies: technologiesFor(p),
+        requiredSkills,
+        skillRelations: { connect: skillIds.map((id) => ({ id })) },
         estimatedDuration: p.estimatedHours ?? null,
         careerRoleId,
         shortDescription: p.description?.slice(0, 200) || null,
@@ -387,9 +567,9 @@ try {
     for (const pr of p.roles || []) {
       const rid = roleIdByKey.get(pr.key);
       if (!rid) continue;
-      await prisma.projectRole.upsert({
+      await tx.projectRole.upsert({
         where: { projectId_careerRoleId: { projectId: rec.id, careerRoleId: rid } },
-        update: { isPrimary: !!pr.isPrimary },
+        update: {},
         create: { projectId: rec.id, careerRoleId: rid, isPrimary: !!pr.isPrimary },
       });
       counts.projectRoles++;
@@ -412,13 +592,17 @@ try {
       source: res.source ?? null,
       verificationStatus: verifyMap[res.verificationStatus] || res.verificationStatus || null,
       lastVerifiedAt: res.lastVerifiedAt ? new Date(res.lastVerifiedAt) : null,
-      skills: { set: skillIds.map((id) => ({ id })) },
+      skills: { connect: skillIds.map((id) => ({ id })) },
     };
-    const existing = await prisma.learningResource.findFirst({ where: { url: res.url } });
-    if (existing) {
-      await prisma.learningResource.update({ where: { id: existing.id }, data });
+    const existing = await tx.learningResource.findMany({ where: { url: res.url }, select: { id: true, source: true } });
+    if (existing.length > 1) throw new Error(`Multiple learning resources have URL ${res.url}; no import rows were committed.`);
+    if (existing.length === 1 && existing[0].source === res.source && res.source) {
+      await tx.learningResource.update({ where: { id: existing[0].id }, data });
+    } else if (existing.length === 1) {
+      // Exact URL is not enough to claim ownership of a manually curated row.
+      // Keep both its content and its skill relationships unchanged.
     } else {
-      await prisma.learningResource.create({ data });
+      await tx.learningResource.create({ data });
     }
     counts.resources++;
   }
@@ -430,18 +614,39 @@ try {
     ["ProjectRole", counts.projectRoles], ["LearningResource", counts.resources], ["DataSource", counts.sources],
   ];
   for (const [entityType, recordCount] of entityCounts) {
-    await prisma.datasetImport.create({
-      data: {
+    const priorBatches = await tx.datasetImport.findMany({
+      where: { entityType, batchKey: BATCH_KEY },
+      select: { id: true },
+      take: 2,
+    });
+    if (priorBatches.length > 1) {
+      throw new Error(`Multiple provenance records already exist for ${entityType}/${BATCH_KEY}; refusing to create or select a duplicate.`);
+    }
+    const id = priorBatches[0]?.id ?? `dataset-import-${createHash("sha256").update(`${entityType}\0${BATCH_KEY}`).digest("hex")}`;
+    await tx.datasetImport.upsert({
+      where: { id },
+      update: {
         dataSourceId: kbSource.id,
         entityType,
         batchKey: BATCH_KEY,
         dryRun: false,
         recordCount,
         status: "SUCCESS",
-        details: { summary, warnings: warnings.length },
+        details: { summary, warnings: warnings.length, contentHash, batchKey: BATCH_KEY },
+      },
+      create: {
+        id,
+        dataSourceId: kbSource.id,
+        entityType,
+        batchKey: BATCH_KEY,
+        dryRun: false,
+        recordCount,
+        status: "SUCCESS",
+        details: { summary, warnings: warnings.length, contentHash, batchKey: BATCH_KEY },
       },
     });
   }
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, timeout: 300000, maxWait: 15000 });
 
   console.log("IMPORT COMPLETE", counts);
   console.log("Batch:", BATCH_KEY);
