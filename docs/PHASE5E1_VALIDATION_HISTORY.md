@@ -1,0 +1,7 @@
+# Phase 5E.1 validation history
+
+The original Phase 5D report says 22 checks passed. Its validator revision, assertion names, and raw run output are unavailable, so the exact 22 cannot be reconstructed. The current Phase 5D validator is an untracked workspace file with 31 static assertion call sites and a hard-coded `checks: 31` output; its checksum loops execute additional comparisons, so the displayed number is not a fully dynamic assertion count. Phase 5E has a separate validator with a dynamic count of 66 checks and a different decision-register scope; it was rerun during Phase 5E.1 and passed all 66 checks.
+
+No evidence shows checks were renamed or removed between the original 22 and current 31 because the original validator source is unavailable. The current Phase 5D script requires exactly six JSON files under reconciliation, so it cannot run unchanged after Phase 5E decision JSONs have been added there. Phase 5E.1 revalidates the Phase 5D checksums and required data directly.
+
+The validator history JSON at [`phase5e1-validation-history.json`](../prisma/data/reconciliation/phase5e1-validation-history.json) records each source, counting method, scope, result evidence, and limitation. The metadata discrepancy is also covered there: Phase 5D’s JSON has `postgresVersion: null` because its script overwrote the object holding the successful identity result; Phase 5B separately recorded server version 18.7.
