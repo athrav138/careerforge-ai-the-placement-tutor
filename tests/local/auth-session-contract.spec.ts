@@ -20,11 +20,14 @@ test("current session client preserves credentialed, uncached session checks and
 });
 
 test("current auth server keeps SDK session cookies, handlers, protected-route middleware, and sign-out on one implementation", () => {
-  expect(serverAuth).toContain('import { createNeonAuth } from "@neondatabase/auth/next/server"');
+  expect(serverAuth).toContain('import { createNeonAuth } from "@neon/auth/next/server"');
   expect(serverAuth).toContain('cookies: { secret: cookieSecret }');
   expect(serverAuth).toContain('getNeonAuth().getSession({ query: {} })');
   expect(authHandler).toContain('getNeonAuth().handler().GET(request, context)');
   expect(authHandler).toContain('getNeonAuth().handler().POST(request, context)');
+  expect(authHandler).toContain('getNeonAuth().handler().PUT(request, context)');
+  expect(authHandler).toContain('getNeonAuth().handler().PATCH(request, context)');
+  expect(authHandler).toContain('getNeonAuth().handler().DELETE(request, context)');
   expect(proxy).toContain('getNeonAuth().middleware({ loginUrl: "/login" })');
   expect(clientAuth).toContain("authClient.signOut({})");
   expect(loginActions).toContain("getNeonAuth().signIn.email({ email, password })");

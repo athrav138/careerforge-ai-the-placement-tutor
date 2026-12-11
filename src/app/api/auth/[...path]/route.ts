@@ -11,3 +11,15 @@ export async function GET(request: Request, context: AuthRouteContext) {
 export async function POST(request: Request, context: AuthRouteContext) {
   return getNeonAuth().handler().POST(request, context);
 }
+
+export async function PUT(request: Request, context: AuthRouteContext) {
+  return getNeonAuth().handler().PUT(request, context);
+}
+
+export async function PATCH(request: Request, context: AuthRouteContext) {
+  return getNeonAuth().handler().PATCH(request, context);
+}
+
+export async function DELETE(request: Request, context: AuthRouteContext) {
+  return getNeonAuth().handler().DELETE(request, context);
+}

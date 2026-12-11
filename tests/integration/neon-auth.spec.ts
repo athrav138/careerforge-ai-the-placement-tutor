@@ -2,12 +2,14 @@ import { expect, test, type Page } from '@playwright/test';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { randomUUID } from 'node:crypto';
+import { PrismaClient } from '@prisma/client';
 
 const enabled = process.env.PLAYWRIGHT_AUTH_INTEGRATION === 'true';
 const password = process.env.PLAYWRIGHT_TEST_PASSWORD;
 const expectedTestBranchId = 'br-shy-hill-b4dsm90r';
 const createdEmails = new Set<string>();
 const cleanupEmailPattern = /^careerforge-(?:integration|session)-[0-9a-f-]+@example\.invalid$/;
+const integrationPrisma = new PrismaClient();
 
 function queueCleanupEmails(emails: string[]) {
   if (emails.some((email) => !cleanupEmailPattern.test(email))) {
@@ -115,8 +117,8 @@ test.describe('Neon Auth integration', () => {
 
   test.afterAll(async () => {
     const emails = [...createdEmails];
-    if (!enabled || emails.length === 0) return;
-    queueCleanupEmails(emails);
+    if (enabled && emails.length > 0) queueCleanupEmails(emails);
+    await integrationPrisma.$disconnect();
   });
 
   test('disposable account can register, persist a profile, use protected APIs, and sign out', async ({ page }) => {
@@ -148,14 +150,25 @@ test.describe('Neon Auth integration', () => {
     expect(authenticated.status).toBe(200);
     expect(authenticated.body.user.email).toBe(firstUserEmail);
 
+    const rolesResponse = await page.evaluate(async () => {
+      const response = await fetch('/api/career/roles', { cache: 'no-store' });
+      return { status: response.status, body: await response.json() };
+    });
+    expect(rolesResponse.status).toBe(200);
+    const targetRole = rolesResponse.body.roles.find((role: { title: string; requiredSkills: string[] }) => role.title === 'Backend Developer')
+      ?? rolesResponse.body.roles.find((role: { requiredSkills: string[] }) => role.requiredSkills.length > 0);
+    expect(targetRole).toBeTruthy();
+    const declaredSkills = targetRole.requiredSkills.slice(0, 3);
+    expect(declaredSkills.length).toBeGreaterThan(0);
+
     const profilePayload = {
       college: 'CareerForge Integration College',
       degree: 'B.Tech',
       branch: 'Computer Science',
       year: '2028',
       cgpa: '8.5',
-      skills: 'Integration Testing, PostgreSQL',
-      targetRole: 'Integration Test Engineer',
+      skills: declaredSkills.join(', '),
+      targetRole: targetRole.title,
       interests: 'Testing isolated CareerForge flows',
     };
     const savedProfile = await page.evaluate(async (profile) => {
@@ -174,8 +187,111 @@ test.describe('Neon Auth integration', () => {
     });
     expect(persistedProfile.status).toBe(200);
     expect(persistedProfile.body.profile.college).toBe(profilePayload.college);
-    expect(persistedProfile.body.profile.skills).toBe('integration testing, postgresql');
+    expect(persistedProfile.body.profile.skills).toBe(declaredSkills.map((skill: string) => skill.toLocaleLowerCase('en-US')).join(', '));
     expect(persistedProfile.body.profile.targetRole).toBe(profilePayload.targetRole);
+    expect(persistedProfile.body.profile.targetCareerId).toBe(targetRole.id);
+
+    const runCareerAnalysis = async () => page.evaluate(async (careerRoleId) => {
+      const response = await fetch('/api/career/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ careerRoleId }),
+      });
+      return { status: response.status, body: await response.json() };
+    }, targetRole.id);
+    const careerAnalysis = await runCareerAnalysis();
+    expect(careerAnalysis.status).toBe(200);
+    expect(careerAnalysis.body.analysis.career).toBe(targetRole.title);
+    expect(careerAnalysis.body.analysis.skillGapPersistenceStatus).toBe('PERSISTED');
+
+    const skillGapResponse = await page.evaluate(async () => {
+      const response = await fetch('/api/skills/analysis', { cache: 'no-store' });
+      return { status: response.status, body: await response.json() };
+    });
+    expect(skillGapResponse.status).toBe(200);
+    expect(skillGapResponse.body.analysis.careerRoleId).toBe(targetRole.id);
+    expect(skillGapResponse.body.analysis.result.requiredSkillCount).toBeGreaterThan(0);
+
+    const savedGaps = await integrationPrisma.$queryRaw<Array<{
+      skillId: string;
+      currentLevel: string;
+      requiredLevel: string;
+      gapLevel: string;
+      priority: string;
+    }>>`
+      SELECT gap."skillId", gap."currentLevel", gap."requiredLevel", gap."gapLevel", gap."priority"
+      FROM public."SkillGap" gap
+      JOIN public."StudentProfile" profile ON profile."id" = gap."studentProfileId"
+      JOIN public."User" app_user ON app_user."id" = profile."userId"
+      WHERE app_user."email" = ${firstUserEmail}
+        AND gap."careerRoleId" = ${targetRole.id}
+        AND gap."careerAnalysisId" IS NULL
+      ORDER BY gap."skillId"
+    `;
+    expect(savedGaps).toHaveLength(targetRole.requiredSkills.length);
+    expect(savedGaps.every((gap) => gap.currentLevel && gap.requiredLevel && gap.gapLevel && gap.priority)).toBe(true);
+
+    await page.goto('/dashboard/skills');
+    await expect(page.getByRole('heading', { name: /skill gap analysis/i })).toBeVisible();
+    await page.reload();
+    await expect(page.getByText(targetRole.title, { exact: true })).toBeVisible();
+    const persistedSkillGapAfterReload = await page.evaluate(async () => {
+      const response = await fetch('/api/skills/analysis', { cache: 'no-store' });
+      return { status: response.status, body: await response.json() };
+    });
+    expect(persistedSkillGapAfterReload.status).toBe(200);
+    expect(persistedSkillGapAfterReload.body.analysis.careerRoleId).toBe(targetRole.id);
+
+    const overlappingAnalyses = await Promise.all([runCareerAnalysis(), runCareerAnalysis()]);
+    expect(overlappingAnalyses.every((result) => result.status === 200)).toBe(true);
+    expect(overlappingAnalyses.every((result) => ['PERSISTED', 'STALE_ANALYSIS'].includes(result.body.analysis.skillGapPersistenceStatus))).toBe(true);
+    expect(overlappingAnalyses.some((result) => result.body.analysis.skillGapPersistenceStatus === 'PERSISTED')).toBe(true);
+    const gapKeysAfterOverlap = await integrationPrisma.$queryRaw<Array<{ skillId: string }>>`
+      SELECT gap."skillId"
+      FROM public."SkillGap" gap
+      JOIN public."StudentProfile" profile ON profile."id" = gap."studentProfileId"
+      JOIN public."User" app_user ON app_user."id" = profile."userId"
+      WHERE app_user."email" = ${firstUserEmail}
+        AND gap."careerRoleId" = ${targetRole.id}
+        AND gap."careerAnalysisId" IS NULL
+    `;
+    expect(gapKeysAfterOverlap).toHaveLength(targetRole.requiredSkills.length);
+    expect(new Set(gapKeysAfterOverlap.map((gap) => gap.skillId)).size).toBe(gapKeysAfterOverlap.length);
+
+    const projectList = await page.evaluate(async () => {
+      const response = await fetch('/api/projects', { cache: 'no-store' });
+      return { status: response.status, body: await response.json() };
+    });
+    expect(projectList.status).toBe(200);
+    expect(Array.isArray(projectList.body.projects)).toBe(true);
+    if (projectList.body.projects.length > 0) {
+      const projectDetail = await page.evaluate(async (projectId) => {
+        const response = await fetch(`/api/projects/${projectId}`, { cache: 'no-store' });
+        return { status: response.status, body: await response.json() };
+      }, projectList.body.projects[0].id);
+      expect(projectDetail.status).toBe(200);
+      expect(projectDetail.body.project.id).toBe(projectList.body.projects[0].id);
+    }
+    const refreshedProjectRecommendations = await page.evaluate(async () => {
+      const response = await fetch('/api/projects/recommendations/refresh', { method: 'POST' });
+      return { status: response.status, body: await response.json() };
+    });
+    expect(refreshedProjectRecommendations.status).toBe(200);
+    const projectRecommendations = await page.evaluate(async () => {
+      const response = await fetch('/api/projects/recommendations', { cache: 'no-store' });
+      return { status: response.status, body: await response.json() };
+    });
+    expect(projectRecommendations.status).toBe(200);
+    expect(Array.isArray(projectRecommendations.body.recommendations)).toBe(true);
+    if (projectRecommendations.body.recommendations.length > 0) {
+      const recommendationId = projectRecommendations.body.recommendations[0].id;
+      const recommendationDetail = await page.evaluate(async (id) => {
+        const response = await fetch(`/api/projects/recommendations/${id}`, { cache: 'no-store' });
+        return { status: response.status, body: await response.json() };
+      }, recommendationId);
+      expect(recommendationDetail.status).toBe(200);
+      expect(recommendationDetail.body.recommendation.id).toBe(recommendationId);
+    }
 
     const duplicateSignup = await page.evaluate(async ({ name, email, password }) => {
       const response = await fetch('/api/auth/sign-up/email', {
