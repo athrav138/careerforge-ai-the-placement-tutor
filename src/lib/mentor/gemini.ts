@@ -2,31 +2,22 @@ import "server-only";
 
 import { GeminiConfigurationError } from "@/lib/gemini";
 import { buildMentorPrompt, type MentorHistoryItem } from "@/lib/mentor/prompt";
-import { MENTOR_ACTION_TYPES, type MentorAction, type MentorContext, type MentorResponse } from "@/lib/mentor/types";
+import { parseMentorResponse } from "@/lib/mentor/parse";
+import type { MentorContext, MentorResponse } from "@/lib/mentor/types";
 
 export class GeminiMentorError extends Error { constructor(message: string) { super(message); this.name = "GeminiMentorError"; } }
 function isRecord(value: unknown): value is Record<string, unknown> { return typeof value === "object" && value !== null && !Array.isArray(value); }
 
-function parseMentorResponse(value: unknown, candidates: MentorAction[]): MentorResponse {
-  if (!isRecord(value) || typeof value.message !== "string" || !value.message.trim() || value.message.length > 6_000) throw new GeminiMentorError("Gemini returned an invalid mentor response.");
-  const rawActions = Array.isArray(value.actions) ? value.actions : [];
-  if (rawActions.length > 3) throw new GeminiMentorError("Gemini returned too many mentor actions.");
-  const actions = rawActions.flatMap((action) => {
-    if (!isRecord(action) || typeof action.type !== "string" || typeof action.id !== "string" || !MENTOR_ACTION_TYPES.includes(action.type as (typeof MENTOR_ACTION_TYPES)[number])) return [];
-    const candidate = candidates.find((item) => item.type === action.type && item.id === action.id);
-    return candidate ? [candidate] : [];
-  });
-  return { message: value.message.trim(), actions: [...new Map(actions.map((action) => [action.id, action])).values()] };
-}
+export { parseMentorResponse };
 
-export async function getMentorResponse(context: MentorContext, history: MentorHistoryItem[], question: string): Promise<MentorResponse> {
+export async function getMentorResponse(context: MentorContext, history: MentorHistoryItem[], question: string, topic: string | null = null): Promise<MentorResponse> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new GeminiConfigurationError();
   let response: Response | null = null;
   const request = {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-    body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: buildMentorPrompt(context, history, question) }] }], generationConfig: { temperature: 0.35, responseMimeType: "application/json", responseSchema: { type: "OBJECT", properties: { message: { type: "STRING" }, actions: { type: "ARRAY", items: { type: "OBJECT", properties: { type: { type: "STRING" }, id: { type: "STRING" } }, required: ["type", "id"] } } }, required: ["message", "actions"] } } }),
+    body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: buildMentorPrompt(context, history, question, topic) }] }], generationConfig: { temperature: 0.35, maxOutputTokens: 2_500, responseMimeType: "application/json", responseSchema: { type: "OBJECT", properties: { message: { type: "STRING" }, actions: { type: "ARRAY", items: { type: "OBJECT", properties: { type: { type: "STRING" }, id: { type: "STRING" } }, required: ["type", "id"] } } }, required: ["message", "actions"] } } }),
     signal: AbortSignal.timeout(30_000),
   };
   try {
