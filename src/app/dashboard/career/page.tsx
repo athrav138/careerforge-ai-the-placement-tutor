@@ -9,7 +9,7 @@ import ScoreBar from "@/components/ui/score-bar";
 import Button from "@/components/ui/button";
 import { AlertTriangle, BriefcaseBusiness, CheckCircle2, Target } from "lucide-react";
 
-type Role = { id: string; title: string; domain: string; description?: string | null; requiredSkills: string[] };
+type Role = { id: string; title: string; domain: string; canonicalKey?: string | null; description?: string | null; requiredSkills: string[] };
 type Analysis = {
   career: string;
   domain?: string;
@@ -161,7 +161,7 @@ export default function Career() {
             <div className="mt-4 flex flex-wrap gap-3">
               <Link href="/dashboard/skills" className="inline-flex items-center gap-2 rounded-xl border border-line px-4 py-2 text-sm font-semibold text-ink hover:border-cyan">Open detailed skill gap</Link>
               <Link href="/dashboard/roadmap" className="inline-flex items-center gap-2 rounded-xl border border-line px-4 py-2 text-sm font-semibold text-ink hover:border-cyan">Open learning roadmap</Link>
-              <Link href="/dashboard/projects" className="inline-flex items-center gap-2 rounded-xl border border-line px-4 py-2 text-sm font-semibold text-ink hover:border-cyan">Browse recommended projects</Link>
+              {roles.find((role) => role.id === selectedRole)?.canonicalKey ? <Link href={`/dashboard/projects?role=${encodeURIComponent(roles.find((role) => role.id === selectedRole)!.canonicalKey!)}`} className="inline-flex items-center gap-2 rounded-xl border border-line px-4 py-2 text-sm font-semibold text-ink hover:border-cyan">Browse projects for this role</Link> : <Link href="/dashboard/projects" className="inline-flex items-center gap-2 rounded-xl border border-line px-4 py-2 text-sm font-semibold text-ink hover:border-cyan">Browse project catalog</Link>}
             </div>
           </Panel>
           {analysis.skillRequirements?.length ? (

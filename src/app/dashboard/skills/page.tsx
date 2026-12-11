@@ -230,6 +230,8 @@ function SkillCard({ skill, history }: { skill: SkillAnalysisRow; history: NonNu
 
       {skill.required && <p className="mt-3 text-xs text-slate-300">Gap status: <span className="font-semibold text-white">{severityLabel[skill.severity]}</span>{skill.gapPoints != null && ` · ${formatScore(skill.gapPoints)} percentage points`}</p>}
 
+      {(skill.required && skill.priority !== "LOW") && <Link href={`/dashboard/projects?skillName=${encodeURIComponent(skill.name)}`} className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-cyan hover:underline">Find projects for this skill <ArrowRight size={13} /></Link>}
+
       {orderedHistory.length > 0 && (
         <details className="mt-3 rounded-xl border border-white/10 px-3 py-2">
           <summary className="cursor-pointer text-xs font-semibold text-slate-200">Assessment history ({orderedHistory.length}){trend !== null && <span className={`ml-2 ${trend > 0 ? "text-emerald-200" : trend < 0 ? "text-amber-200" : "text-slate-400"}`}>{trend > 0 ? "+" : ""}{trend.toFixed(2)} pp since first attempt</span>}</summary>

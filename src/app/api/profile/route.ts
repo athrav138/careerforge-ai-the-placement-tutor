@@ -141,6 +141,9 @@ export async function GET(request: Request) {
         github: true,
         linkedin: true,
         portfolio: true,
+        mentorTone: true,
+        recommendationFrequency: true,
+        portfolioVisibility: true,
         profileCompletion: true,
         targetCareer: { select: { id: true, title: true } },
         careerAnalyses: {
@@ -204,9 +207,9 @@ export async function GET(request: Request) {
         linkedin: profile?.linkedin ?? "",
         portfolio: profile?.portfolio ?? "",
         settings: {
-          mentorTone: "SUPPORTIVE",
-          recommendationFrequency: "WEEKLY",
-          portfolioVisibility: "PRIVATE",
+          mentorTone: profile?.mentorTone ?? "SUPPORTIVE",
+          recommendationFrequency: profile?.recommendationFrequency ?? "WEEKLY",
+          portfolioVisibility: profile?.portfolioVisibility ?? "PRIVATE",
         },
         targetCareerId: profile?.targetCareer?.id ?? "",
       },

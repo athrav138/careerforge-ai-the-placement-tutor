@@ -1,6 +1,7 @@
 "use client";
 
 import { formatScore } from "@/lib/format-score";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import DashboardHeader from "@/components/dashboard/header";
 import Panel from "@/components/ui/panel";
@@ -233,6 +234,11 @@ export default function Roadmap() {
             </div>
           </div>
         )}
+      </Panel>
+
+      <Panel className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-cyan/20 p-4">
+        <div><h2 className="font-bold text-ink">Practice with a guided project</h2><p className="mt-1 text-sm text-muted">Browse project guides linked to career roles and skills in your roadmap.</p></div>
+        <Link href="/dashboard/projects" className="rounded-xl bg-cyan px-4 py-2.5 text-sm font-semibold text-slate-950 hover:opacity-90">Browse project guides</Link>
       </Panel>
 
       {error && (
