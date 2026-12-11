@@ -7,7 +7,9 @@ import { Activity, RefreshCw, Target } from "lucide-react";
 import DashboardHeader from "@/components/dashboard/header";
 import StatCard from "@/components/dashboard/stat-card";
 import Panel from "@/components/ui/panel";
+import PlacementAnalyticsView from "@/components/dashboard/placement-analytics-view";
 import { filterReadinessHistory, requestReadinessAnalytics, type AnalyticsPayload, type ReadinessMetricKey } from "@/lib/readiness-analytics";
+import type { PlacementAnalyticsPayload } from "@/lib/placement-analytics";
 
 const ReadinessHistoryChart = dynamic(() => import("@/components/dashboard/readiness-history-chart"), {
   loading: () => <div className="h-64 w-full animate-pulse rounded-xl bg-white/5 sm:h-80" aria-label="Loading readiness chart" aria-busy="true" />,
@@ -19,17 +21,41 @@ type Range = "30" | "90" | "all";
 
 export default function Analytics() {
   const [payload, setPayload] = useState<AnalyticsPayload | null>(null);
+  const [placement, setPlacement] = useState<PlacementAnalyticsPayload | null>(null);
+  const [placementError, setPlacementError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [range, setRange] = useState<Range>("90");
   const refresh = useCallback(async () => {
-    setLoading(true); setError(false);
-    try { setPayload(await requestReadinessAnalytics()); } catch { setError(true); } finally { setLoading(false); }
+    setLoading(true); setError(false); setPlacementError(false);
+    try {
+      const [data, placementData] = await Promise.all([
+        requestReadinessAnalytics(),
+        fetch("/api/placement-analytics", { cache: "no-store" })
+          .then(async (response) => {
+            if (!response.ok) throw new Error("placement analytics unavailable");
+            return response.json() as Promise<PlacementAnalyticsPayload>;
+          })
+          .catch(() => { setPlacementError(true); return null; }),
+      ]);
+      setPayload(data);
+      if (placementData) setPlacement(placementData);
+    } catch { setError(true); } finally { setLoading(false); }
   }, []);
   useEffect(() => {
     let active = true;
-    requestReadinessAnalytics().then((data) => {
-      if (active) setPayload(data);
+    Promise.all([
+      requestReadinessAnalytics(),
+      fetch("/api/placement-analytics", { cache: "no-store" })
+        .then(async (response) => {
+          if (!response.ok) throw new Error("placement analytics unavailable");
+          return response.json() as Promise<PlacementAnalyticsPayload>;
+        })
+        .catch(() => { if (active) setPlacementError(true); return null; }),
+    ]).then(([data, placementData]) => {
+      if (!active) return;
+      setPayload(data);
+      if (placementData) setPlacement(placementData);
     }).catch(() => {
       if (active) setError(true);
     }).finally(() => {
@@ -72,6 +98,8 @@ export default function Analytics() {
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{keys.map((key) => { const metric = payload.current.metrics[key]; return <li key={key} className="rounded-xl border border-white/10 bg-white/[0.025] p-4"><div className="flex items-center justify-between gap-3"><h3 className="font-semibold text-white">{labels[key]}</h3><span className="font-mono text-sm font-bold text-cyan-200">{metric.available ? `${formatScore(metric.score)}%` : "Not measured"}</span></div><p className="mt-2 text-sm leading-relaxed text-slate-400">{metric.explanation}</p>{metric.available && <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10" role="meter" aria-label={`${labels[key]} score`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={metric.score}><div className="h-full rounded-full bg-cyan-400" style={{ width: `${metric.score}%` }} /></div>}</li>; })}</ul>
         <p className="mt-4 text-xs text-slate-500">Calculated {new Date(payload.current.computedAt).toLocaleString()}.</p>
       </Panel>
+      {placementError && <Panel className="mb-6 rounded-2xl p-5"><p className="text-sm text-slate-300">Detailed placement analytics could not be loaded. The readiness summary above is still current.</p></Panel>}
+      {placement && <PlacementAnalyticsView data={placement} />}
     </> : null}
   </>;
 }
