@@ -345,6 +345,9 @@ model RoadmapTask {
   priority        String   @default("MEDIUM")      // CRITICAL, HIGH, MEDIUM, LOW
   dueDate         DateTime?
   completedAt     DateTime?
+  verificationState String?  // NEEDS_REVIEW, VERIFIED — null means completion is unverified
+  verifiedAt      DateTime?
+  completionCriteria String?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 

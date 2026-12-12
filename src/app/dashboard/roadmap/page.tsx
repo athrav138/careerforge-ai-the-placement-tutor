@@ -21,6 +21,22 @@ type Task = {
   status: string;
   source: TaskSource;
   priority: TaskPriority;
+  verificationState?: string | null;
+  completionCriteria?: string | null;
+};
+
+type LearningPriority = {
+  skillId: string;
+  skillName: string;
+  priority: "HIGH" | "MEDIUM" | "LOW";
+  reason: string;
+  evidenceState: string;
+  evidenceStale: boolean;
+};
+
+type LearningPlan = {
+  careerRoleTitle: string | null;
+  priorities: LearningPriority[];
 };
 
 type Roadmap = {
@@ -73,6 +89,7 @@ function SourceBadge({ source }: { source: TaskSource }) {
 
 export default function Roadmap() {
   const [roadmap, setRoadmap] = useState<Roadmap | null>(null);
+  const [learningPlan, setLearningPlan] = useState<LearningPlan | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -86,6 +103,7 @@ export default function Roadmap() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Unable to load roadmap.");
       setRoadmap(data.roadmap ?? null);
+      setLearningPlan(data.learningPlan ?? null);
     } catch (loadError) {
       if (signal?.aborted) return;
       setError(loadError instanceof Error ? loadError.message : "Unable to load roadmap.");
@@ -236,6 +254,34 @@ export default function Roadmap() {
         )}
       </Panel>
 
+      {/* Adaptive priorities — why these skills come first */}
+      {learningPlan && learningPlan.priorities.length > 0 && (
+        <Panel className="mb-6 rounded-2xl p-5">
+          <div className="mb-3 flex items-center justify-between">
+            <h3 className="font-black text-white">Why these skills come first</h3>
+            {learningPlan.careerRoleTitle && (
+              <span className="text-xs font-mono text-muted">for {learningPlan.careerRoleTitle}</span>
+            )}
+          </div>
+          <ul className="space-y-2">
+            {learningPlan.priorities.slice(0, 5).map((priority) => (
+              <li key={priority.skillId} className="flex items-start gap-3 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2">
+                <span className={`mt-1 h-2 w-2 shrink-0 rounded-full ${PRIORITY_DOT[priority.priority] ?? PRIORITY_DOT["MEDIUM"]}`} />
+                <div className="min-w-0 flex-1">
+                  <span className="text-sm font-semibold text-white">{priority.skillName}</span>
+                  <p className="text-xs leading-5 text-slate-300">{priority.reason}</p>
+                </div>
+                {priority.evidenceStale && (
+                  <span className="shrink-0 rounded-full border border-amber-300/25 bg-amber-300/10 px-2 py-0.5 text-[11px] font-semibold text-amber-200">
+                    Evidence stale
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
+
       <Panel className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-cyan/20 p-4">
         <div><h2 className="font-bold text-ink">Practice with a guided project</h2><p className="mt-1 text-sm text-muted">Browse project guides linked to career roles and skills in your roadmap.</p></div>
         <Link href="/dashboard/projects" className="rounded-xl bg-cyan px-4 py-2.5 text-sm font-semibold text-slate-950 hover:opacity-90">Browse project guides</Link>
@@ -358,12 +404,26 @@ function TaskRow({
           <span className="mt-1.5 block text-sm leading-6 text-slate-300">{task.description}</span>
         )}
 
-        {/* Source badge — only on non-completed tasks */}
-        {task.status !== "COMPLETED" && (
-          <span className="mt-2 block">
-            <SourceBadge source={task.source ?? "CAREER_GAP"} />
+        {task.completionCriteria && (
+          <span className="mt-1.5 block text-xs leading-5 text-slate-400">
+            Done when: {task.completionCriteria}
           </span>
         )}
+
+        {/* Source + verification badges */}
+        <span className="mt-2 flex flex-wrap items-center gap-2">
+          {task.status !== "COMPLETED" && <SourceBadge source={task.source ?? "CAREER_GAP"} />}
+          {task.verificationState === "VERIFIED" && (
+            <span className="inline-flex items-center rounded-full border border-emerald-300/25 bg-emerald-300/10 px-2 py-0.5 text-[11px] font-bold text-emerald-200">
+              Verified
+            </span>
+          )}
+          {task.verificationState === "NEEDS_REVIEW" && (
+            <span className="inline-flex items-center rounded-full border border-amber-300/25 bg-amber-300/10 px-2 py-0.5 text-[11px] font-bold text-amber-200">
+              Evidence needs review
+            </span>
+          )}
+        </span>
       </span>
       <span className={`mt-0.5 shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${task.status === "COMPLETED" ? "border-emerald-300/25 bg-emerald-300/10 text-emerald-200" : "border-white/10 bg-white/[0.04] text-slate-300 group-hover:border-cyan/30 group-hover:text-cyan-100"}`}>
         {task.status === "COMPLETED" ? "Completed" : "Mark complete"}

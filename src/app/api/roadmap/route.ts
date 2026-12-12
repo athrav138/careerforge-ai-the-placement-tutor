@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
 import { generateRoadmap, getStudentRoadmap } from "@/lib/roadmap";
+import { getAdaptiveLearningPlan } from "@/lib/adaptive-learning";
 import { prisma } from "@/lib/prisma";
 
 export async function GET() {
@@ -12,10 +13,15 @@ export async function GET() {
       where: { id: user.studentProfileId },
       select: { targetCareerId: true },
     });
-    const roadmap = profile?.targetCareerId
-      ? await getStudentRoadmap(user.studentProfileId, profile.targetCareerId)
-      : null;
-    return NextResponse.json({ roadmap });
+    const [roadmap, learningPlan] = await Promise.all([
+      profile?.targetCareerId && user.studentProfileId
+        ? getStudentRoadmap(user.studentProfileId, profile.targetCareerId)
+        : Promise.resolve(null),
+      user.studentProfileId
+        ? getAdaptiveLearningPlan(user.studentProfileId).catch(() => null)
+        : Promise.resolve(null),
+    ]);
+    return NextResponse.json({ roadmap, learningPlan });
   } catch {
     return NextResponse.json({ error: "Unable to load your roadmap." }, { status: 500 });
   }

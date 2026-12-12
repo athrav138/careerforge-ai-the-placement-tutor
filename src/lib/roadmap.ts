@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentSkillGapAnalysis } from "@/lib/skill-gap-service";
 import { getSkillLearningPriorities } from "@/lib/skill-gap-analysis";
 import { resolveSkills } from "@/lib/skill-resolver";
+import { getAdaptiveLearningPlan } from "@/lib/adaptive-learning";
 import { isMissingSchemaError, warnLegacyFallback } from "@/lib/schema-compat";
 import {
   existingTaskKeys,
@@ -106,6 +107,7 @@ type RoadmapTaskSpec = {
   source: TaskSource;
   priority: TaskPriority;
   skillId: string | undefined;
+  completionCriteria?: string;
 };
 
 function tasksForGap(
@@ -126,6 +128,7 @@ function tasksForGap(
       source: gap.source,
       priority: gap.priority,
       skillId: gap.skillId,
+      completionCriteria: `Complete a project demonstrating ${skill} and link it as portfolio evidence.`,
     });
     if (!gap.assessmentNeeded && resources.length > 0) enriched.push({
         title: `Study resources: ${skill}`,
@@ -136,6 +139,7 @@ function tasksForGap(
         source: gap.source,
         priority: gap.priority,
         skillId: gap.skillId,
+        completionCriteria: `Review the listed ${skill} resources and apply one concept in practice.`,
       });
     return enriched;
   };
@@ -150,6 +154,7 @@ function tasksForGap(
       source: gap.source,
       priority: gap.priority,
       skillId: gap.skillId,
+      completionCriteria: `Complete a skill assessment measuring ${skill}; the result becomes assessed evidence.`,
     }];
   }
 
@@ -165,6 +170,7 @@ function tasksForGap(
         source: gap.source,
         priority: gap.priority,
         skillId: gap.skillId,
+        completionCriteria: `Finish the ${skill} fundamentals activity, then reassess to confirm progress.`,
       },
       {
         title: `Practice exercises: ${skill}`,
@@ -175,6 +181,7 @@ function tasksForGap(
         source: gap.source,
         priority: gap.priority,
         skillId: gap.skillId,
+        completionCriteria: `Complete the ${skill} practice set; reassessment updates your measured proficiency.`,
       },
     ]);
   }
@@ -190,6 +197,7 @@ function tasksForGap(
       source: gap.source,
       priority: gap.priority,
       skillId: gap.skillId,
+      completionCriteria: `Finish the ${skill} fundamentals activity, then reassess to confirm progress.`,
     },
     {
       title: `Practice with a guided exercise: ${skill}`,
@@ -200,6 +208,7 @@ function tasksForGap(
       source: gap.source,
       priority: gap.priority,
       skillId: gap.skillId,
+      completionCriteria: `Complete the guided ${skill} exercise; reassessment updates your measured proficiency.`,
     },
     {
       title: `Build a portfolio example: ${skill}`,
@@ -210,6 +219,7 @@ function tasksForGap(
       source: gap.source,
       priority: gap.priority,
       skillId: gap.skillId,
+      completionCriteria: `Ship a ${skill} project and link it as demonstrated evidence for ${careerTitle}.`,
     },
   ]);
 }
@@ -543,10 +553,48 @@ export async function refreshRoadmapWithNewGaps(studentProfileId: string) {
   if (newTaskData.length === 0) {
     // Nothing new to add — still recalculate progress in case statuses changed
     await recalculateRoadmap(roadmap.id);
+    await syncStaleEvidenceFlags(roadmap.id, studentProfileId);
     return getStudentRoadmap(studentProfileId, career.id);
   }
 
   await prisma.roadmapTask.createMany({ data: newTaskData });
   await recalculateRoadmap(roadmap.id);
+  await syncStaleEvidenceFlags(roadmap.id, studentProfileId);
   return getStudentRoadmap(studentProfileId, career.id);
+}
+
+/**
+ * Phase 21D — flag tasks whose linked skill evidence has gone stale.
+ * Stale evidence never penalizes progress: tasks are marked NEEDS_REVIEW so
+ * the student knows revalidation is worthwhile, and the flag clears
+ * automatically once fresh evidence arrives. VERIFIED tasks are untouched.
+ */
+async function syncStaleEvidenceFlags(roadmapId: string, studentProfileId: string) {
+  try {
+    const plan = await getAdaptiveLearningPlan(studentProfileId);
+    const staleSkillIds = (plan?.priorities ?? [])
+      .filter((priority) => priority.evidenceStale)
+      .map((priority) => priority.skillId);
+
+    await prisma.roadmapTask.updateMany({
+      where: {
+        roadmapId,
+        skillId: { in: staleSkillIds },
+        verificationState: { not: "VERIFIED" },
+      },
+      data: { verificationState: "NEEDS_REVIEW" },
+    });
+    await prisma.roadmapTask.updateMany({
+      where: {
+        roadmapId,
+        verificationState: "NEEDS_REVIEW",
+        OR: [{ skillId: null }, { skillId: { notIn: staleSkillIds } }],
+      },
+      data: { verificationState: null },
+    });
+  } catch (error) {
+    // Adaptive-plan inputs may be unavailable on legacy schemas — never
+    // block roadmap refresh on review-flag sync.
+    warnLegacyFallback("roadmap/stale-evidence-sync", error);
+  }
 }
