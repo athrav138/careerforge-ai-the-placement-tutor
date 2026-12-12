@@ -70,11 +70,11 @@ export async function GET() {
           'Assessment' as type,
           'Completed assessment' as title,
           'APTITUDE' as category,
-          completedAt::text as timestamp
+          "completedAt"::text as timestamp
         FROM "AssessmentAttempt"
         WHERE "studentProfileId" = ${user.studentProfileId}
           AND status = 'COMPLETED'
-          AND completedAt >= ${thirtyDaysAgo.toISOString()}
+          AND "completedAt" >= ${thirtyDaysAgo.toISOString()}
 
         UNION ALL
 
@@ -82,10 +82,10 @@ export async function GET() {
           'Aptitude' as type,
           'Aptitude test' as title,
           'APTITUDE' as category,
-          createdAt::text as timestamp
+          "createdAt"::text as timestamp
         FROM "AptitudeAttempt"
         WHERE "studentProfileId" = ${user.studentProfileId}
-          AND createdAt >= ${thirtyDaysAgo.toISOString()}
+          AND "createdAt" >= ${thirtyDaysAgo.toISOString()}
 
         UNION ALL
 
@@ -93,11 +93,11 @@ export async function GET() {
           'Interview' as type,
           'Mock interview' as title,
           'INTERVIEW' as category,
-          completedAt::text as timestamp
+          "completedAt"::text as timestamp
         FROM "InterviewSession"
         WHERE "studentProfileId" = ${user.studentProfileId}
           AND status = 'COMPLETED'
-          AND completedAt >= ${thirtyDaysAgo.toISOString()}
+          AND "completedAt" >= ${thirtyDaysAgo.toISOString()}
 
         UNION ALL
 
@@ -105,14 +105,14 @@ export async function GET() {
           'Roadmap' as type,
           title,
           'ROADMAP' as category,
-          completedAt::text as timestamp
+          "completedAt"::text as timestamp
         FROM "RoadmapTask"
         WHERE "roadmapId" IN (
           SELECT id FROM "LearningRoadmap"
           WHERE "studentProfileId" = ${user.studentProfileId}
         )
         AND status = 'COMPLETED'
-        AND completedAt >= ${thirtyDaysAgo.toISOString()}
+        AND "completedAt" >= ${thirtyDaysAgo.toISOString()}
 
         UNION ALL
 
@@ -120,11 +120,11 @@ export async function GET() {
           'Project' as type,
           title,
           'PROJECT' as category,
-          completedAt::text as timestamp
+          "completedAt"::text as timestamp
         FROM "ProjectRecommendation"
         WHERE "studentProfileId" = ${user.studentProfileId}
           AND status = 'COMPLETED'
-          AND completedAt >= ${thirtyDaysAgo.toISOString()}
+          AND "completedAt" >= ${thirtyDaysAgo.toISOString()}
 
         UNION ALL
 
@@ -132,10 +132,10 @@ export async function GET() {
           'Career Analysis' as type,
           'Career analysis' as title,
           'CAREER' as category,
-          createdAt::text as timestamp
+          "createdAt"::text as timestamp
         FROM "CareerAnalysis"
         WHERE "studentProfileId" = ${user.studentProfileId}
-          AND createdAt >= ${thirtyDaysAgo.toISOString()}
+          AND "createdAt" >= ${thirtyDaysAgo.toISOString()}
 
         UNION ALL
 
@@ -143,50 +143,50 @@ export async function GET() {
           'Resume' as type,
           'Resume analysis' as title,
           'RESUME' as category,
-          createdAt::text as timestamp
+          "createdAt"::text as timestamp
         FROM "Resume"
         WHERE "studentProfileId" = ${user.studentProfileId}
           AND status = 'ANALYZED'
-          AND createdAt >= ${thirtyDaysAgo.toISOString()}
+          AND "createdAt" >= ${thirtyDaysAgo.toISOString()}
 
         ORDER BY timestamp DESC
         LIMIT 10
       `,
       prisma.$queryRaw<Array<{ date: string; count: bigint }>>`
         SELECT
-          DATE(completedAt)::date as date,
+          DATE("completedAt")::date as date,
           COUNT(*) as count
         FROM "AssessmentAttempt"
         WHERE "studentProfileId" = ${user.studentProfileId}
           AND status = 'COMPLETED'
-          AND completedAt >= ${sevenDaysAgo.toISOString()}
-        GROUP BY DATE(completedAt)::date
+          AND "completedAt" >= ${sevenDaysAgo.toISOString()}
+        GROUP BY DATE("completedAt")::date
 
         UNION ALL
 
         SELECT
-          DATE(createdAt)::date as date,
+          DATE("createdAt")::date as date,
           COUNT(*) as count
         FROM "AptitudeAttempt"
         WHERE "studentProfileId" = ${user.studentProfileId}
-          AND createdAt >= ${sevenDaysAgo.toISOString()}
-        GROUP BY DATE(createdAt)::date
+          AND "createdAt" >= ${sevenDaysAgo.toISOString()}
+        GROUP BY DATE("createdAt")::date
 
         UNION ALL
 
         SELECT
-          DATE(completedAt)::date as date,
+          DATE("completedAt")::date as date,
           COUNT(*) as count
         FROM "InterviewSession"
         WHERE "studentProfileId" = ${user.studentProfileId}
           AND status = 'COMPLETED'
-          AND completedAt >= ${sevenDaysAgo.toISOString()}
-        GROUP BY DATE(completedAt)::date
+          AND "completedAt" >= ${sevenDaysAgo.toISOString()}
+        GROUP BY DATE("completedAt")::date
 
         UNION ALL
 
         SELECT
-          DATE(completedAt)::date as date,
+          DATE("completedAt")::date as date,
           COUNT(*) as count
         FROM "RoadmapTask"
         WHERE "roadmapId" IN (
@@ -194,19 +194,19 @@ export async function GET() {
           WHERE "studentProfileId" = ${user.studentProfileId}
         )
         AND status = 'COMPLETED'
-        AND completedAt >= ${sevenDaysAgo.toISOString()}
-        GROUP BY DATE(completedAt)::date
+        AND "completedAt" >= ${sevenDaysAgo.toISOString()}
+        GROUP BY DATE("completedAt")::date
 
         UNION ALL
 
         SELECT
-          DATE(completedAt)::date as date,
+          DATE("completedAt")::date as date,
           COUNT(*) as count
         FROM "ProjectRecommendation"
         WHERE "studentProfileId" = ${user.studentProfileId}
           AND status = 'COMPLETED'
-          AND completedAt >= ${sevenDaysAgo.toISOString()}
-        GROUP BY DATE(completedAt)::date
+          AND "completedAt" >= ${sevenDaysAgo.toISOString()}
+        GROUP BY DATE("completedAt")::date
 
         ORDER BY date ASC
       `,
