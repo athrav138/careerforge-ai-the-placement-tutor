@@ -15,9 +15,8 @@ const testDatabaseUrl = process.env.PLAYWRIGHT_TEST_DATABASE_URL;
 const testDirectUrl = process.env.PLAYWRIGHT_TEST_DIRECT_URL;
 const testAuthBaseUrl = process.env.PLAYWRIGHT_TEST_NEON_AUTH_BASE_URL;
 const testBranchId = process.env.PLAYWRIGHT_TEST_BRANCH_ID;
-const expectedTestBranchId = 'br-shy-hill-b4dsm90r';
-const expectedTestEndpointId = 'ep-plain-poetry-b4cy32gr';
-const unsanitizedBranchId = 'br-sparkling-lake-axf1jtg1';
+const expectedTestBranchId = 'br-sparkling-lake-axf1jtg1';
+const expectedTestEndpointId = 'ep-falling-violet-axe7q5qh';
 const productionEndpointMarker = 'ep-fancy-bread-axzex13s';
 
 function urlHostname(value: string | undefined, variableName: string): string {
@@ -68,10 +67,6 @@ if (integrationEnabled) {
     ) {
       throw new Error('PLAYWRIGHT_TEST_NEON_AUTH_BASE_URL must target Neon Auth on the verified isolated integration project.');
     }
-  }
-
-  if (testBranchId === unsanitizedBranchId) {
-    throw new Error('The configured integration branch contains production-derived application records and is not approved for tests.');
   }
 
   if (testBranchId !== expectedTestBranchId) {

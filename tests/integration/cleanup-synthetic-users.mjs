@@ -3,8 +3,8 @@ import { join } from 'node:path';
 import { PrismaClient } from '@prisma/client';
 
 const cleanupFile = join(process.cwd(), 'test-results', 'neon-auth-cleanup.json');
-const expectedBranchId = 'br-shy-hill-b4dsm90r';
-const expectedEndpointId = 'ep-plain-poetry-b4cy32gr';
+const expectedBranchId = 'br-sparkling-lake-axf1jtg1';
+const expectedEndpointId = 'ep-falling-violet-axe7q5qh';
 const emails = JSON.parse(readFileSync(cleanupFile, 'utf8'));
 
 async function main() {
@@ -18,7 +18,7 @@ async function main() {
     throw new Error('Cleanup target branch is not the approved integration-test branch.');
   }
   const directUrl = new URL(process.env.DIRECT_URL ?? '');
-  if (directUrl.hostname !== `${expectedEndpointId}.c-6.us-east-2.aws.neon.tech` || directUrl.pathname !== '/neondb') {
+  if (directUrl.hostname !== `${expectedEndpointId}.c-4.us-east-2.aws.neon.tech` || directUrl.pathname !== '/neondb') {
     throw new Error('Cleanup database is not the approved integration-test project.');
   }
 

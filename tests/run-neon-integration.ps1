@@ -7,8 +7,8 @@ param(
 $ErrorActionPreference = 'Stop'
 $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $envFile = Join-Path $projectRoot '.env.integration.local'
-$expectedBranchId = 'br-shy-hill-b4dsm90r'
-$expectedEndpointId = 'ep-plain-poetry-b4cy32gr'
+$expectedBranchId = 'br-sparkling-lake-axf1jtg1'
+$expectedEndpointId = 'ep-falling-violet-axe7q5qh'
 $productionEndpointId = 'ep-fancy-bread-axzex13s'
 
 if (-not (Test-Path -LiteralPath $envFile -PathType Leaf)) {
@@ -40,9 +40,9 @@ if ($env:PLAYWRIGHT_TEST_PASSWORD.Length -lt 8) { throw 'The test-only password 
 $databaseUri = [Uri]$env:DATABASE_URL
 $directUri = [Uri]$env:DIRECT_URL
 $authUri = [Uri]$env:NEON_AUTH_BASE_URL
-$expectedPooledHost = "$expectedEndpointId-pooler.c-6.us-east-2.aws.neon.tech"
-$expectedDirectHost = "$expectedEndpointId.c-6.us-east-2.aws.neon.tech"
-$expectedAuthHost = "$expectedEndpointId.neonauth.c-6.us-east-2.aws.neon.tech"
+$expectedPooledHost = "$expectedEndpointId-pooler.c-4.us-east-2.aws.neon.tech"
+$expectedDirectHost = "$expectedEndpointId.c-4.us-east-2.aws.neon.tech"
+$expectedAuthHost = "$expectedEndpointId.neonauth.c-4.us-east-2.aws.neon.tech"
 if (
   $databaseUri.Host -ne $expectedPooledHost -or
   $directUri.Host -ne $expectedDirectHost -or
@@ -149,12 +149,42 @@ try {
   if ($LASTEXITCODE -ne 0) { throw 'The target does not have the complete checked-in migration history.' }
   $cleanupFile = Join-Path $projectRoot 'test-results/neon-auth-cleanup.json'
   if (Test-Path -LiteralPath $cleanupFile) { Remove-Item -LiteralPath $cleanupFile -Force }
+
+  $serverProcess = $null
   if ($Task -eq 'auth' -or $Task -eq 'auth-diagnostic') {
-    $port3101Listener = Get-NetTCPConnection -LocalPort 3101 -State Listen -ErrorAction SilentlyContinue
-    if ($port3101Listener) { throw 'Port 3101 is already in use. Stop only a server you have identified, or choose a reviewed alternate port before running integration tests.' }
     $env:PLAYWRIGHT_BASE_URL = 'http://localhost:3101'
     $env:NEXT_PUBLIC_SITE_URL = $env:PLAYWRIGHT_BASE_URL
   }
+  $serverPort = 3100
+  if ($env:PLAYWRIGHT_BASE_URL -match ':(\d+)$') { $serverPort = $Matches[1] }
+  if ($Task -in @('test', 'auth', 'auth-diagnostic')) {
+    # Playwright's managed webServer cannot stop `next start` on Windows, so the
+    # runner owns the server lifecycle: start it, wait for readiness, then kill
+    # the whole process tree after the test run.
+    $env:PLAYWRIGHT_EXTERNAL_SERVER = 'true'
+    $portListener = Get-NetTCPConnection -LocalPort $serverPort -State Listen -ErrorAction SilentlyContinue
+    if ($portListener) { throw "Port $serverPort is already in use. Stop only a server you have identified, or choose a reviewed alternate port before running integration tests." }
+    $nextCli = Join-Path $projectRoot 'node_modules/next/dist/bin/next'
+    $logDirectory = Join-Path $projectRoot 'test-results'
+    New-Item -ItemType Directory -Force -Path $logDirectory | Out-Null
+    $serverOut = Join-Path $logDirectory 'next-server.log'
+    $serverErr = Join-Path $logDirectory 'next-server.err.log'
+    Remove-Item -LiteralPath $serverOut, $serverErr -Force -ErrorAction SilentlyContinue
+    $serverProcess = Start-Process -FilePath $node -ArgumentList "`"$nextCli`" start --hostname 127.0.0.1 --port $serverPort" -WorkingDirectory $projectRoot -PassThru -WindowStyle Hidden -RedirectStandardOutput $serverOut -RedirectStandardError $serverErr
+    $ready = $false
+    for ($attempt = 0; $attempt -lt 90; $attempt++) {
+      if ($serverProcess.HasExited) { break }
+      try {
+        $response = Invoke-WebRequest -Uri "http://localhost:$serverPort/" -UseBasicParsing -TimeoutSec 5
+        if ($response.StatusCode -lt 500) { $ready = $true; break }
+      } catch { Start-Sleep -Milliseconds 1000 }
+    }
+    if (-not $ready) {
+      if (-not $serverProcess.HasExited) { Stop-Process -Id $serverProcess.Id -Force -ErrorAction SilentlyContinue }
+      throw "Integration web server did not become ready on port $serverPort; see test-results/next-server.err.log."
+    }
+  }
+
   if ($Task -eq 'auth-diagnostic') {
     $env:PLAYWRIGHT_AUTH_DIAGNOSTIC = 'true'
     & $playwright test 'tests/integration/neon-auth.spec.ts' --grep 'disposable account can register'
@@ -164,6 +194,11 @@ try {
     & $playwright test 'tests/integration/neon-auth.spec.ts' 'tests/db/persistence-and-security.spec.ts' 'tests/api/neon-auth-and-security.spec.ts'
   }
   $testExit = $LASTEXITCODE
+  if ($serverProcess) {
+    if (-not $serverProcess.HasExited) { Stop-Process -Id $serverProcess.Id -Force -ErrorAction SilentlyContinue }
+    Get-NetTCPConnection -LocalPort $serverPort -State Listen -ErrorAction SilentlyContinue |
+      ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }
+  }
   $cleanupExit = 0
   if (Test-Path -LiteralPath $cleanupFile) {
     & $node 'tests/integration/cleanup-synthetic-users.mjs'

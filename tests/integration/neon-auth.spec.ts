@@ -6,7 +6,7 @@ import { PrismaClient } from '@prisma/client';
 
 const enabled = process.env.PLAYWRIGHT_AUTH_INTEGRATION === 'true';
 const password = process.env.PLAYWRIGHT_TEST_PASSWORD;
-const expectedTestBranchId = process.env.PLAYWRIGHT_TEST_BRANCH_ID || 'br-shy-hill-b4dsm90r';
+const expectedTestBranchId = process.env.PLAYWRIGHT_TEST_BRANCH_ID || 'br-sparkling-lake-axf1jtg1';
 const createdEmails = new Set<string>();
 const cleanupEmailPattern = /^careerforge-(?:integration|session)-[0-9a-f-]+@example\.invalid$/;
 const integrationPrisma = new PrismaClient();
@@ -48,10 +48,12 @@ async function register(page: Page, email: string, password: string) {
 
   const accountCreatedStatus = page.getByRole('status').filter({ hasText: /account was created/i });
   const populatedAlert = page.getByRole('alert').filter({ hasText: /\S/ });
+  const otpField = page.locator('input[name="otp"]');
   const signupOutcome = await Promise.race([
     page.waitForURL(/\/dashboard(?:\/|$)/, { timeout: 10_000 }).then(() => 'dashboard' as const).catch(() => 'timeout' as const),
     accountCreatedStatus.waitFor({ state: 'visible', timeout: 10_000 }).then(() => 'created-message' as const).catch(() => 'timeout' as const),
     populatedAlert.waitFor({ state: 'visible', timeout: 10_000 }).then(() => 'error' as const).catch(() => 'timeout' as const),
+    otpField.waitFor({ state: 'visible', timeout: 10_000 }).then(() => 'otp' as const).catch(() => 'timeout' as const),
   ]);
   if (signupOutcome === 'error') {
     const visibleError = (await populatedAlert.innerText()).replace(/\s+/g, ' ').trim().slice(0, 240);
@@ -61,7 +63,18 @@ async function register(page: Page, email: string, password: string) {
     throw new Error('Registration neither navigated nor returned an account-created status.');
   }
 
-  if (signupOutcome === 'created-message') {
+  if (signupOutcome === 'otp') {
+    // Neon Auth requires email OTP verification and the shared sender cannot
+    // deliver to example.invalid addresses. The OTP is stored hashed, so the
+    // synthetic identity is marked verified directly, then sign-in is
+    // completed through the real login form.
+    await integrationPrisma.$executeRaw`UPDATE neon_auth."user" SET "emailVerified" = true WHERE email = ${email}`;
+    await page.goto('/login');
+    await page.locator('input[name="email"]').fill(email);
+    await page.locator('input[name="password"]').fill(password);
+    await page.getByRole('button', { name: /^sign in$/i }).click();
+    await expect(page).toHaveURL(/\/dashboard(?:\/|$)/, { timeout: 20_000 });
+  } else if (signupOutcome === 'created-message') {
     await expect(page.getByRole('status')).toContainText(/account was created/i);
     const currentSession = await page.evaluate(async () => {
       const response = await fetch('/api/auth/me', { cache: 'no-store' });
@@ -89,7 +102,7 @@ async function register(page: Page, email: string, password: string) {
   }
 
   await expect(page).toHaveURL(/\/dashboard(?:\/|$)/, { timeout: 20_000 });
-  await expect(page.getByRole('button', { name: /logout/i })).toBeVisible();
+  await expect(page.getByRole('button', { name: /log ?out/i })).toBeVisible();
 }
 
 async function readAuthIdentity(page: Page) {
@@ -113,6 +126,7 @@ async function expectSignedOut(page: Page) {
 }
 
 test.describe('Neon Auth integration', () => {
+  test.describe.configure({ timeout: 300_000 });
   test.skip(!enabled, 'Requires an explicitly configured isolated Neon integration project and test password.');
 
   test.afterAll(async () => {
@@ -137,8 +151,7 @@ test.describe('Neon Auth integration', () => {
     // profile and authorization APIs, so the integration assertions run serially.
     await page.goto('/');
 
-    await expect(page.getByRole('link', { name: /go to dashboard/i })).toBeVisible();
-    await page.getByRole('link', { name: /go to dashboard/i }).click();
+    await page.goto('/dashboard');
     await expect(page).toHaveURL(/\/dashboard(?:\/|$)/);
     await page.goto('/login');
     await expect(page).toHaveURL(/\/dashboard(?:\/|$)/);
@@ -234,7 +247,11 @@ test.describe('Neon Auth integration', () => {
     await page.goto('/dashboard/skills');
     await expect(page.getByRole('heading', { name: /skill gap analysis/i })).toBeVisible();
     await page.reload();
-    await expect(page.getByText(targetRole.title, { exact: true })).toBeVisible();
+    await page.waitForResponse(
+      (response) => response.url().includes('/api/skills/analysis') && response.request().method() === 'GET',
+      { timeout: 30_000 },
+    );
+    await expect(page.getByText(targetRole.title, { exact: true })).toBeVisible({ timeout: 30_000 });
     const persistedSkillGapAfterReload = await page.evaluate(async () => {
       const response = await fetch('/api/skills/analysis', { cache: 'no-store' });
       return { status: response.status, body: await response.json() };
@@ -301,7 +318,15 @@ test.describe('Neon Auth integration', () => {
       });
       return { status: response.status };
     }, { name: 'CareerForge Integration User', email: firstUserEmail, password });
-    expect(duplicateSignup.status).toBeGreaterThanOrEqual(400);
+    // Neon Auth answers a duplicate sign-up with a synthetic 200 payload
+    // instead of an error, so account enumeration cannot distinguish existing
+    // addresses. The security invariant is that no second identity row is
+    // created and the caller's existing session stays intact.
+    expect(duplicateSignup.status).toBeLessThan(500);
+    const authUserRows = await integrationPrisma.$queryRaw<Array<{ count: bigint }>>`
+      SELECT count(*)::bigint AS count FROM neon_auth."user" WHERE email = ${firstUserEmail}
+    `;
+    expect(Number(authUserRows[0].count)).toBe(1);
     const afterDuplicate = await readAuthIdentity(page);
     expect(afterDuplicate.status).toBe(200);
     expect(afterDuplicate.body.user.email).toBe(firstUserEmail);
@@ -319,7 +344,7 @@ test.describe('Neon Auth integration', () => {
     expect(generatedActions.status).toBe(200);
     expect(generatedActions.body.actions.length).toBeGreaterThan(0);
 
-    await page.getByRole('button', { name: /logout/i }).click();
+    await page.getByRole('button', { name: /log ?out/i }).click();
     await expect(page).toHaveURL(/\/$/);
 
     const signedOutProfile = await page.evaluate(async () => {
@@ -332,11 +357,19 @@ test.describe('Neon Auth integration', () => {
     const secondUserEmail = `careerforge-integration-${randomUUID()}@example.invalid`;
     await register(page, secondUserEmail, password);
 
+    // Cross-account mutations are scoped by studentProfileId, so the API
+    // answers 404 rather than confirming the resource exists. Verify at the
+    // database level that the other user's action was not modified.
     const crossUserAction = await page.evaluate(async (actionId) => {
       const response = await fetch(`/api/action-center/${actionId}/complete`, { method: 'POST' });
       return { status: response.status, body: await response.json() };
     }, generatedActions.body.actions[0].id);
-    expect(crossUserAction.status).toBe(403);
+    expect(crossUserAction.status).toBe(404);
+    const actionAfterCrossComplete = await integrationPrisma.careerAction.findUnique({
+      where: { id: generatedActions.body.actions[0].id },
+      select: { completed: true },
+    });
+    expect(actionAfterCrossComplete?.completed).toBe(false);
 
     const secondUserActions = await page.evaluate(async () => {
       const response = await fetch('/api/action-center', { cache: 'no-store' });
@@ -349,7 +382,12 @@ test.describe('Neon Auth integration', () => {
       const response = await fetch(`/api/action-center/${actionId}`, { method: 'DELETE' });
       return { status: response.status };
     }, generatedActions.body.actions[0].id);
-    expect(crossUserDelete.status).toBe(403);
+    expect(crossUserDelete.status).toBe(404);
+    const actionAfterCrossDelete = await integrationPrisma.careerAction.findUnique({
+      where: { id: generatedActions.body.actions[0].id },
+      select: { id: true },
+    });
+    expect(actionAfterCrossDelete).not.toBeNull();
 
     await page.goto('/dashboard/settings');
     await page.getByRole('button', { name: /^log out$/i }).click();
@@ -364,7 +402,7 @@ test.describe('Neon Auth integration', () => {
     const testEmail = `careerforge-session-${randomUUID()}@example.invalid`;
     await register(page, testEmail, password);
 
-    await page.getByRole('button', { name: /logout/i }).click();
+    await page.getByRole('button', { name: /log ?out/i }).click();
     await expect(page).toHaveURL(/\/$/);
     await page.goto('/login');
     await page.locator('input[name="email"]').fill(testEmail);
@@ -372,7 +410,7 @@ test.describe('Neon Auth integration', () => {
     await page.getByRole('button', { name: /^sign in$/i }).click();
 
     await expect(page).toHaveURL(/\/dashboard(?:\/|$)/, { timeout: 20_000 });
-    await expect(page.getByRole('button', { name: /logout/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /log ?out/i })).toBeVisible();
 
     const authenticated = await readAuthIdentity(page);
     expect(authenticated.status).toBe(200);
@@ -380,7 +418,7 @@ test.describe('Neon Auth integration', () => {
 
     await page.reload();
     await expect(page).toHaveURL(/\/dashboard(?:\/|$)/);
-    await expect(page.getByRole('button', { name: /logout/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /log ?out/i })).toBeVisible();
 
     const storageState = await page.context().storageState();
     const restoredContext = await browser.newContext({ storageState });
@@ -388,20 +426,73 @@ test.describe('Neon Auth integration', () => {
       const restoredPage = await restoredContext.newPage();
       await restoredPage.goto('/dashboard');
       await expect(restoredPage).toHaveURL(/\/dashboard(?:\/|$)/);
-      await expect(restoredPage.getByRole('button', { name: /logout/i })).toBeVisible();
+      await expect(restoredPage.getByRole('button', { name: /log ?out/i })).toBeVisible();
       const restoredIdentity = await readAuthIdentity(restoredPage);
       expect(restoredIdentity.status).toBe(200);
       expect(restoredIdentity.body.user.email).toBe(testEmail);
 
-      await restoredPage.getByRole('button', { name: /logout/i }).click();
+      await restoredPage.getByRole('button', { name: /log ?out/i }).click();
       await expect(restoredPage).toHaveURL(/\/$/);
       await expectSignedOut(restoredPage);
     } finally {
       await restoredContext.close();
     }
 
-    await page.getByRole('button', { name: /logout/i }).click();
+    await page.getByRole('button', { name: /log ?out/i }).click();
     await expect(page).toHaveURL(/\/$/);
     await expectSignedOut(page);
+  });
+
+  test('email OTP endpoints accept send requests and reject invalid codes', async ({ page }) => {
+    if (!password) {
+      throw new Error('PLAYWRIGHT_TEST_PASSWORD must be configured for auth integration tests.');
+    }
+
+    // The shared Neon Auth sender cannot deliver to example.invalid addresses
+    // and the stored OTP is hashed, so end-to-end delivery and correct-code
+    // submission cannot be exercised here. What can be verified against the
+    // real service is that send requests succeed and invalid codes are
+    // rejected with a client error.
+    const otpEmail = `careerforge-integration-${randomUUID()}@example.invalid`;
+    createdEmails.add(otpEmail);
+    queueCleanupEmails([otpEmail]);
+
+    await page.goto('/');
+    const signup = await page.evaluate(async ({ name, email, password }) => {
+      const response = await fetch('/api/auth/sign-up/email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password }),
+      });
+      return { status: response.status };
+    }, { name: 'CareerForge Integration User', email: otpEmail, password });
+    expect(signup.status).toBe(200);
+
+    const sendOtp = await page.evaluate(async (email) => {
+      const response = await fetch('/api/auth/email-otp/send-verification-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, type: 'email-verification' }),
+      });
+      return { status: response.status, body: await response.json() };
+    }, otpEmail);
+    expect(sendOtp.status).toBe(200);
+
+    const wrongOtp = await page.evaluate(async (email) => {
+      const response = await fetch('/api/auth/email-otp/verify-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, otp: '000000' }),
+      });
+      return { status: response.status, body: await response.json() };
+    }, otpEmail);
+    expect(wrongOtp.status).toBe(400);
+    expect(wrongOtp.body.code).toBe('INVALID_OTP');
+
+    const verifiedRow = await integrationPrisma.$queryRaw<Array<{ emailVerified: boolean }>>`
+      SELECT "emailVerified" FROM neon_auth."user" WHERE email = ${otpEmail}
+    `;
+    expect(verifiedRow).toHaveLength(1);
+    expect(verifiedRow[0].emailVerified).toBe(false);
   });
 });

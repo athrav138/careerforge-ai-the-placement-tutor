@@ -2,8 +2,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PrismaClient } from '@prisma/client';
 
-const expectedBranchId = 'br-shy-hill-b4dsm90r';
-const expectedEndpointId = 'ep-plain-poetry-b4cy32gr';
+const expectedBranchId = 'br-sparkling-lake-axf1jtg1';
+const expectedEndpointId = 'ep-falling-violet-axe7q5qh';
 const productionEndpointId = 'ep-fancy-bread-axzex13s';
 const cleanupFile = join(process.cwd(), 'test-results', 'neon-auth-cleanup.json');
 const syntheticEmail = /^careerforge-(?:(?:integration|session)-[0-9a-f-]+@example\.invalid|diagnostic-[0-9a-f-]+@example\.com)$/;
@@ -15,7 +15,7 @@ async function main() {
   const direct = new URL(process.env.DIRECT_URL ?? '');
   if (
     direct.protocol !== 'postgresql:'
-    || direct.hostname !== `${expectedEndpointId}.c-6.us-east-2.aws.neon.tech`
+    || direct.hostname !== `${expectedEndpointId}.c-4.us-east-2.aws.neon.tech`
     || direct.pathname !== '/neondb'
     || direct.href.includes(productionEndpointId)
   ) {

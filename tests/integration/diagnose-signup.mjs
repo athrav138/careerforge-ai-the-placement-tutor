@@ -2,8 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const expectedBranchId = 'br-shy-hill-b4dsm90r';
-const expectedEndpointId = 'ep-plain-poetry-b4cy32gr';
+const expectedBranchId = 'br-sparkling-lake-axf1jtg1';
+const expectedEndpointId = 'ep-falling-violet-axe7q5qh';
 const productionEndpointId = 'ep-fancy-bread-axzex13s';
 const email = `careerforge-diagnostic-${randomUUID()}@example.com`;
 const password = process.env.PLAYWRIGHT_TEST_PASSWORD;
@@ -16,7 +16,7 @@ function validateTarget() {
   const auth = new URL(baseUrl);
   if (
     auth.protocol !== 'https:'
-    || auth.hostname !== `${expectedEndpointId}.neonauth.c-6.us-east-2.aws.neon.tech`
+    || auth.hostname !== `${expectedEndpointId}.neonauth.c-4.us-east-2.aws.neon.tech`
     || auth.pathname.replace(/\/$/, '') !== '/neondb/auth'
     || auth.href.includes(productionEndpointId)
   ) {

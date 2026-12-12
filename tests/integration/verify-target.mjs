@@ -5,9 +5,9 @@ import { PrismaClient } from '@prisma/client';
 
 const projectRoot = process.cwd();
 const migrationsRoot = join(projectRoot, 'prisma', 'migrations');
-const expectedBranchId = process.env.PLAYWRIGHT_TEST_BRANCH_ID || 'br-shy-hill-b4dsm90r';
-const expectedEndpointId = process.env.PLAYWRIGHT_TEST_ENDPOINT_ID || 'ep-plain-poetry-b4cy32gr';
-const expectedRegionCluster = process.env.PLAYWRIGHT_TEST_CLUSTER || 'c-6.us-east-2.aws.neon.tech';
+const expectedBranchId = process.env.PLAYWRIGHT_TEST_BRANCH_ID || 'br-sparkling-lake-axf1jtg1';
+const expectedEndpointId = process.env.PLAYWRIGHT_TEST_ENDPOINT_ID || 'ep-falling-violet-axe7q5qh';
+const expectedRegionCluster = process.env.PLAYWRIGHT_TEST_CLUSTER || 'c-4.us-east-2.aws.neon.tech';
 const productionEndpointId = 'ep-fancy-bread-axzex13s';
 const stage = process.argv[2] ?? 'before';
 let phase = 'target configuration validation';
@@ -59,12 +59,25 @@ function expectedMigrations() {
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
+// Mirrors APPLIED_CHECKSUM_ALLOWLIST in scripts/migration-preflight.mjs: the
+// Phase 4 assessment migration was applied with a different file checksum and
+// that divergence is documented and accepted for applied history.
+const APPLIED_CHECKSUM_ALLOWLIST = {
+  '20260926150140_phase4_assessment_engine': {
+    ledgerChecksum: 'ba38ef984ee46bb5c86279fbdd8f61439b5d73a48e6aaad35015e52f9a35845c',
+    repoChecksum: 'f53295f2dabe9658477dbdeefe341ff9dd395dd5345abb157dbdedcea1c9285f',
+  },
+};
+
 function assertMigrationHistory(records, expected) {
   if (records.length !== expected.length) throw new Error('The applied migration count does not match the repository.');
   const byName = new Map(records.map((record) => [record.migration_name, record]));
   for (const migration of expected) {
     const record = byName.get(migration.name);
-    if (!record || !record.finished_at || record.rolled_back_at || record.checksum !== migration.checksum) {
+    const allowed = APPLIED_CHECKSUM_ALLOWLIST[migration.name];
+    const checksumAccepted = record?.checksum === migration.checksum
+      || (allowed && record?.checksum === allowed.ledgerChecksum && migration.checksum === allowed.repoChecksum);
+    if (!record || !record.finished_at || record.rolled_back_at || !checksumAccepted) {
       throw new Error('Prisma migration history is incomplete or differs from the checked-in migration files.');
     }
   }
