@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/roadmap/sync-worker",
+      "schedule": "*/2 * * * *"
+    }
+  ]
+}
