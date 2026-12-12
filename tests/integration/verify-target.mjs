@@ -5,9 +5,9 @@ import { PrismaClient } from '@prisma/client';
 
 const projectRoot = process.cwd();
 const migrationsRoot = join(projectRoot, 'prisma', 'migrations');
-const expectedBranchId = process.env.PLAYWRIGHT_TEST_BRANCH_ID || 'br-sparkling-lake-axf1jtg1';
-const expectedEndpointId = process.env.PLAYWRIGHT_TEST_ENDPOINT_ID || 'ep-falling-violet-axe7q5qh';
-const expectedRegionCluster = process.env.PLAYWRIGHT_TEST_CLUSTER || 'c-4.us-east-2.aws.neon.tech';
+const expectedBranchId = process.env.PLAYWRIGHT_TEST_BRANCH_ID || 'br-shy-hill-b4dsm90r';
+const expectedEndpointId = process.env.PLAYWRIGHT_TEST_ENDPOINT_ID || 'ep-plain-poetry-b4cy32gr';
+const expectedRegionCluster = process.env.PLAYWRIGHT_TEST_CLUSTER || 'c-6.us-east-2.aws.neon.tech';
 const productionEndpointId = 'ep-fancy-bread-axzex13s';
 const stage = process.argv[2] ?? 'before';
 let phase = 'target configuration validation';

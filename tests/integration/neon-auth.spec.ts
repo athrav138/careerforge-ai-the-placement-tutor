@@ -6,7 +6,7 @@ import { PrismaClient } from '@prisma/client';
 
 const enabled = process.env.PLAYWRIGHT_AUTH_INTEGRATION === 'true';
 const password = process.env.PLAYWRIGHT_TEST_PASSWORD;
-const expectedTestBranchId = process.env.PLAYWRIGHT_TEST_BRANCH_ID || 'br-sparkling-lake-axf1jtg1';
+const expectedTestBranchId = process.env.PLAYWRIGHT_TEST_BRANCH_ID || 'br-shy-hill-b4dsm90r';
 const createdEmails = new Set<string>();
 const cleanupEmailPattern = /^careerforge-(?:integration|session)-[0-9a-f-]+@example\.invalid$/;
 const integrationPrisma = new PrismaClient();
