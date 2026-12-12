@@ -74,7 +74,7 @@ export async function GET() {
         FROM "AssessmentAttempt"
         WHERE "studentProfileId" = ${user.studentProfileId}
           AND status = 'COMPLETED'
-          AND "completedAt" >= ${thirtyDaysAgo.toISOString()}
+          AND "completedAt" >= ${thirtyDaysAgo}
 
         UNION ALL
 
@@ -85,7 +85,7 @@ export async function GET() {
           "createdAt"::text as timestamp
         FROM "AptitudeAttempt"
         WHERE "studentProfileId" = ${user.studentProfileId}
-          AND "createdAt" >= ${thirtyDaysAgo.toISOString()}
+          AND "createdAt" >= ${thirtyDaysAgo}
 
         UNION ALL
 
@@ -97,7 +97,7 @@ export async function GET() {
         FROM "InterviewSession"
         WHERE "studentProfileId" = ${user.studentProfileId}
           AND status = 'COMPLETED'
-          AND "completedAt" >= ${thirtyDaysAgo.toISOString()}
+          AND "completedAt" >= ${thirtyDaysAgo}
 
         UNION ALL
 
@@ -112,19 +112,19 @@ export async function GET() {
           WHERE "studentProfileId" = ${user.studentProfileId}
         )
         AND status = 'COMPLETED'
-        AND "completedAt" >= ${thirtyDaysAgo.toISOString()}
+        AND "completedAt" >= ${thirtyDaysAgo}
 
         UNION ALL
 
         SELECT
           'Project' as type,
-          title,
+          'Completed project' as title,
           'PROJECT' as category,
           "completedAt"::text as timestamp
         FROM "ProjectRecommendation"
         WHERE "studentProfileId" = ${user.studentProfileId}
           AND status = 'COMPLETED'
-          AND "completedAt" >= ${thirtyDaysAgo.toISOString()}
+          AND "completedAt" >= ${thirtyDaysAgo}
 
         UNION ALL
 
@@ -135,7 +135,7 @@ export async function GET() {
           "createdAt"::text as timestamp
         FROM "CareerAnalysis"
         WHERE "studentProfileId" = ${user.studentProfileId}
-          AND "createdAt" >= ${thirtyDaysAgo.toISOString()}
+          AND "createdAt" >= ${thirtyDaysAgo}
 
         UNION ALL
 
@@ -147,7 +147,7 @@ export async function GET() {
         FROM "Resume"
         WHERE "studentProfileId" = ${user.studentProfileId}
           AND status = 'ANALYZED'
-          AND "createdAt" >= ${thirtyDaysAgo.toISOString()}
+          AND "createdAt" >= ${thirtyDaysAgo}
 
         ORDER BY timestamp DESC
         LIMIT 10
@@ -159,7 +159,7 @@ export async function GET() {
         FROM "AssessmentAttempt"
         WHERE "studentProfileId" = ${user.studentProfileId}
           AND status = 'COMPLETED'
-          AND "completedAt" >= ${sevenDaysAgo.toISOString()}
+          AND "completedAt" >= ${sevenDaysAgo}
         GROUP BY DATE("completedAt")::date
 
         UNION ALL
@@ -169,7 +169,7 @@ export async function GET() {
           COUNT(*) as count
         FROM "AptitudeAttempt"
         WHERE "studentProfileId" = ${user.studentProfileId}
-          AND "createdAt" >= ${sevenDaysAgo.toISOString()}
+          AND "createdAt" >= ${sevenDaysAgo}
         GROUP BY DATE("createdAt")::date
 
         UNION ALL
@@ -180,7 +180,7 @@ export async function GET() {
         FROM "InterviewSession"
         WHERE "studentProfileId" = ${user.studentProfileId}
           AND status = 'COMPLETED'
-          AND "completedAt" >= ${sevenDaysAgo.toISOString()}
+          AND "completedAt" >= ${sevenDaysAgo}
         GROUP BY DATE("completedAt")::date
 
         UNION ALL
@@ -194,7 +194,7 @@ export async function GET() {
           WHERE "studentProfileId" = ${user.studentProfileId}
         )
         AND status = 'COMPLETED'
-        AND "completedAt" >= ${sevenDaysAgo.toISOString()}
+        AND "completedAt" >= ${sevenDaysAgo}
         GROUP BY DATE("completedAt")::date
 
         UNION ALL
@@ -205,7 +205,7 @@ export async function GET() {
         FROM "ProjectRecommendation"
         WHERE "studentProfileId" = ${user.studentProfileId}
           AND status = 'COMPLETED'
-          AND "completedAt" >= ${sevenDaysAgo.toISOString()}
+          AND "completedAt" >= ${sevenDaysAgo}
         GROUP BY DATE("completedAt")::date
 
         ORDER BY date ASC
