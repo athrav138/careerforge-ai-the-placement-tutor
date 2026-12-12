@@ -75,7 +75,7 @@ async function claimDueEvents(limit: number, studentProfileId?: string): Promise
       SELECT "id"
       FROM "RoadmapSyncEvent"
       WHERE (("status" = 'PENDING' AND "nextAttemptAt" <= now())
-         OR ("status" = 'PROCESSING' AND "claimedAt" < now() - make_interval(mins => ${CLAIM_TIMEOUT_MINUTES})))
+         OR ("status" = 'PROCESSING' AND "claimedAt" < now() - make_interval(mins => ${CLAIM_TIMEOUT_MINUTES}::int)))
         AND (${scope}::text IS NULL OR "studentProfileId" = ${scope})
       ORDER BY "createdAt" ASC
       LIMIT ${limit}
