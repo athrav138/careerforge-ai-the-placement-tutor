@@ -137,6 +137,10 @@ test("analytics API and loader reuse existing authenticated services", () => {
   expect(route).toContain("Cache-Control");
   expect(loader).toContain("calculateReadiness");
   expect(loader).toContain("getCurrentSkillGapAnalysis");
+  expect(loader).toContain("computeJobMatch(listing, context");
+  expect(loader).toContain("jobRequirementCoveragePercentage");
+  expect(loader).toContain("portfolioBacked: uniqueSkillCount(portfolioSkillNames)");
+  expect(loader).toContain("resumeBacked: uniqueSkillCount(resumeSkillNames)");
   expect(loader).toContain("getProfileOptimizerAnalysis");
   expect(loader).toContain("prisma.readinessScore.findMany");
   expect(loader).toContain("prisma.aptitudeAttempt.findMany");
@@ -145,4 +149,7 @@ test("analytics API and loader reuse existing authenticated services", () => {
   expect(page).toContain("/api/placement-analytics");
   expect(page).toContain("PlacementAnalyticsView");
   expect(view).toContain("/dashboard/");
+  expect(view).toContain("Job requirement coverage:");
+  expect(view).toContain("Portfolio-backed");
+  expect(view).toContain("Resume-backed");
 });

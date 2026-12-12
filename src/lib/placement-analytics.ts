@@ -4,6 +4,9 @@ import { prisma } from "@/lib/prisma";
 import { calculateReadiness } from "@/lib/readiness";
 import { getCurrentSkillGapAnalysis } from "@/lib/skill-gap-service";
 import { getProfileOptimizerAnalysis } from "@/lib/profile-optimizer";
+import { canonicalizeSkillKey } from "@/lib/skill-normalization";
+import { computeJobMatch } from "@/lib/job-matching";
+import { loadStudentJobContext } from "@/lib/jobs";
 import {
   buildAnalyticsRecommendations,
   summarizeAptitudeAttempts,
@@ -46,6 +49,9 @@ export type PlacementAnalyticsPayload = {
     assessedRequiredSkillCount: number | null;
     coveragePercentage: number | null;
     skillsNeedingAssessment: string[];
+    evidenceCounts: { declared: number; assessed: number; portfolioBacked: number; resumeBacked: number };
+    jobRequirementCoveragePercentage: number | null;
+    matchedJobListingCount: number;
   };
   learning: {
     roadmapTitle: string | null;
@@ -91,6 +97,10 @@ export async function getPlacementAnalytics(studentProfileId: string): Promise<P
       where: { id: studentProfileId },
       select: {
         targetCareer: { select: { title: true } },
+        studentSkills: { select: { skill: { select: { name: true } } } },
+        skillPerformances: { select: { skill: { select: { name: true } } } },
+        portfolioSkills: { select: { skill: { select: { name: true } } } },
+        portfolioProjects: { select: { skillsDemonstrated: true, technologies: true } },
         careerAnalyses: {
           orderBy: { createdAt: "desc" },
           take: 1,
@@ -107,7 +117,7 @@ export async function getPlacementAnalytics(studentProfileId: string): Promise<P
           take: 1,
           select: {
             createdAt: true,
-            analysis: { select: { atsScore: true, missingSkills: true, recommendations: true, createdAt: true } },
+            analysis: { select: { atsScore: true, missingSkills: true, matchedSkills: true, detectedSkills: true, recommendations: true, createdAt: true } },
           },
         },
         learningRoadmaps: {
@@ -158,6 +168,37 @@ export async function getPlacementAnalytics(studentProfileId: string): Promise<P
   ]);
 
   if (!profile) throw new Error("Student profile not found.");
+
+  const jobCoverage = await optional("job-requirement-coverage", async () => {
+    const [context, listings] = await Promise.all([
+      loadStudentJobContext(studentProfileId),
+      prisma.jobListing.findMany({
+        where: { status: "ACTIVE" },
+        select: { requiredSkills: true, preferredSkills: true, experienceLevel: true, educationLevel: true },
+        orderBy: { publishedAt: "desc" },
+        take: 100,
+      }),
+    ]);
+    let matchedRequired = 0;
+    let totalRequired = 0;
+    let listingsWithRequirements = 0;
+    for (const listing of listings) {
+      const match = computeJobMatch(listing, context, {
+        experienceLevel: listing.experienceLevel,
+        educationLevel: listing.educationLevel,
+        hasEducation: context.hasEducation,
+      });
+      const requiredCount = match.matchedRequired.length + match.missingRequired.length;
+      if (!requiredCount) continue;
+      listingsWithRequirements += 1;
+      matchedRequired += match.matchedRequired.length;
+      totalRequired += requiredCount;
+    }
+    return {
+      percentage: totalRequired ? Math.round((matchedRequired / totalRequired) * 100) : null,
+      count: listingsWithRequirements,
+    };
+  });
 
   const history = readinessHistory.map((snapshot) => ({
     date: snapshot.createdAt.toISOString(),
@@ -225,6 +266,14 @@ export async function getPlacementAnalytics(studentProfileId: string): Promise<P
 
   const resumeRecord = profile.resumes[0] ?? null;
   const resumeAnalysis = resumeRecord?.analysis ?? null;
+  const uniqueSkillCount = (names: string[]) => new Set(names.map(canonicalizeSkillKey).filter(Boolean)).size;
+  const declaredSkillNames = profile.studentSkills.map(({ skill }) => skill.name);
+  const assessedSkillNames = profile.skillPerformances.map(({ skill }) => skill.name);
+  const portfolioSkillNames = [
+    ...profile.portfolioSkills.map(({ skill }) => skill.name),
+    ...profile.portfolioProjects.flatMap((project) => [...project.skillsDemonstrated, ...project.technologies]),
+  ];
+  const resumeSkillNames = [...(resumeAnalysis?.matchedSkills ?? []), ...(resumeAnalysis?.detectedSkills ?? [])];
   const qualityReport = profileQualityResult?.report ?? null;
 
   const openActionCount = actionCounts.find((row) => !row.completed)?._count._all ?? 0;
@@ -264,6 +313,14 @@ export async function getPlacementAnalytics(studentProfileId: string): Promise<P
       assessedRequiredSkillCount: gapResult?.assessedRequiredSkillCount ?? null,
       coveragePercentage: gapResult?.coveragePercentage ?? null,
       skillsNeedingAssessment: assessmentNeeded.slice(0, 5).map((skill) => skill.name),
+      evidenceCounts: {
+        declared: uniqueSkillCount(declaredSkillNames),
+        assessed: uniqueSkillCount(assessedSkillNames),
+        portfolioBacked: uniqueSkillCount(portfolioSkillNames),
+        resumeBacked: uniqueSkillCount(resumeSkillNames),
+      },
+      jobRequirementCoveragePercentage: jobCoverage?.percentage ?? null,
+      matchedJobListingCount: jobCoverage?.count ?? 0,
     },
     learning: {
       roadmapTitle: roadmap?.title ?? null,
