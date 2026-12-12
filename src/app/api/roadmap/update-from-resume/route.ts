@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
 import { prisma } from "@/lib/prisma";
 import { normalizeSkillName } from "@/lib/skill-normalization";
+import { addRoadmapTasks } from "@/lib/roadmap-writes";
+import { drainRoadmapSync } from "@/lib/roadmap-sync";
 
 export async function POST(request: Request) {
   try {
@@ -36,12 +38,12 @@ export async function POST(request: Request) {
               studentProfileId: user.studentProfileId,
               status: "ANALYZED",
             },
-            select: { analysis: { select: { missingSkills: true } } },
+            select: { id: true, analysis: { select: { missingSkills: true } } },
           })
         : prisma.resume.findFirst({
             where: { studentProfileId: user.studentProfileId, targetCareerId: profile.targetCareerId, status: "ANALYZED" },
             orderBy: { createdAt: "desc" },
-            select: { analysis: { select: { missingSkills: true } } },
+            select: { id: true, analysis: { select: { missingSkills: true } } },
           }),
     ]);
 
@@ -52,27 +54,31 @@ export async function POST(request: Request) {
       .map((skill) => ({ skill, title: `Master ${skill}` }))
       .filter(({ title }) => !existingTitles.has(normalizeSkillName(title)))
       .map(({ skill, title }) => ({
-        roadmapId: roadmap.id,
         title,
         description: `This skill was identified as missing from your resume for your target career. Learn and practice ${skill}.`,
         category: "SKILL",
         difficulty: "MEDIUM",
         estimatedMinutes: 600,
-        status: "NOT_STARTED",
         source: "RESUME_GAP",
         priority: "MEDIUM",
       }));
 
-    await prisma.$transaction(async (tx) => {
-      if (newTasks.length) await tx.roadmapTask.createMany({ data: newTasks });
-      const tasks = await tx.roadmapTask.findMany({ where: { roadmapId: roadmap.id }, select: { status: true } });
-      const completed = tasks.filter((task) => task.status === "COMPLETED").length;
-      const progress = tasks.length ? Math.round((completed / tasks.length) * 100) : 0;
-      const status = progress === 100 ? "COMPLETED" : progress > 0 ? "IN_PROGRESS" : "NOT_STARTED";
-      await tx.learningRoadmap.update({ where: { id: roadmap.id }, data: { progress, status } });
+    // Shared locked writer: task dedupe, insert, and progress recalculation
+    // are atomic per student, and the sync event commits in the same
+    // transaction so a crash cannot lose the synchronization request.
+    const result = await addRoadmapTasks({
+      studentProfileId: user.studentProfileId,
+      roadmapId: roadmap.id,
+      tasks: newTasks,
+      syncEvent: {
+        eventType: "RESUME_GAPS_UPDATED",
+        sourceEventId: resume?.id ?? roadmap.id,
+      },
     });
 
-    return NextResponse.json({ addedCount: newTasks.length });
+    await drainRoadmapSync(user.studentProfileId);
+
+    return NextResponse.json({ addedCount: result.added });
   } catch (error) {
     console.error("Update roadmap from resume error:", error);
     return NextResponse.json({ error: "Unable to update your roadmap from resume analysis." }, { status: 500 });

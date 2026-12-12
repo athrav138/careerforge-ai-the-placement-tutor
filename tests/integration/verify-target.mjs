@@ -113,7 +113,7 @@ async function main() {
     }
 
     const expected = expectedMigrations();
-    if (expected.length !== 31) throw new Error('Expected 31 reviewed checked-in Prisma migrations.');
+    if (expected.length !== 32) throw new Error('Expected 32 reviewed checked-in Prisma migrations.');
     let applicationUserCount = 0;
     if (identity.has_user_table) {
       const [applicationUsers] = await prisma.$queryRaw`SELECT count(*)::int AS count FROM public."User"`;
@@ -122,7 +122,6 @@ async function main() {
 
     if (stage === 'migration-before') {
       phase = 'pre-migration schema and history verification';
-      const settingsMigration = '20261205140000_add_settings_preferences';
       const relationMigration = '20261205150000_reconcile_learning_resource_skill_relation';
       const resumeMigration = '20261205151000_resume_analysis_legacy_compatibility';
       const githubMigration = '20261210120000_github_portfolio_intelligence';
@@ -130,9 +129,9 @@ async function main() {
       const jobMigration = '20261212120000_job_matching_core';
       const careerSnapshotMigration = '20261212130000_career_analysis_evidence_snapshot';
       const roadmapVerificationMigration = '20261212140000_roadmap_task_verification';
+      const roadmapOutboxMigration = '20261212150000_roadmap_sync_outbox';
       if (
         expected.slice(-8).map(({ name }) => name).join(',') !== [
-          settingsMigration,
           relationMigration,
           resumeMigration,
           githubMigration,
@@ -140,10 +139,11 @@ async function main() {
           jobMigration,
           careerSnapshotMigration,
           roadmapVerificationMigration,
+          roadmapOutboxMigration,
         ].join(',')
         || !identity.has_migration_history
       ) {
-        throw new Error('The reviewed settings, compatibility, GitHub, portfolio, job-matching, career-snapshot, and roadmap-verification migrations are not the final migrations or the target has no migration history.');
+        throw new Error('The reviewed compatibility, GitHub, portfolio, job-matching, career-snapshot, roadmap-verification, and roadmap-outbox migrations are not the final migrations or the target has no migration history.');
       }
       const records = await prisma.$queryRaw`
         SELECT migration_name, checksum, finished_at, rolled_back_at

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
 import { prisma } from "@/lib/prisma";
+import { addRoadmapTasks } from "@/lib/roadmap-writes";
 
 export async function POST(req: Request, context: { params: Promise<{ id: string }> }) {
   const params = await context.params;
@@ -121,31 +122,23 @@ export async function POST(req: Request, context: { params: Promise<{ id: string
             where: { id: { in: weakSkillsToFlag } }
           });
 
-          const newTasks = skills.map(s => ({
+          // Shared locked writer: dedupe + progress recalculation happen
+          // inside the per-student transaction, so concurrent refreshes or
+          // resume updates cannot double-insert or lose tasks.
+          await addRoadmapTasks({
+            studentProfileId: user.studentProfileId,
             roadmapId: roadmap.id,
-            title: `Review interview feedback: ${s.name}`,
-            description: `Your recent interview identified ${s.name} as a weak area. Review the concepts and practice.`,
-            category: "PRACTICE",
-            difficulty: "MEDIUM",
-            estimatedMinutes: 60,
-            source: "CAREER_GAP",
-            priority: "HIGH",
-            skillId: s.id
-          }));
-
-          if (newTasks.length) {
-            // Insert tasks
-            await prisma.roadmapTask.createMany({ data: newTasks });
-
-            // Recalculate roadmap progress
-            const tasks = await prisma.roadmapTask.findMany({ where: { roadmapId: roadmap.id } });
-            const completed = tasks.filter(t => t.status === "COMPLETED").length;
-            const progress = tasks.length ? Math.round((completed / tasks.length) * 100) : 0;
-            await prisma.learningRoadmap.update({
-              where: { id: roadmap.id },
-              data: { progress, status: progress === 100 ? "COMPLETED" : "IN_PROGRESS" }
-            });
-          }
+            tasks: skills.map(s => ({
+              title: `Review interview feedback: ${s.name}`,
+              description: `Your recent interview identified ${s.name} as a weak area. Review the concepts and practice.`,
+              category: "PRACTICE",
+              difficulty: "MEDIUM",
+              estimatedMinutes: 60,
+              source: "CAREER_GAP",
+              priority: "HIGH",
+              skillId: s.id
+            }))
+          });
         }
       }
     } catch (integrationError) {

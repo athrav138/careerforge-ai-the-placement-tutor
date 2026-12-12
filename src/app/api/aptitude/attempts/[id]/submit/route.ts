@@ -5,6 +5,9 @@ import { getCurrentUser } from "@/lib/auth-server";
 import { finalizeLockedAttempt, lockOwnedAttempt } from "@/lib/aptitude-assessments";
 import { getSafeErrorDetails } from "@/lib/aptitude-submit-diagnostics";
 import { prisma } from "@/lib/prisma";
+import { drainRoadmapSync } from "@/lib/roadmap-sync";
+import { enqueueRoadmapSyncEvent, roadmapSyncOutboxAvailable } from "@/lib/roadmap-outbox";
+import { isMissingSchemaError } from "@/lib/schema-compat";
 
 export async function POST(
   _request: Request,
@@ -23,6 +26,7 @@ export async function POST(
     }
 
     stage = "transaction_begin";
+    const outboxReady = await roadmapSyncOutboxAvailable();
     const attempt = await prisma.$transaction(async (tx) => {
       const ownedAttempt = await lockOwnedAttempt(
         tx,
@@ -35,15 +39,35 @@ export async function POST(
         return ownedAttempt;
       }
       const finalized = await finalizeLockedAttempt(tx, ownedAttempt, new Date(), (nextStage) => { stage = nextStage; });
+      if (outboxReady && finalized) {
+        try {
+          await enqueueRoadmapSyncEvent(tx, {
+            studentProfileId: user.studentProfileId!,
+            eventType: "ASSESSMENT_SUBMITTED",
+            sourceEventId: finalized.id,
+          });
+        } catch (enqueueError) {
+          if (!isMissingSchemaError(enqueueError)) throw enqueueError;
+        }
+      }
       stage = "transaction_commit";
       return finalized;
-    });
+    }, { maxWait: 10_000, timeout: 30_000 });
 
     stage = "result_validation";
     if (!attempt) return NextResponse.json({ error: "Assessment attempt not found." }, { status: 404 });
     if (attempt.status === AssessmentStatus.IN_PROGRESS) {
       return NextResponse.json({ error: "Unable to finalize the assessment attempt." }, { status: 409 });
     }
+
+    // The assessment transaction has committed. The outbox event (when the
+    // table exists) committed with it; drain is best-effort and must not
+    // turn a saved result into a failed submission response.
+    await drainRoadmapSync(user.studentProfileId, {
+      outboxReady,
+      event: "ASSESSMENT_SUBMITTED",
+      eventId: attempt.id,
+    });
 
     stage = "result_aggregation";
     const categoryPerformance: Record<string, { correct: number; total: number }> = {};

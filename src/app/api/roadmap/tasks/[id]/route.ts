@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
 import { prisma } from "@/lib/prisma";
-import { recalculateRoadmap, ROADMAP_STATUSES, type RoadmapStatus } from "@/lib/roadmap";
+import { ROADMAP_STATUSES, type RoadmapStatus } from "@/lib/roadmap";
 import { getCurrentSkillGapAnalysis } from "@/lib/skill-gap-service";
+import { updateRoadmapTaskState } from "@/lib/roadmap-writes";
 
 const VERIFICATION_STATES = ["NEEDS_REVIEW", "VERIFIED"] as const;
 type VerificationState = (typeof VERIFICATION_STATES)[number];
@@ -42,61 +43,52 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
     });
     if (!task) return NextResponse.json({ error: "Task not found." }, { status: 404 });
 
-    const data: {
-      status?: string;
-      completedAt?: Date | null;
-      verificationState?: string | null;
-      verifiedAt?: Date | null;
-    } = {};
-
-    if (hasStatus) {
-      data.status = body.status;
-      data.completedAt = body.status === "COMPLETED" ? new Date() : null;
-      // Reopening a task revokes verification — completion alone never
-      // establishes proficiency.
-      if (body.status !== "COMPLETED") {
-        data.verificationState = null;
-        data.verifiedAt = null;
+    if (hasVerification && body.verificationState === "VERIFIED") {
+      const effectiveStatus = hasStatus ? body.status : task.status;
+      if (effectiveStatus !== "COMPLETED") {
+        return NextResponse.json(
+          { error: "Complete the task before verifying it." },
+          { status: 409 },
+        );
+      }
+      if (!task.skillId || !user.studentProfileId) {
+        return NextResponse.json(
+          { error: "Only skill-linked tasks can be verified against evidence." },
+          { status: 409 },
+        );
+      }
+      const analysis = await getCurrentSkillGapAnalysis(user.studentProfileId).catch(() => null);
+      const row = analysis?.result.skills.find((skill) => skill.skillId === task.skillId);
+      if (!row || !VERIFIED_EVIDENCE.has(row.evidenceStatus)) {
+        return NextResponse.json(
+          { error: "Verification requires assessed or demonstrated evidence for this skill." },
+          { status: 409 },
+        );
       }
     }
 
-    if (hasVerification) {
-      if (body.verificationState === "VERIFIED") {
-        const effectiveStatus = hasStatus ? body.status : task.status;
-        if (effectiveStatus !== "COMPLETED") {
-          return NextResponse.json(
-            { error: "Complete the task before verifying it." },
-            { status: 409 },
-          );
-        }
-        if (!task.skillId || !user.studentProfileId) {
-          return NextResponse.json(
-            { error: "Only skill-linked tasks can be verified against evidence." },
-            { status: 409 },
-          );
-        }
-        const analysis = await getCurrentSkillGapAnalysis(user.studentProfileId).catch(() => null);
-        const row = analysis?.result.skills.find((skill) => skill.skillId === task.skillId);
-        if (!row || !VERIFIED_EVIDENCE.has(row.evidenceStatus)) {
-          return NextResponse.json(
-            { error: "Verification requires assessed or demonstrated evidence for this skill." },
-            { status: 409 },
-          );
-        }
-        data.verificationState = "VERIFIED";
-        data.verifiedAt = new Date();
-      } else if (body.verificationState === "NEEDS_REVIEW") {
-        data.verificationState = "NEEDS_REVIEW";
-        data.verifiedAt = null;
-      } else {
-        data.verificationState = null;
-        data.verifiedAt = null;
-      }
-    }
+    // Locked shared writer: the task row and progress are updated inside the
+    // per-student transaction so concurrent writers cannot interleave.
+    const updated = await updateRoadmapTaskState({
+      studentProfileId: user.studentProfileId ?? "",
+      taskId: task.id,
+      status: hasStatus ? body.status : undefined,
+      verificationState: hasVerification
+        ? body.verificationState === "VERIFIED"
+          ? "VERIFIED"
+          : body.verificationState === "NEEDS_REVIEW"
+            ? "NEEDS_REVIEW"
+            : null
+        : undefined,
+      verifiedAt: hasVerification && body.verificationState === "VERIFIED" ? new Date() : null,
+    });
+    if (!updated) return NextResponse.json({ error: "Task not found." }, { status: 404 });
 
-    await prisma.roadmapTask.update({ where: { id: task.id }, data });
-    const roadmap = await recalculateRoadmap(task.roadmapId);
-    return NextResponse.json({ roadmapId: roadmap.id, progress: roadmap.progress, status: roadmap.status });
+    const roadmap = await prisma.learningRoadmap.findUnique({
+      where: { id: updated.roadmapId },
+      select: { id: true, progress: true, status: true },
+    });
+    return NextResponse.json({ roadmapId: updated.roadmapId, progress: roadmap?.progress ?? 0, status: roadmap?.status ?? "NOT_STARTED" });
   } catch {
     return NextResponse.json({ error: "Unable to update this task." }, { status: 500 });
   }

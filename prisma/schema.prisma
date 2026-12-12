@@ -359,6 +359,24 @@ model RoadmapTask {
   @@index([dueDate])
 }
 
+model RoadmapSyncEvent {
+  id               String    @id @default(cuid())
+  studentProfileId String
+  eventType        String    // ASSESSMENT_SUBMITTED, PORTFOLIO_DEMONSTRATION_UPDATED, GITHUB_EVIDENCE_SYNCED, CAREER_ANALYSIS_UPDATED, RESUME_GAPS_UPDATED
+  sourceEventId    String    // opaque id of the evidence change that triggered sync
+  status           String    @default("PENDING") // PENDING, PROCESSING, DONE, FAILED
+  attempts         Int       @default(0)
+  maxAttempts      Int       @default(5)
+  nextAttemptAt    DateTime  @default(now())
+  claimedAt        DateTime?
+  lastError        String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([status, nextAttemptAt])
+  @@index([studentProfileId])
+}
+
 // ============================================================
 // RESUME & ANALYSIS
 // ============================================================

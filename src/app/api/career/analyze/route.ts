@@ -7,6 +7,8 @@ import { isMissingSchemaError, warnLegacyFallback } from "@/lib/schema-compat";
 import { getCareerStudentEvidence } from "@/lib/career-role-recommendations";
 import { Prisma } from "@prisma/client";
 import { CAREER_SCORING_CONFIG, rankCareerRoles } from "@/lib/career-role-matching";
+import { drainRoadmapSync } from "@/lib/roadmap-sync";
+import { enqueueRoadmapSyncEvent, roadmapSyncOutboxAvailable } from "@/lib/roadmap-outbox";
 
 type FailureCode =
   | "UNAUTHENTICATED"
@@ -145,6 +147,7 @@ export async function POST(request: Request) {
     const recommendations = recommendation?.nextActions.map(({ action }) => action) ?? ["Add skills, projects, or assessment results to your profile to establish a career match."];
 
     stage = "analysis-persistence";
+    const outboxReady = await roadmapSyncOutboxAvailable();
     const analysis = await prisma.$transaction(async (tx) => {
       await tx.studentProfile.update({
         where: { id: profile.id },
@@ -195,6 +198,17 @@ export async function POST(request: Request) {
           createdAt: true,
         },
       });
+      if (outboxReady) {
+        try {
+          await enqueueRoadmapSyncEvent(tx, {
+            studentProfileId: profile.id,
+            eventType: "CAREER_ANALYSIS_UPDATED",
+            sourceEventId: createdAnalysis.id,
+          });
+        } catch (enqueueError) {
+          if (!isMissingSchemaError(enqueueError)) throw enqueueError;
+        }
+      }
       return createdAnalysis;
     }, { timeout: 30000 });
 
@@ -219,6 +233,12 @@ export async function POST(request: Request) {
       // The legacy current-state table is supported when role requirements
       // are available; keep the saved career analysis usable if persistence fails.
     }
+
+    await drainRoadmapSync(profile.id, {
+      outboxReady,
+      event: "CAREER_ANALYSIS_UPDATED",
+      eventId: analysis.id,
+    });
 
     return NextResponse.json({
       analysis: {

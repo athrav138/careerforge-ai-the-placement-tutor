@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";
 import { getCurrentUser } from "@/lib/auth-server";
 import { connectAndSyncGitHub, syncGitHubConnection, GitHubSyncError } from "@/lib/github-sync";
+import { synchronizeRoadmapAfterEvidence } from "@/lib/roadmap-sync";
 
 // POST /api/github/sync
 // Two supported modes:
@@ -29,10 +31,14 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "A valid access token and username are required." }, { status: 400 });
       }
       const summary = await connectAndSyncGitHub(user.studentProfileId, accessToken.trim());
+      await synchronizeRoadmapAfterEvidence({ studentProfileId: user.studentProfileId, event: "GITHUB_EVIDENCE_SYNCED", eventId: randomUUID() });
       return NextResponse.json({ success: true, ...summary });
     }
 
     const summary = await syncGitHubConnection(user.studentProfileId);
+    if (summary.status !== "AUTH_ERROR") {
+      await synchronizeRoadmapAfterEvidence({ studentProfileId: user.studentProfileId, event: "GITHUB_EVIDENCE_SYNCED", eventId: randomUUID() });
+    }
     return NextResponse.json({ success: summary.status !== "AUTH_ERROR", ...summary });
   } catch (error) {
     if (error instanceof GitHubSyncError) {

@@ -3,6 +3,7 @@ import { getCurrentSkillGapAnalysis } from "@/lib/skill-gap-service";
 import { getSkillLearningPriorities } from "@/lib/skill-gap-analysis";
 import { resolveSkills } from "@/lib/skill-resolver";
 import { getAdaptiveLearningPlan } from "@/lib/adaptive-learning";
+import { withStudentRoadmapLock } from "@/lib/roadmap-writes";
 import { isMissingSchemaError, warnLegacyFallback } from "@/lib/schema-compat";
 import {
   existingTaskKeys,
@@ -452,20 +453,29 @@ export async function generateRoadmap(studentProfileId: string) {
       orderBy: { updatedAt: "desc" },
     });
     if (existing) return getStudentRoadmap(studentProfileId, career.id);
-    return prisma.learningRoadmap.create({
-      data: {
-        studentProfileId,
-        careerRoleId: career.id,
-        title: `${career.title} readiness roadmap`,
-        description:
-          "Your current skills cover the requirements for this role. Keep practising through projects and interviews.",
-        progress: 100,
-        status: "COMPLETED",
-      },
-      include: {
-        careerRole: { select: { id: true, title: true } },
-        tasks: true,
-      },
+    // Locked create: recheck inside the per-student transaction so two
+    // concurrent generations cannot both insert a roadmap.
+    return withStudentRoadmapLock(studentProfileId, async (tx) => {
+      const raced = await tx.learningRoadmap.findFirst({
+        where: { studentProfileId, careerRoleId: career.id },
+        orderBy: { updatedAt: "desc" },
+      });
+      if (raced) return getStudentRoadmap(studentProfileId, career.id);
+      return tx.learningRoadmap.create({
+        data: {
+          studentProfileId,
+          careerRoleId: career.id,
+          title: `${career.title} readiness roadmap`,
+          description:
+            "Your current skills cover the requirements for this role. Keep practising through projects and interviews.",
+          progress: 100,
+          status: "COMPLETED",
+        },
+        include: {
+          careerRole: { select: { id: true, title: true } },
+          tasks: true,
+        },
+      });
     });
   }
 
@@ -485,21 +495,30 @@ export async function generateRoadmap(studentProfileId: string) {
   const { ordered, resourcesFor } = await prepareGapsForRoadmap(gaps);
   const taskData = ordered.flatMap((gap) => tasksForGap(gap, career.title, resourcesFor(gap.skillId)));
 
-  const roadmap = await prisma.learningRoadmap.create({
-    data: {
-      studentProfileId,
-      careerRoleId: career.id,
-      title: `${career.title} personalised roadmap`,
-      description:
-        "A prioritised learning plan built from your career analysis, aptitude performance, and resume gaps.",
-      tasks: { create: taskData },
-    },
-    include: {
-      careerRole: { select: { id: true, title: true } },
-      tasks: { orderBy: [{ priority: "desc" }, { createdAt: "asc" }] },
-    },
+  // Locked create with recheck: concurrent generations serialize on the
+  // student lock and the loser returns the winner's roadmap.
+  return withStudentRoadmapLock(studentProfileId, async (tx) => {
+    const raced = await tx.learningRoadmap.findFirst({
+      where: { studentProfileId, careerRoleId: career.id },
+      orderBy: { updatedAt: "desc" },
+      select: { id: true },
+    });
+    if (raced) return getStudentRoadmap(studentProfileId, career.id);
+    return tx.learningRoadmap.create({
+      data: {
+        studentProfileId,
+        careerRoleId: career.id,
+        title: `${career.title} personalised roadmap`,
+        description:
+          "A prioritised learning plan built from your career analysis, aptitude performance, and resume gaps.",
+        tasks: { create: taskData },
+      },
+      include: {
+        careerRole: { select: { id: true, title: true } },
+        tasks: { orderBy: [{ priority: "desc" }, { createdAt: "asc" }] },
+      },
+    });
   });
-  return roadmap;
 }
 
 /**
@@ -536,28 +555,33 @@ export async function refreshRoadmapWithNewGaps(studentProfileId: string) {
 
   // Dedupe on (skillId, category) when available, else normalised title —
   // completed/in-progress tasks are never duplicated or reset.
-  const existingKeys = existingTaskKeys(roadmap.tasks);
-
   const newTaskData = [];
   for (const gap of ordered) {
     const candidateTasks = tasksForGap(gap, career.title, resourcesFor(gap.skillId));
     for (const task of candidateTasks) {
-      const keys = taskKeyFor(task.skillId, task.category, task.title);
-      if (!keys.some((key) => existingKeys.has(key))) {
-        for (const key of keys) existingKeys.add(key);
-        newTaskData.push({ ...task, roadmapId: roadmap.id });
-      }
+      newTaskData.push({ ...task, roadmapId: roadmap.id });
     }
   }
 
-  if (newTaskData.length === 0) {
-    // Nothing new to add — still recalculate progress in case statuses changed
-    await recalculateRoadmap(roadmap.id);
-    await syncStaleEvidenceFlags(roadmap.id, studentProfileId);
-    return getStudentRoadmap(studentProfileId, career.id);
-  }
-
-  await prisma.roadmapTask.createMany({ data: newTaskData });
+  await prisma.$transaction(async (tx) => {
+    // Serialize refreshes per student, then recheck against the latest task
+    // set so repeated and concurrent events cannot insert duplicates.
+    await tx.$queryRaw`SELECT "id" FROM "StudentProfile" WHERE "id" = ${studentProfileId} FOR UPDATE`;
+    const currentRoadmap = await tx.learningRoadmap.findUnique({
+      where: { id: roadmap.id },
+      select: { id: true, tasks: { select: { title: true, status: true, source: true, category: true, skillId: true } } },
+    });
+    if (!currentRoadmap) return;
+    const existingKeys = existingTaskKeys(currentRoadmap.tasks);
+    const deduped = [];
+    for (const task of newTaskData) {
+      const keys = taskKeyFor(task.skillId, task.category, task.title);
+      if (keys.some((key) => existingKeys.has(key))) continue;
+      keys.forEach((key) => existingKeys.add(key));
+      deduped.push(task);
+    }
+    if (deduped.length) await tx.roadmapTask.createMany({ data: deduped });
+  }, { maxWait: 10_000, timeout: 30_000 });
   await recalculateRoadmap(roadmap.id);
   await syncStaleEvidenceFlags(roadmap.id, studentProfileId);
   return getStudentRoadmap(studentProfileId, career.id);

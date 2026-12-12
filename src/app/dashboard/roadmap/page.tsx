@@ -49,6 +49,20 @@ type Roadmap = {
   tasks: Task[];
 };
 
+type LearningAnalytics = {
+  totalActivities: number;
+  activitiesStarted: number;
+  activitiesCompleted: number;
+  activitiesVerified: number;
+  needsRevalidation: number;
+  skillImprovementHistoryAvailable: boolean;
+  assessmentAttempts: number;
+  demonstratedSkills: string[];
+  outstandingSkillGaps: string[];
+  assessmentResults: { id: string; score: number | null; percentage: number | null; completedAt: string | null }[];
+  recentRoadmapActivity: { id: string; title: string; status: string; verificationState: string | null; source: string; updatedAt: string }[];
+};
+
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 const SOURCE_META: Record<TaskSource, { label: string; className: string }> = {
@@ -90,6 +104,7 @@ function SourceBadge({ source }: { source: TaskSource }) {
 export default function Roadmap() {
   const [roadmap, setRoadmap] = useState<Roadmap | null>(null);
   const [learningPlan, setLearningPlan] = useState<LearningPlan | null>(null);
+  const [learningAnalytics, setLearningAnalytics] = useState<LearningAnalytics | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -104,6 +119,7 @@ export default function Roadmap() {
       if (!response.ok) throw new Error(data.error || "Unable to load roadmap.");
       setRoadmap(data.roadmap ?? null);
       setLearningPlan(data.learningPlan ?? null);
+      setLearningAnalytics(data.learningAnalytics ?? null);
     } catch (loadError) {
       if (signal?.aborted) return;
       setError(loadError instanceof Error ? loadError.message : "Unable to load roadmap.");
@@ -279,6 +295,61 @@ export default function Roadmap() {
               </li>
             ))}
           </ul>
+        </Panel>
+      )}
+
+      {learningAnalytics && (
+        <Panel className="mb-6 rounded-2xl p-5" aria-labelledby="learning-analytics-title">
+          <h3 id="learning-analytics-title" className="font-black text-white">Learning activity</h3>
+          <p className="mt-1 text-xs text-slate-400">Learning progress tracks activities. Verified means current assessment or demonstration evidence supports the skill; completion alone is not mastery.</p>
+          <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
+            {[
+              ["Activities", learningAnalytics.totalActivities],
+              ["Started", learningAnalytics.activitiesStarted],
+              ["Completed", learningAnalytics.activitiesCompleted],
+              ["Verified", learningAnalytics.activitiesVerified],
+              ["Revalidation", learningAnalytics.needsRevalidation],
+            ].map(([label, value]) => (
+              <div key={label} className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                <dt className="text-xs text-slate-400">{label}</dt>
+                <dd className="mt-1 text-xl font-bold text-white">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-3 text-xs text-slate-400">
+            Assessment attempts: {learningAnalytics.assessmentAttempts}. Skill improvement over time: {learningAnalytics.skillImprovementHistoryAvailable ? "available" : "unavailable because historical skill snapshots are not stored yet"}.
+          </p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <p className="text-sm text-slate-300"><span className="font-semibold text-white">Demonstrated skills:</span> {learningAnalytics.demonstratedSkills.length ? learningAnalytics.demonstratedSkills.join(", ") : "No demonstrated skills recorded in the latest career analysis."}</p>
+            <p className="text-sm text-slate-300"><span className="font-semibold text-white">Outstanding gaps:</span> {learningAnalytics.outstandingSkillGaps.length ? learningAnalytics.outstandingSkillGaps.join(", ") : "No missing skills recorded in the latest career analysis."}</p>
+          </div>
+          {learningAnalytics.assessmentResults.length > 0 && (
+            <div className="mt-4">
+              <h4 className="text-sm font-semibold text-white">Recent assessment results</h4>
+              <ul className="mt-2 space-y-1 text-sm text-slate-300">
+                {learningAnalytics.assessmentResults.slice(0, 5).map((result) => (
+                  <li key={result.id} className="flex justify-between gap-3">
+                    <span>{result.completedAt ? new Date(result.completedAt).toLocaleDateString() : "Completed"}</span>
+                    <span>{result.percentage == null ? "Score unavailable" : `${formatScore(result.percentage)}%`}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {learningAnalytics.recentRoadmapActivity.length > 0 && (
+            <div className="mt-4">
+              <h4 className="text-sm font-semibold text-white">Recent roadmap changes</h4>
+              <ul className="mt-2 space-y-2">
+                {learningAnalytics.recentRoadmapActivity.slice(0, 5).map((activity) => (
+                  <li key={activity.id} className="text-sm text-slate-300">
+                    <span className="font-medium text-white">{activity.title}</span> · {activity.status.toLowerCase().replaceAll("_", " ")} · {activity.source.toLowerCase().replaceAll("_", " ")}
+                    {activity.verificationState === "NEEDS_REVIEW" && <span className="block text-xs text-amber-200">Linked evidence is stale and needs revalidation.</span>}
+                    {activity.verificationState === "VERIFIED" && <span className="block text-xs text-emerald-200">Current evidence supports verification.</span>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </Panel>
       )}
 

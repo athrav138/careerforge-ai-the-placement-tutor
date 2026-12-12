@@ -79,7 +79,6 @@ test("migration preflight pins the exact eight-migration tail and prior checksum
     .sort();
   const preflight = readFileSync(join(__dirname, "..", "integration", "verify-target.mjs"), "utf8");
   const tail = [
-    "20261205140000_add_settings_preferences",
     "20261205150000_reconcile_learning_resource_skill_relation",
     "20261205151000_resume_analysis_legacy_compatibility",
     "20261210120000_github_portfolio_intelligence",
@@ -87,6 +86,7 @@ test("migration preflight pins the exact eight-migration tail and prior checksum
     "20261212120000_job_matching_core",
     "20261212130000_career_analysis_evidence_snapshot",
     "20261212140000_roadmap_task_verification",
+    "20261212150000_roadmap_sync_outbox",
   ];
   const migrationPreflight = preflight.slice(preflight.indexOf("if (stage === 'migration-before')"), preflight.indexOf("if (stage === 'before')"));
 

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
 import { refreshRoadmapWithNewGaps } from "@/lib/roadmap";
+import { drainRoadmapSyncOutbox } from "@/lib/roadmap-outbox";
+import { isMissingSchemaError } from "@/lib/schema-compat";
 
 /**
  * POST /api/roadmap/refresh
@@ -22,6 +24,11 @@ export async function POST() {
       );
     }
 
+    // Drain any queued evidence-sync events first so this refresh also
+    // recovers work lost to a previous process failure. Best-effort: a
+    // drain outage must not block the explicit refresh.
+    await drainRoadmapSyncOutbox({ studentProfileId: user.studentProfileId }).catch(() => null);
+
     const roadmap = await refreshRoadmapWithNewGaps(user.studentProfileId);
 
     if (!roadmap) {
@@ -35,8 +42,10 @@ export async function POST() {
   } catch (err) {
     console.error("[roadmap/refresh] error:", err);
     return NextResponse.json(
-      { error: "Unable to refresh your roadmap." },
-      { status: 500 }
+      isMissingSchemaError(err)
+        ? { error: "Roadmap refresh requires database columns that are not installed.", code: "DATABASE_SCHEMA_INCOMPATIBLE" }
+        : { error: "Unable to refresh your roadmap." },
+      { status: isMissingSchemaError(err) ? 503 : 500 }
     );
   }
 }

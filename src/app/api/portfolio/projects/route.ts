@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
 import { prisma } from "@/lib/prisma";
 import { safePortfolioUrl } from "@/lib/public-portfolio-urls";
+import { drainRoadmapSync } from "@/lib/roadmap-sync";
+import { enqueueRoadmapSyncEvent, roadmapSyncOutboxAvailable } from "@/lib/roadmap-outbox";
 
 function cleanText(value: unknown, max: number) {
   return typeof value === "string" && value.trim() ? value.trim().slice(0, max) : null;
@@ -41,7 +43,9 @@ export async function POST(request: Request) {
     const repositoryUrl = validUrl(input.repositoryUrl);
     const demoUrl = validUrl(input.demoUrl);
     if (repositoryUrl === undefined || demoUrl === undefined) return privateJson({ error: "Project links must use HTTP or HTTPS." }, 400);
-    const project = await prisma.portfolioProject.create({ data: {
+    const outboxReady = await roadmapSyncOutboxAvailable();
+    const project = await prisma.$transaction(async (tx) => {
+      const created = await tx.portfolioProject.create({ data: {
       studentProfileId: user.studentProfileId, title,
       description: cleanText(input.description, 3000), problemStatement: cleanText(input.problemStatement, 1500),
       proposedSolution: cleanText(input.proposedSolution, 1500), technologies: cleanList(input.technologies),
@@ -51,7 +55,19 @@ export async function POST(request: Request) {
       outcomes: cleanList(input.outcomes), learningOutcomes: cleanList(input.learningOutcomes),
       featured: input.featured === true, isPublic: input.isPublic !== false,
       position: Number.isInteger(input.position) ? Math.max(0, Math.min(500, Number(input.position))) : 0,
-    } });
+      } });
+      if (outboxReady && (created.status === "COMPLETED" || created.skillsDemonstrated.length > 0)) {
+        await enqueueRoadmapSyncEvent(tx, {
+          studentProfileId: user.studentProfileId,
+          eventType: "PORTFOLIO_DEMONSTRATION_UPDATED",
+          sourceEventId: created.id,
+        });
+      }
+      return created;
+    });
+    if (project.status === "COMPLETED" || project.skillsDemonstrated.length > 0) {
+      await drainRoadmapSync(user.studentProfileId);
+    }
     return privateJson({ project }, 201);
   } catch (error) {
     console.error("Portfolio project create failed:", error);

@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth-server";
 import { generateRoadmap, getStudentRoadmap } from "@/lib/roadmap";
 import { getAdaptiveLearningPlan } from "@/lib/adaptive-learning";
 import { prisma } from "@/lib/prisma";
+import { isMissingSchemaError } from "@/lib/schema-compat";
 
 export async function GET() {
   try {
@@ -13,16 +14,65 @@ export async function GET() {
       where: { id: user.studentProfileId },
       select: { targetCareerId: true },
     });
-    const [roadmap, learningPlan] = await Promise.all([
+    const [roadmap, learningPlan, assessmentHistory, assessmentAttemptCount, latestCareerAnalysis] = await Promise.all([
       profile?.targetCareerId && user.studentProfileId
         ? getStudentRoadmap(user.studentProfileId, profile.targetCareerId)
         : Promise.resolve(null),
       user.studentProfileId
         ? getAdaptiveLearningPlan(user.studentProfileId).catch(() => null)
         : Promise.resolve(null),
+      prisma.assessmentAttempt.findMany({
+        where: { studentProfileId: user.studentProfileId },
+        select: { id: true, status: true, score: true, percentage: true, createdAt: true, completedAt: true },
+        orderBy: { createdAt: "desc" },
+        take: 10,
+      }),
+      prisma.assessmentAttempt.count({ where: { studentProfileId: user.studentProfileId } }),
+      prisma.careerAnalysis.findFirst({
+        where: { studentProfileId: user.studentProfileId },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        select: { missingSkills: true, evidenceSnapshot: true },
+      }),
     ]);
-    return NextResponse.json({ roadmap, learningPlan });
-  } catch {
+    const tasks = roadmap?.tasks ?? [];
+    const snapshot = latestCareerAnalysis?.evidenceSnapshot;
+    const snapshotSkills: unknown = snapshot && typeof snapshot === "object" && !Array.isArray(snapshot)
+      ? (snapshot as Record<string, unknown>).demonstratedSkills
+      : null;
+    const demonstratedSkills = Array.isArray(snapshotSkills)
+      ? snapshotSkills.filter((value): value is string => typeof value === "string")
+      : [];
+    const learningAnalytics = {
+      totalActivities: tasks.length,
+      activitiesStarted: tasks.filter((task) => task.status === "IN_PROGRESS").length,
+      activitiesCompleted: tasks.filter((task) => task.status === "COMPLETED").length,
+      activitiesVerified: tasks.filter((task) => task.verificationState === "VERIFIED").length,
+      needsRevalidation: tasks.filter((task) => task.verificationState === "NEEDS_REVIEW").length,
+      // No per-skill evidence history is stored yet, so historical skill
+      // improvement is explicitly unavailable rather than inferred.
+      skillImprovementHistoryAvailable: false,
+      assessmentAttempts: assessmentAttemptCount,
+      demonstratedSkills,
+      outstandingSkillGaps: Array.isArray(latestCareerAnalysis?.missingSkills)
+        ? latestCareerAnalysis.missingSkills.filter((value): value is string => typeof value === "string")
+        : [],
+      assessmentResults: assessmentHistory.filter((attempt) => attempt.status === "COMPLETED").map((attempt) => ({
+        id: attempt.id,
+        score: attempt.score,
+        percentage: attempt.percentage,
+        completedAt: attempt.completedAt,
+      })),
+      recentRoadmapActivity: [...tasks]
+        .filter((task) => task.updatedAt || task.createdAt)
+        .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())
+        .slice(0, 8)
+        .map((task) => ({ id: task.id, title: task.title, status: task.status, verificationState: task.verificationState, source: task.source, updatedAt: task.updatedAt })),
+    };
+    return NextResponse.json({ roadmap, learningPlan, learningAnalytics }, { headers: { "Cache-Control": "private, no-store" } });
+  } catch (error) {
+    if (isMissingSchemaError(error)) {
+      return NextResponse.json({ error: "Roadmap data is unavailable because required database columns are not installed.", code: "DATABASE_SCHEMA_INCOMPATIBLE" }, { status: 503 });
+    }
     return NextResponse.json({ error: "Unable to load your roadmap." }, { status: 500 });
   }
 }
