@@ -5,7 +5,8 @@ import { prisma } from "@/lib/prisma";
 import { refreshSkillGapSnapshot } from "@/lib/skill-gap-service";
 import { isMissingSchemaError, warnLegacyFallback } from "@/lib/schema-compat";
 import { getCareerStudentEvidence } from "@/lib/career-role-recommendations";
-import { rankCareerRoles } from "@/lib/career-role-matching";
+import { Prisma } from "@prisma/client";
+import { CAREER_SCORING_CONFIG, rankCareerRoles } from "@/lib/career-role-matching";
 
 type FailureCode =
   | "UNAUTHENTICATED"
@@ -158,6 +159,28 @@ export async function POST(request: Request) {
           studentProfileId: profile.id,
           careerRoleId: career.id,
           matchPercentage,
+          evidenceMatchScore: recommendation?.evidenceMatchScore ?? null,
+          evidenceCoverage: recommendation?.evidenceCoverage ?? null,
+          declaredSkillCoverage,
+          scoringVersion: recommendation ? CAREER_SCORING_CONFIG.scoringVersion : null,
+          evidenceSnapshot: recommendation ? {
+            scoringVersion: CAREER_SCORING_CONFIG.scoringVersion,
+            evidenceMatchScore: recommendation.evidenceMatchScore,
+            evidenceCoverage: recommendation.evidenceCoverage,
+            substantiatedCoverage: recommendation.substantiatedCoverage,
+            assessedCoverage: recommendation.assessedCoverage,
+            demonstratedCoverage: recommendation.demonstratedCoverage,
+            declaredCoverage: recommendation.declaredCoverage,
+            supportedSkills: recommendation.supportedSkills,
+            assessedSkills: recommendation.assessedSkills,
+            demonstratedSkills: recommendation.demonstratedSkills,
+            declaredUnverifiedSkills: recommendation.declaredUnverifiedSkills,
+            inferredSkills: recommendation.inferredSkills,
+            unknownSkills: recommendation.unknownSkills,
+            evidenceSources: recommendation.evidenceSources,
+            nextActions: recommendation.nextActions,
+            explanation: recommendation.explanation,
+          } satisfies Prisma.InputJsonValue : Prisma.JsonNull,
           matchedSkills,
           missingSkills,
           recommendations,
@@ -213,7 +236,12 @@ export async function POST(request: Request) {
         demonstratedSkills: recommendation?.demonstratedSkills ?? [],
         evidenceMatchScore: recommendation?.evidenceMatchScore ?? null,
         evidenceCoverage: recommendation?.evidenceCoverage ?? 0,
+        substantiatedCoverage: recommendation?.substantiatedCoverage ?? null,
+        assessedCoverage: recommendation?.assessedCoverage ?? null,
+        demonstratedCoverage: recommendation?.demonstratedCoverage ?? null,
+        declaredCoverage: recommendation?.declaredCoverage ?? null,
         evidenceSources: recommendation?.evidenceSources ?? [],
+        inferredSkills: recommendation?.inferredSkills ?? [],
         unknownSkills: recommendation?.unknownSkills ?? requiredSkills.map(({ name }) => name),
         skillRequirements: requiredSkills.map((skill) => {
           const metadata = roleSkillRequirements.find((item) => item.skill.id === skill.id);

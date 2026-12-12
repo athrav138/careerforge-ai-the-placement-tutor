@@ -593,7 +593,7 @@ export async function renderPersonalDataExportPdf(data: UserExportData): Promise
         analyses.slice(0, 50).map((a) => [
           a.careerRole?.title ?? "",
           a.careerRole?.domain ?? "",
-          fmtScore(a.matchPercentage),
+          `${fmtScore(a.matchPercentage)}${a.scoringVersion ? " (evidence)" : " (declared)"}`,
           fmtList(a.matchedSkills),
           fmtList(a.missingSkills),
           fmtDate(a.createdAt),
@@ -601,7 +601,7 @@ export async function renderPersonalDataExportPdf(data: UserExportData): Promise
         [110, 80, 55, 110, 110, 70],
       );
       report.paragraph(
-        "Match scores compare your declared and assessed skills against each role's requirements at analysis time. Scores from different analysis runs may not be directly comparable if the scoring methodology changed.",
+        "Evidence-scored analyses reflect the strongest verified evidence per observed role skill; earlier analyses measured declared-skill coverage. Scores from different analysis runs may not be directly comparable if the scoring methodology changed.",
         { muted: true },
       );
       const recs = sectionOk(data.careerRecommendations) ? (data.careerRecommendations.data as Row[]) : [];

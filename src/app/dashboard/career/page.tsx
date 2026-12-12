@@ -19,8 +19,13 @@ type Analysis = {
   declaredSkillCoverage?: number;
   evidenceMatchScore?: number | null;
   evidenceCoverage?: number | null;
+  substantiatedCoverage?: number | null;
+  assessedCoverage?: number | null;
+  demonstratedCoverage?: number | null;
+  declaredCoverage?: number | null;
   demonstratedSkills?: string[];
-  evidenceSources?: { skill: string; source: string; observedAt: string | null; detail?: string }[];
+  inferredSkills?: string[];
+  evidenceSources?: { skill: string; source: string; observedAt: string | null; detail?: string; stale?: boolean }[];
   unknownSkills?: string[];
   matchedSkills: string[];
   missingSkills: string[];
@@ -203,13 +208,13 @@ export default function Career() {
           <div className="grid gap-4 md:grid-cols-3 mb-6">
             <Panel className="rounded-2xl p-4"><div className="text-xs text-muted font-mono">CAREER ROLE</div><div className="mt-2 text-xl font-black text-ink">{analysis.career}</div></Panel>
             <Panel className="rounded-2xl p-4"><div className="text-xs text-muted font-mono">EVIDENCE MATCH SCORE</div><div className="mt-2 text-xl font-black text-cyan">{analysis.matchPercentage == null ? "Not enough evidence" : `${formatScore(analysis.matchPercentage)}%`}</div>{analysis.matchPercentage != null ? <ScoreBar label="Strength of observed evidence" value={analysis.matchPercentage} accent="#2563EB" /> : <p className="mt-2 text-xs text-muted">Add evidence for a score. Unobserved skills are not scored as failures.</p>}</Panel>
-            <Panel className="rounded-2xl p-4"><div className="text-xs text-muted font-mono">EVIDENCE COVERAGE</div><div className="mt-2 text-xl font-black text-cyan">{analysis.evidenceCoverage == null ? "—" : `${analysis.evidenceCoverage}%`}</div><p className="mt-2 text-xs text-muted">Weighted role skills with available evidence · {analysis.missingSkills.length} still unknown</p></Panel>
+            <Panel className="rounded-2xl p-4"><div className="text-xs text-muted font-mono">EVIDENCE COVERAGE</div><div className="mt-2 text-xl font-black text-cyan">{analysis.evidenceCoverage == null ? "—" : `${analysis.evidenceCoverage}%`}</div><p className="mt-2 text-xs text-muted">Weighted role skills with any signal · substantiated {analysis.substantiatedCoverage ?? "—"}% · assessed {analysis.assessedCoverage ?? "—"}% · demonstrated {analysis.demonstratedCoverage ?? "—"}% · declared {analysis.declaredCoverage ?? "—"}% · {analysis.missingSkills.length} unknown</p></Panel>
           </div>
           <div className="grid gap-5 lg:grid-cols-2">
             <Panel className="rounded-2xl p-5">
               <div className="mb-4 flex items-center gap-2 text-xs tracking-widest text-muted font-mono"><CheckCircle2 size={17} className="text-success" /> SKILLS WITH PROFILE EVIDENCE</div>
               <div className="flex flex-wrap gap-2">{analysis.matchedSkills.map((skill) => <span key={skill} className="rounded-full border border-success/20 bg-success/10 px-3 py-1.5 text-sm text-success">{skill}</span>)}</div>
-              <p className="mt-3 text-xs leading-5 text-muted">Assessment verified: {analysis.verifiedSkills?.join(", ") || "none"}. Project, GitHub, or professional evidence: {analysis.demonstratedSkills?.join(", ") || "none"}. Declared or profile-mentioned without stronger evidence: {analysis.declaredUnassessedSkills?.join(", ") || "none"}.</p>
+              <p className="mt-3 text-xs leading-5 text-muted">Assessment verified: {analysis.verifiedSkills?.join(", ") || "none"}. Project, GitHub, or professional evidence: {analysis.demonstratedSkills?.join(", ") || "none"}. Declared or profile-mentioned without stronger evidence: {analysis.declaredUnassessedSkills?.join(", ") || "none"}.{analysis.inferredSkills?.length ? ` Inferred-only signals (not scored): ${analysis.inferredSkills.join(", ")}.` : ""}</p>
               <p className="mt-2 text-xs leading-5 text-muted">Declared skill overlap: {analysis.declaredSkillCoverage ?? 0}% of listed skills. This is shown separately from evidence match strength.</p>
             </Panel>
             <Panel className="rounded-2xl p-5">
@@ -224,7 +229,7 @@ export default function Career() {
             <p className="mt-2 text-sm text-muted">Requirement levels: {analysis.requirementLevelsVerified ? "verified" : "Requirement level not verified."} Assessment-verified skills are shown in Skill Gap Analysis when evidence is available.</p>
             {analysis.skillGapPersistenceStatus && analysis.skillGapPersistenceStatus !== "PERSISTED" ? <p role="status" className="mt-3 rounded-lg border border-amber-300/30 bg-amber-50 px-3 py-2 text-sm text-amber-900">The career analysis was saved, but this current-state Skill Gap record was not updated. {analysis.skillGapPersistenceStatus === "SCHEMA_UNAVAILABLE" ? "Role requirements or the database fields needed for the current-state record are unavailable." : analysis.skillGapPersistenceStatus === "STALE_ANALYSIS" ? "A newer career analysis exists, so this older result was prevented from replacing it." : "A persistence error occurred; the detailed page still calculates a fresh view from available evidence."}</p> : null}
           </Panel>
-          {analysis.evidenceSources?.length ? <Panel className="mt-5 rounded-2xl p-5"><h3 className="font-bold text-ink">Evidence sources and freshness</h3><ul className="mt-3 grid gap-2 sm:grid-cols-2">{analysis.evidenceSources.map((item, index) => <li key={`${item.skill}-${item.source}-${index}`} className="rounded-xl border border-line px-3 py-2 text-sm"><span className="font-semibold text-ink">{item.skill}</span><span className="ml-2 text-cyan">{item.source.replaceAll("_", " ")}</span>{item.observedAt ? <time className="ml-2 text-xs text-muted" dateTime={item.observedAt}>{new Date(item.observedAt).toLocaleDateString()}</time> : null}<p className="mt-1 text-xs text-muted">{item.detail}</p></li>)}</ul></Panel> : null}
+          {analysis.evidenceSources?.length ? <Panel className="mt-5 rounded-2xl p-5"><h3 className="font-bold text-ink">Evidence sources and freshness</h3><ul className="mt-3 grid gap-2 sm:grid-cols-2">{analysis.evidenceSources.map((item, index) => <li key={`${item.skill}-${item.source}-${index}`} className="rounded-xl border border-line px-3 py-2 text-sm"><span className="font-semibold text-ink">{item.skill}</span><span className="ml-2 text-cyan">{item.source.replaceAll("_", " ")}</span>{item.stale ? <span className="ml-2 rounded-full border border-amber-300/40 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800">stale</span> : null}{item.observedAt ? <time className="ml-2 text-xs text-muted" dateTime={item.observedAt}>{new Date(item.observedAt).toLocaleDateString()}</time> : null}<p className="mt-1 text-xs text-muted">{item.detail}{item.stale ? " — consider refreshing this evidence." : ""}</p></li>)}</ul></Panel> : null}
           <Panel className="mt-5 rounded-2xl p-5">
             <div className="mb-4 flex items-center gap-2 text-xs tracking-widest text-muted font-mono"><Target size={17} className="text-cyan" /> RECOMMENDED NEXT STEPS</div>
             {analysis.recommendations.length ? <ul className="grid gap-3 md:grid-cols-2">{analysis.recommendations.map((item) => <li key={item} className="flex items-center gap-3 rounded-xl border border-line bg-slate-50 px-4 py-3 text-sm font-semibold text-ink"><BriefcaseBusiness size={16} className="text-cyan" />{item}</li>)}</ul> : <p className="text-sm text-muted">Your saved skills cover every required skill for this role.</p>}

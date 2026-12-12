@@ -186,6 +186,10 @@ export async function collectUserExportData(userId: string, emailVerified: boole
         orderBy: { createdAt: "desc" },
         select: {
           matchPercentage: true,
+          evidenceMatchScore: true,
+          evidenceCoverage: true,
+          declaredSkillCoverage: true,
+          scoringVersion: true,
           matchedSkills: true,
           missingSkills: true,
           recommendations: true,

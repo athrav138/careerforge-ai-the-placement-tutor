@@ -2,6 +2,7 @@ import "server-only";
 
 import { prisma } from "@/lib/prisma";
 import { calculateReadiness } from "@/lib/readiness";
+import { careerHeadlineScore } from "@/lib/career-analysis-compat";
 import { legacyProjectWithSkillsSelect } from "@/lib/projects";
 import { isMissingSchemaError, warnLegacyFallback, withLegacySchemaFallback } from "@/lib/schema-compat";
 import type {
@@ -239,7 +240,7 @@ export async function buildCareerForgeResumeIntegration(
       ? prisma.careerAnalysis.findFirst({
           where: { studentProfileId, careerRoleId: profile.targetCareerId },
           orderBy: { createdAt: "desc" },
-          select: { matchPercentage: true, careerRole: { select: { title: true } } },
+          select: { matchPercentage: true, evidenceMatchScore: true, declaredSkillCoverage: true, scoringVersion: true, careerRole: { select: { title: true } } },
         })
       : Promise.resolve(null),
     targetCareerId
@@ -315,9 +316,9 @@ export async function buildCareerForgeResumeIntegration(
     careerFit: {
       profileTargetRoleId: profile?.targetCareer?.id ?? null,
       profileTargetRoleTitle: profile?.targetCareer?.title ?? null,
-      latestCareerAnalysisMatch: latestCareerAnalysis?.matchPercentage ?? null,
+      latestCareerAnalysisMatch: latestCareerAnalysis ? careerHeadlineScore(latestCareerAnalysis).score : null,
       careerAnalysisNote: latestCareerAnalysis
-        ? `Your CareerFit profile alignment for ${latestCareerAnalysis.careerRole.title} is ${latestCareerAnalysis.matchPercentage}%, which is separate from your resume ATS score.`
+        ? `Your CareerFit ${careerHeadlineScore(latestCareerAnalysis).basis === "evidence" ? "evidence match" : "profile alignment"} for ${latestCareerAnalysis.careerRole.title} is ${careerHeadlineScore(latestCareerAnalysis).score}%, which is separate from your resume ATS score.`
         : "Run a CareerFit analysis to compare your full profile against target roles.",
     },
     skillGap: {

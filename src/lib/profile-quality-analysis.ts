@@ -1,4 +1,5 @@
 import { normalizeSkillName } from "@/lib/skill-normalization";
+import { careerHeadlineScore } from "@/lib/career-analysis-compat";
 
 export type ProfileQualitySeverity = "HIGH" | "MEDIUM" | "LOW";
 export type ProfileQualityStatus = "STRONG" | "NEEDS_IMPROVEMENT" | "MISSING_DATA" | "NOT_APPLICABLE";
@@ -158,6 +159,9 @@ export type ProfileQualityInput = {
   }[];
   careerAnalysis: {
     matchPercentage: number;
+    evidenceMatchScore?: number | null;
+    declaredSkillCoverage?: number | null;
+    scoringVersion?: string | null;
     matchedSkills: string[];
     missingSkills: string[];
     analyzedAt: string | null;
@@ -407,7 +411,7 @@ export function analyzeProfileQuality(input: ProfileQualityInput): ProfileQualit
   const roleAlignmentScore = !input.targetRole
     ? 0
     : clamp(
-        (input.careerAnalysis ? input.careerAnalysis.matchPercentage * 0.45 : 0)
+        (input.careerAnalysis ? careerHeadlineScore(input.careerAnalysis).score * 0.45 : 0)
         + (requiredSkills.length ? ((assessedRequired / requiredSkills.length) * 35) + (declaredRequired / requiredSkills.length) * 20 : 20)
         + (hasSubstantiveText(headline, 3) || hasSubstantiveText(summary, 12) ? 15 : 0),
       );
@@ -511,10 +515,14 @@ export function analyzeProfileQuality(input: ProfileQualityInput): ProfileQualit
         : "Select a target role to generate role-specific alignment guidance.",
       metrics: [
         { label: "Target role", value: input.targetRole ?? "Not selected" },
-        { label: "Career match", value: input.careerAnalysis ? `${input.careerAnalysis.matchPercentage}%` : "No analysis" },
+        { label: input.careerAnalysis && careerHeadlineScore(input.careerAnalysis).basis === "evidence" ? "Career evidence match" : "Career match", value: input.careerAnalysis ? `${careerHeadlineScore(input.careerAnalysis).score}%` : "No analysis" },
         { label: "Missing evidence", value: String(missingRoleEvidence.length) },
       ],
-      strengths: input.careerAnalysis && input.careerAnalysis.matchPercentage >= 70 ? ["Your latest career analysis shows strong declared-skill overlap."] : [],
+      strengths: input.careerAnalysis && careerHeadlineScore(input.careerAnalysis).score >= 70
+        ? [careerHeadlineScore(input.careerAnalysis).basis === "evidence"
+            ? "Your latest career analysis shows strong evidence-backed role alignment."
+            : "Your latest career analysis shows strong declared-skill overlap."]
+        : [],
       issues: careerIssues,
     },
     {

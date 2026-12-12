@@ -46,7 +46,31 @@ export const CAREER_SCORING_CONFIG = {
   professionalConfidenceCredits: { HIGH: 80, MEDIUM: 65, LOW: 45 },
   importanceWeights: { ESSENTIAL: 3, IMPORTANT: 2, OPTIONAL: 1 },
   defaultImportanceWeight: 1,
+  /**
+   * Days after which an evidence signal is flagged `stale` in explanations.
+   * Stale evidence still counts toward scores — it is surfaced for
+   * revalidation, never deleted or penalized. Permanent records (completed
+   * projects, professional evidence) and self-declarations do not expire.
+   * Assessment results age fastest because skills decay; synced profile
+   * sources (GitHub, resume, LinkedIn) refresh on a half-yearly cadence.
+   */
+  freshnessDays: {
+    ASSESSMENT: 365,
+    GITHUB: 180,
+    RESUME: 180,
+    LINKEDIN: 365,
+    PROJECT: null,
+    PROFESSIONAL: null,
+    DECLARED: null,
+    INFERRED: null,
+  } as const,
+  scoringVersion: "evidence-v2",
 } as const;
+
+/** Evidence sources that represent substantiated capability. */
+const SUBSTANTIATED_SOURCES = new Set<CareerEvidenceSource>(["ASSESSMENT", "PROJECT", "GITHUB", "PROFESSIONAL"]);
+/** Weak signals: real profile data, but self-reported rather than verified. */
+const WEAK_SOURCES = new Set<CareerEvidenceSource>(["DECLARED", "RESUME", "LINKEDIN"]);
 
 export type CareerRoleRecommendation = {
   roleId: string;
@@ -63,10 +87,18 @@ export type CareerRoleRecommendation = {
   matchedCount: number;
   evidenceCount: number;
   evidenceMatchScore: number | null;
+  /** Weighted share of role skills with any non-inferred signal (includes declarations). */
   evidenceCoverage: number | null;
+  /** Weighted share of role skills backed by assessed, project, GitHub, or professional evidence. */
+  substantiatedCoverage: number | null;
+  assessedCoverage: number | null;
+  demonstratedCoverage: number | null;
+  declaredCoverage: number | null;
   assessedSkills: string[];
   demonstratedSkills: string[];
-  evidenceSources: { skill: string; source: CareerEvidenceSource; observedAt: string | null; detail?: string }[];
+  /** Skills whose only signal is inferred professional evidence — shown, never scored. */
+  inferredSkills: string[];
+  evidenceSources: { skill: string; source: CareerEvidenceSource; observedAt: string | null; detail?: string; stale?: boolean }[];
   unknownSkills: string[];
   requirementCoverage: string;
 };
@@ -86,11 +118,36 @@ const legacyEvidence = (student: CareerStudentEvidence): CareerSkillEvidence[] =
   ...student.resumeSkills.map((name) => ({ name, source: "RESUME" as const, score: CAREER_SCORING_CONFIG.sourceCredits.RESUME })),
 ];
 
+export type CareerRankOptions = {
+  excludeRoleId?: string | null;
+  limit?: number;
+  /**
+   * Ranking strategy. "match" (default) orders by evidence match score then
+   * coverage — a role with few but strong signals can outrank a broadly
+   * covered role. "coverage" orders by overall evidence coverage.
+   * "substantiated" orders by coverage from verified-capability sources only.
+   * All metrics remain visible in each result regardless of ordering.
+   */
+  rankBy?: "match" | "coverage" | "substantiated";
+  /** Clock override for freshness classification (tests). */
+  now?: Date;
+};
+
+function isStale(source: CareerEvidenceSource, observedAt: string | null | undefined, now: Date): boolean {
+  const maxDays = CAREER_SCORING_CONFIG.freshnessDays[source];
+  if (maxDays == null || !observedAt) return false;
+  const observed = new Date(observedAt).getTime();
+  if (!Number.isFinite(observed)) return false;
+  return now.getTime() - observed > maxDays * 24 * 60 * 60 * 1000;
+}
+
+const coverageShare = (weight: number, total: number) => (total ? Math.round((weight / total) * 100) : null);
+
 /** Rank catalog roles by normalized, provenance-aware evidence coverage. */
 export function rankCareerRoles(
   roles: CareerRoleCandidate[],
   evidence: CareerStudentEvidence | string[],
-  options: { excludeRoleId?: string | null; limit?: number } = {},
+  options: CareerRankOptions = {},
 ): CareerRoleRecommendation[] {
   const student: CareerStudentEvidence = Array.isArray(evidence)
     ? { declaredSkills: evidence, assessedSkills: [], portfolioSkills: [], resumeSkills: [] }
@@ -122,9 +179,12 @@ export function rankCareerRoles(
       }
       const rows = requiredSkills.map(([key, requirement]) => {
         const items = evidenceBySkill.get(key) ?? [];
-        const assessments = items.filter((item) => item.source === "ASSESSMENT");
+        // Inferred signals are provenance-only: they never produce a score,
+        // coverage credit, or "supported" status for a role requirement.
+        const scoringItems = items.filter((item) => item.source !== "INFERRED");
+        const assessments = scoringItems.filter((item) => item.source === "ASSESSMENT");
         const selected = assessments.sort((a, b) => b.score - a.score)[0]
-          ?? [...items].sort((a, b) => b.score - a.score)[0];
+          ?? [...scoringItems].sort((a, b) => b.score - a.score)[0];
         const rawWeight = requirement.verified
           ? CAREER_SCORING_CONFIG.importanceWeights[(requirement.importance ?? "").toUpperCase() as keyof typeof CAREER_SCORING_CONFIG.importanceWeights]
           : CAREER_SCORING_CONFIG.defaultImportanceWeight;
@@ -141,7 +201,8 @@ export function rankCareerRoles(
       const missingSkills = rows.filter((row) => !row.selected).map(({ requirement }) => requirement.name.trim());
       const assessedSkills = rows.filter((row) => row.items.some((item) => item.source === "ASSESSMENT")).map(({ requirement }) => requirement.name.trim());
       const demonstratedSkills = rows.filter((row) => row.items.some((item) => ["PROJECT", "GITHUB", "PROFESSIONAL"].includes(item.source))).map(({ requirement }) => requirement.name.trim());
-      const declaredUnverifiedSkills = rows.filter((row) => row.items.some((item) => ["DECLARED", "RESUME", "LINKEDIN", "INFERRED"].includes(item.source)) && !row.items.some((item) => ["ASSESSMENT", "PROJECT", "GITHUB", "PROFESSIONAL"].includes(item.source))).map(({ requirement }) => requirement.name.trim());
+      const declaredUnverifiedSkills = rows.filter((row) => row.items.some((item) => WEAK_SOURCES.has(item.source)) && !row.items.some((item) => SUBSTANTIATED_SOURCES.has(item.source))).map(({ requirement }) => requirement.name.trim());
+      const inferredSkills = rows.filter((row) => row.items.length > 0 && row.items.every((item) => item.source === "INFERRED")).map(({ requirement }) => requirement.name.trim());
       const assessmentEvidence = rows.filter((row) => row.items.some((item) => item.source === "ASSESSMENT")).map((row) => ({ skill: row.requirement.name.trim(), score: row.items.find((item) => item.source === "ASSESSMENT")!.score }));
       const portfolioEvidence = rows.filter((row) => row.items.some((item) => item.source === "PROJECT")).map(({ requirement }) => requirement.name.trim());
       const resumeEvidence = rows.filter((row) => row.items.some((item) => item.source === "RESUME")).map(({ requirement }) => requirement.name.trim());
@@ -151,9 +212,23 @@ export function rankCareerRoles(
       const evidenceMatchScore = observedWeight
         ? Math.round(observedRows.reduce((total, row) => total + row.credit! * row.weight, 0) / observedWeight)
         : null;
-      const evidenceCoverage = totalWeight ? Math.round((observedWeight / totalWeight) * 100) : null;
+      const evidenceCoverage = coverageShare(observedWeight, totalWeight);
+      const substantiatedWeight = rows
+        .filter((row) => row.selected && SUBSTANTIATED_SOURCES.has(row.selected.source))
+        .reduce((total, row) => total + row.weight, 0);
+      const assessedWeight = rows
+        .filter((row) => row.items.some((item) => item.source === "ASSESSMENT"))
+        .reduce((total, row) => total + row.weight, 0);
+      const demonstratedWeight = rows
+        .filter((row) => row.items.some((item) => ["PROJECT", "GITHUB", "PROFESSIONAL"].includes(item.source)))
+        .reduce((total, row) => total + row.weight, 0);
+      const declaredWeight = rows
+        .filter((row) => row.items.some((item) => WEAK_SOURCES.has(item.source)))
+        .reduce((total, row) => total + row.weight, 0);
+      const now = options.now ?? new Date();
       const evidenceSources = rows.flatMap((row) => row.items.map((item) => ({
         skill: row.requirement.name.trim(), source: item.source, observedAt: item.observedAt ?? null, detail: item.detail,
+        stale: isStale(item.source, item.observedAt, now) || undefined,
       })));
       const matchedCount = supportedSkills.length;
       return {
@@ -177,14 +252,30 @@ export function rankCareerRoles(
         evidenceCount: supportedSkills.length,
         evidenceMatchScore,
         evidenceCoverage,
+        substantiatedCoverage: coverageShare(substantiatedWeight, totalWeight),
+        assessedCoverage: coverageShare(assessedWeight, totalWeight),
+        demonstratedCoverage: coverageShare(demonstratedWeight, totalWeight),
+        declaredCoverage: coverageShare(declaredWeight, totalWeight),
         assessedSkills,
         demonstratedSkills,
+        inferredSkills,
         evidenceSources,
         unknownSkills: missingSkills,
         requirementCoverage: `${supportedSkills.length} of ${requiredSkills.length} listed skills have evidence`,
       };
     })
     .filter((role) => role.evidenceCount > 0)
-    .sort((a, b) => (b.evidenceMatchScore ?? -1) - (a.evidenceMatchScore ?? -1) || (b.evidenceCoverage ?? -1) - (a.evidenceCoverage ?? -1) || b.matchedCount - a.matchedCount || a.role.localeCompare(b.role))
+    .sort((a, b) => {
+      const primary = options.rankBy === "coverage"
+        ? (b.evidenceCoverage ?? -1) - (a.evidenceCoverage ?? -1)
+        : options.rankBy === "substantiated"
+          ? (b.substantiatedCoverage ?? -1) - (a.substantiatedCoverage ?? -1)
+          : (b.evidenceMatchScore ?? -1) - (a.evidenceMatchScore ?? -1);
+      return primary
+        || (b.evidenceCoverage ?? -1) - (a.evidenceCoverage ?? -1)
+        || (b.substantiatedCoverage ?? -1) - (a.substantiatedCoverage ?? -1)
+        || b.matchedCount - a.matchedCount
+        || a.role.localeCompare(b.role);
+    })
     .slice(0, Math.max(0, options.limit ?? 3));
 }

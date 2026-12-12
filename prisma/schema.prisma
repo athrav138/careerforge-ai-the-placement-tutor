@@ -203,14 +203,23 @@ model CareerRole {
 }
 
 model CareerAnalysis {
-  id               String   @id @default(cuid())
-  studentProfileId String
-  careerRoleId     String
-  matchPercentage  Int
-  matchedSkills    String[]
-  missingSkills    String[]
-  recommendations String[]
-  createdAt        DateTime @default(now())
+  id                     String   @id @default(cuid())
+  studentProfileId       String
+  careerRoleId           String
+  // Headline match number. Rows written before the evidence engine store
+  // declared-skill coverage here; rows with scoringVersion set store
+  // evidenceMatchScore (falling back to declaredSkillCoverage when no
+  // evidence was observed). Use the explicit columns below for precision.
+  matchPercentage        Int
+  evidenceMatchScore     Int?
+  evidenceCoverage       Int?
+  declaredSkillCoverage  Int?
+  scoringVersion         String?
+  evidenceSnapshot       Json?
+  matchedSkills          String[]
+  missingSkills          String[]
+  recommendations       String[]
+  createdAt              DateTime @default(now())
 
   studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
   careerRole     CareerRole     @relation(fields: [careerRoleId], references: [id], onDelete: Cascade)

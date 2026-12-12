@@ -49,6 +49,75 @@ test("excludes the current target and does not invent a recommendation without s
   expect(rankCareerRoles(roles, [])).toEqual([]);
 });
 
+test("inferred evidence is provenance-only and never scored or counted as coverage", () => {
+  const [recommendation] = rankCareerRoles([
+    { id: "role", title: "Role", requiredSkills: ["Python", "Go"] },
+  ], {
+    declaredSkills: [], assessedSkills: [], portfolioSkills: [], resumeSkills: [],
+    evidence: [
+      { name: "Python", source: "INFERRED", score: 25 },
+      { name: "Go", source: "ASSESSMENT", score: 90 },
+    ],
+  });
+
+  expect(recommendation.inferredSkills).toEqual(["Python"]);
+  expect(recommendation.unknownSkills).toEqual(["Python"]);
+  expect(recommendation.supportedSkills).toEqual(["Go"]);
+  expect(recommendation.evidenceMatchScore).toBe(90);
+  expect(recommendation.evidenceCoverage).toBe(50);
+  expect(recommendation.substantiatedCoverage).toBe(50);
+  // The inferred signal remains visible in provenance.
+  expect(recommendation.evidenceSources).toEqual(
+    expect.arrayContaining([expect.objectContaining({ skill: "Python", source: "INFERRED" })]),
+  );
+});
+
+test("coverage metrics distinguish declared, assessed, demonstrated, and substantiated evidence", () => {
+  const [recommendation] = rankCareerRoles([
+    { id: "role", title: "Role", requiredSkills: ["Python", "Go", "Rust", "Java"] },
+  ], {
+    declaredSkills: ["Python"], assessedSkills: [{ name: "Go", score: 80 }],
+    portfolioSkills: ["Rust"], resumeSkills: ["Java"],
+  });
+
+  expect(recommendation.evidenceCoverage).toBe(100);
+  expect(recommendation.substantiatedCoverage).toBe(50); // Go assessed + Rust project
+  expect(recommendation.assessedCoverage).toBe(25);
+  expect(recommendation.demonstratedCoverage).toBe(25);
+  expect(recommendation.declaredCoverage).toBe(50); // Python declared + Java resume
+});
+
+test("rankBy coverage and substantiated reorder recommendations without changing scores", () => {
+  const roles = [
+    { id: "narrow", title: "Narrow Role", requiredSkills: ["Python", "Go", "Rust", "Java"] },
+    { id: "broad", title: "Broad Role", requiredSkills: ["Python"] },
+  ];
+  const evidence = {
+    declaredSkills: ["Python"], assessedSkills: [{ name: "Go", score: 95 }],
+    portfolioSkills: [], resumeSkills: [],
+  };
+  // Narrow: Python declared (30) + Go assessed (95) -> score 63, coverage 50%.
+  // Broad: Python declared only -> score 30, coverage 100%.
+  const byMatch = rankCareerRoles(roles, evidence, { rankBy: "match" });
+  const byCoverage = rankCareerRoles(roles, evidence, { rankBy: "coverage" });
+  expect(byMatch[0].roleId).toBe("narrow");
+  expect(byCoverage[0].roleId).toBe("broad");
+  expect(byMatch[0].evidenceMatchScore).toBe(byCoverage.find((r) => r.roleId === "narrow")!.evidenceMatchScore);
+});
+
+test("stale flags mark aged evidence without removing it from scores", () => {
+  const now = new Date("2026-12-12T00:00:00Z");
+  const [recommendation] = rankCareerRoles([
+    { id: "role", title: "Role", requiredSkills: ["Python"] },
+  ], {
+    declaredSkills: [], assessedSkills: [], portfolioSkills: [], resumeSkills: [],
+    evidence: [{ name: "Python", source: "ASSESSMENT", score: 88, observedAt: "2024-01-01T00:00:00Z" }],
+  }, { now });
+
+  expect(recommendation.evidenceMatchScore).toBe(88);
+  expect(recommendation.evidenceSources[0].stale).toBe(true);
+});
+
 test("includes evidence-only role alignment and recommends work for skills with no evidence", () => {
   const [recommendation] = rankCareerRoles([
     { id: "data", title: "Data Analyst", requiredSkills: ["SQL", "Python", "Python3"] },

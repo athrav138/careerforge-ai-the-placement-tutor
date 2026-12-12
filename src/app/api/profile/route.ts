@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { getCurrentUser } from "@/lib/auth-server";
-import { normalizeCareerAnalysisArrays } from "@/lib/career-analysis-compat";
+import { careerHeadlineScore, normalizeCareerAnalysisArrays } from "@/lib/career-analysis-compat";
 import { prisma } from "@/lib/prisma";
 import { parseUniqueSkillNames } from "@/lib/skill-normalization";
 import { resolveProfileSkillIds } from "@/lib/profile-skills";
@@ -151,6 +151,9 @@ export async function GET(request: Request) {
           take: 1,
           select: {
             matchPercentage: true,
+            evidenceMatchScore: true,
+            declaredSkillCoverage: true,
+            scoringVersion: true,
             matchedSkills: true,
             missingSkills: true,
             recommendations: true,
@@ -177,9 +180,12 @@ export async function GET(request: Request) {
     const latestAnalysisRecord = profile?.careerAnalyses[0] ?? null;
     const latestAnalysis = latestAnalysisRecord ? normalizeCareerAnalysisArrays(latestAnalysisRecord) : null;
     const latestResumeAnalysis = profile?.resumes[0]?.analysis ?? null;
-    const fit = latestAnalysis?.matchPercentage ?? null;
-    const recommendations = latestAnalysis
-      ? [{ role: latestAnalysis.careerRole.title, fit: latestAnalysis.matchPercentage, proof: `Based on your saved career analysis and ${latestAnalysis.matchedSkills.length} matched skills.` }]
+    const headline = latestAnalysis ? careerHeadlineScore(latestAnalysis) : null;
+    const fit = headline?.score ?? null;
+    const recommendations = latestAnalysis && headline
+      ? [{ role: latestAnalysis.careerRole.title, fit: headline.score, proof: headline.basis === "evidence"
+          ? `Based on your saved evidence-based career analysis and ${latestAnalysis.matchedSkills.length} skills with profile evidence.`
+          : `Based on your saved career analysis and ${latestAnalysis.matchedSkills.length} matched skills.` }]
       : [];
 
     return NextResponse.json({
@@ -223,7 +229,8 @@ export async function GET(request: Request) {
         analysis: latestAnalysis
           ? {
               career: latestAnalysis.careerRole.title,
-              matchPercentage: latestAnalysis.matchPercentage,
+              matchPercentage: headline?.score ?? latestAnalysis.matchPercentage,
+              matchScoreBasis: headline?.basis ?? "declared-coverage",
               matchedSkills: latestAnalysis.matchedSkills,
               missingSkills: latestAnalysis.missingSkills,
               recommendations: latestAnalysis.recommendations,

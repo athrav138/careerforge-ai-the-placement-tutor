@@ -1,6 +1,7 @@
 import "server-only";
 
 import { calculateReadiness } from "@/lib/readiness";
+import { careerHeadlineScore } from "@/lib/career-analysis-compat";
 import { prisma } from "@/lib/prisma";
 import { getCurrentSkillGapAnalysis } from "@/lib/skill-gap-service";
 import { getProfileOptimizerAnalysis } from "@/lib/profile-optimizer";
@@ -37,7 +38,7 @@ export async function buildMentorContext(studentProfileId: string): Promise<Ment
         careerGoal: true,
         targetDomain: true,
         targetCareer: { select: { title: true } },
-        careerAnalyses: { orderBy: { createdAt: "desc" }, take: 1, select: { matchPercentage: true, missingSkills: true } },
+        careerAnalyses: { orderBy: { createdAt: "desc" }, take: 1, select: { matchPercentage: true, evidenceMatchScore: true, declaredSkillCoverage: true, scoringVersion: true, missingSkills: true } },
         resumes: { where: { status: "ANALYZED" }, orderBy: { createdAt: "desc" }, take: 1, select: { analysis: { select: { atsScore: true, missingSkills: true, recommendations: true } } } },
         assessmentAttempts: { where: { status: "COMPLETED" }, orderBy: { completedAt: "desc" }, take: 1, select: { percentage: true } },
         aptitudeAttempts: { orderBy: { createdAt: "desc" }, take: 1, select: { accuracy: true, score: true } },
@@ -125,7 +126,13 @@ export async function buildMentorContext(studentProfileId: string): Promise<Ment
 
   return {
     mentorTone: profile.mentorTone === "DIRECT" || profile.mentorTone === "DETAILED" ? profile.mentorTone : "SUPPORTIVE",
-    career: { title: profile.targetCareer?.title ?? profile.targetDomain ?? null, goal: profile.careerGoal, matchPercentage: analysis?.matchPercentage ?? null, missingSkills: analysis?.missingSkills ?? [] },
+    career: {
+      title: profile.targetCareer?.title ?? profile.targetDomain ?? null,
+      goal: profile.careerGoal,
+      matchPercentage: analysis ? careerHeadlineScore(analysis).score : null,
+      matchScoreBasis: analysis ? careerHeadlineScore(analysis).basis : null,
+      missingSkills: analysis?.missingSkills ?? [],
+    },
     resume: { atsScore: resume?.atsScore ?? null, missingSkills: resume?.missingSkills ?? [], recommendations: resume?.recommendations.slice(0, 3) ?? [] },
     aptitude: { latestScore: profile.assessmentAttempts[0]?.percentage ?? profile.aptitudeAttempts[0]?.accuracy ?? profile.aptitudeAttempts[0]?.score ?? null, weakSkills },
     roadmap: {

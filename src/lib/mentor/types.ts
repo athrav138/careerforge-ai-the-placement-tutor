@@ -50,7 +50,7 @@ export type MentorProfileQualityContext = {
 
 export type MentorContext = {
   mentorTone: "SUPPORTIVE" | "DIRECT" | "DETAILED";
-  career: { title: string | null; goal: string | null; matchPercentage: number | null; missingSkills: string[] };
+  career: { title: string | null; goal: string | null; matchPercentage: number | null; matchScoreBasis?: "evidence" | "declared-coverage" | null; missingSkills: string[] };
   resume: { atsScore: number | null; missingSkills: string[]; recommendations: string[] };
   aptitude: { latestScore: number | null; weakSkills: { name: string; accuracy: number; classification: string }[] };
   roadmap: {

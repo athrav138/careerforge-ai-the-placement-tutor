@@ -333,6 +333,9 @@ async function loadCareerAnalysis(studentProfileId: string, careerAnalysisId: st
       where: { id: careerAnalysisId },
       select: {
         matchPercentage: true,
+        evidenceMatchScore: true,
+        declaredSkillCoverage: true,
+        scoringVersion: true,
         matchedSkills: true,
         missingSkills: true,
         createdAt: true,
@@ -341,6 +344,9 @@ async function loadCareerAnalysis(studentProfileId: string, careerAnalysisId: st
     if (analysis) {
       return {
         matchPercentage: analysis.matchPercentage,
+        evidenceMatchScore: analysis.evidenceMatchScore,
+        declaredSkillCoverage: analysis.declaredSkillCoverage,
+        scoringVersion: analysis.scoringVersion,
         matchedSkills: analysis.matchedSkills ?? [],
         missingSkills: analysis.missingSkills ?? [],
         analyzedAt: analysis.createdAt.toISOString(),
@@ -353,6 +359,9 @@ async function loadCareerAnalysis(studentProfileId: string, careerAnalysisId: st
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     select: {
       matchPercentage: true,
+      evidenceMatchScore: true,
+      declaredSkillCoverage: true,
+      scoringVersion: true,
       matchedSkills: true,
       missingSkills: true,
       createdAt: true,
@@ -361,6 +370,9 @@ async function loadCareerAnalysis(studentProfileId: string, careerAnalysisId: st
   return analysis
     ? {
         matchPercentage: analysis.matchPercentage,
+        evidenceMatchScore: analysis.evidenceMatchScore,
+        declaredSkillCoverage: analysis.declaredSkillCoverage,
+        scoringVersion: analysis.scoringVersion,
         matchedSkills: analysis.matchedSkills ?? [],
         missingSkills: analysis.missingSkills ?? [],
         analyzedAt: analysis.createdAt.toISOString(),

@@ -113,7 +113,7 @@ async function main() {
     }
 
     const expected = expectedMigrations();
-    if (expected.length !== 29) throw new Error('Expected 29 reviewed checked-in Prisma migrations.');
+    if (expected.length !== 30) throw new Error('Expected 30 reviewed checked-in Prisma migrations.');
     let applicationUserCount = 0;
     if (identity.has_user_table) {
       const [applicationUsers] = await prisma.$queryRaw`SELECT count(*)::int AS count FROM public."User"`;
