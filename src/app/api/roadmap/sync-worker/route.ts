@@ -23,6 +23,8 @@ export const maxDuration = 60;
  * - limit: number of outbox events to process (1-100, default 25)
  * - reconcile: boolean, whether to run GitHub reconciliation (default true)
  * - reconcileLimit: number of profiles to scan for reconciliation (default 100)
+ * - reconcileMode: 'recent' or 'all' (default 'recent')
+ * - reconcileStaleWindowHours: number, stale window in hours (default 168 = 7 days)
  */
 export async function POST(request: Request) {
   const secret = process.env.ROADMAP_SYNC_WORKER_SECRET;
@@ -39,6 +41,8 @@ export async function POST(request: Request) {
     limit?: unknown;
     reconcile?: unknown;
     reconcileLimit?: unknown;
+    reconcileMode?: unknown;
+    reconcileStaleWindowHours?: unknown;
   } | null;
 
   const requestedLimit = typeof body?.limit === "number" && Number.isFinite(body.limit)
@@ -52,10 +56,20 @@ export async function POST(request: Request) {
     : 100;
   const reconcileLimit = Math.max(1, Math.min(500, requestedReconcileLimit));
 
+  const reconcileMode = (body?.reconcileMode === 'all' ? 'all' : 'recent') as 'recent' | 'all';
+  const reconcileStaleWindowHours = typeof body?.reconcileStaleWindowHours === "number" && Number.isFinite(body.reconcileStaleWindowHours)
+    ? Math.floor(body.reconcileStaleWindowHours)
+    : 168; // 7 days default
+  const reconcileStaleWindowMs = reconcileStaleWindowHours * 60 * 60 * 1000;
+
   try {
     let reconciliation = null;
     if (shouldReconcile) {
-      const result = await reconcileAndDrainGitHubEvidence({ limit: reconcileLimit });
+      const result = await reconcileAndDrainGitHubEvidence({
+        limit: reconcileLimit,
+        mode: reconcileMode,
+        staleWindowMs: reconcileStaleWindowMs,
+      });
       reconciliation = result.reconciliation;
       console.info(JSON.stringify({
         event: "roadmap_sync_worker_reconciliation",
@@ -64,6 +78,8 @@ export async function POST(request: Request) {
         skippedUpToDate: reconciliation.skippedUpToDate,
         skippedNoEvidence: reconciliation.skippedNoEvidence,
         errors: reconciliation.errors,
+        mode: reconciliation.mode,
+        staleWindowHours: reconciliation.staleWindowHours,
       }));
     }
 

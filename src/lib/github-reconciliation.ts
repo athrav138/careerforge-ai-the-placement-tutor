@@ -8,8 +8,9 @@ import { roadmapSyncOutboxAvailable } from "@/lib/roadmap-outbox";
  */
 export interface ReconciliationConfig {
   /**
-   * Time window to look back for stale evidence (default: 15 minutes).
+   * Time window to look back for stale evidence (default: 7 days).
    * Evidence updated within this window is considered for reconciliation.
+   * Extended default ensures recovery after prolonged worker outages.
    */
   staleWindowMs?: number;
 
@@ -24,12 +25,19 @@ export interface ReconciliationConfig {
    * Maximum number of profiles to reconcile per run (default: 100).
    */
   limit?: number;
+
+  /**
+   * Scan mode: 'recent' (uses staleWindowMs) or 'all' (ignores staleWindowMs).
+   * 'all' mode is useful for initial catch-up after extended outages.
+   */
+  mode?: 'recent' | 'all';
 }
 
 const DEFAULT_CONFIG: Required<ReconciliationConfig> = {
-  staleWindowMs: 15 * 60 * 1000, // 15 minutes
+  staleWindowMs: 7 * 24 * 60 * 60 * 1000, // 7 days (increased from 15 minutes)
   syncGracePeriodMs: 5 * 60 * 1000, // 5 minutes
   limit: 100,
+  mode: 'recent',
 };
 
 /**
@@ -41,6 +49,8 @@ export interface ReconciliationResult {
   skippedUpToDate: number;
   skippedNoEvidence: number;
   errors: number;
+  mode: 'recent' | 'all';
+  staleWindowHours: number;
 }
 
 /**
@@ -59,13 +69,13 @@ export interface ReconciliationResult {
 export async function reconcileGitHubEvidence(config: ReconciliationConfig = {}): Promise<ReconciliationResult> {
   const cfg = { ...DEFAULT_CONFIG, ...config };
   const now = new Date();
-  const staleThreshold = new Date(now.getTime() - cfg.staleWindowMs);
+  const staleThreshold = cfg.mode === 'all' ? new Date(0) : new Date(now.getTime() - cfg.staleWindowMs);
   const syncGraceThreshold = new Date(now.getTime() - cfg.syncGracePeriodMs);
 
   // Check if outbox table exists (migration applied)
   const outboxAvailable = await roadmapSyncOutboxAvailable();
   if (!outboxAvailable) {
-    return { profilesScanned: 0, missingEventsEnqueued: 0, skippedUpToDate: 0, skippedNoEvidence: 0, errors: 0 };
+    return { profilesScanned: 0, missingEventsEnqueued: 0, skippedUpToDate: 0, skippedNoEvidence: 0, errors: 0, mode: cfg.mode, staleWindowHours: cfg.staleWindowMs / (60 * 60 * 1000) };
   }
 
   let profilesScanned = 0;
@@ -74,11 +84,11 @@ export async function reconcileGitHubEvidence(config: ReconciliationConfig = {})
   let skippedNoEvidence = 0;
   let errors = 0;
 
-  // Find active GitHub connections with recent evidence
+  // Find active GitHub connections. In 'all' mode, scan all; otherwise scan recent activity.
   const connections = await prisma.gitHubConnection.findMany({
     where: {
       isActive: true,
-      lastSyncedAt: { gte: staleThreshold },
+      ...(cfg.mode === 'recent' ? { lastSyncedAt: { gte: staleThreshold } } : {}),
     },
     select: {
       id: true,
@@ -86,6 +96,7 @@ export async function reconcileGitHubEvidence(config: ReconciliationConfig = {})
       lastSyncedAt: true,
     },
     take: cfg.limit,
+    orderBy: { lastSyncedAt: 'desc' },
   });
 
   for (const conn of connections) {
@@ -166,6 +177,8 @@ export async function reconcileGitHubEvidence(config: ReconciliationConfig = {})
     skippedUpToDate,
     skippedNoEvidence,
     errors,
+    mode: cfg.mode,
+    staleWindowHours: cfg.staleWindowMs / (60 * 60 * 1000),
   };
 }
 

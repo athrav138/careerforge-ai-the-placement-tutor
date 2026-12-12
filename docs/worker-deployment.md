@@ -35,11 +35,17 @@ The endpoint fails closed (503) if the secret is not configured.
 
 ```json
 {
-  "limit": 25,              // Number of outbox events to process (1-100, default 25)
-  "reconcile": true,        // Whether to run GitHub reconciliation (default true)
-  "reconcileLimit": 100     // Number of profiles to scan for reconciliation (1-500, default 100)
+  "limit": 25,                      // Number of outbox events to process (1-100, default 25)
+  "reconcile": true,                // Whether to run GitHub reconciliation (default true)
+  "reconcileLimit": 100,           // Number of profiles to scan for reconciliation (1-500, default 100)
+  "reconcileMode": "recent",        // 'recent' (default) or 'all' for catch-up
+  "reconcileStaleWindowHours": 168  // Stale window in hours (default 168 = 7 days)
 }
 ```
+
+**Reconciliation modes**:
+- `recent`: Scans evidence updated within the stale window (default 7 days). Suitable for ongoing operations.
+- `all`: Scans all active connections regardless of last sync time. Use for initial catch-up after extended outages.
 
 ## Response
 
@@ -119,15 +125,16 @@ Errors are logged separately:
 The worker includes GitHub evidence reconciliation to detect and enqueue missing roadmap sync events. This addresses the durability gap where GitHub evidence commits but the outbox event is not enqueued (e.g., process crash).
 
 **Reconciliation logic**:
-1. Scans active GitHub connections with recent evidence (within 15 minutes)
+1. Scans active GitHub connections with recent evidence (default: 7-day window)
 2. Checks if a recent GITHUB_EVIDENCE_SYNCED event exists (within 5 minutes)
 3. If evidence is newer than the last sync event, enqueues a reconciliation event
 4. Uses deterministic sourceEventId for idempotency (connectionId + timestamp)
 
 **Configuration**:
-- `staleWindowMs`: 15 minutes (lookback for stale evidence)
+- `staleWindowMs`: 7 days default (configurable, increased from 15 minutes for durability)
 - `syncGracePeriodMs`: 5 minutes (grace period after successful sync)
 - `limit`: 100 profiles per run (configurable)
+- `mode`: 'recent' (default) or 'all' for catch-up after extended outages
 
 ## Testing the Worker
 
