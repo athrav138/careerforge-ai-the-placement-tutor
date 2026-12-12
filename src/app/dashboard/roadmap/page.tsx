@@ -49,6 +49,17 @@ type Roadmap = {
   tasks: Task[];
 };
 
+type SkillImprovementTrend = {
+  skillName: string;
+  previousState: string;
+  currentState: string;
+  delta: number;
+  direction: "IMPROVING" | "DECLINING" | "STABLE";
+  measurementCount: number;
+  firstMeasuredAt: string;
+  lastMeasuredAt: string;
+};
+
 type LearningAnalytics = {
   totalActivities: number;
   activitiesStarted: number;
@@ -56,6 +67,7 @@ type LearningAnalytics = {
   activitiesVerified: number;
   needsRevalidation: number;
   skillImprovementHistoryAvailable: boolean;
+  skillImprovementTrends?: SkillImprovementTrend[];
   assessmentAttempts: number;
   demonstratedSkills: string[];
   outstandingSkillGaps: string[];
@@ -317,8 +329,39 @@ export default function Roadmap() {
             ))}
           </dl>
           <p className="mt-3 text-xs text-slate-400">
-            Assessment attempts: {learningAnalytics.assessmentAttempts}. Skill improvement over time: {learningAnalytics.skillImprovementHistoryAvailable ? "available" : "unavailable because historical skill snapshots are not stored yet"}.
+            Assessment attempts: {learningAnalytics.assessmentAttempts}. Skill improvement over time: {learningAnalytics.skillImprovementHistoryAvailable ? `${learningAnalytics.skillImprovementTrends?.length ?? 0} tracked skill${(learningAnalytics.skillImprovementTrends?.length ?? 0) === 1 ? "" : "s"} across multiple analyses.` : "unavailable until at least two comparable career analyses are recorded."}
           </p>
+          {learningAnalytics.skillImprovementHistoryAvailable && (learningAnalytics.skillImprovementTrends?.length ?? 0) > 0 && (
+            <div className="mt-4">
+              <h4 className="text-sm font-semibold text-white">Skill improvement over time</h4>
+              <ul className="mt-2 grid gap-2 sm:grid-cols-2" aria-label="Historical skill improvement trends">
+                {learningAnalytics.skillImprovementTrends!.slice(0, 6).map((trend) => {
+                  const badgeClass =
+                    trend.direction === "IMPROVING"
+                      ? "border-emerald-300/25 bg-emerald-400/10 text-emerald-200"
+                      : trend.direction === "DECLINING"
+                        ? "border-rose-300/25 bg-rose-400/10 text-rose-200"
+                        : "border-slate-300/20 bg-white/5 text-slate-300";
+                  return (
+                    <li key={trend.skillName} className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-sm">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-medium text-white">{trend.skillName}</span>
+                        <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${badgeClass}`}>
+                          {trend.direction.toLowerCase()}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs text-slate-300">
+                        {trend.previousState.toLowerCase().replaceAll("_", " ")} → {trend.currentState.toLowerCase().replaceAll("_", " ")}
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-slate-400">
+                        {new Date(trend.firstMeasuredAt).toLocaleDateString()} – {new Date(trend.lastMeasuredAt).toLocaleDateString()} ({trend.measurementCount} snapshots)
+                      </p>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <p className="text-sm text-slate-300"><span className="font-semibold text-white">Demonstrated skills:</span> {learningAnalytics.demonstratedSkills.length ? learningAnalytics.demonstratedSkills.join(", ") : "No demonstrated skills recorded in the latest career analysis."}</p>
             <p className="text-sm text-slate-300"><span className="font-semibold text-white">Outstanding gaps:</span> {learningAnalytics.outstandingSkillGaps.length ? learningAnalytics.outstandingSkillGaps.join(", ") : "No missing skills recorded in the latest career analysis."}</p>

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
 import { generateRoadmap, getStudentRoadmap } from "@/lib/roadmap";
 import { getAdaptiveLearningPlan } from "@/lib/adaptive-learning";
+import { buildSkillImprovementHistory } from "@/lib/skill-improvement-history";
 import { prisma } from "@/lib/prisma";
 import { isMissingSchemaError } from "@/lib/schema-compat";
 
@@ -14,7 +15,7 @@ export async function GET() {
       where: { id: user.studentProfileId },
       select: { targetCareerId: true },
     });
-    const [roadmap, learningPlan, assessmentHistory, assessmentAttemptCount, latestCareerAnalysis] = await Promise.all([
+    const [roadmap, learningPlan, assessmentHistory, assessmentAttemptCount, careerAnalyses] = await Promise.all([
       profile?.targetCareerId && user.studentProfileId
         ? getStudentRoadmap(user.studentProfileId, profile.targetCareerId)
         : Promise.resolve(null),
@@ -28,12 +29,15 @@ export async function GET() {
         take: 10,
       }),
       prisma.assessmentAttempt.count({ where: { studentProfileId: user.studentProfileId } }),
-      prisma.careerAnalysis.findFirst({
+      prisma.careerAnalysis.findMany({
         where: { studentProfileId: user.studentProfileId },
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-        select: { missingSkills: true, evidenceSnapshot: true },
+        take: 20,
+        select: { id: true, createdAt: true, missingSkills: true, evidenceSnapshot: true },
       }),
     ]);
+    const latestCareerAnalysis = careerAnalyses[0] ?? null;
+    const skillHistory = buildSkillImprovementHistory(careerAnalyses);
     const tasks = roadmap?.tasks ?? [];
     const snapshot = latestCareerAnalysis?.evidenceSnapshot;
     const snapshotSkills: unknown = snapshot && typeof snapshot === "object" && !Array.isArray(snapshot)
@@ -48,9 +52,8 @@ export async function GET() {
       activitiesCompleted: tasks.filter((task) => task.status === "COMPLETED").length,
       activitiesVerified: tasks.filter((task) => task.verificationState === "VERIFIED").length,
       needsRevalidation: tasks.filter((task) => task.verificationState === "NEEDS_REVIEW").length,
-      // No per-skill evidence history is stored yet, so historical skill
-      // improvement is explicitly unavailable rather than inferred.
-      skillImprovementHistoryAvailable: false,
+      skillImprovementHistoryAvailable: skillHistory.skillImprovementHistoryAvailable,
+      skillImprovementTrends: skillHistory.skillImprovementTrends,
       assessmentAttempts: assessmentAttemptCount,
       demonstratedSkills,
       outstandingSkillGaps: Array.isArray(latestCareerAnalysis?.missingSkills)
