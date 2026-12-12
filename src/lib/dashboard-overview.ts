@@ -138,6 +138,13 @@ export async function getDashboardOverview(student: DashboardStudent, studentPro
           role: rec.careerRole.title,
           matchScore: rec.matchScore,
           explanation: rec.explanation ?? "",
+          supportedSkills: [],
+          declaredUnverifiedSkills: [],
+          missingSkills: [],
+          assessmentEvidence: [],
+          portfolioEvidence: [],
+          resumeEvidence: [],
+          nextActions: [],
         }))),
       };
     }, (v) => !v.analysis && v.topGaps.length === 0 && v.roleRecommendations.length === 0),

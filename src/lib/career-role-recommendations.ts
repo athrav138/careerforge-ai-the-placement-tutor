@@ -2,7 +2,7 @@ import "server-only";
 
 import { prisma } from "@/lib/prisma";
 import { isMissingSchemaError, warnLegacyFallback } from "@/lib/schema-compat";
-import { rankCareerRoles, type CareerRoleCandidate } from "@/lib/career-role-matching";
+import { rankCareerRoles, type CareerRoleCandidate, type CareerStudentEvidence } from "@/lib/career-role-matching";
 
 type RoleRequirementRow = {
   id: string;
@@ -21,13 +21,38 @@ function toCandidates(roles: RoleRequirementRow[]): CareerRoleCandidate[] {
   }));
 }
 
-/** Compute fresh recommendations from a student's declared skills and the role catalog. */
+/** Compute recommendations from canonical role skills and a student's saved evidence. */
 export async function getCareerRoleRecommendations(studentProfileId: string, excludeRoleId?: string | null) {
   const profile = await prisma.studentProfile.findUnique({
     where: { id: studentProfileId },
-    select: { studentSkills: { select: { skill: { select: { name: true } } } } },
+    select: {
+      studentSkills: { select: { skill: { select: { name: true } } } },
+      skillPerformances: { select: { accuracy: true, skill: { select: { name: true } } } },
+      portfolioSkills: { select: { skill: { select: { name: true } } } },
+      portfolioProjects: { select: { skillsDemonstrated: true, technologies: true } },
+      resumes: {
+        where: { status: "ANALYZED" },
+        orderBy: { createdAt: "desc" },
+        take: 1,
+        select: { analysis: { select: { matchedSkills: true, detectedSkills: true } } },
+      },
+    },
   });
-  if (!profile?.studentSkills.length) return [];
+  if (!profile) return [];
+
+  const evidence: CareerStudentEvidence = {
+    declaredSkills: profile.studentSkills.map(({ skill }) => skill.name),
+    assessedSkills: profile.skillPerformances.map(({ skill, accuracy }) => ({ name: skill.name, score: accuracy })),
+    portfolioSkills: [
+      ...profile.portfolioSkills.map(({ skill }) => skill.name),
+      ...profile.portfolioProjects.flatMap((project) => [...project.skillsDemonstrated, ...project.technologies]),
+    ],
+    resumeSkills: [
+      ...(profile.resumes[0]?.analysis?.matchedSkills ?? []),
+      ...(profile.resumes[0]?.analysis?.detectedSkills ?? []),
+    ],
+  };
+  if (!evidence.declaredSkills.length && !evidence.assessedSkills.length && !evidence.portfolioSkills.length && !evidence.resumeSkills.length) return [];
 
   const legacySelect = {
     id: true,
@@ -54,7 +79,7 @@ export async function getCareerRoleRecommendations(studentProfileId: string, exc
 
   return rankCareerRoles(
     toCandidates(roles),
-    profile.studentSkills.map(({ skill }) => skill.name),
+    evidence,
     { excludeRoleId, limit: 3 },
   );
 }

@@ -79,7 +79,7 @@ export function CareerSummary({ section, onRetry }: { section: OverviewSection<D
           {data.roleRecommendations.length > 0 && (
             <div>
               <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">Recommended roles</div>
-              <p className="mb-2 text-xs text-slate-400">Ranked by overlap with your declared skills; use these as paths to explore.</p>
+              <p className="mb-2 text-xs text-slate-400">Match scores use declared skill overlap. Evidence and next steps are listed for each role.</p>
               <ul className="space-y-2">
                 {data.roleRecommendations.map((rec) => (
                   <li key={rec.roleId}>
@@ -90,6 +90,17 @@ export function CareerSummary({ section, onRetry }: { section: OverviewSection<D
                       </span>
                       <span className="shrink-0 font-mono text-xs text-[#79d8e3]">{formatScore(rec.matchScore)}%</span>
                     </Link>
+                    <details className="ml-2 mt-1 rounded-xl border border-white/10 px-3 py-2 text-xs text-slate-400">
+                      <summary className="cursor-pointer font-semibold text-slate-300">Why this role and what to do next</summary>
+                      <div className="mt-2 space-y-2">
+                        <p>Assessment: {rec.assessmentEvidence.length ? rec.assessmentEvidence.map((item) => `${item.skill} (${Math.round(item.score)}%)`).join(", ") : "No assessment evidence"}</p>
+                        <p>Portfolio: {rec.portfolioEvidence.length ? rec.portfolioEvidence.join(", ") : "No portfolio evidence"}</p>
+                        <p>Resume: {rec.resumeEvidence.length ? rec.resumeEvidence.join(", ") : "No resume evidence"}</p>
+                        <p>Declared, unverified: {rec.declaredUnverifiedSkills.length ? rec.declaredUnverifiedSkills.join(", ") : "None"}</p>
+                        <p>Missing: {rec.missingSkills.length ? rec.missingSkills.join(", ") : "None"}</p>
+                        {rec.nextActions.length > 0 && <ul className="space-y-1">{rec.nextActions.map((action) => <li key={`${action.skill}:${action.action}`}><Link className="text-[#79d8e3] hover:text-white" href={action.href}>{action.action} →</Link></li>)}</ul>}
+                      </div>
+                    </details>
                   </li>
                 ))}
               </ul>

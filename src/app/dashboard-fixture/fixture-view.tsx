@@ -85,8 +85,8 @@ const career: DashboardCareerData = {
     { skill: "AWS", gapLevel: "MEDIUM", priority: "MEDIUM" },
   ],
   roleRecommendations: [
-    { roleId: "fixture-frontend-engineer", role: "Frontend Engineer", matchScore: 81, explanation: "Strong UI skills match." },
-    { roleId: "fixture-backend-engineer", role: "Backend Engineer", matchScore: 63, explanation: "Needs more server-side evidence." },
+    { roleId: "fixture-frontend-engineer", role: "Frontend Engineer", matchScore: 81, explanation: "Strong UI skills match.", supportedSkills: ["React"], declaredUnverifiedSkills: ["CSS"], missingSkills: ["TypeScript"], assessmentEvidence: [], portfolioEvidence: ["React"], resumeEvidence: [], nextActions: [{ skill: "TypeScript", action: "Learn TypeScript", href: "/dashboard/roadmap" }] },
+    { roleId: "fixture-backend-engineer", role: "Backend Engineer", matchScore: 63, explanation: "Needs more server-side evidence.", supportedSkills: [], declaredUnverifiedSkills: ["Node.js"], missingSkills: ["PostgreSQL"], assessmentEvidence: [], portfolioEvidence: [], resumeEvidence: [], nextActions: [{ skill: "PostgreSQL", action: "Learn PostgreSQL", href: "/dashboard/roadmap" }] },
   ],
 };
 
