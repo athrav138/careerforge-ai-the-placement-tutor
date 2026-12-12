@@ -203,8 +203,9 @@ function SkillCard({ skill, history }: { skill: SkillAnalysisRow; history: NonNu
         <div className="min-w-0">
           <h3 className="break-words text-base font-bold text-white">{skill.name}</h3>
           <div className="mt-2 flex flex-wrap gap-1.5">
-            {skill.declared && <EvidencePill>Declared{skill.declaredLevel ? ` · ${skill.declaredLevel.toLowerCase()}` : ""}</EvidencePill>}
+            {skill.declared && <EvidencePill>Declared{skill.declaredLevel ? ` · ${skill.declaredLevel.toLowerCase()}` : ""}{skill.declaredSources.length > 1 ? ` · ${skill.declaredSources.filter((source) => source !== "PROFILE").map((source) => source.replace(/_/g, " ").toLowerCase()).join(", ")}` : ""}</EvidencePill>}
             {skill.assessed && <EvidencePill>Assessed</EvidencePill>}
+            {skill.demonstrated && <EvidencePill>Demonstrated · {skill.demonstrationSources.join(", ").replace(/_/g, " ").toLowerCase()}</EvidencePill>}
             {skill.required && <EvidencePill>Role required</EvidencePill>}
           </div>
         </div>
@@ -228,7 +229,7 @@ function SkillCard({ skill, history }: { skill: SkillAnalysisRow; history: NonNu
         </div>
       </div>
 
-      {skill.required && <p className="mt-3 text-xs text-slate-300">Gap status: <span className="font-semibold text-white">{severityLabel[skill.severity]}</span>{skill.gapPoints != null && ` · ${formatScore(skill.gapPoints)} percentage points`}</p>}
+      {skill.required && <p className="mt-3 text-xs text-slate-300">Evidence status: <span className="font-semibold text-white">{skill.evidenceStatus.replace(/_/g, " ").toLowerCase()}</span> · Gap status: <span className="font-semibold text-white">{severityLabel[skill.severity]}</span>{skill.gapPoints != null && ` · ${formatScore(skill.gapPoints)} percentage points`}</p>}
 
       {(skill.required && skill.priority !== "LOW") && <Link href={`/dashboard/projects?skillName=${encodeURIComponent(skill.name)}`} className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-cyan hover:underline">Find projects for this skill <ArrowRight size={13} /></Link>}
 

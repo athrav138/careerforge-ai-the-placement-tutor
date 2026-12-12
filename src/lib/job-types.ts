@@ -30,6 +30,7 @@ export type JobMatchBreakdownView = {
   matchedPreferred: string[];
   missingPreferred: string[];
   evidenceBacked: string[];
+  evidenceProvenance: { skill: string; sources: string[] }[];
   declaredUnverified: string[];
   educationCompatible: boolean | null;
   experienceCompatible: boolean | null;

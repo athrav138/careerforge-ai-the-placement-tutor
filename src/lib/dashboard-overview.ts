@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { normalizeCareerAnalysisArrays } from "@/lib/career-analysis-compat";
 import { calculateReadiness } from "@/lib/readiness";
 import { withLegacySchemaFallback } from "@/lib/schema-compat";
-import { getCareerRoleRecommendations } from "@/lib/career-role-recommendations";
+import { getCareerRoleMatch, getCareerRoleRecommendations } from "@/lib/career-role-recommendations";
 import {
   nextRoadmapTask,
   roadmapPhases,
@@ -93,7 +93,7 @@ export async function getDashboardOverview(student: DashboardStudent, studentPro
         select: { targetCareerId: true },
       });
       const targetCareerId = profile?.targetCareerId ?? null;
-      const [analysis, gaps, computedRoleRecs, savedRoleRecs] = await Promise.all([
+      const [analysis, gaps, computedRoleRecs, savedRoleRecs, targetMatch] = await Promise.all([
         prisma.careerAnalysis.findFirst({
           where: { studentProfileId, ...(targetCareerId ? { careerRoleId: targetCareerId } : {}) },
           orderBy: { createdAt: "desc" },
@@ -119,16 +119,17 @@ export async function getDashboardOverview(student: DashboardStudent, studentPro
           take: 3,
           select: { matchScore: true, explanation: true, careerRole: { select: { id: true, title: true } } },
         }), [], "dashboard/overview career recommendations"),
+        targetCareerId ? getCareerRoleMatch(studentProfileId, targetCareerId).catch(() => null) : Promise.resolve(null),
       ]);
       const normalizedAnalysis = analysis ? normalizeCareerAnalysisArrays(analysis) : null;
       return {
         analysis: normalizedAnalysis
           ? {
               role: normalizedAnalysis.careerRole.title,
-              matchPercentage: normalizedAnalysis.matchPercentage,
-              matchedSkills: normalizedAnalysis.matchedSkills,
-              missingSkills: normalizedAnalysis.missingSkills,
-              recommendations: normalizedAnalysis.recommendations,
+              matchPercentage: targetMatch?.evidenceMatchScore ?? null,
+              matchedSkills: targetMatch?.supportedSkills ?? [],
+              missingSkills: targetMatch?.unknownSkills ?? normalizedAnalysis.missingSkills,
+              recommendations: targetMatch?.nextActions.map(({ action }) => action) ?? [],
               analyzedAt: normalizedAnalysis.createdAt.toISOString(),
             }
           : null,
@@ -137,6 +138,8 @@ export async function getDashboardOverview(student: DashboardStudent, studentPro
           roleId: rec.careerRole.id,
           role: rec.careerRole.title,
           matchScore: rec.matchScore,
+          evidenceMatchScore: null,
+          evidenceCoverage: null,
           explanation: rec.explanation ?? "",
           supportedSkills: [],
           declaredUnverifiedSkills: [],

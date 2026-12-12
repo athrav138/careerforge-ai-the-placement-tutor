@@ -267,7 +267,7 @@ export default function JobDetailPage() {
                   <p className="text-sm text-slate-400">
                     {match.matchPercentage === null
                       ? "This listing does not state skill requirements, so a match score is unavailable."
-                      : `Skill-overlap score for ${detail.targetRole ? `your ${detail.targetRole} profile` : "your profile"}. It combines required-skill coverage (70%), preferred-skill coverage (20%), and verified-evidence share (10%). It does not guarantee eligibility or selection.`}
+                      : `Vacancy-specific skill-overlap score for ${detail.targetRole ? `your ${detail.targetRole} career profile` : "your profile"}. It combines required-skill coverage (60%), preferred-skill coverage (15%), and the share supported by assessments, completed projects, repository signals, or professional evidence (25%). Resume and LinkedIn mentions remain unverified. This is separate from your career-role match and does not guarantee eligibility or selection.`}
                   </p>
                 </div>
 
@@ -300,10 +300,11 @@ export default function JobDetailPage() {
                     )}
                     {match.declaredUnverified.length > 0 && (
                       <p className="mt-1 text-slate-400">
-                        <span className="font-semibold text-amber-200">Declared only (unverified):</span>{" "}
+                        <span className="font-semibold text-amber-200">Profile mentions only (unverified):</span>{" "}
                         {match.declaredUnverified.join(", ")}
                       </p>
                     )}
+                    {match.evidenceProvenance.length > 0 && <p className="mt-2 text-xs text-slate-500">Sources: {match.evidenceProvenance.map(({ skill, sources }) => `${skill} (${sources.map((source) => source.replace(/_/g, " ").toLowerCase()).join(" + ")})`).join("; ")}</p>}
                   </div>
                 )}
 

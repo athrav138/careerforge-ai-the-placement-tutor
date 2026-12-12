@@ -9,7 +9,8 @@ export type ProficiencyLevel = (typeof PROFICIENCY_BANDS)[number]["level"];
 export type GapSeverity = "NONE" | "LOW" | "MEDIUM" | "HIGH" | "UNVERIFIED" | "NOT_REQUIRED";
 export type SkillPriority = "ASSESSMENT_NEEDED" | "HIGH" | "MEDIUM" | "LOW";
 
-export type DeclaredSkillEvidence = { skillId: string; name: string; declaredLevel?: string | null };
+export type DeclaredSkillEvidence = { skillId: string; name: string; declaredLevel?: string | null; sources?: string[]; profileDeclared?: boolean };
+export type DemonstratedSkillEvidence = { skillId: string; name: string; source: string; observedAt?: Date | null };
 export type AssessedSkillEvidence = { skillId: string; name: string; accuracy: number; assessmentCount: number; lastAssessedAt: Date | null };
 export type RoleSkillRequirement = {
   skillId: string;
@@ -27,7 +28,11 @@ export type SkillAnalysisRow = {
   name: string;
   declared: boolean;
   declaredLevel: string | null;
+  declaredSources: string[];
   assessed: boolean;
+  demonstrated: boolean;
+  demonstrationSources: string[];
+  evidenceStatus: "MISSING" | "DECLARED" | "ASSESSED" | "DEMONSTRATED" | "ASSESSED_AND_DEMONSTRATED";
   measuredScore: number | null;
   proficiency: ProficiencyLevel | null;
   assessmentCount: number;
@@ -49,6 +54,7 @@ export type SkillGapAnalysis = {
   requiredSkillCount: number;
   assessedRequiredSkillCount: number;
   unassessedRequiredSkillCount: number;
+  demonstratedRequiredSkillCount: number;
   coveragePercentage: number | null;
   highPriorityCount: number;
 };
@@ -62,6 +68,9 @@ export function getSkillLearningPriorities(analysis: SkillGapAnalysis) {
       priority: skill.priority,
       severity: skill.severity,
       assessmentNeeded: skill.priority === "ASSESSMENT_NEEDED",
+      demonstrated: skill.demonstrated,
+      evidenceStatus: skill.evidenceStatus,
+      nextEvidenceAction: skill.assessed && !skill.demonstrated ? "Build a project or portfolio example" : !skill.assessed ? "Complete a skill assessment" : "Strengthen project evidence",
       measuredScore: skill.measuredScore,
       gapPoints: skill.gapPoints,
     }));
@@ -104,7 +113,7 @@ export function analyzeSkillGap(input: {
   const requiredScore = requirementVerified && explicitRequiredScore != null && Number.isFinite(explicitRequiredScore) && explicitRequiredScore >= 0 && explicitRequiredScore <= 100
     ? explicitRequiredScore
     : requirementVerified && requiredProficiency ? REQUIREMENT_MINIMUMS[requiredProficiency] : null;
-  if (input.measuredScore == null || requiredScore == null) {
+  if (input.measuredScore == null) {
     return {
       proficiency,
       requiredProficiency,
@@ -112,6 +121,16 @@ export function analyzeSkillGap(input: {
       gapPoints: null,
       severity: "UNVERIFIED",
       priority: "ASSESSMENT_NEEDED",
+    };
+  }
+  if (requiredScore == null) {
+    return {
+      proficiency,
+      requiredProficiency,
+      requiredScore,
+      gapPoints: null,
+      severity: "UNVERIFIED",
+      priority: "LOW",
     };
   }
 
@@ -138,15 +157,21 @@ export function buildSkillGapAnalysis(input: {
   declaredSkills: DeclaredSkillEvidence[];
   assessedSkills: AssessedSkillEvidence[];
   requirements: RoleSkillRequirement[];
+  demonstratedSkills?: DemonstratedSkillEvidence[];
 }): SkillGapAnalysis {
   const declared = new Map(input.declaredSkills.map((skill) => [skill.skillId, skill]));
   const assessed = new Map(input.assessedSkills.map((skill) => [skill.skillId, skill]));
   const requirements = new Map(input.requirements.map((requirement) => [requirement.skillId, requirement]));
-  const allIds = new Set([...declared.keys(), ...assessed.keys(), ...requirements.keys()]);
+  const demonstrated = new Map<string, DemonstratedSkillEvidence[]>();
+  for (const evidence of input.demonstratedSkills ?? []) {
+    demonstrated.set(evidence.skillId, [...(demonstrated.get(evidence.skillId) ?? []), evidence]);
+  }
+  const allIds = new Set([...declared.keys(), ...assessed.keys(), ...requirements.keys(), ...demonstrated.keys()]);
 
   const skills = [...allIds].map((skillId): SkillAnalysisRow => {
     const declaredSkill = declared.get(skillId);
     const assessedSkill = assessed.get(skillId);
+    const demonstrations = demonstrated.get(skillId) ?? [];
     const requirement = requirements.get(skillId) ?? null;
     const gap = analyzeSkillGap({
       declared: Boolean(declaredSkill),
@@ -158,7 +183,14 @@ export function buildSkillGapAnalysis(input: {
       name: requirement?.name ?? assessedSkill?.name ?? declaredSkill?.name ?? "Unknown skill",
       declared: Boolean(declaredSkill),
       declaredLevel: declaredSkill?.declaredLevel ?? null,
+      declaredSources: [...new Set([...(declaredSkill?.sources ?? []), ...(declaredSkill && declaredSkill.profileDeclared !== false ? ["PROFILE"] : [])])],
       assessed: Boolean(assessedSkill),
+      demonstrated: demonstrations.length > 0,
+      demonstrationSources: [...new Set(demonstrations.map(({ source }) => source))],
+      evidenceStatus: assessedSkill && demonstrations.length ? "ASSESSED_AND_DEMONSTRATED"
+        : assessedSkill ? "ASSESSED"
+          : demonstrations.length ? "DEMONSTRATED"
+            : declaredSkill ? "DECLARED" : "MISSING",
       measuredScore: assessedSkill?.accuracy ?? null,
       proficiency: gap.proficiency,
       assessmentCount: assessedSkill?.assessmentCount ?? 0,
@@ -187,6 +219,7 @@ export function buildSkillGapAnalysis(input: {
     requiredSkillCount: required.length,
     assessedRequiredSkillCount,
     unassessedRequiredSkillCount: required.length - assessedRequiredSkillCount,
+    demonstratedRequiredSkillCount: required.filter((skill) => skill.demonstrated).length,
     coveragePercentage: required.length ? Math.round((assessedRequiredSkillCount / required.length) * 100) : null,
     highPriorityCount: required.filter((skill) => skill.priority === "HIGH").length,
   };

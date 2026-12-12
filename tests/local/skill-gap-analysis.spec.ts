@@ -63,7 +63,7 @@ test("unverified or legacy requirement metadata never creates a proficiency thre
     requiredScore: null,
     gapPoints: null,
     severity: "UNVERIFIED",
-    priority: "ASSESSMENT_NEEDED",
+    priority: "LOW",
   });
 });
 

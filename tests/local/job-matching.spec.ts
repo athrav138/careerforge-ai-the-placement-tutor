@@ -27,13 +27,14 @@ test("required and preferred skills are scored separately with documented weight
   // React + Node.js matched of 3 required -> 66.7% required coverage.
   // TypeScript matched of 2 preferred -> 50% preferred coverage.
   // Evidence share covers all matched skills (required + preferred):
-  // React (assessed) + TypeScript (resume) of 3 matched -> 66.7%.
-  // score = 0.7*66.7 + 0.2*50 + 0.1*66.7 = 46.7+10+6.7 = 63.3 -> 63
+  // only React is evidence-backed (assessed); TypeScript is a resume mention
+  // and Node.js is declared-only -> 1 of 3 matched = 33.3%.
+  // score = 0.6*66.7 + 0.15*50 + 0.25*33.3 = 40+7.5+8.3 = 55.8 -> 56
   expect(result.matchedRequired).toEqual(["React", "Node.js"]);
   expect(result.missingRequired).toEqual(["GraphQL"]);
   expect(result.matchedPreferred).toEqual(["TypeScript"]);
   expect(result.missingPreferred).toEqual(["Docker"]);
-  expect(result.matchPercentage).toBe(63);
+  expect(result.matchPercentage).toBe(56);
 });
 
 test("declared-only skills are distinguished from assessed, resume, and portfolio evidence", () => {
@@ -42,18 +43,22 @@ test("declared-only skills are distinguished from assessed, resume, and portfoli
     baseStudent,
   );
 
-  expect(result.evidenceBacked).toEqual(expect.arrayContaining(["React", "TypeScript", "REST APIs"]));
-  expect(result.declaredUnverified).toEqual(["Node.js"]);
+  expect(result.evidenceBacked).toEqual(expect.arrayContaining(["React", "REST APIs"]));
+  expect(result.evidenceBacked).not.toContain("TypeScript");
+  expect(result.declaredUnverified).toEqual(expect.arrayContaining(["Node.js", "TypeScript"]));
 });
 
-test("resume and portfolio skills count as evidence without being declarations", () => {
+test("portfolio skills count as evidence while resume skills stay unverified", () => {
   const result = computeJobMatch(
     { requiredSkills: ["TypeScript", "REST APIs"], preferredSkills: [] },
     { ...baseStudent, declaredSkills: [] },
   );
   expect(result.matchedRequired).toEqual(["TypeScript", "REST APIs"]);
-  expect(result.evidenceBacked).toEqual(["TypeScript", "REST APIs"]);
-  expect(result.matchPercentage).toBe(100);
+  expect(result.evidenceBacked).toEqual(["REST APIs"]);
+  expect(result.declaredUnverified).toEqual(["TypeScript"]);
+  // Required coverage 100% (inherited by preferred) + evidence share 1/2:
+  // 0.6*100 + 0.15*100 + 0.25*50 = 60+15+12.5 = 87.5 -> 88
+  expect(result.matchPercentage).toBe(88);
 });
 
 test("skill matching is case and punctuation insensitive", () => {
@@ -128,8 +133,8 @@ test("preferred-only requirements still produce a score via inherited coverage",
     baseStudent,
   );
   // React matched of 2 preferred -> coverage 50% inherited by both components.
-  // evidenceCoverage = 1/1 matched = 100% -> 0.5*70 + 0.5*20 + 1.0*10 = 55
-  expect(result.matchPercentage).toBe(55);
+  // evidenceCoverage = 1/1 matched = 100% -> 0.6*50 + 0.15*50 + 0.25*100 = 30+7.5+25 = 62.5 -> 63
+  expect(result.matchPercentage).toBe(63);
 });
 
 test("application stage list is the documented tracker vocabulary", () => {

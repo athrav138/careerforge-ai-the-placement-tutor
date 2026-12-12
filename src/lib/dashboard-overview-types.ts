@@ -32,7 +32,7 @@ export interface DashboardProfileData {
 export interface DashboardCareerData {
   analysis: {
     role: string;
-    matchPercentage: number;
+    matchPercentage: number | null;
     matchedSkills: string[];
     missingSkills: string[];
     recommendations: string[];
@@ -43,6 +43,8 @@ export interface DashboardCareerData {
     roleId: string;
     role: string;
     matchScore: number;
+    evidenceMatchScore?: number | null;
+    evidenceCoverage?: number | null;
     explanation: string;
     supportedSkills: string[];
     declaredUnverifiedSkills: string[];
@@ -50,6 +52,9 @@ export interface DashboardCareerData {
     assessmentEvidence: { skill: string; score: number }[];
     portfolioEvidence: string[];
     resumeEvidence: string[];
+    assessedSkills?: string[];
+    demonstratedSkills?: string[];
+    evidenceSources?: { skill: string; source: string; observedAt: string | null; detail?: string }[];
     nextActions: { skill: string; action: string; href: string }[];
   }[];
 }

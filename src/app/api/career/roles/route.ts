@@ -2,6 +2,14 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
 import { prisma } from "@/lib/prisma";
 import { isMissingSchemaError, warnLegacyFallback } from "@/lib/schema-compat";
+import { getCareerRoleMatch } from "@/lib/career-role-recommendations";
+import type { CareerRoleRecommendation } from "@/lib/career-role-matching";
+
+async function getTargetMatch(studentProfileId: string | null | undefined) {
+  if (!studentProfileId) return null;
+  const profile = await prisma.studentProfile.findUnique({ where: { id: studentProfileId }, select: { targetCareerId: true } });
+  return profile?.targetCareerId ? getCareerRoleMatch(studentProfileId, profile.targetCareerId) : null;
+}
 
 const legacySelect = {
   id: true,
@@ -45,6 +53,9 @@ export async function GET() {
       orderBy: { title: "asc" },
     });
 
+    let targetMatch: CareerRoleRecommendation | null = null;
+    try { targetMatch = await getTargetMatch(user.studentProfileId); }
+    catch (error) { console.warn("Unable to refresh the saved target-role evidence score:", error); }
     return NextResponse.json({
       roles: roles.map((role) => ({
         id: role.id,
@@ -61,6 +72,7 @@ export async function GET() {
           ...meta,
         })),
       })),
+      targetMatch,
     });
   } catch (error) {
     // Knowledge-base columns/tables may not exist yet on databases where the
@@ -82,6 +94,9 @@ export async function GET() {
       return NextResponse.json({ error: "Unable to load career roles." }, { status: 500 });
     }
 
+    let targetMatch: CareerRoleRecommendation | null = null;
+    try { targetMatch = await getTargetMatch(user.studentProfileId); }
+    catch (error) { console.warn("Unable to refresh the saved target-role evidence score:", error); }
     return NextResponse.json({
       roles: roles.map((role) => ({
         id: role.id,
@@ -91,6 +106,7 @@ export async function GET() {
         requiredSkills: role.skillRelations.map((skill) => skill.name),
         skillRequirements: [],
       })),
+      targetMatch,
     });
   }
 }

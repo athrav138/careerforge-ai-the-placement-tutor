@@ -27,6 +27,7 @@ interface GapEntry {
   skillName: string;      // normalised lowercase
   skillId?: string;
   assessmentNeeded?: boolean;
+  projectEvidenceNeeded?: boolean;
   source: TaskSource;
   priority: TaskPriority;
   accuracy?: number;      // only for aptitude entries
@@ -84,6 +85,7 @@ function mergeGaps(entries: GapEntry[]): GapEntry[] {
       ...existing,
       skillId: existing.skillId ?? entry.skillId,
       assessmentNeeded: existing.assessmentNeeded || entry.assessmentNeeded,
+      projectEvidenceNeeded: existing.projectEvidenceNeeded || entry.projectEvidenceNeeded,
       source: betterSource,
       priority: betterPriority,
     });
@@ -114,10 +116,18 @@ function tasksForGap(
   const skill = gap.skillName;
 
   const withResources = (tasks: RoadmapTaskSpec[]): RoadmapTaskSpec[] => {
-    if (gap.assessmentNeeded || resources.length === 0) return tasks;
-    return [
-      ...tasks,
-      {
+    const enriched = [...tasks];
+    if (!gap.assessmentNeeded && gap.projectEvidenceNeeded) enriched.push({
+      title: `Demonstrate ${skill} in a project`,
+      description: `Your assessment confirms some ${skill} proficiency, but no completed project evidence is linked to it. Build a portfolio example and add the skill to the project. Browse projects filtered for this skill in the Projects area.`,
+      category: "PROJECT",
+      difficulty: "MEDIUM",
+      estimatedMinutes: 120,
+      source: gap.source,
+      priority: gap.priority,
+      skillId: gap.skillId,
+    });
+    if (!gap.assessmentNeeded && resources.length > 0) enriched.push({
         title: `Study resources: ${skill}`,
         description: `Curated learning resources for ${skill}:\n${resources.map(formatResourceLine).join("\n")}`,
         category: "READING",
@@ -126,8 +136,8 @@ function tasksForGap(
         source: gap.source,
         priority: gap.priority,
         skillId: gap.skillId,
-      },
-    ];
+      });
+    return enriched;
   };
 
   if (gap.assessmentNeeded) {
@@ -251,6 +261,7 @@ export async function collectUnifiedGaps(studentProfileId: string): Promise<GapE
       source: "CAREER_GAP",
       priority: skill.priority === "ASSESSMENT_NEEDED" ? "HIGH" : skill.priority,
       assessmentNeeded: skill.priority === "ASSESSMENT_NEEDED",
+      projectEvidenceNeeded: skill.evidenceStatus === "ASSESSED",
     });
   }
 

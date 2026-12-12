@@ -4,8 +4,8 @@
 // Formula (documented for transparency):
 //   requiredCoverage = matchedRequired / totalRequired        (1.0 when none required)
 //   preferredCoverage = matchedPreferred / totalPreferred      (inherits requiredCoverage when none preferred)
-//   evidenceScore = evidenceBackedRequired / matchedRequired    (1.0 when nothing matched)
-//   matchPercentage = round(0.70 * req% + 0.20 * pref% + 0.10 * evidence%)
+//   evidenceScore = evidenceBackedMatchedSkills / matchedSkills  (0.0 when none matched)
+//   matchPercentage = round(0.60 * req% + 0.15 * pref% + 0.25 * evidence%)
 // A high score reflects skill overlap with available evidence only — it is not a
 // hiring-probability or eligibility guarantee.
 
@@ -13,7 +13,7 @@ import { canonicalizeSkillKey } from "./skill-normalization";
 
 export type StudentSkillEvidence = {
   name: string;
-  /** True when the skill has an assessed SkillPerformance or project/resume evidence. */
+  /** True when the skill has an assessed SkillPerformance. */
   assessed: boolean;
   measuredScore: number | null;
 };
@@ -21,10 +21,17 @@ export type StudentSkillEvidence = {
 export type StudentJobEvidence = {
   /** Declared skills (StudentSkill -> Skill). */
   declaredSkills: StudentSkillEvidence[];
+  assessedSkills?: StudentSkillEvidence[];
   /** Skill names detected/matched by the latest resume analysis. */
   resumeSkills: string[];
   /** Skill names demonstrated by portfolio projects (skillsDemonstrated). */
   portfolioSkills: string[];
+  /** Analyzer-linked public repository skill signals. */
+  githubSkills?: string[];
+  /** Self-reported LinkedIn skills; displayed as unverified profile evidence. */
+  linkedinSkills?: string[];
+  /** Existing professional-evidence records built from supported sources. */
+  professionalSkills?: string[];
   targetRole: string | null;
 };
 
@@ -49,6 +56,7 @@ export type JobMatchResult = {
   missingPreferred: string[];
   /** Matched skills backed by assessment, resume, or portfolio evidence. */
   evidenceBacked: string[];
+  evidenceProvenance: { skill: string; sources: string[] }[];
   /** Matched skills known only from self-declaration. */
   declaredUnverified: string[];
   educationCompatible: boolean | null;
@@ -76,20 +84,25 @@ export function computeJobMatch(
   compatibility?: JobCompatibilityInput,
 ): JobMatchResult {
   // Build normalized skill universe: name -> evidence flags.
-  const universe = new Map<string, { declared: boolean; evidence: boolean }>();
-  const add = (name: string, declared: boolean, evidence: boolean) => {
+  const universe = new Map<string, { declared: boolean; evidence: boolean; sources: Set<string> }>();
+  const add = (name: string, source: string, verifiedSignal: boolean) => {
     const key = normalizeSkillKey(name);
     if (!key) return;
-    const entry = universe.get(key) ?? { declared: false, evidence: false };
-    entry.declared = entry.declared || declared;
-    entry.evidence = entry.evidence || evidence;
+    const entry = universe.get(key) ?? { declared: false, evidence: false, sources: new Set<string>() };
+    entry.declared = entry.declared || source === "DECLARED";
+    entry.evidence = entry.evidence || verifiedSignal;
+    entry.sources.add(source);
     universe.set(key, entry);
   };
   for (const skill of student.declaredSkills) {
-    add(skill.name, true, skill.assessed);
+    add(skill.name, skill.assessed ? "ASSESSMENT" : "DECLARED", skill.assessed);
   }
-  for (const name of student.resumeSkills) add(name, false, true);
-  for (const name of student.portfolioSkills) add(name, false, true);
+  for (const skill of student.assessedSkills ?? []) add(skill.name, "ASSESSMENT", true);
+  for (const name of student.resumeSkills) add(name, "RESUME", false);
+  for (const name of student.portfolioSkills) add(name, "PROJECT", true);
+  for (const name of student.githubSkills ?? []) add(name, "GITHUB", true);
+  for (const name of student.linkedinSkills ?? []) add(name, "LINKEDIN", false);
+  for (const name of student.professionalSkills ?? []) add(name, "PROFESSIONAL", true);
 
   const matchList = (names: string[]) => {
     const matched: string[] = [];
@@ -125,6 +138,10 @@ export function computeJobMatch(
   const evidenceCoverage = allMatched.length === 0
     ? 0
     : allMatched.filter((name) => evidenceBacked.includes(name)).length / allMatched.length;
+  const evidenceProvenance = [...new Set(allMatched)].flatMap((name) => {
+    const sources = universe.get(normalizeSkillKey(name))?.sources;
+    return sources?.size ? [{ skill: name, sources: [...sources] }] : [];
+  });
 
   // When one skill list is empty its coverage inherits the other so a single
   // stated list still produces a meaningful score. When both are empty there
@@ -136,7 +153,7 @@ export function computeJobMatch(
     const effectiveReq = reqCoverage ?? prefCoverage ?? 0;
     const effectivePref = prefCoverage ?? reqCoverage ?? 0;
     matchPercentage = Math.max(0, Math.min(100, Math.round(
-      effectiveReq * 70 + effectivePref * 20 + evidenceCoverage * 10,
+      effectiveReq * 60 + effectivePref * 15 + evidenceCoverage * 25,
     )));
   }
 
@@ -194,6 +211,7 @@ export function computeJobMatch(
     matchedPreferred: preferred.matched,
     missingPreferred: preferred.missing,
     evidenceBacked,
+    evidenceProvenance,
     declaredUnverified,
     educationCompatible,
     experienceCompatible,

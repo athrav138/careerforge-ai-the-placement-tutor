@@ -105,14 +105,16 @@ export default function PlacementAnalyticsView({ data }: { data: PlacementAnalyt
               <p className="text-xs text-slate-400">Target role</p>
               <p className="mt-1 text-lg font-bold text-white">{data.career.targetRole ?? "Not selected"}</p>
               <p className="mt-1 text-sm text-slate-400">
-                {data.career.matchPercentage !== null ? `Career match ${formatScore(data.career.matchPercentage)}%` : "Run a career analysis to measure match."}
+                {data.career.matchPercentage !== null ? `Career-role evidence match ${formatScore(data.career.matchPercentage)}%` : "Add role skill evidence to calculate a career match."}
               </p>
             </div>
             <div className="space-y-3">
-              <Meter label="Role skill coverage" value={data.career.coveragePercentage ?? 0} />
+              <Meter label="Evidence coverage" value={data.career.evidenceCoveragePercentage ?? 0} />
               <p className="text-xs text-slate-500">
-                {data.career.assessedRequiredSkillCount !== null && data.career.requiredSkillCount !== null
-                  ? `${data.career.assessedRequiredSkillCount} of ${data.career.requiredSkillCount} required skills have measured evidence.`
+                {data.career.evidenceCoveragePercentage === null
+                  ? "Evidence coverage is unavailable until the target role and its evidence sources can be loaded."
+                  : data.career.assessedRequiredSkillCount !== null && data.career.requiredSkillCount !== null
+                  ? `${data.career.assessedRequiredSkillCount} of ${data.career.requiredSkillCount} role skills are assessed. Coverage includes available profile evidence; it is not a proficiency score.`
                   : "Required-skill coverage is unavailable until role requirements are analysed."}
               </p>
             </div>
@@ -121,8 +123,12 @@ export default function PlacementAnalyticsView({ data }: { data: PlacementAnalyt
             {[
               { label: "Declared", value: data.career.evidenceCounts.declared },
               { label: "Assessed", value: data.career.evidenceCounts.assessed },
-              { label: "Portfolio-backed", value: data.career.evidenceCounts.portfolioBacked },
+              { label: "Portfolio-selected", value: data.career.evidenceCounts.portfolioSelected },
+              { label: "Completed project", value: data.career.evidenceCounts.portfolioBacked },
               { label: "Resume-backed", value: data.career.evidenceCounts.resumeBacked },
+              { label: "GitHub", value: data.career.githubBackedCount },
+              { label: "LinkedIn", value: data.career.linkedinBackedCount },
+              { label: "Professional evidence", value: data.career.professionalEvidenceCount },
             ].map((item) => (
               <div key={item.label} className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2">
                 <p className="text-lg font-bold text-white">{item.value}</p>
@@ -145,6 +151,8 @@ export default function PlacementAnalyticsView({ data }: { data: PlacementAnalyt
               </div>
             </div>
           )}
+          {data.career.criticalSkillGaps.length > 0 && <p className="mt-3 text-xs text-rose-200/90">Critical proficiency gaps: {data.career.criticalSkillGaps.join(", ")}</p>}
+          {data.career.projectEvidenceNeeded.length > 0 && <p className="mt-3 text-xs text-cyan-200/90">Project evidence to add: {data.career.projectEvidenceNeeded.join(", ")}</p>}
           {data.career.skillsNeedingAssessment.length > 0 && (
             <p className="mt-3 text-xs text-amber-200/90">
               Needs assessment: {data.career.skillsNeedingAssessment.join(", ")}

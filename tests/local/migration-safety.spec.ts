@@ -93,7 +93,7 @@ test("migration preflight pins the exact eight-migration tail and prior checksum
   expect(directories.slice(-8)).toEqual(tail);
   expect(migrationPreflight).toContain("expected.slice(-8)");
   expect(migrationPreflight).toContain("assertMigrationHistory(records, expected.slice(0, -8))");
-  expect(preflight).toContain("record.checksum !== migration.checksum");
+  expect(preflight).toContain("checksumAccepted");
   expect(migrationPreflight).toContain('GROUP BY "connectionId", "repositoryId"');
 });
 

@@ -4,9 +4,10 @@ import { randomUUID } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { normalizeDeclaredSkillLevel } from "@/lib/profile-skills";
-import { buildSkillGapAnalysis, type AssessedSkillEvidence, type DeclaredSkillEvidence, type RoleSkillRequirement } from "@/lib/skill-gap-analysis";
+import { buildSkillGapAnalysis, type AssessedSkillEvidence, type DeclaredSkillEvidence, type DemonstratedSkillEvidence, type RoleSkillRequirement } from "@/lib/skill-gap-analysis";
 import { buildLegacySkillGapRows, persistOnlyLatestSkillGapAnalysis, type SkillGapPersistenceStatus } from "@/lib/skill-gap-persistence";
 import { isMissingSchemaError, warnLegacyFallback } from "@/lib/schema-compat";
+import { canonicalizeSkillKey } from "@/lib/skill-normalization";
 
 type DatabaseTransaction = Prisma.TransactionClient;
 
@@ -166,6 +167,7 @@ export async function calculateCurrentSkillGaps(
     skillId: skill.id,
     name: skill.name,
     declaredLevel: normalizeDeclaredSkillLevel(level),
+    profileDeclared: true,
   }));
   const assessedSkills: AssessedSkillEvidence[] = profile.skillPerformances.map(({ skill, accuracy, assessmentCount, lastAssessedAt }) => ({
     skillId: skill.id,
@@ -174,6 +176,60 @@ export async function calculateCurrentSkillGaps(
     assessmentCount,
     lastAssessedAt,
   }));
+  const demonstratedSkills: DemonstratedSkillEvidence[] = [];
+  const extraDeclared = new Map<string, { name: string; sources: Set<string> }>();
+  const knownSkillIds = new Map<string, string>();
+  for (const item of [...declaredSkills, ...assessedSkills, ...roleSkills]) knownSkillIds.set(canonicalizeSkillKey(item.name), item.skillId);
+  const addNamedEvidence = (name: string, source: string, demonstrated: boolean, observedAt?: Date | null) => {
+    const skillId = knownSkillIds.get(canonicalizeSkillKey(name));
+    if (!skillId) return;
+    if (demonstrated) demonstratedSkills.push({ skillId, name, source, observedAt: observedAt ?? null });
+    else {
+      const record = extraDeclared.get(skillId) ?? { name, sources: new Set<string>() };
+      record.sources.add(source);
+      extraDeclared.set(skillId, record);
+    }
+  };
+  try {
+    const evidenceProfile = await db.studentProfile.findUnique({
+      where: { id: studentProfileId },
+      select: {
+        portfolioSkills: { select: { skill: { select: { name: true } } } },
+        portfolioProjects: { where: { status: "COMPLETED" }, select: { skillsDemonstrated: true, technologies: true, completedAt: true, updatedAt: true } },
+        githubConnection: { select: { isActive: true, syncStatus: true, skillEvidence: { select: { skillId: true, skill: { select: { name: true } }, lastAnalyzedAt: true } } } },
+        linkedinProfile: { select: { lastSyncedAt: true, skills: { select: { skillId: true, skill: { select: { name: true } } } } } },
+        professionalEvidence: { select: { skillId: true, skill: { select: { name: true } }, source: true, evidenceType: true, updatedAt: true } },
+        resumes: { where: { status: "ANALYZED" }, orderBy: { createdAt: "desc" }, take: 1, select: { createdAt: true, analysis: { select: { matchedSkills: true, detectedSkills: true } } } },
+      },
+    });
+    for (const project of evidenceProfile?.portfolioProjects ?? []) {
+      for (const name of [...project.skillsDemonstrated, ...project.technologies]) addNamedEvidence(name, "COMPLETED_PORTFOLIO_PROJECT", true, project.completedAt ?? project.updatedAt);
+    }
+    for (const item of evidenceProfile?.portfolioSkills ?? []) addNamedEvidence(item.skill.name, "PORTFOLIO_SELECTED", false);
+    const github = evidenceProfile?.githubConnection;
+    if (github?.isActive && ["SYNCED", "PARTIAL"].includes(github.syncStatus)) {
+      for (const item of github.skillEvidence) demonstratedSkills.push({ skillId: item.skillId, name: item.skill.name, source: "GITHUB_REPOSITORY", observedAt: item.lastAnalyzedAt });
+    }
+    for (const item of evidenceProfile?.professionalEvidence ?? []) {
+      if (["PROJECT", "GITHUB", "APTITUDE", "INTERVIEW"].includes(item.source.toUpperCase()) && item.evidenceType.toUpperCase() !== "INFERRED") {
+        demonstratedSkills.push({ skillId: item.skillId, name: item.skill.name, source: `${item.source}_${item.evidenceType}`, observedAt: item.updatedAt });
+      } else if (["RESUME", "LINKEDIN"].includes(item.source.toUpperCase())) {
+        addNamedEvidence(item.skill.name, item.source.toUpperCase(), false, item.updatedAt);
+      }
+    }
+    const linkedin = evidenceProfile?.linkedinProfile;
+    for (const item of linkedin?.skills ?? []) addNamedEvidence(item.skill.name, "LINKEDIN", false, linkedin?.lastSyncedAt);
+    const resume = evidenceProfile?.resumes[0];
+    for (const name of [...(resume?.analysis?.matchedSkills ?? []), ...(resume?.analysis?.detectedSkills ?? [])]) addNamedEvidence(name, "RESUME", false, resume?.createdAt);
+  } catch (error) {
+    if (!isMissingSchemaError(error)) throw error;
+    warnLegacyFallback("skill-gap-evidence-sources", error);
+  }
+  for (const [skillId, item] of extraDeclared) {
+    const existing = declaredSkills.find((skill) => skill.skillId === skillId);
+    if (existing) existing.sources = [...new Set([...(existing.sources ?? []), ...item.sources])];
+    else declaredSkills.push({ skillId, name: item.name, sources: [...item.sources], profileDeclared: false });
+  }
   const assessmentHistory = attempts.flatMap((attempt) => {
     const bySkill = new Map<string, { name: string; attempted: number; correct: number }>();
     for (const answer of attempt.answers) {
@@ -206,7 +262,7 @@ export async function calculateCurrentSkillGaps(
     careerTitle: analysis?.careerRole.title ?? profile.targetCareer?.title ?? null,
     createdAt: analysis?.createdAt ?? null,
     roleRequirementsAvailable,
-    result: buildSkillGapAnalysis({ declaredSkills, assessedSkills, requirements: roleSkills }),
+    result: buildSkillGapAnalysis({ declaredSkills, assessedSkills, requirements: roleSkills, demonstratedSkills }),
     assessmentHistory,
   };
 }

@@ -71,7 +71,7 @@ async function optionalQuery<T>(work: () => Promise<T>, fallback: T): Promise<T>
 }
 
 export async function loadStudentJobContext(studentProfileId: string): Promise<StudentJobContext> {
-  const [profile, portfolioProjects] = await Promise.all([
+  const [profile, portfolioProjects, githubConnection, linkedinProfile, professionalEvidence] = await Promise.all([
     prisma.studentProfile.findUnique({
       where: { id: studentProfileId },
       select: {
@@ -90,13 +90,14 @@ export async function loadStudentJobContext(studentProfileId: string): Promise<S
           },
         },
         skillPerformances: {
-          select: { skillId: true, accuracy: true },
+          select: { skillId: true, accuracy: true, skill: { select: { name: true } } },
         },
         resumes: {
           where: { status: "ANALYZED" },
           orderBy: { createdAt: "desc" },
           take: 1,
           select: {
+            createdAt: true,
             analysis: { select: { matchedSkills: true, detectedSkills: true } },
           },
         },
@@ -105,29 +106,40 @@ export async function loadStudentJobContext(studentProfileId: string): Promise<S
     optionalQuery(
       () =>
         prisma.portfolioProject.findMany({
-          where: { studentProfileId },
-          select: { skillsDemonstrated: true },
+          where: { studentProfileId, status: "COMPLETED" },
+          select: { skillsDemonstrated: true, technologies: true },
         }),
-      [] as { skillsDemonstrated: string[] }[],
+      [] as { skillsDemonstrated: string[]; technologies: string[] }[],
     ),
+    optionalQuery(() => prisma.gitHubConnection.findUnique({ where: { studentProfileId }, select: { isActive: true, syncStatus: true, skillEvidence: { select: { skill: { select: { name: true } } } } } }), null),
+    optionalQuery(() => prisma.linkedInProfile.findUnique({ where: { studentProfileId }, select: { skills: { select: { skill: { select: { name: true } } } } } }), null),
+    optionalQuery(() => prisma.professionalEvidence.findMany({ where: { studentProfileId }, select: { source: true, evidenceType: true, skill: { select: { name: true } } } }), [] as { source: string; evidenceType: string; skill: { name: string } }[]),
   ]);
 
   if (!profile) throw new Error("Student profile not found.");
 
-  const assessedSkillIds = new Set(profile.skillPerformances.map((row) => row.skillId));
   const resumeSkills = [
     ...(profile.resumes[0]?.analysis?.matchedSkills ?? []),
     ...(profile.resumes[0]?.analysis?.detectedSkills ?? []),
   ];
+  const usableGithubEvidence = githubConnection?.isActive && ["SYNCED", "PARTIAL"].includes(githubConnection.syncStatus)
+    ? githubConnection.skillEvidence.map((item) => item.skill.name)
+    : [];
 
   return {
     declaredSkills: profile.studentSkills.map((row) => ({
       name: row.skill.name,
-      assessed: assessedSkillIds.has(row.skill.id),
+      assessed: false,
       measuredScore: null,
     })),
+    assessedSkills: profile.skillPerformances.map((row) => ({ name: row.skill.name, assessed: true, measuredScore: row.accuracy })),
     resumeSkills,
-    portfolioSkills: [...new Set(portfolioProjects.flatMap((project) => project.skillsDemonstrated))],
+    portfolioSkills: [...new Set(portfolioProjects.flatMap((project) => [...project.skillsDemonstrated, ...project.technologies]))],
+    githubSkills: usableGithubEvidence,
+    linkedinSkills: linkedinProfile?.skills.map((item) => item.skill.name) ?? [],
+    professionalSkills: professionalEvidence
+      .filter((item) => ["PROJECT", "GITHUB", "APTITUDE", "INTERVIEW"].includes(item.source.toUpperCase()) && item.evidenceType.toUpperCase() !== "INFERRED")
+      .map((item) => item.skill.name),
     targetRole: profile.careerAnalyses[0]?.careerRole?.title ?? profile.targetCareer?.title ?? null,
     hasEducation: Boolean(profile.degree || profile.branch),
   };
@@ -138,8 +150,12 @@ function matchListing(listing: JobListingRecord, context: StudentJobContext): Jo
     { requiredSkills: listing.requiredSkills, preferredSkills: listing.preferredSkills },
     {
       declaredSkills: context.declaredSkills,
+      assessedSkills: context.assessedSkills,
       resumeSkills: context.resumeSkills,
       portfolioSkills: context.portfolioSkills,
+      githubSkills: context.githubSkills,
+      linkedinSkills: context.linkedinSkills,
+      professionalSkills: context.professionalSkills,
       targetRole: context.targetRole,
     },
     {

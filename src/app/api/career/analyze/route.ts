@@ -4,6 +4,8 @@ import { getCurrentUser } from "@/lib/auth-server";
 import { prisma } from "@/lib/prisma";
 import { refreshSkillGapSnapshot } from "@/lib/skill-gap-service";
 import { isMissingSchemaError, warnLegacyFallback } from "@/lib/schema-compat";
+import { getCareerStudentEvidence } from "@/lib/career-role-recommendations";
+import { rankCareerRoles } from "@/lib/career-role-matching";
 
 type FailureCode =
   | "UNAUTHENTICATED"
@@ -122,16 +124,24 @@ export async function POST(request: Request) {
     const requirementLevelsVerified = roleSkillRequirements.length > 0
       && roleSkillRequirements.every((item) => item.verifiedAt != null && (item.requiredProficiency || item.requiredScore != null));
     const declaredSkillIds = new Set(studentSkills.keys());
-    const matchedSkills = requiredSkills.filter((skill) => declaredSkillIds.has(skill.id)).map(({ name }) => name);
-    const missingSkills = requiredSkills.filter((skill) => !declaredSkillIds.has(skill.id)).map(({ name }) => name);
-    // This route does not load assessment evidence, so every profile overlap
-    // remains a declaration and none is labelled verified here.
-    const unassessedSkills = matchedSkills;
-    const matchPercentage = requiredSkills.length ? Math.round((matchedSkills.length / requiredSkills.length) * 100) : 0;
-    const recommendations = [
-      ...unassessedSkills.map((skill) => `Assess your declared ${skill} skill`),
-      ...missingSkills.map((skill) => `Build experience with ${skill}`),
-    ];
+    const studentEvidence = await getCareerStudentEvidence(profile.id);
+    const recommendation = rankCareerRoles([{
+      id: career.id,
+      title: career.title,
+      requiredSkills: requiredSkills.map(({ name }) => name),
+      skillRequirements: roleSkillRequirements.map((item) => ({
+        name: item.skill.name,
+        importance: item.importance,
+        requiredProficiency: item.requiredProficiency,
+        requiredScore: item.requiredScore,
+        verified: item.verifiedAt != null,
+      })),
+    }], studentEvidence ?? { declaredSkills: [], assessedSkills: [], portfolioSkills: [], resumeSkills: [], evidence: [] }, { limit: 1 })[0] ?? null;
+    const matchedSkills = recommendation?.supportedSkills ?? [];
+    const missingSkills = recommendation?.missingSkills ?? requiredSkills.map(({ name }) => name);
+    const declaredSkillCoverage = requiredSkills.length ? Math.round((requiredSkills.filter((skill) => declaredSkillIds.has(skill.id)).length / requiredSkills.length) * 100) : 0;
+    const matchPercentage = recommendation?.evidenceMatchScore ?? declaredSkillCoverage;
+    const recommendations = recommendation?.nextActions.map(({ action }) => action) ?? ["Add skills, projects, or assessment results to your profile to establish a career match."];
 
     stage = "analysis-persistence";
     const analysis = await prisma.$transaction(async (tx) => {
@@ -189,29 +199,42 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       analysis: {
+        scoreMethod: "EVIDENCE_AWARE",
         id: analysis.id,
         career: analysis.careerRole.title,
         domain: career.domain,
         description: career.description,
-        matchPercentage: analysis.matchPercentage,
+        matchPercentage: recommendation?.evidenceMatchScore ?? null,
+        declaredSkillCoverage,
         matchedSkills: analysis.matchedSkills,
         missingSkills: analysis.missingSkills,
-        declaredUnassessedSkills: unassessedSkills,
-        verifiedSkills: [],
+        declaredUnassessedSkills: recommendation?.declaredUnverifiedSkills ?? [],
+        verifiedSkills: recommendation?.assessedSkills ?? [],
+        demonstratedSkills: recommendation?.demonstratedSkills ?? [],
+        evidenceMatchScore: recommendation?.evidenceMatchScore ?? null,
+        evidenceCoverage: recommendation?.evidenceCoverage ?? 0,
+        evidenceSources: recommendation?.evidenceSources ?? [],
+        unknownSkills: recommendation?.unknownSkills ?? requiredSkills.map(({ name }) => name),
         skillRequirements: requiredSkills.map((skill) => {
           const metadata = roleSkillRequirements.find((item) => item.skill.id === skill.id);
           const verified = Boolean(metadata?.verifiedAt && (metadata.requiredProficiency || metadata.requiredScore != null));
           return {
             skillId: skill.id,
             name: skill.name,
-            status: matchedSkills.includes(skill.name) ? "DECLARED_UNASSESSED" : "MISSING",
+            status: recommendation?.assessedSkills.includes(skill.name)
+              ? "ASSESSED"
+              : recommendation?.demonstratedSkills.includes(skill.name)
+                ? "DEMONSTRATED"
+                : recommendation?.declaredUnverifiedSkills.includes(skill.name)
+                  ? "DECLARED_UNVERIFIED"
+                  : "NO_EVIDENCE",
             requiredProficiency: verified ? metadata?.requiredProficiency ?? null : null,
             requiredScore: verified ? metadata?.requiredScore ?? null : null,
             requirementVerified: verified,
           };
         }),
         recommendations: analysis.recommendations,
-        scoreExplanation: `${matchedSkills.length} of ${requiredSkills.length} listed role skills are declared in your profile (${matchPercentage}%). Declarations are not counted as verified proficiency.`,
+        scoreExplanation: recommendation?.explanation ?? "No profile evidence covers this role's listed skills, so a match score is unavailable. Skills without evidence are unknown, not proof of inability.",
         requirementLevelsVerified,
         skillGapRefreshAvailable,
         skillGapPersistenceStatus,

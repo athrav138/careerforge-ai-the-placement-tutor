@@ -7,6 +7,7 @@ import { getProfileOptimizerAnalysis } from "@/lib/profile-optimizer";
 import { canonicalizeSkillKey } from "@/lib/skill-normalization";
 import { computeJobMatch } from "@/lib/job-matching";
 import { loadStudentJobContext } from "@/lib/jobs";
+import { getCareerRoleMatch } from "@/lib/career-role-recommendations";
 import {
   buildAnalyticsRecommendations,
   summarizeAptitudeAttempts,
@@ -49,7 +50,13 @@ export type PlacementAnalyticsPayload = {
     assessedRequiredSkillCount: number | null;
     coveragePercentage: number | null;
     skillsNeedingAssessment: string[];
-    evidenceCounts: { declared: number; assessed: number; portfolioBacked: number; resumeBacked: number };
+    evidenceCounts: { declared: number; assessed: number; portfolioSelected: number; portfolioBacked: number; resumeBacked: number };
+    githubBackedCount: number;
+    linkedinBackedCount: number;
+    professionalEvidenceCount: number;
+    evidenceCoveragePercentage: number | null;
+    criticalSkillGaps: string[];
+    projectEvidenceNeeded: string[];
     jobRequirementCoveragePercentage: number | null;
     matchedJobListingCount: number;
   };
@@ -96,11 +103,11 @@ export async function getPlacementAnalytics(studentProfileId: string): Promise<P
     prisma.studentProfile.findUnique({
       where: { id: studentProfileId },
       select: {
-        targetCareer: { select: { title: true } },
+        targetCareer: { select: { id: true, title: true } },
         studentSkills: { select: { skill: { select: { name: true } } } },
         skillPerformances: { select: { skill: { select: { name: true } } } },
         portfolioSkills: { select: { skill: { select: { name: true } } } },
-        portfolioProjects: { select: { skillsDemonstrated: true, technologies: true } },
+        portfolioProjects: { select: { status: true, skillsDemonstrated: true, technologies: true } },
         careerAnalyses: {
           orderBy: { createdAt: "desc" },
           take: 1,
@@ -214,6 +221,11 @@ export async function getPlacementAnalytics(studentProfileId: string): Promise<P
   const gapRows = gapResult?.skills ?? [];
   const topGapRows = gapRows.filter((skill) => skill.required && (skill.severity === "HIGH" || skill.severity === "MEDIUM" || skill.severity === "UNVERIFIED"));
   const assessmentNeeded = gapRows.filter((skill) => skill.required && skill.priority === "ASSESSMENT_NEEDED");
+  const roleMatch = profile?.targetCareer?.id
+    ? await optional("career-evidence-match", () => getCareerRoleMatch(studentProfileId, profile.targetCareer!.id))
+    : null;
+  const observedRoleSkills = roleMatch?.supportedSkills ?? gapRows.filter((skill) => skill.required && skill.evidenceStatus !== "MISSING").map((skill) => skill.name);
+  const unknownRoleSkills = roleMatch?.unknownSkills ?? gapRows.filter((skill) => skill.required && skill.evidenceStatus === "MISSING").map((skill) => skill.name);
   const skillTrends = summarizeSkillTrends(
     (skillGapAnalysis?.assessmentHistory ?? []).map((entry) => ({
       skillId: entry.skillId,
@@ -269,10 +281,10 @@ export async function getPlacementAnalytics(studentProfileId: string): Promise<P
   const uniqueSkillCount = (names: string[]) => new Set(names.map(canonicalizeSkillKey).filter(Boolean)).size;
   const declaredSkillNames = profile.studentSkills.map(({ skill }) => skill.name);
   const assessedSkillNames = profile.skillPerformances.map(({ skill }) => skill.name);
-  const portfolioSkillNames = [
-    ...profile.portfolioSkills.map(({ skill }) => skill.name),
-    ...profile.portfolioProjects.flatMap((project) => [...project.skillsDemonstrated, ...project.technologies]),
-  ];
+  const portfolioSelectedSkillNames = profile.portfolioSkills.map(({ skill }) => skill.name);
+  const portfolioSkillNames = profile.portfolioProjects
+    .filter((project) => project.status.toUpperCase() === "COMPLETED")
+    .flatMap((project) => [...project.skillsDemonstrated, ...project.technologies]);
   const resumeSkillNames = [...(resumeAnalysis?.matchedSkills ?? []), ...(resumeAnalysis?.detectedSkills ?? [])];
   const qualityReport = profileQualityResult?.report ?? null;
 
@@ -305,10 +317,10 @@ export async function getPlacementAnalytics(studentProfileId: string): Promise<P
     },
     career: {
       targetRole: careerAnalysis?.careerRole?.title ?? profile.targetCareer?.title ?? null,
-      matchPercentage: careerAnalysis?.matchPercentage ?? null,
-      matchedSkillCount: careerAnalysis?.matchedSkills.length ?? 0,
-      missingSkillCount: careerAnalysis?.missingSkills.length ?? 0,
-      topMissingSkills: (careerAnalysis?.missingSkills ?? []).slice(0, 8),
+      matchPercentage: roleMatch?.evidenceMatchScore ?? null,
+      matchedSkillCount: observedRoleSkills.length,
+      missingSkillCount: unknownRoleSkills.length,
+      topMissingSkills: unknownRoleSkills.slice(0, 8),
       requiredSkillCount: gapResult?.requiredSkillCount ?? null,
       assessedRequiredSkillCount: gapResult?.assessedRequiredSkillCount ?? null,
       coveragePercentage: gapResult?.coveragePercentage ?? null,
@@ -316,9 +328,16 @@ export async function getPlacementAnalytics(studentProfileId: string): Promise<P
       evidenceCounts: {
         declared: uniqueSkillCount(declaredSkillNames),
         assessed: uniqueSkillCount(assessedSkillNames),
+        portfolioSelected: uniqueSkillCount(portfolioSelectedSkillNames),
         portfolioBacked: uniqueSkillCount(portfolioSkillNames),
         resumeBacked: uniqueSkillCount(resumeSkillNames),
       },
+      githubBackedCount: uniqueSkillCount(roleMatch?.evidenceSources.filter((item) => item.source === "GITHUB").map((item) => item.skill) ?? []),
+      linkedinBackedCount: uniqueSkillCount(roleMatch?.evidenceSources.filter((item) => item.source === "LINKEDIN").map((item) => item.skill) ?? []),
+      professionalEvidenceCount: uniqueSkillCount(roleMatch?.evidenceSources.filter((item) => item.source === "PROFESSIONAL").map((item) => item.skill) ?? []),
+      evidenceCoveragePercentage: roleMatch?.evidenceCoverage ?? (gapResult?.requiredSkillCount ? 0 : null),
+      criticalSkillGaps: gapRows.filter((skill) => skill.required && skill.severity === "HIGH").map((skill) => skill.name).slice(0, 8),
+      projectEvidenceNeeded: gapRows.filter((skill) => skill.required && skill.assessed && !skill.demonstrated).map((skill) => skill.name).slice(0, 8),
       jobRequirementCoveragePercentage: jobCoverage?.percentage ?? null,
       matchedJobListingCount: jobCoverage?.count ?? 0,
     },

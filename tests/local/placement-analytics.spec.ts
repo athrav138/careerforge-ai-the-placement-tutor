@@ -150,6 +150,6 @@ test("analytics API and loader reuse existing authenticated services", () => {
   expect(page).toContain("PlacementAnalyticsView");
   expect(view).toContain("/dashboard/");
   expect(view).toContain("Job requirement coverage:");
-  expect(view).toContain("Portfolio-backed");
+  expect(view).toContain("Completed project");
   expect(view).toContain("Resume-backed");
 });

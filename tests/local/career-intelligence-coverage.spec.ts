@@ -61,10 +61,13 @@ test.describe("Job provider normalization and alias-aware matching", () => {
         targetRole: "Backend Developer",
       },
     );
-    expect(result.matchPercentage).toBe(100);
+    // All five skills match, but resume mentions (SQL, Postgres) are unverified:
+    // evidence share = 3/5 assessed-or-project-backed -> 0.6*100 + 0.15*100 + 0.25*60 = 90.
+    expect(result.matchPercentage).toBe(90);
     expect(result.missingRequired).toEqual([]);
     expect(result.missingPreferred).toEqual([]);
-    expect(result.evidenceBacked).toEqual(["Python", "SQL", "DSA", "Postgres", "JS"]);
+    expect(result.evidenceBacked).toEqual(["Python", "DSA", "JS"]);
+    expect(result.declaredUnverified).toEqual(["SQL", "Postgres"]);
   });
 
   test("extractSkillsFromText avoids false positives for prose words like digital, next, and javascript-vs-java", () => {

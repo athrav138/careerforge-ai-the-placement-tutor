@@ -2,8 +2,9 @@ import "server-only";
 
 import { formatScore } from "@/lib/format-score";
 import { prisma } from "@/lib/prisma";
-import { calculateCareerSkillCoverage, calculateGitHubReadiness, calculateReadinessCoverage, calculateWeightedReadiness, getReadinessCategory, READINESS_WEIGHTS } from "@/lib/readiness-calculation";
+import { calculateGitHubReadiness, calculateReadinessCoverage, calculateWeightedReadiness, getReadinessCategory, READINESS_WEIGHTS } from "@/lib/readiness-calculation";
 import { selectPreferredRoadmap, summarizeRoadmapTasks } from "@/lib/placement-preparation-logic";
+import { getCareerRoleMatch } from "@/lib/career-role-recommendations";
 
 type MetricKey = keyof typeof READINESS_WEIGHTS;
 
@@ -52,13 +53,14 @@ export async function calculateReadiness(studentProfileId: string): Promise<Read
   });
   const targetCareerId = profile?.targetCareerId ?? null;
 
-  const [latestCareerAnalysis, resume, assessment, legacyAptitudeAttempt, skillPerformances, inProgressRoadmap, notStartedRoadmap, latestRoadmap, interviewStats, projectStats, githubConnection, githubRepositoryCount, linkedinProfile] =
+  const [latestCareerAnalysis, careerRoleMatch, resume, assessment, legacyAptitudeAttempt, skillPerformances, inProgressRoadmap, notStartedRoadmap, latestRoadmap, interviewStats, projectStats, githubConnection, githubRepositoryCount, linkedinProfile] =
     await Promise.all([
       prisma.careerAnalysis.findFirst({
         where: { studentProfileId, careerRoleId: targetCareerId ?? "" },
         orderBy: { createdAt: "desc" },
         select: { matchPercentage: true, matchedSkills: true, missingSkills: true, careerRole: { select: { title: true } } },
       }),
+      targetCareerId ? getCareerRoleMatch(studentProfileId, targetCareerId).catch(() => null) : Promise.resolve(null),
       prisma.resume.findFirst({
         where: { studentProfileId, targetCareerId: targetCareerId ?? "" },
         orderBy: { createdAt: "desc" },
@@ -149,38 +151,22 @@ export async function calculateReadiness(studentProfileId: string): Promise<Read
   );
   const roadmapSummary = roadmap ? summarizeRoadmapTasks(roadmap.tasks) : null;
 
-  const careerAnalysis = targetCareerId && latestCareerAnalysis
+  const career = careerRoleMatch?.evidenceMatchScore != null
     ? {
-        ...latestCareerAnalysis,
-        matchedSkills: latestCareerAnalysis.matchedSkills ?? [],
-        missingSkills: latestCareerAnalysis.missingSkills ?? [],
-      }
-    : null;
-
-  const career = careerAnalysis
-    ? {
-        score: clampScore(careerAnalysis.matchPercentage),
+        score: clampScore(careerRoleMatch.evidenceMatchScore),
         available: true,
-        explanation: `${formatScore(careerAnalysis.matchPercentage)}% match for ${careerAnalysis.careerRole.title}.`,
+        explanation: `${formatScore(careerRoleMatch.evidenceMatchScore)}% evidence match for ${careerRoleMatch.role}. ${careerRoleMatch.evidenceCoverage}% of weighted role requirements have evidence; unknown skills are excluded from the score average.`,
       }
-    : unavailable("Run a career analysis to measure role alignment.");
-
-  const skillCoverage = careerAnalysis
-    ? calculateCareerSkillCoverage(careerAnalysis.matchedSkills.length, careerAnalysis.missingSkills.length)
-    : null;
+    : unavailable(latestCareerAnalysis
+      ? "No current evidence covers the saved target role. Add assessed or demonstrated skills to calculate a match."
+      : "Choose a target role and add evidence to calculate a career match.");
   const skills = skillPerformances.length
     ? {
         score: clampScore(skillPerformances.reduce((total, skill) => total + skill.accuracy, 0) / skillPerformances.length),
         available: true,
         explanation: `Average accuracy across ${skillPerformances.length} assessed skill${skillPerformances.length === 1 ? "" : "s"}.`,
       }
-    : skillCoverage !== null
-      ? {
-          score: clampScore(skillCoverage),
-          available: true,
-          explanation: `${careerAnalysis?.matchedSkills.length ?? 0} matched and ${careerAnalysis?.missingSkills.length ?? 0} missing career skills.`,
-        }
-      : unavailable("Complete an assessment or career analysis to measure technical skills.");
+    : unavailable("Complete a skill or aptitude assessment to measure technical proficiency.");
 
   const resumeScore = resume?.analysis?.atsScore;
   const resumeMetric = typeof resumeScore === "number"
@@ -267,8 +253,8 @@ export async function calculateReadiness(studentProfileId: string): Promise<Read
   if (!interview.available || interview.score < 70) {
     recommendations.push({ id: "interview", title: "Practice a mock interview", detail: interview.available ? `Interview score is ${formatScore(interview.score)}%; target 70% or higher.` : interview.explanation, href: "/dashboard/interview" });
   }
-  if (careerAnalysis && careerAnalysis.missingSkills.length > 0) {
-    recommendations.push({ id: "career", title: "Address target-role skill gaps", detail: `${careerAnalysis.missingSkills.length} skills are still missing for ${careerAnalysis.careerRole.title}.`, href: "/dashboard/career" });
+  if (careerRoleMatch && careerRoleMatch.unknownSkills.length > 0) {
+    recommendations.push({ id: "career", title: "Address target-role skill gaps", detail: `${careerRoleMatch.unknownSkills.length} role skills still have no supporting evidence for ${careerRoleMatch.role}.`, href: "/dashboard/career" });
   }
   if (!github.available || github.score < 60) {
     recommendations.push({ id: "github", title: "Improve GitHub portfolio", detail: github.available ? `GitHub evidence score is ${formatScore(github.score)}%; add more repositories with READMEs.` : github.explanation, href: "/dashboard/github" });
