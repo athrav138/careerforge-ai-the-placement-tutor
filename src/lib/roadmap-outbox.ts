@@ -185,7 +185,7 @@ let outboxAvailability: Promise<boolean> | null = null;
  */
 export function roadmapSyncOutboxAvailable(): Promise<boolean> {
   outboxAvailability ??= prisma
-    .$queryRaw<[{ reg: string | null }]>`SELECT to_regclass('public."RoadmapSyncEvent"') AS reg`
+    .$queryRaw<[{ reg: string | null }]>`SELECT to_regclass('public."RoadmapSyncEvent"')::text AS reg`
     .then((rows) => Boolean(rows[0]?.reg))
     .catch(() => false);
   return outboxAvailability;
