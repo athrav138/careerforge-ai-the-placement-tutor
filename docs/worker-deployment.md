@@ -2,11 +2,11 @@
 
 ## Overview
 
-The roadmap synchronization outbox requires a scheduled worker to process events. The worker endpoint is implemented at `POST /api/roadmap/sync-worker` and includes both outbox draining and GitHub evidence reconciliation.
+The roadmap synchronization outbox requires a scheduled worker to process events. The worker endpoint is implemented at `GET` and `POST /api/roadmap/sync-worker` and includes outbox draining and optional GitHub evidence reconciliation. GET is intended for Vercel Cron; POST accepts an optional JSON request body.
 
 ## Endpoint Details
 
-**URL**: `POST /api/roadmap/sync-worker`
+**URL**: `GET` or `POST /api/roadmap/sync-worker`
 
 **Authentication**: Bearer token via `Authorization: Bearer $ROADMAP_SYNC_WORKER_SECRET`
 
@@ -29,7 +29,9 @@ openssl rand -base64 32
 node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 ```
 
-The endpoint fails closed (503) if the secret is not configured.
+The endpoint fails closed with 503 if `ROADMAP_SYNC_WORKER_SECRET` is not configured, and returns 401 for missing or incorrect bearer credentials. All responses use `Cache-Control: private, no-store`.
+
+Vercel Cron sends `Authorization: Bearer <CRON_SECRET>` when the Vercel project has `CRON_SECRET` configured. This route checks `ROADMAP_SYNC_WORKER_SECRET`; configure both variable names with the same secret value in the deployment environment. The variable names are not automatically interchangeable. Secret setup and cron activation are separate deployment steps and are not performed by this repository change.
 
 ## Request Body (Optional)
 
@@ -39,13 +41,15 @@ The endpoint fails closed (503) if the secret is not configured.
   "reconcile": true,                // Whether to run GitHub reconciliation (default true)
   "reconcileLimit": 100,           // Number of profiles to scan for reconciliation (1-500, default 100)
   "reconcileMode": "recent",        // 'recent' (default) or 'all' for catch-up
-  "reconcileStaleWindowHours": 168  // Stale window in hours (default 168 = 7 days)
+  "reconcileStaleWindowHours": 168  // Recent mode: integer 1-720 hours (default 168 = 7 days)
 }
 ```
 
 **Reconciliation modes**:
 - `recent`: Scans evidence updated within the stale window (default 7 days). Suitable for ongoing operations.
 - `all`: Scans all active connections regardless of last sync time. Use for initial catch-up after extended outages.
+
+In `recent` mode, `reconcileStaleWindowHours` must be an integer from 1 through 720 (30 days); other supplied values return HTTP 400. Omitted values use 168 hours. In `all` mode the stale window is ignored, and the response reports `staleWindowHours: null`.
 
 ## Response
 
@@ -69,23 +73,20 @@ The endpoint fails closed (503) if the secret is not configured.
 
 ## Vercel Cron Configuration
 
-Add to `vercel.json`:
+The current repository `vercel.json` schedule is daily at 03:00 UTC:
 
 ```json
 {
   "crons": [
     {
       "path": "/api/roadmap/sync-worker",
-      "schedule": "*/2 * * * *"
+      "schedule": "0 3 * * *"
     }
   ]
 }
 ```
 
-This runs the worker every 2 minutes. Adjust the schedule based on:
-- Event volume (more frequent for high activity)
-- Free tier limits (Vercel Free tier has limited cron jobs)
-- Processing time (keep under 60s per invocation)
+This differs from the earlier rollout guidance, which specified `*/2 * * * *` (every two minutes). Final schedule selection remains unresolved and requires confirming the outbox processing-latency requirement and the project's Vercel plan. Vercel Hobby permits once-daily cron execution; Pro and Enterprise permit schedules as frequent as once per minute. Keep the configured daily schedule unchanged until that review is complete. Processing remains bounded per invocation and the route has a 60-second maximum duration.
 
 ## Environment Variables
 
@@ -97,7 +98,12 @@ DATABASE_URL=postgresql://user:pass@host:5432/dbname
 
 # Worker authentication
 ROADMAP_SYNC_WORKER_SECRET=your-secret-here
+
+# Vercel Cron sends this value as a Bearer token; use the same secret value.
+CRON_SECRET=your-same-secret-here
 ```
+
+Keep the two variable values identical in the Vercel environment where the production cron runs. Do not place either value in source control or logs.
 
 ## Logs
 

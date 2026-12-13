@@ -191,7 +191,7 @@ export async function GET() {
       overallScore,
       analytics,
       lastAnalyzedAt: new Date().toISOString(),
-    });
+    }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     console.error("LinkedIn analytics error:", error);
     return NextResponse.json(

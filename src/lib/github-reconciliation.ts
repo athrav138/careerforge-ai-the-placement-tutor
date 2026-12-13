@@ -50,7 +50,8 @@ export interface ReconciliationResult {
   skippedNoEvidence: number;
   errors: number;
   mode: 'recent' | 'all';
-  staleWindowHours: number;
+  /** Null in `all` mode because the recent lookback window is not applied. */
+  staleWindowHours: number | null;
 }
 
 /**
@@ -75,7 +76,15 @@ export async function reconcileGitHubEvidence(config: ReconciliationConfig = {})
   // Check if outbox table exists (migration applied)
   const outboxAvailable = await roadmapSyncOutboxAvailable();
   if (!outboxAvailable) {
-    return { profilesScanned: 0, missingEventsEnqueued: 0, skippedUpToDate: 0, skippedNoEvidence: 0, errors: 0, mode: cfg.mode, staleWindowHours: cfg.staleWindowMs / (60 * 60 * 1000) };
+    return {
+      profilesScanned: 0,
+      missingEventsEnqueued: 0,
+      skippedUpToDate: 0,
+      skippedNoEvidence: 0,
+      errors: 0,
+      mode: cfg.mode,
+      staleWindowHours: cfg.mode === "recent" ? cfg.staleWindowMs / (60 * 60 * 1000) : null,
+    };
   }
 
   let profilesScanned = 0;
@@ -178,31 +187,6 @@ export async function reconcileGitHubEvidence(config: ReconciliationConfig = {})
     skippedNoEvidence,
     errors,
     mode: cfg.mode,
-    staleWindowHours: cfg.staleWindowMs / (60 * 60 * 1000),
-  };
-}
-
-/**
- * Execute reconciliation and immediately drain the outbox for any newly
- * enqueued events. This is useful for cron-based workers that want to
- * reconcile and process in a single invocation.
- */
-export async function reconcileAndDrainGitHubEvidence(config: ReconciliationConfig = {}): Promise<{
-  reconciliation: ReconciliationResult;
-  drain: Awaited<ReturnType<typeof import("@/lib/roadmap-outbox").drainRoadmapSyncOutbox>>,
-}> {
-  const reconciliation = await reconcileGitHubEvidence(config);
-
-  // Only drain if we actually enqueued events
-  if (reconciliation.missingEventsEnqueued > 0) {
-    const { drainRoadmapSyncOutbox } = await import("@/lib/roadmap-outbox");
-    const drain = await drainRoadmapSyncOutbox({ limit: 50 });
-    return { reconciliation, drain };
-  }
-
-  // Return empty drain result if no events were enqueued
-  return {
-    reconciliation,
-    drain: { claimed: 0, completed: 0, retried: 0, failed: 0 },
+    staleWindowHours: cfg.mode === "recent" ? cfg.staleWindowMs / (60 * 60 * 1000) : null,
   };
 }

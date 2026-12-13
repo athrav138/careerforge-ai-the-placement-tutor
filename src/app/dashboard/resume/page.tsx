@@ -63,6 +63,9 @@ export default function ResumeDashboardPage() {
   const [isDragging, setIsDragging] = useState(false);
 
   const [analyzingId, setAnalyzingId] = useState<string | null>(null);
+  const [statusCheckRequest, setStatusCheckRequest] = useState(0);
+  const [slowPollingKey, setSlowPollingKey] = useState<string | null>(null);
+  const [isCheckingStatus, setIsCheckingStatus] = useState(false);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [isAddingToRoadmap, setIsAddingToRoadmap] = useState(false);
@@ -141,6 +144,10 @@ export default function ResumeDashboardPage() {
 
   // Poll only while the active resume is PENDING or PROCESSING; stop on terminal status.
   const activeStatus = activeResume?.status;
+  const activePollingKey = activeResume?.id && activeStatus
+    ? `${activeResume.id}:${activeStatus}`
+    : null;
+  const isPollingSlow = activePollingKey !== null && slowPollingKey === activePollingKey;
   useEffect(() => {
     if (!activeResume?.id || !activeStatus || !["PENDING", "PROCESSING"].includes(activeStatus)) return;
 
@@ -150,7 +157,7 @@ export default function ResumeDashboardPage() {
       attempts += 1;
       if (attempts > 60) {
         clearInterval(interval);
-        setError("Resume processing is taking longer than expected. Refresh or click Retry to check status.");
+        setSlowPollingKey(`${activeResume.id}:${activeStatus}`);
         return;
       }
       void fetchResumes(activeResume.id, controller.signal).catch(() => undefined);
@@ -160,7 +167,7 @@ export default function ResumeDashboardPage() {
       clearInterval(interval);
       controller.abort();
     };
-  }, [activeResume?.id, activeStatus, fetchResumes]);
+  }, [activeResume?.id, activeStatus, fetchResumes, statusCheckRequest]);
 
   const analyzedResumes = useMemo(
     () => resumes.filter((item) => item.status === "ANALYZED" && item.analysis),
@@ -229,7 +236,7 @@ export default function ResumeDashboardPage() {
         ? ` Note: ${result.extractionWarnings[0]}`
         : "";
       setUploadNotice(
-        `Uploaded "${file.name}" to private storage and queued it for background text extraction and ATS analysis.${warningText}`,
+        `Uploaded "${file.name}" to private storage. Select Analyze to extract the text and generate your ATS analysis.${warningText}`,
       );
       await fetchResumes(result.resumeId);
     } catch (uploadError) {
@@ -242,6 +249,7 @@ export default function ResumeDashboardPage() {
   const handleSelectResume = async (id: string) => {
     setError("");
     setRoadmapFeedback("");
+    setSlowPollingKey(null);
     setActiveResumeId(id);
     try {
       await fetchActiveAnalysis(id);
@@ -254,6 +262,7 @@ export default function ResumeDashboardPage() {
     setAnalyzingId(resume.id);
     setError("");
     setRoadmapFeedback("");
+    setSlowPollingKey(null);
     try {
       const response = await fetch(`/api/resume/${encodeURIComponent(resume.id)}/analyze`, {
         method: "POST",
@@ -271,6 +280,21 @@ export default function ResumeDashboardPage() {
       setError(analyzeError instanceof Error ? analyzeError.message : "Unable to analyze this resume.");
     } finally {
       setAnalyzingId(null);
+    }
+  };
+
+  const handleCheckProcessingStatus = async () => {
+    if (!activeResume) return;
+    setIsCheckingStatus(true);
+    setError("");
+    try {
+      await fetchResumes(activeResume.id);
+      setSlowPollingKey(null);
+      setStatusCheckRequest((request) => request + 1);
+    } catch (statusError) {
+      setError(statusError instanceof Error ? statusError.message : "Unable to check resume status.");
+    } finally {
+      setIsCheckingStatus(false);
     }
   };
 
@@ -371,6 +395,21 @@ export default function ResumeDashboardPage() {
           <div role="alert" className="flex items-start gap-3 rounded-xl border border-rose-300/30 bg-rose-400/10 px-4 py-3 text-sm text-rose-100">
             <AlertCircle size={18} className="mt-0.5 shrink-0 text-rose-300" aria-hidden="true" />
             <p className="min-w-0 flex-1">{error}</p>
+          </div>
+        )}
+
+        {isPollingSlow && activeResume && ["PENDING", "PROCESSING"].includes(activeResume.status) && (
+          <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-100">
+            <p className="min-w-0 flex-1">Resume processing is taking longer than expected. Check its status to resume updates.</p>
+            <button
+              type="button"
+              onClick={() => void handleCheckProcessingStatus()}
+              disabled={isCheckingStatus}
+              className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-amber-200/30 bg-amber-200/10 px-3 py-1.5 font-semibold text-amber-50 transition-colors hover:bg-amber-200/20 disabled:cursor-wait disabled:opacity-60"
+            >
+              <RefreshCw size={14} className={isCheckingStatus ? "animate-spin" : ""} aria-hidden="true" />
+              {isCheckingStatus ? "Checking…" : "Check status"}
+            </button>
           </div>
         )}
 
@@ -648,11 +687,19 @@ export default function ResumeDashboardPage() {
                               <button
                                 type="button"
                                 onClick={() => void handleAnalyzeResume(resume)}
-                                disabled={analyzingId === resume.id || isBusy}
+                                disabled={analyzingId === resume.id || resume.status === "PROCESSING"}
                                 className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/[0.04] px-2.5 py-1 text-xs font-semibold text-slate-200 hover:bg-white/[0.09] disabled:opacity-50"
                               >
                                 <RefreshCw size={12} className={analyzingId === resume.id ? "animate-spin" : ""} aria-hidden="true" />
-                                {resume.status === "FAILED" ? "Retry" : "Re-analyze"}
+                                {analyzingId === resume.id
+                                  ? "Analyzing..."
+                                  : resume.status === "PROCESSING"
+                                    ? "Processing..."
+                                    : resume.status === "FAILED"
+                                      ? "Retry analysis"
+                                      : resume.status === "ANALYZED"
+                                        ? "Re-analyze"
+                                        : "Analyze"}
                               </button>
                               <button
                                 type="button"
@@ -807,8 +854,22 @@ export default function ResumeDashboardPage() {
                   <h2 className="text-lg font-bold text-white">{activeResume.fileName}</h2>
                 </div>
                 <p role="status" className="mt-4 text-sm leading-6 text-slate-300">
-                  Your document is stored privately and is currently {activeResume.status === "PENDING" ? "queued" : "being extracted and scored"} in the background. Scores will appear automatically once analysis is persisted.
+                  {activeResume.status === "PENDING"
+                    ? "Your document is stored privately and ready to analyze. Start the analysis to extract its text and generate your ATS score."
+                    : "Your document is being extracted and scored. Its ATS analysis will appear as soon as processing finishes."}
                 </p>
+                {activeResume.status === "PENDING" && (
+                  <div className="mt-4">
+                    <Button
+                      icon={false}
+                      onClick={() => void handleAnalyzeResume(activeResume)}
+                      disabled={analyzingId === activeResume.id}
+                    >
+                      <RefreshCw size={15} className={analyzingId === activeResume.id ? "animate-spin" : ""} aria-hidden="true" />
+                      {analyzingId === activeResume.id ? "Analyzing resume..." : "Analyze resume"}
+                    </Button>
+                  </div>
+                )}
               </Panel>
             ) : activeResume.status === "FAILED" ? (
               <Panel className="rounded-2xl p-6 sm:p-8">

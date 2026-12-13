@@ -35,6 +35,7 @@ function isStaleProcessing(status: string, updatedAt: Date): boolean {
 
 export async function POST(req: Request, context: { params: Promise<{ id: string }> }) {
   const correlationId = randomUUID();
+  let claimedResumeId: string | null = null;
   const params = await context.params;
   try {
     const user = await getCurrentUser();
@@ -64,7 +65,7 @@ export async function POST(req: Request, context: { params: Promise<{ id: string
       return NextResponse.json({ error: "Resume not found" }, { status: 404 });
     }
 
-    if ((resume.status === "PENDING" || resume.status === "PROCESSING") && !isStaleProcessing(resume.status, resume.updatedAt)) {
+    if (resume.status === "PROCESSING" && !isStaleProcessing(resume.status, resume.updatedAt)) {
       return NextResponse.json(
         { error: "This resume is currently being processed. Wait for processing to finish before re-analyzing." },
         { status: 409 },
@@ -93,12 +94,37 @@ export async function POST(req: Request, context: { params: Promise<{ id: string
       nextTargetCareerId = null;
     }
 
+    // Claim this resume atomically so a double click or another tab cannot run
+    // the same extraction and analysis at the same time. PENDING uploads are
+    // intentionally claimable because analysis is started by the dashboard.
+    const claim = await prisma.resume.updateMany({
+      where: {
+        id: resume.id,
+        studentProfileId: user.studentProfileId,
+        status: resume.status,
+        updatedAt: resume.updatedAt,
+      },
+      data: { status: "PROCESSING" },
+    });
+    if (claim.count !== 1) {
+      return NextResponse.json(
+        { error: "This resume was updated by another request. Refresh its status and try again." },
+        { status: 409 },
+      );
+    }
+    claimedResumeId = resume.id;
+
     let extractedText = resume.extractedText;
 
     // If text is absent (for example after a failed or stale background trigger),
     // safely re-download and extract from the owner's private object storage key.
     if (!extractedText || !extractedText.trim()) {
       if (!resume.fileUrl) {
+        await prisma.resume.updateMany({
+          where: { id: resume.id, status: "PROCESSING" },
+          data: { status: "FAILED" },
+        });
+        claimedResumeId = null;
         return NextResponse.json(
           { error: "No stored file or extracted text is available for this resume. Please upload it again." },
           { status: 400 },
@@ -107,6 +133,11 @@ export async function POST(req: Request, context: { params: Promise<{ id: string
 
       const keyIdentity = parseResumeObjectKey(resume.fileUrl);
       if (!keyIdentity || keyIdentity.studentProfileId !== user.studentProfileId || keyIdentity.resumeId !== resume.id) {
+        await prisma.resume.updateMany({
+          where: { id: resume.id, status: "PROCESSING" },
+          data: { status: "FAILED" },
+        });
+        claimedResumeId = null;
         return NextResponse.json({ error: "Stored resume object key could not be verified." }, { status: 403 });
       }
 
@@ -130,11 +161,11 @@ export async function POST(req: Request, context: { params: Promise<{ id: string
         extractedText = extracted.extractedText;
       } catch (extractError) {
         if (extractError instanceof ResumeExtractionError) {
-          await prisma.resume.update({
-            where: { id: resume.id },
+          await prisma.resume.updateMany({
+            where: { id: resume.id, status: "PROCESSING" },
             data: { status: "FAILED" },
-            select: { id: true },
           });
+          claimedResumeId = null;
           return NextResponse.json(
             { error: getResumeExtractionErrorMessage(extractError.code) },
             { status: 422 },
@@ -146,6 +177,11 @@ export async function POST(req: Request, context: { params: Promise<{ id: string
           resumeId: resume.id,
           error: extractError instanceof Error ? extractError.message : "Unknown error",
         }));
+        await prisma.resume.updateMany({
+          where: { id: resume.id, status: "PROCESSING" },
+          data: { status: "FAILED" },
+        });
+        claimedResumeId = null;
         return NextResponse.json(
           { error: "Unable to retrieve your stored resume right now. Please try again." },
           { status: 503 },
@@ -189,6 +225,7 @@ export async function POST(req: Request, context: { params: Promise<{ id: string
         select: { id: true },
       }),
     ]);
+    claimedResumeId = null;
 
     const normalizedAnalysis = normalizePersistedAnalysis(analysis);
     const detailedAnalysis = analyzeResumeDetailed({
@@ -208,6 +245,12 @@ export async function POST(req: Request, context: { params: Promise<{ id: string
       { headers: { "Cache-Control": "private, no-store" } },
     );
   } catch (error) {
+    if (claimedResumeId) {
+      await prisma.resume.updateMany({
+        where: { id: claimedResumeId, status: "PROCESSING" },
+        data: { status: "FAILED" },
+      }).catch(() => undefined);
+    }
     console.error(JSON.stringify({
       event: "resume_analyze_error",
       correlationId,

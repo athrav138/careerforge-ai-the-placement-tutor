@@ -2,12 +2,12 @@
 
 import { Suspense, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { login } from "./actions";
 import { authClient } from "@/lib/auth";
 import BrandLogo from "@/components/brand-logo";
 import AuthLoading from "@/components/auth/auth-loading";
-import ReducedMotionVideo from "@/components/ui/reduced-motion-video";
 
 function LoginForm() {
   const [loading, setLoading] = useState(false);
@@ -49,15 +49,18 @@ function LoginForm() {
         <div className="relative z-10 mx-auto w-full max-w-xl flex-1 content-center py-2">
           <div className="mb-5 flex items-center gap-2 text-sm font-medium text-[#b7eaf0]">
             <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#79d8e3]" />
-            Resume review preview
+            Career prep, together
           </div>
           <div className="relative aspect-video overflow-hidden rounded-2xl border border-white/15 bg-[#0b1524] shadow-[0_24px_70px_rgba(2,8,23,0.45)]">
-            <ReducedMotionVideo
-              src="/videos/resume-skill-analysis.mp4"
-              disableAtMaxWidth={1023}
-              className="absolute inset-0 h-full w-full object-cover"
+            <Image
+              src="/landing/career-student.jpg"
+              alt="Students collaborating on a laptop during career preparation"
+              fill
+              priority
+              sizes="(min-width: 1280px) 42vw, (min-width: 1024px) 45vw, 100vw"
+              className="object-cover object-center"
             />
-            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-tr from-[#08111f]/20 via-transparent to-blue-200/[0.06]" />
+            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-tr from-[#08111f]/35 via-[#08111f]/10 to-blue-200/[0.08]" />
           </div>
           <div className="mt-7">
             <p className="mb-3 text-sm font-semibold uppercase tracking-[0.14em] text-[#79d8e3]">Your preparation workspace</p>

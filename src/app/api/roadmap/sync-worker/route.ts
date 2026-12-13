@@ -1,12 +1,12 @@
-import { NextResponse } from "next/server";
 import { drainRoadmapSyncOutbox } from "@/lib/roadmap-outbox";
-import { reconcileAndDrainGitHubEvidence } from "@/lib/github-reconciliation";
+import { reconcileGitHubEvidence } from "@/lib/github-reconciliation";
+import { createRoadmapSyncWorkerHandler } from "@/lib/roadmap-sync-worker-core";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 /**
- * POST /api/roadmap/sync-worker
+ * GET /api/roadmap/sync-worker (Vercel Cron) and POST (manual worker request)
  *
  * Secured scheduled drain for the roadmap synchronization outbox. Intended
  * for a platform cron (e.g. Vercel Cron) invoking it on an interval; it is
@@ -24,88 +24,14 @@ export const maxDuration = 60;
  * - reconcile: boolean, whether to run GitHub reconciliation (default true)
  * - reconcileLimit: number of profiles to scan for reconciliation (default 100)
  * - reconcileMode: 'recent' or 'all' (default 'recent')
- * - reconcileStaleWindowHours: number, stale window in hours (default 168 = 7 days)
+ * - reconcileStaleWindowHours: integer from 1 to 720 in recent mode (default 168 = 7 days)
+ *   Ignored in all mode, which reports a null lookback window.
  */
-async function handleWorkerRequest(request: Request) {
-  const secret = process.env.ROADMAP_SYNC_WORKER_SECRET;
-  if (!secret) {
-    return NextResponse.json({ error: "Worker endpoint is not configured." }, { status: 503 });
-  }
-  const header = request.headers.get("authorization") ?? "";
-  const token = header.startsWith("Bearer ") ? header.slice(7) : "";
-  if (!token || token !== secret) {
-    return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
-  }
-
-  const body = (await request.json().catch(() => null)) as {
-    limit?: unknown;
-    reconcile?: unknown;
-    reconcileLimit?: unknown;
-    reconcileMode?: unknown;
-    reconcileStaleWindowHours?: unknown;
-  } | null;
-
-  const requestedLimit = typeof body?.limit === "number" && Number.isFinite(body.limit)
-    ? Math.floor(body.limit)
-    : 25;
-  const limit = Math.max(1, Math.min(100, requestedLimit));
-
-  const shouldReconcile = body?.reconcile !== false; // default true
-  const requestedReconcileLimit = typeof body?.reconcileLimit === "number" && Number.isFinite(body.reconcileLimit)
-    ? Math.floor(body.reconcileLimit)
-    : 100;
-  const reconcileLimit = Math.max(1, Math.min(500, requestedReconcileLimit));
-
-  const reconcileMode = (body?.reconcileMode === 'all' ? 'all' : 'recent') as 'recent' | 'all';
-  const reconcileStaleWindowHours = typeof body?.reconcileStaleWindowHours === "number" && Number.isFinite(body.reconcileStaleWindowHours)
-    ? Math.floor(body.reconcileStaleWindowHours)
-    : 168; // 7 days default
-  const reconcileStaleWindowMs = reconcileStaleWindowHours * 60 * 60 * 1000;
-
-  try {
-    let reconciliation = null;
-    if (shouldReconcile) {
-      const result = await reconcileAndDrainGitHubEvidence({
-        limit: reconcileLimit,
-        mode: reconcileMode,
-        staleWindowMs: reconcileStaleWindowMs,
-      });
-      reconciliation = result.reconciliation;
-      console.info(JSON.stringify({
-        event: "roadmap_sync_worker_reconciliation",
-        profilesScanned: reconciliation.profilesScanned,
-        missingEventsEnqueued: reconciliation.missingEventsEnqueued,
-        skippedUpToDate: reconciliation.skippedUpToDate,
-        skippedNoEvidence: reconciliation.skippedNoEvidence,
-        errors: reconciliation.errors,
-        mode: reconciliation.mode,
-        staleWindowHours: reconciliation.staleWindowHours,
-      }));
-    }
-
-    const drain = await drainRoadmapSyncOutbox({ limit });
-    console.info(JSON.stringify({
-      event: "roadmap_sync_worker_drain",
-      claimed: drain.claimed,
-      completed: drain.completed,
-      retried: drain.retried,
-      failed: drain.failed,
-    }));
-
-    return NextResponse.json(
-      { reconciliation, drain },
-      { headers: { "Cache-Control": "private, no-store" } },
-    );
-  } catch (error) {
-    console.error(JSON.stringify({
-      event: "roadmap_sync_worker_failed",
-      errorCode: error && typeof error === "object" && "code" in error
-        ? String((error as { code?: unknown }).code ?? "unknown")
-        : "unknown",
-    }));
-    return NextResponse.json({ error: "Worker execution failed." }, { status: 500 });
-  }
-}
+const handleWorkerRequest = createRoadmapSyncWorkerHandler({
+  getSecret: () => process.env.ROADMAP_SYNC_WORKER_SECRET,
+  reconcile: reconcileGitHubEvidence,
+  drain: ({ limit }) => drainRoadmapSyncOutbox({ limit }),
+});
 
 // Vercel Cron invokes scheduled routes with GET. Keep the same bearer-secret
 // check for both scheduled and manual worker requests.

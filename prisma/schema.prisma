@@ -1061,6 +1061,16 @@ model LinkedInProfile {
   headline         String?
   about            String?
   location         String?
+  currentDesignation String?
+  industry         String?
+  profileImageUrl  String?
+  importSource     String   @default("LEGACY_UNKNOWN")
+  sourceReference  String?
+  userReviewedAt   DateTime?
+  evidenceConfidence Float?
+  lastImportedAt   DateTime?
+  importStatus     String   @default("UNKNOWN")
+  apiConnectionStatus String @default("UNKNOWN")
   lastSyncedAt     DateTime?
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
@@ -1079,7 +1089,14 @@ model LinkedInSkill {
   skillId          String
   proficiency      String?  // BEGINNER, INTERMEDIATE, ADVANCED, EXPERT
   endorsements     Int      @default(0)
+  sourceType       String   @default("LEGACY_UNKNOWN")
+  sourceReference  String?
+  userReviewedAt   DateTime?
+  verified         Boolean  @default(false)
+  evidenceType     String   @default("UNKNOWN")
+  evidenceConfidence Float?
   createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
   profile          LinkedInProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
   skill            Skill           @relation(fields: [skillId], references: [id], onDelete: Cascade)
@@ -1094,12 +1111,22 @@ model LinkedInExperience {
   profileId        String
   company          String
   title            String
+  employmentType   String?
   description      String?
+  responsibilities String?
+  skillsUsed       String[] @default([])
   location         String?
   startDate        DateTime?
   endDate          DateTime?
   isCurrent        Boolean  @default(false)
+  sourceType       String   @default("LEGACY_UNKNOWN")
+  sourceReference  String?
+  userReviewedAt   DateTime?
+  verified         Boolean  @default(false)
+  evidenceType     String   @default("UNKNOWN")
+  evidenceConfidence Float?
   createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
   profile          LinkedInProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
 
@@ -1113,9 +1140,19 @@ model LinkedInEducation {
   institution      String
   degree           String?
   field            String?
+  grade            String?
+  activities       String?
+  description      String?
   startDate        DateTime?
   endDate          DateTime?
+  sourceType       String   @default("LEGACY_UNKNOWN")
+  sourceReference  String?
+  userReviewedAt   DateTime?
+  verified         Boolean  @default(false)
+  evidenceType     String   @default("UNKNOWN")
+  evidenceConfidence Float?
   createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
   profile          LinkedInProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
 

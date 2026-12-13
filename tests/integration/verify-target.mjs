@@ -113,7 +113,7 @@ async function main() {
     }
 
     const expected = expectedMigrations();
-    if (expected.length !== 32) throw new Error('Expected 32 reviewed checked-in Prisma migrations.');
+    if (expected.length !== 33) throw new Error('Expected 33 reviewed checked-in Prisma migrations.');
     let applicationUserCount = 0;
     if (identity.has_user_table) {
       const [applicationUsers] = await prisma.$queryRaw`SELECT count(*)::int AS count FROM public."User"`;
@@ -130,8 +130,9 @@ async function main() {
       const careerSnapshotMigration = '20261212130000_career_analysis_evidence_snapshot';
       const roadmapVerificationMigration = '20261212140000_roadmap_task_verification';
       const roadmapOutboxMigration = '20261212150000_roadmap_sync_outbox';
+      const linkedinImportMigration = '20261213120000_linkedin_import_provenance';
       if (
-        expected.slice(-8).map(({ name }) => name).join(',') !== [
+        expected.slice(-9).map(({ name }) => name).join(',') !== [
           relationMigration,
           resumeMigration,
           githubMigration,
@@ -140,6 +141,7 @@ async function main() {
           careerSnapshotMigration,
           roadmapVerificationMigration,
           roadmapOutboxMigration,
+          linkedinImportMigration,
         ].join(',')
         || !identity.has_migration_history
       ) {
@@ -149,7 +151,7 @@ async function main() {
         SELECT migration_name, checksum, finished_at, rolled_back_at
         FROM public."_prisma_migrations"
       `;
-      assertMigrationHistory(records, expected.slice(0, -8));
+      assertMigrationHistory(records, expected.slice(0, -1));
 
       phase = 'GitHub repository duplicate preflight';
       const [githubTables] = await prisma.$queryRaw`
