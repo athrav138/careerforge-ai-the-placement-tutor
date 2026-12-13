@@ -26,7 +26,7 @@ export const maxDuration = 60;
  * - reconcileMode: 'recent' or 'all' (default 'recent')
  * - reconcileStaleWindowHours: number, stale window in hours (default 168 = 7 days)
  */
-export async function POST(request: Request) {
+async function handleWorkerRequest(request: Request) {
   const secret = process.env.ROADMAP_SYNC_WORKER_SECRET;
   if (!secret) {
     return NextResponse.json({ error: "Worker endpoint is not configured." }, { status: 503 });
@@ -105,4 +105,14 @@ export async function POST(request: Request) {
     }));
     return NextResponse.json({ error: "Worker execution failed." }, { status: 500 });
   }
+}
+
+// Vercel Cron invokes scheduled routes with GET. Keep the same bearer-secret
+// check for both scheduled and manual worker requests.
+export async function GET(request: Request) {
+  return handleWorkerRequest(request);
+}
+
+export async function POST(request: Request) {
+  return handleWorkerRequest(request);
 }

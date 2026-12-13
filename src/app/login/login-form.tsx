@@ -51,7 +51,7 @@ function LoginForm() {
             <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#79d8e3]" />
             Resume review preview
           </div>
-          <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-white/15 bg-[#0b1524] shadow-[0_24px_70px_rgba(2,8,23,0.45)]">
+          <div className="relative aspect-video overflow-hidden rounded-2xl border border-white/15 bg-[#0b1524] shadow-[0_24px_70px_rgba(2,8,23,0.45)]">
             <ReducedMotionVideo
               src="/videos/resume-skill-analysis.mp4"
               disableAtMaxWidth={1023}

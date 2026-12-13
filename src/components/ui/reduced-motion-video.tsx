@@ -34,16 +34,16 @@ export default function ReducedMotionVideo({
     };
   }, [disableAtMaxWidth]);
 
-  if (!canAnimate || failed) return null;
+  if (failed) return null;
 
   return (
     <video
       aria-hidden="true"
-      autoPlay
+      autoPlay={canAnimate}
       loop
       muted
       playsInline
-      preload="none"
+      preload={canAnimate ? "auto" : "metadata"}
       onError={() => setFailed(true)}
       className={className}
     >
