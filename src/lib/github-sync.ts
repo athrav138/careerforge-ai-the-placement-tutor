@@ -6,13 +6,15 @@ import {
   GitHubApiError,
   GitHubClient,
   GitHubRateLimitError,
-  detectTechnologies,
+  detectTechnologyEvidence,
   mapWithConcurrency,
   type GitHubRepository as GitHubRepoPayload,
 } from "@/lib/github-client";
 import { decryptGitHubToken, encryptGitHubToken } from "@/lib/github-token-crypto";
+import { getGitHubAppClientCredentials, refreshGitHubAppToken, type TokenExchangeResult } from "@/lib/github-oauth";
 import { getGitHubSchemaCapabilities, type GitHubSchemaCapabilities } from "@/lib/github-schema";
 import { ensureSkillRecords } from "@/lib/skill-resolver";
+import { analyzeReadme } from "@/lib/github-readme";
 import { isMissingSchemaError } from "@/lib/schema-compat";
 
 // Maximum repositories enriched (languages + README) per sync run. The full
@@ -45,7 +47,7 @@ function isAuthError(error: unknown): boolean {
 /** Strip a raw /user payload down to safe, displayable profile fields. */
 export function sanitizeProfileSnapshot(profile: Record<string, unknown>, organizations: { login: string; html_url: string }[]) {
   const allowed = [
-    "login", "name", "bio", "company", "location", "email", "blog",
+    "login", "name", "bio", "company", "location", "blog",
     "twitter_username", "html_url", "avatar_url", "type", "public_repos",
     "public_gists", "followers", "following", "created_at",
   ] as const;
@@ -70,8 +72,10 @@ function baseRepoData(connectionId: string, repo: GitHubRepoPayload) {
     forks: repo.forks_count,
     topics: repo.topics ?? [],
     isPublic: repo.visibility ? repo.visibility === "public" : repo.private !== true,
+    isAccessible: true,
     hasReadme: false,
     hasLicense: repo.license?.key != null || repo.license?.spdx_id != null,
+    readmeTechnologies: [] as string[],
     licenseName: repo.license?.name ?? repo.license?.spdx_id ?? null,
     isFork: repo.fork === true,
     isArchived: repo.archived === true,
@@ -98,11 +102,14 @@ function repoWriteData(
   const data = baseRepoData(connectionId, repo);
   if (!caps.extendedRepos) {
     const legacy = { ...data } as Record<string, unknown>;
-    for (const key of ["licenseName", "isFork", "isArchived", "watchers", "openIssues", "defaultBranch", "ownerLogin", "homepageUrl", "readmeUrl", "diskUsage", "enrichedAt"]) {
+    for (const key of ["licenseName", "isFork", "isArchived", "watchers", "openIssues", "defaultBranch", "ownerLogin", "homepageUrl", "readmeUrl", "diskUsage", "enrichedAt", "isAccessible", "readmeTechnologies", "manifestTechnologies"]) {
       delete legacy[key];
     }
     return legacy as ReturnType<typeof baseRepoData>;
   }
+  if (!caps.repositoryAccessibility) delete (data as Record<string, unknown>).isAccessible;
+  if (!caps.readmeTechnologyEvidence) delete (data as Record<string, unknown>).readmeTechnologies;
+  if (!caps.manifestTechnologyEvidence) delete (data as Record<string, unknown>).manifestTechnologies;
   return data;
 }
 
@@ -154,7 +161,7 @@ export function getGitHubConnectionForUser(studentProfileId: string) {
 }
 
 /** Load connection metadata fields that only exist post-migration. */
-export function getGitHubConnectionMeta(connectionId: string) {
+export function getGitHubConnectionMeta(connectionId: string, caps?: GitHubSchemaCapabilities) {
   return prisma.gitHubConnection.findUnique({
     where: { id: connectionId },
     select: {
@@ -163,6 +170,7 @@ export function getGitHubConnectionMeta(connectionId: string) {
       syncError: true,
       syncStartedAt: true,
       totalRepositories: true,
+      ...(caps?.githubAppAuth ? { authMode: true, tokenExpiresAt: true } : {}),
     },
   });
 }
@@ -170,23 +178,121 @@ export function getGitHubConnectionMeta(connectionId: string) {
 /** Store (or replace) the encrypted token for a student's GitHub connection. */
 export async function storeGitHubToken(
   studentProfileId: string,
-  accessToken: string,
-  scope?: string | null,
+  token: TokenExchangeResult,
+  githubUserId: string,
+  username: string,
 ): Promise<void> {
   const caps = await getGitHubSchemaCapabilities();
-  const encrypted = encryptGitHubToken(accessToken);
-  const data = {
-    accessToken: encrypted,
-    ...(scope !== undefined ? { scope } : {}),
-    isActive: true,
-    ...(caps.connectionMeta ? { syncStatus: "PENDING", syncError: null } : {}),
-  };
-  await prisma.gitHubConnection.upsert({
-    where: { studentProfileId },
-    create: { studentProfileId, username: "", ...data },
-    update: data,
-    select: { id: true },
+  if (!caps.githubAppAuth || !caps.oauthAttempts) {
+    throw new Error("GitHub App authorization migration is required.");
+  }
+  if (!token.refreshToken || !token.expiresAt || !token.refreshTokenExpiresAt || !/^\d+$/.test(githubUserId) || !username) {
+    throw new Error("GitHub App authorization response is incomplete.");
+  }
+  const linkedAccount = await prisma.gitHubConnection.findUnique({
+    where: { githubUserId },
+    select: { studentProfileId: true },
   });
+  if (linkedAccount && linkedAccount.studentProfileId !== studentProfileId) {
+    throw new Error("This GitHub account is already connected to another CareerForge profile.");
+  }
+  const existing = await prisma.gitHubConnection.findUnique({
+    where: { studentProfileId },
+    select: { id: true, username: true },
+  });
+  if (existing && existing.username.toLowerCase() !== username.toLowerCase()) {
+    // Switching to a different GitHub account retains the previous account's
+    // repository and featured history as inaccessible/disconnected records
+    // rather than deleting them; the new account's sync activates only its own
+    // public repositories and rebuilds active skill evidence from them.
+    if (caps.repositoryAccessibility) {
+      await prisma.gitHubRepository.updateMany({
+        where: { connectionId: existing.id, isAccessible: true },
+        data: { isAccessible: false },
+      });
+    }
+  }
+  const data = {
+    accessToken: encryptGitHubToken(token.accessToken),
+    refreshToken: encryptGitHubToken(token.refreshToken),
+    tokenExpiresAt: token.expiresAt,
+    refreshTokenExpiresAt: token.refreshTokenExpiresAt,
+    githubUserId,
+    authMode: "GITHUB_APP_PUBLIC",
+    username,
+    // GitHub App user tokens use app permissions; no OAuth repo scopes are requested.
+    scope: token.scope ?? "",
+    isActive: true,
+    ...(caps.connectionMeta ? { syncStatus: "PENDING", syncError: null, syncStartedAt: null } : {}),
+  };
+  try {
+    await prisma.gitHubConnection.upsert({
+      where: { studentProfileId },
+      create: { studentProfileId, ...data },
+      update: data,
+      select: { id: true },
+    });
+  } catch (error) {
+    if (error && typeof error === "object" && "code" in error && error.code === "P2002") {
+      throw new Error("This GitHub account is already connected to another CareerForge profile.");
+    }
+    throw error;
+  }
+}
+
+/** Return a live App user token, rotating encrypted refresh credentials when needed. */
+export async function getGitHubAppAccessTokenForUser(studentProfileId: string): Promise<string> {
+  const caps = await getGitHubSchemaCapabilities();
+  if (!caps.githubAppAuth) throw new GitHubSyncError("Apply the GitHub authorization migration, then reconnect.", "AUTH");
+  const connection = await prisma.gitHubConnection.findUnique({
+    where: { studentProfileId },
+    select: { id: true, isActive: true, authMode: true, accessToken: true, refreshToken: true, tokenExpiresAt: true, refreshTokenExpiresAt: true },
+  });
+  if (!connection) throw new GitHubSyncError("GitHub is not connected.", "NOT_CONNECTED");
+  if (!connection.isActive || !connection.accessToken) {
+    throw new GitHubSyncError("GitHub is disconnected. Reconnect your account.", "AUTH");
+  }
+  if (connection.authMode !== "GITHUB_APP_PUBLIC" || !connection.refreshToken) {
+    throw new GitHubSyncError("Reconnect GitHub using the public repository authorization.", "AUTH");
+  }
+  if (!connection.tokenExpiresAt || connection.tokenExpiresAt.getTime() > Date.now() + 60_000) {
+    return decryptGitHubToken(connection.accessToken);
+  }
+  if (!connection.refreshTokenExpiresAt || connection.refreshTokenExpiresAt.getTime() <= Date.now()) {
+    throw new GitHubSyncError("GitHub refresh token expired. Reconnect your account.", "AUTH");
+  }
+  const credentials = getGitHubAppClientCredentials();
+  if (!credentials) throw new GitHubSyncError("GitHub App credentials are not configured.", "AUTH");
+
+  try {
+    const refreshed = await refreshGitHubAppToken(credentials, decryptGitHubToken(connection.refreshToken));
+    if (!refreshed.refreshToken || !refreshed.expiresAt || !refreshed.refreshTokenExpiresAt) {
+      throw new Error("GitHub did not return an expiring token pair.");
+    }
+    const written = await prisma.gitHubConnection.updateMany({
+      where: { id: connection.id, refreshToken: connection.refreshToken },
+      data: {
+        accessToken: encryptGitHubToken(refreshed.accessToken),
+        refreshToken: encryptGitHubToken(refreshed.refreshToken),
+        tokenExpiresAt: refreshed.expiresAt,
+        refreshTokenExpiresAt: refreshed.refreshTokenExpiresAt,
+        scope: refreshed.scope ?? "",
+      },
+    });
+    if (written.count === 1) return refreshed.accessToken;
+  } catch {
+    // Another request may have rotated the same refresh token first. Re-read
+    // and accept the new token only if its persisted expiry is still valid.
+  }
+
+  const latest = await prisma.gitHubConnection.findUnique({
+    where: { studentProfileId },
+    select: { accessToken: true, tokenExpiresAt: true, authMode: true },
+  });
+  if (latest?.authMode === "GITHUB_APP_PUBLIC" && latest.tokenExpiresAt && latest.tokenExpiresAt.getTime() > Date.now() + 60_000) {
+    return decryptGitHubToken(latest.accessToken);
+  }
+  throw new GitHubSyncError("GitHub authorization could not be refreshed. Reconnect your account.", "AUTH");
 }
 
 /**
@@ -197,42 +303,79 @@ export async function storeGitHubToken(
  */
 export async function syncGitHubConnection(studentProfileId: string): Promise<GitHubSyncSummary> {
   const caps = await getGitHubSchemaCapabilities();
+  if (!caps.githubAppAuth || !caps.oauthAttempts) {
+    throw new GitHubSyncError("GitHub App storage is unavailable; apply the GitHub authorization migration.", "FAILED");
+  }
   const connection = await prisma.gitHubConnection.findUnique({
     where: { studentProfileId },
     select: {
       id: true,
       accessToken: true,
+      refreshToken: true,
+      tokenExpiresAt: true,
+      refreshTokenExpiresAt: true,
+      githubUserId: true,
+      authMode: true,
       username: true,
       lastSyncedAt: true,
-      ...(caps.connectionMeta ? { syncStartedAt: true, syncStatus: true } : {}),
+      syncStartedAt: true,
+      syncStatus: true,
     },
   });
   if (!connection) {
     throw new GitHubSyncError("GitHub is not connected.", "NOT_CONNECTED");
   }
 
-  if (caps.connectionMeta && connection.syncStatus === "SYNCING" && connection.syncStartedAt) {
-    const elapsed = Date.now() - connection.syncStartedAt.getTime();
-    if (elapsed < SYNC_LOCK_MS) {
-      return { status: "ALREADY_RUNNING", repositories: 0, skills: 0, enriched: 0, message: "A synchronization is already in progress." };
-    }
+  if (connection.authMode !== "GITHUB_APP_PUBLIC" || !connection.githubUserId || !connection.refreshToken) {
+    await setSyncState(connection.id, {
+      status: "AUTH_ERROR",
+      error: "This connection uses the retired broad OAuth authorization. Reconnect using the GitHub App public repository flow.",
+      startedAt: null,
+    }, caps);
+    throw new GitHubSyncError("Reconnect GitHub to continue with public repository access.", "AUTH");
   }
 
-  const accessToken = decryptGitHubToken(connection.accessToken);
+  const lockStartedAt = new Date();
+  const claimed = await prisma.gitHubConnection.updateMany({
+    where: {
+      id: connection.id,
+      authMode: "GITHUB_APP_PUBLIC",
+      OR: [
+        { syncStatus: { not: "SYNCING" } },
+        { syncStartedAt: null },
+        { syncStartedAt: { lte: new Date(lockStartedAt.getTime() - SYNC_LOCK_MS) } },
+      ],
+    },
+    data: { syncStatus: "SYNCING", syncError: null, syncStartedAt: lockStartedAt },
+  });
+  if (claimed.count !== 1) {
+    return { status: "ALREADY_RUNNING", repositories: 0, skills: 0, enriched: 0, message: "A synchronization is already in progress." };
+  }
+
+  let accessToken: string;
+  try {
+    accessToken = await getGitHubAppAccessTokenForUser(studentProfileId);
+  } catch {
+    await setSyncState(connection.id, {
+      status: "AUTH_ERROR",
+      error: "GitHub authorization expired or could not be refreshed. Reconnect your account.",
+      startedAt: null,
+    }, caps);
+    throw new GitHubSyncError("GitHub authorization expired or could not be refreshed. Reconnect your account.", "AUTH");
+  }
+
   const client = new GitHubClient(accessToken);
 
-  await setSyncState(connection.id, { status: "SYNCING", error: null, startedAt: new Date() }, caps);
-
   let profile;
-  let organizations: { login: string; html_url: string }[] = [];
+  const organizations: { login: string; html_url: string }[] = [];
   let repos: GitHubRepoPayload[];
   let listComplete = false;
   try {
-    [profile, organizations, repos] = await Promise.all([
-      client.getProfile(),
-      client.getOrganizations().catch(() => [] as { login: string; html_url: string }[]),
-      client.getAllRepositories(),
-    ]);
+    profile = await client.getProfile();
+    if (String(profile.id) !== connection.githubUserId) {
+      throw new GitHubApiError("GitHub account identity changed.", 401);
+    }
+    repos = await client.getPublicOwnedRepositories(profile.login);
     listComplete = true;
   } catch (error) {
     const auth = isAuthError(error);
@@ -309,6 +452,7 @@ export async function syncGitHubConnection(studentProfileId: string): Promise<Gi
             updatedAt: data.updatedAt,
             pushedAt: data.pushedAt,
             lastSyncedAt: now,
+            ...(caps.repositoryAccessibility ? { isAccessible: true } : {}),
             ...(caps.extendedRepos
               ? {
                   licenseName: data.licenseName,
@@ -340,7 +484,7 @@ export async function syncGitHubConnection(studentProfileId: string): Promise<Gi
 
   // Remove repositories GitHub no longer returns — only after a COMPLETE
   // listing, and never rows the student has featured.
-  if (listComplete) {
+  if (listComplete && !caps.repositoryAccessibility) {
     const stale = await prisma.gitHubRepository.findMany({
       where: { connectionId: connection.id, repositoryId: { notIn: seenRepositoryIds } },
       select: { id: true, repositoryId: true },
@@ -361,9 +505,23 @@ export async function syncGitHubConnection(studentProfileId: string): Promise<Gi
     }
   }
 
+  if (listComplete && caps.repositoryAccessibility) {
+    // Quarantine private or no-longer-accessible records instead of deleting
+    // repository and featured metadata. The dashboard and intelligence paths
+    // exclude these rows until they become public and sync successfully again.
+    await prisma.gitHubRepository.updateMany({
+      where: { connectionId: connection.id, isPublic: false, isAccessible: true },
+      data: { isAccessible: false },
+    });
+    await prisma.gitHubRepository.updateMany({
+      where: { connectionId: connection.id, isPublic: true, repositoryId: { notIn: seenRepositoryIds }, isAccessible: true },
+      data: { isAccessible: false },
+    });
+  }
+
   // Bounded enrichment: languages + README for repos not enriched recently.
   const repoRows = await prisma.gitHubRepository.findMany({
-    where: { connectionId: connection.id },
+    where: { connectionId: connection.id, isPublic: true, ...(caps.repositoryAccessibility ? { isAccessible: true } : {}) },
     select: {
       id: true,
       repositoryId: true,
@@ -376,6 +534,9 @@ export async function syncGitHubConnection(studentProfileId: string): Promise<Gi
       readmeLength: true,
       isPublic: true,
       pushedAt: true,
+      ...(caps.readmeTechnologyEvidence ? { readmeTechnologies: true } : {}),
+      ...(caps.manifestTechnologyEvidence ? { manifestTechnologies: true } : {}),
+      ...(caps.repositoryAccessibility ? { isAccessible: true } : {}),
       ...(caps.extendedRepos ? { enrichedAt: true, isFork: true } : {}),
     },
     orderBy: { pushedAt: "desc" },
@@ -408,12 +569,15 @@ export async function syncGitHubConnection(studentProfileId: string): Promise<Gi
     const [owner, repoName] = row.fullName.split("/");
     if (!owner || !repoName) return;
     try {
-      const [languages, readme] = await Promise.all([
+      const [languages, readme, manifestTexts] = await Promise.all([
         client.getRepositoryLanguages(owner, repoName),
         client.getRepositoryReadme(owner, repoName),
+        client.getDependencyManifestTexts(owner, repoName),
       ]);
       const readmeText = GitHubClient.decodeReadme(readme);
       const readmeLength = readmeText?.length ?? 0;
+      const readmeTechnologies = analyzeReadme(readmeText)?.mentionedTechnologies ?? [];
+      const manifestTechnologies = Array.from(new Set(manifestTexts.flatMap((text) => analyzeReadme(text)?.mentionedTechnologies ?? [])));
       const update: Record<string, unknown> = {
         languages: languages as object,
         hasReadme: readmeText != null,
@@ -424,6 +588,8 @@ export async function syncGitHubConnection(studentProfileId: string): Promise<Gi
         update.enrichedAt = now;
         update.readmeUrl = readme?.html_url ?? null;
       }
+      if (caps.readmeTechnologyEvidence) update.readmeTechnologies = readmeTechnologies;
+      if (caps.manifestTechnologyEvidence) update.manifestTechnologies = manifestTechnologies;
       await prisma.gitHubRepository.update({ where: { id: row.id }, data: update, select: { id: true } });
       enriched += 1;
     } catch (error) {
@@ -445,40 +611,56 @@ export async function syncGitHubConnection(studentProfileId: string): Promise<Gi
 
   // Rebuild skill evidence from all synced repositories.
   const refreshed = await prisma.gitHubRepository.findMany({
-    where: { connectionId: connection.id },
-    select: { repositoryId: true, name: true, topics: true, languages: true },
+    where: { connectionId: connection.id, isPublic: true, ...(caps.repositoryAccessibility ? { isAccessible: true } : {}) },
+    select: {
+      repositoryId: true, name: true, topics: true, languages: true, primaryLanguage: true,
+      ...(caps.readmeTechnologyEvidence ? { readmeTechnologies: true } : {}),
+      ...(caps.manifestTechnologyEvidence ? { manifestTechnologies: true } : {}),
+    },
   });
 
-  const skillMap = new Map<string, string[]>();
+  const skillMap = new Map<string, { repositoryIds: string[]; evidenceTypes: Set<string>; repositoryEvidence: { repositoryId: string; evidenceTypes: string[] }[] }>();
   for (const repo of refreshed) {
-    const languages = (repo.languages ?? {}) as Record<string, number>;
-    const technologies = detectTechnologies(languages, repo.name, repo.topics);
-    for (const tech of technologies) {
+    const languageStats = (repo.languages ?? {}) as Record<string, number>;
+    const languages = Object.keys(languageStats).length > 0 ? languageStats : repo.primaryLanguage ? { [repo.primaryLanguage]: 1 } : {};
+    const technologies = detectTechnologyEvidence(
+      languages,
+      repo.name,
+      repo.topics,
+      "readmeTechnologies" in repo ? repo.readmeTechnologies : [],
+      "manifestTechnologies" in repo ? repo.manifestTechnologies : [],
+    );
+    for (const [tech, evidenceTypes] of technologies) {
       const skillName = tech.trim().toLowerCase();
       if (!skillName) continue;
-      const list = skillMap.get(skillName) ?? [];
-      list.push(repo.repositoryId);
-      skillMap.set(skillName, list);
+      const evidence = skillMap.get(skillName) ?? { repositoryIds: [], evidenceTypes: new Set<string>(), repositoryEvidence: [] };
+      evidence.repositoryIds.push(repo.repositoryId);
+      evidenceTypes.forEach((type) => evidence.evidenceTypes.add(type));
+      evidence.repositoryEvidence.push({ repositoryId: repo.repositoryId, evidenceTypes });
+      skillMap.set(skillName, evidence);
     }
   }
 
   const skillEntries = Array.from(skillMap.entries());
   const skillIds = await ensureSkillRecords(skillEntries.map(([name]) => name), "TECHNICAL");
-  const skillsWithIds = skillEntries.flatMap(([name, repoIds]) => {
+  const skillsWithIds = skillEntries.flatMap(([name, evidence]) => {
     const skillId = skillIds.get(name);
-    return skillId ? [{ skillId, repoIds }] : [];
+    return skillId ? [{ skillId, ...evidence }] : [];
   });
 
   await prisma.$transaction(async (tx) => {
     await tx.gitHubSkillEvidence.deleteMany({ where: { connectionId: connection.id } });
     if (skillsWithIds.length > 0) {
       await tx.gitHubSkillEvidence.createMany({
-        data: skillsWithIds.map(({ skillId, repoIds }) => ({
+        data: skillsWithIds.map(({ skillId, repositoryIds, evidenceTypes, repositoryEvidence }) => ({
           connectionId: connection.id,
           skillId,
-          repositoryIds: repoIds,
-          confidence: repoIds.length >= 3 ? "HIGH" : repoIds.length >= 2 ? "MEDIUM" : "LOW",
-          evidenceCount: repoIds.length,
+          repositoryIds: repositoryIds,
+          confidence: repositoryIds.length >= 3 && evidenceTypes.size >= 2 ? "HIGH" : repositoryIds.length >= 2 || evidenceTypes.size >= 2 ? "MEDIUM" : "LOW",
+          evidenceTypes: Array.from(evidenceTypes),
+          evidenceDetails: repositoryEvidence,
+          verificationStatus: "UNVERIFIED",
+          evidenceCount: repositoryIds.length,
           lastAnalyzedAt: now,
         })),
       });
@@ -503,14 +685,4 @@ export async function syncGitHubConnection(studentProfileId: string): Promise<Gi
     enriched,
     message: status === "PARTIAL" ? "Synchronization partially completed; remaining repositories will be enriched on the next sync." : undefined,
   };
-}
-
-/** OAuth/PAT entry point: persist the token, then synchronize. */
-export async function connectAndSyncGitHub(
-  studentProfileId: string,
-  accessToken: string,
-  scope?: string | null,
-): Promise<GitHubSyncSummary> {
-  await storeGitHubToken(studentProfileId, accessToken, scope);
-  return syncGitHubConnection(studentProfileId);
 }

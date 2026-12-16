@@ -30,11 +30,11 @@ export async function GET() {
 
     const [featured, repos] = await Promise.all([
       prisma.gitHubFeaturedRepository.findMany({
-        where: { connectionId: connection.id },
+        where: { connectionId: connection.id, repository: { isPublic: true, ...(caps.repositoryAccessibility ? { isAccessible: true } : {}) } },
         orderBy: [{ isPrimary: "desc" }, { position: "asc" }, { createdAt: "asc" }],
         include: { repository: true },
       }),
-      prisma.gitHubRepository.findMany({ where: { connectionId: connection.id } }),
+      prisma.gitHubRepository.findMany({ where: { connectionId: connection.id, isPublic: true, ...(caps.repositoryAccessibility ? { isAccessible: true } : {}) } }),
     ]);
 
     const manualRowIds = new Set(featured.map((f) => f.repositoryRowId));
@@ -117,7 +117,7 @@ export async function PATCH(request: Request) {
     const repositoryRowId = typeof body.repositoryRowId === "string" ? body.repositoryRowId : null;
 
     const ownsRepo = async (rowId: string) =>
-      prisma.gitHubRepository.findFirst({ where: { id: rowId, connectionId: connection.id }, select: { id: true } });
+      prisma.gitHubRepository.findFirst({ where: { id: rowId, connectionId: connection.id, isPublic: true, ...(caps.repositoryAccessibility ? { isAccessible: true } : {}) }, select: { id: true } });
 
     switch (action) {
       case "pin": {

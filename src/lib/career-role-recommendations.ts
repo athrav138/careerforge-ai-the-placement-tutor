@@ -56,7 +56,7 @@ function buildCareerEvidence(profile: NonNullable<Awaited<ReturnType<typeof load
   if (profile.githubConnection?.isActive && ["SYNCED", "PARTIAL"].includes(profile.githubConnection.syncStatus)) {
     for (const item of profile.githubConnection.skillEvidence) {
       const confidence = item.confidence.toUpperCase() as keyof typeof CAREER_SCORING_CONFIG.githubConfidenceCredits;
-      evidence.push({ name: item.skill.name, source: "GITHUB", score: CAREER_SCORING_CONFIG.githubConfidenceCredits[confidence] ?? CAREER_SCORING_CONFIG.sourceCredits.GITHUB, observedAt: item.lastAnalyzedAt.toISOString(), detail: `GitHub repository evidence (${item.evidenceCount} repositories, ${item.confidence.toLowerCase()} analyzer confidence)` });
+      evidence.push({ name: item.skill.name, source: "GITHUB", score: CAREER_SCORING_CONFIG.githubConfidenceCredits[confidence] ?? CAREER_SCORING_CONFIG.sourceCredits.GITHUB, observedAt: item.lastAnalyzedAt.toISOString(), detail: `Unverified GitHub repository signal (${item.evidenceCount} repositories, ${item.confidence.toLowerCase()} evidence strength)` });
     }
   }
   for (const item of profile.linkedinProfile?.skills ?? []) {

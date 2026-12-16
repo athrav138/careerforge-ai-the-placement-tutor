@@ -1,9 +1,9 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useActionState, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { login } from "./actions";
 import { authClient } from "@/lib/auth";
 import BrandLogo from "@/components/brand-logo";
@@ -12,23 +12,35 @@ import AuthLoading from "@/components/auth/auth-loading";
 function LoginForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [loginState, loginAction, loginPending] = useActionState(login, undefined);
+  const router = useRouter();
   const searchParams = useSearchParams();
-  const providerError = searchParams.get("error") === "profile_sync_failed"
-    ? "Your identity was verified, but your application profile could not be loaded. Please try again."
-    : searchParams.get("error") === "auth_failed"
-      ? "Sign-in could not be completed. Please try again."
+  const authError = searchParams.get("error");
+  const providerError = authError === "profile_sync_failed"
+    ? "Your identity was verified, but your CareerForge profile could not be loaded. Please try again."
+    : authError === "auth_failed" || authError === "oauth_failed"
+      ? "Google sign-in was canceled or could not be completed. Please try again."
       : "";
 
+  useEffect(() => {
+    if (loginState?.redirectTo) router.replace(loginState.redirectTo);
+  }, [loginState?.redirectTo, router]);
+
   const handleGoogleLogin = async () => {
+    if (loading) return;
+    setLoading(true);
     setError("");
     try {
       const { error: oauthError } = await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/dashboard",
+        callbackURL: "/auth/callback",
+        errorCallbackURL: "/login?error=oauth_failed",
       });
       if (oauthError) setError("Google sign-in is unavailable. Please try again.");
     } catch {
       setError("Google sign-in is unavailable. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -83,15 +95,16 @@ function LoginForm() {
           <h1 className="text-3xl font-semibold tracking-tight">Welcome back</h1>
           <p className="mt-2 text-sm leading-6 text-slate-400">Sign in to continue your career preparation.</p>
 
-          {(error || providerError) && (
+          {(error || loginState?.error || providerError) && (
             <div role="alert" className="mt-5 mb-6 rounded-xl border border-red-300/20 bg-red-400/10 p-4 text-sm leading-6 text-red-100">
-              {error || providerError}
+              {error || loginState?.error || providerError}
             </div>
           )}
 
           <button
             onClick={handleGoogleLogin}
             type="button"
+            disabled={loading}
             className="mt-7 mb-6 flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 font-medium text-white transition-colors hover:bg-white/[0.08]"
           >
             <svg viewBox="0 0 24 24" className="w-5 h-5" aria-hidden="true">
@@ -100,7 +113,7 @@ function LoginForm() {
               <path d="M5.26498 14.2949C5.02498 13.5699 4.88501 12.7999 4.88501 11.9999C4.88501 11.1999 5.01998 10.4299 5.26498 9.7049L1.275 6.60986C0.46 8.22986 0 10.0599 0 11.9999C0 13.9399 0.46 15.7699 1.28 17.3899L5.26498 14.2949Z" fill="#FBBC05" />
               <path d="M12.0004 24.0001C15.2404 24.0001 17.9654 22.935 19.9454 21.095L16.0804 18.095C15.0054 18.82 13.6204 19.245 12.0004 19.245C8.8704 19.245 6.21537 17.135 5.26537 14.29L1.27539 17.385C3.25539 21.31 7.3104 24.0001 12.0004 24.0001Z" fill="#34A853" />
             </svg>
-            Continue with Google
+            {loading ? "Connecting to Google..." : "Continue with Google"}
           </button>
 
           <div className="relative mb-6">
@@ -112,12 +125,7 @@ function LoginForm() {
             </div>
           </div>
 
-          <form action={async (formData) => {
-            setLoading(true);
-            const res = await login(formData);
-            if (res?.error) setError(res.error);
-            setLoading(false);
-          }} className="space-y-5">
+          <form action={loginAction} aria-busy={loading || loginPending} className="space-y-5">
             <div>
               <label htmlFor="login-email" className="mb-2 block text-sm font-medium text-slate-300">Email address</label>
               <input
@@ -151,10 +159,10 @@ function LoginForm() {
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || loginPending}
               className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-500 to-[#4dd4df] px-4 py-3 font-semibold text-[#08111f] transition-all hover:brightness-105 disabled:cursor-wait disabled:opacity-60"
             >
-              {loading ? "Signing in..." : "Sign In"}
+              {loginPending ? "Signing in..." : "Sign In"}
             </button>
           </form>
 

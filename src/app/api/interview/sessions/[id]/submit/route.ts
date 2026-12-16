@@ -93,8 +93,12 @@ export async function POST(req: Request, context: { params: Promise<{ id: string
     
     const commsScore = evalCount > 0 ? ((totalClarity + totalProfessionalism) / (evalCount * 2)) * 10 : null;
 
-    const updatedSession = await prisma.interviewSession.update({
-      where: { id: session.id },
+    const claim = await prisma.interviewSession.updateMany({
+      where: {
+        id: session.id,
+        studentProfileId: user.studentProfileId,
+        status: { not: "COMPLETED" },
+      },
       data: {
         status: "COMPLETED",
         completedAt: new Date(),
@@ -104,6 +108,12 @@ export async function POST(req: Request, context: { params: Promise<{ id: string
         resumeScore,
         communicationScore: commsScore
       }
+    });
+    if (claim.count === 0) {
+      return NextResponse.json({ error: "Session is already completed" }, { status: 400 });
+    }
+    const updatedSession = await prisma.interviewSession.findUnique({
+      where: { id: session.id }
     });
 
     // Roadmap updates are supplementary. The interview result is already saved,

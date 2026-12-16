@@ -12,37 +12,71 @@ const cleanupMigration = "20261205120000_remove_unlisted_job_and_notification_mo
 const indexMigration = "20261205130000_add_student_query_indexes";
 const phaseFourMigration = "20260926150140_phase4_assessment_engine";
 
-export const APPLIED_CHECKSUM_ALLOWLIST = Object.freeze({
-  [phaseFourMigration]: Object.freeze({
-    ledgerChecksum: "ba38ef984ee46bb5c86279fbdd8f61439b5d73a48e6aaad35015e52f9a35845c",
-    repoChecksum: "f53295f2dabe9658477dbdeefe341ff9dd395dd5345abb157dbdedcea1c9285f",
-  }),
-});
+export const APPLIED_CHECKSUM_ALLOWLIST = Object.freeze({});
 
-export function evaluateAppliedChecksums(completedEntries, getRepoChecksum) {
+export function evaluateAppliedChecksums(completedEntries, getRepoChecksum, ownerAcceptances = {}, targetIdentity = {}, customAllowlist = null) {
   const checksumMismatches = [];
   const allowlistedMatches = [];
+  const ownerAcceptanceRequired = [];
+  const ownerAcceptanceInvalid = [];
+  const allowlist = customAllowlist || APPLIED_CHECKSUM_ALLOWLIST;
+
+  function validateAcceptance(name, acceptance, allowed, ledgerChecksum, repoChecksum) {
+    if (!acceptance || typeof acceptance !== "object") return "acceptance record is missing or not an object";
+    if (acceptance.migration !== name) return `acceptance migration '${acceptance.migration}' does not match '${name}'`;
+    if (acceptance.ledgerChecksum !== ledgerChecksum) return "acceptance ledgerChecksum does not match";
+    if (acceptance.repoChecksum !== repoChecksum) return "acceptance repoChecksum does not match";
+    if (acceptance.decision !== "ACCEPT_HISTORICAL_DATA_LOSS") return "acceptance decision must be ACCEPT_HISTORICAL_DATA_LOSS";
+    if (!acceptance.approvalRecordId) return "acceptance missing approvalRecordId";
+    if (!acceptance.approvalDoc) return "acceptance missing approvalDoc";
+    if (!acceptance.approver) return "acceptance missing approver";
+    if (!acceptance.approvalDate) return "acceptance missing approvalDate";
+    if (!acceptance.scope || acceptance.scope !== "migration_deployment") return "acceptance scope must be 'migration_deployment'";
+    if (acceptance.targetDatabase && targetIdentity.database && acceptance.targetDatabase !== targetIdentity.database) {
+      return `acceptance targetDatabase '${acceptance.targetDatabase}' does not match current '${targetIdentity.database}'`;
+    }
+    if (acceptance.targetBranch && targetIdentity.branch && acceptance.targetBranch !== targetIdentity.branch) {
+      return `acceptance targetBranch '${acceptance.targetBranch}' does not match current '${targetIdentity.branch}'`;
+    }
+    return null;
+  }
+
   for (const [name, row] of completedEntries) {
     const repoChecksum = getRepoChecksum(name);
     if (!repoChecksum || repoChecksum === row.checksum) continue;
-    const allowed = Object.prototype.hasOwnProperty.call(APPLIED_CHECKSUM_ALLOWLIST, name)
-      ? APPLIED_CHECKSUM_ALLOWLIST[name]
+    const allowed = Object.prototype.hasOwnProperty.call(allowlist, name)
+      ? allowlist[name]
       : null;
     if (
       allowed &&
       row.checksum === allowed.ledgerChecksum &&
       repoChecksum === allowed.repoChecksum
     ) {
+      const acceptance = ownerAcceptances[name];
+      if (allowed.requiresOwnerAcceptance) {
+        const validationError = validateAcceptance(name, acceptance, allowed, row.checksum, repoChecksum);
+        if (validationError) {
+          ownerAcceptanceInvalid.push({
+            migration: name,
+            ledgerChecksum: row.checksum,
+            repoChecksum,
+            requiredDoc: allowed.ownerDecisionDoc,
+            reason: validationError,
+          });
+          continue;
+        }
+      }
       allowlistedMatches.push({
         migration: name,
         ledgerChecksum: row.checksum,
         repoChecksum,
+        ownerAccepted: !!acceptance,
       });
       continue;
     }
     checksumMismatches.push(name);
   }
-  return { checksumMismatches, allowlistedMatches };
+  return { checksumMismatches, allowlistedMatches, ownerAcceptanceRequired, ownerAcceptanceInvalid };
 }
 const resumeIndexSpecs = [
   { name: "CareerAnalysis_profile_role_created_idx", table: "CareerAnalysis", columns: ["studentProfileId", "careerRoleId", "createdAt"] },
@@ -144,15 +178,51 @@ async function main() {
   const failed = ledger.filter((row) => !row.finished_at && !row.rolled_back_at).map((row) => row.migration_name);
   if (failed.length) blockers.push({ code: "FAILED_MIGRATION_LEDGER_ROWS", names: failed });
 
-  const { checksumMismatches, allowlistedMatches } = evaluateAppliedChecksums(
+  const ownerAcceptances = process.env.CAREERFORGE_OWNER_ACCEPTED_CHECKSUMS
+    ? JSON.parse(process.env.CAREERFORGE_OWNER_ACCEPTED_CHECKSUMS)
+    : {};
+
+  const targetIdentity = {
+    database: identity.database_name,
+    branch: process.env.NEON_BRANCH_ID || process.env.CAREERFORGE_TARGET_BRANCH || null,
+  };
+
+  const { checksumMismatches, allowlistedMatches, ownerAcceptanceRequired, ownerAcceptanceInvalid } = evaluateAppliedChecksums(
     completed.entries(),
     (name) => (localNames.has(name) ? digestMigration(name) : null),
+    ownerAcceptances,
+    targetIdentity,
   );
   if (allowlistedMatches.length) {
     for (const entry of allowlistedMatches) {
       warnings.push(
-        `Accepted documented historical checksum pair for ${entry.migration} (ledger ${entry.ledgerChecksum}, repo ${entry.repoChecksum}).`,
+        `Owner-accepted historical checksum pair for ${entry.migration} (ledger ${entry.ledgerChecksum}, repo ${entry.repoChecksum}).`,
       );
+    }
+  }
+  if (ownerAcceptanceRequired.length) {
+    for (const entry of ownerAcceptanceRequired) {
+      blockers.push({
+        code: "OWNER_ACCEPTANCE_REQUIRED",
+        migration: entry.migration,
+        ledgerChecksum: entry.ledgerChecksum,
+        repoChecksum: entry.repoChecksum,
+        requiredDoc: entry.requiredDoc,
+        message: `Historical checksum mismatch for ${entry.migration} requires owner acceptance. See ${entry.requiredDoc} for the decision document.`,
+      });
+    }
+  }
+  if (ownerAcceptanceInvalid.length) {
+    for (const entry of ownerAcceptanceInvalid) {
+      blockers.push({
+        code: "OWNER_ACCEPTANCE_INVALID",
+        migration: entry.migration,
+        ledgerChecksum: entry.ledgerChecksum,
+        repoChecksum: entry.repoChecksum,
+        requiredDoc: entry.requiredDoc,
+        reason: entry.reason,
+        message: `Owner acceptance for ${entry.migration} is invalid: ${entry.reason}. See ${entry.requiredDoc} for required format.`,
+      });
     }
   }
   if (checksumMismatches.length) blockers.push({ code: "APPLIED_MIGRATION_CHECKSUM_MISMATCH", names: checksumMismatches });
@@ -248,6 +318,8 @@ async function main() {
     migrationCount: migrations.length,
     appliedCount: completed.size,
     allowlistedChecksumMismatches: allowlistedMatches,
+    ownerAcceptanceRequired,
+    ownerAcceptanceInvalid,
     pending,
     failed,
     archiveChecks,

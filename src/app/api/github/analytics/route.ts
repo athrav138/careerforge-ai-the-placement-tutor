@@ -3,7 +3,7 @@ import { getCurrentUser } from "@/lib/auth-server";
 import { prisma } from "@/lib/prisma";
 import { getGitHubSchemaCapabilities } from "@/lib/github-schema";
 import { evaluateProject } from "@/lib/github-project-score";
-import { getGitHubConnectionForUser } from "@/lib/github-sync";
+import { getGitHubConnectionForUser, getGitHubConnectionMeta } from "@/lib/github-sync";
 
 // GET /api/github/analytics — portfolio analytics computed entirely from
 // synchronized GitHub data. Every metric is labeled by its evidence source;
@@ -19,10 +19,12 @@ export async function GET() {
       return NextResponse.json({ error: "GitHub not connected" }, { status: 404 });
     }
     const caps = await getGitHubSchemaCapabilities();
+    const connectionMeta = caps.connectionMeta ? await getGitHubConnectionMeta(connection.id, caps) : null;
+    const evidenceReady = connection.isActive && ["SYNCED", "PARTIAL"].includes(connectionMeta?.syncStatus ?? "") && connectionMeta?.authMode === "GITHUB_APP_PUBLIC";
 
     const [repos, skillEvidence, studentProfile] = await Promise.all([
       prisma.gitHubRepository.findMany({
-        where: { connectionId: connection.id },
+        where: { connectionId: connection.id, isPublic: true, ...(caps.repositoryAccessibility ? { isAccessible: true } : {}) },
         select: {
           id: true, name: true, fullName: true, description: true, url: true,
           primaryLanguage: true, languages: true, stars: true, forks: true,
@@ -142,21 +144,22 @@ export async function GET() {
     const evidenceNames = skillEvidence.map((e) => e.skill?.name?.toLowerCase()).filter(Boolean) as string[];
     const matched = requiredSkills.filter((skill) => evidenceNames.includes(skill));
     const missing = requiredSkills.filter((skill) => !evidenceNames.includes(skill));
+    const safeSkillEvidence = evidenceReady ? skillEvidence : [];
     const careerRelevance = {
       targetCareer: studentProfile?.targetCareer?.title ?? null,
       requiredSkillCount: requiredSkills.length,
-      githubEvidenceMatches: matched,
-      missingSkills: missing,
+      githubEvidenceMatches: evidenceReady ? matched : [],
+      missingSkills: evidenceReady ? missing : requiredSkills,
       note: "GitHub evidence shows technology exposure in repositories; it does not prove assessed proficiency.",
     };
 
     // --- Skill evidence summary ---
     const skills = {
-      total: skillEvidence.length,
-      highConfidence: skillEvidence.filter((s) => s.confidence === "HIGH").length,
-      mediumConfidence: skillEvidence.filter((s) => s.confidence === "MEDIUM").length,
-      lowConfidence: skillEvidence.filter((s) => s.confidence === "LOW").length,
-      byCategory: skillEvidence.reduce<Record<string, number>>((acc, s) => {
+      total: safeSkillEvidence.length,
+      highConfidence: safeSkillEvidence.filter((s) => s.confidence === "HIGH").length,
+      mediumConfidence: safeSkillEvidence.filter((s) => s.confidence === "MEDIUM").length,
+      lowConfidence: safeSkillEvidence.filter((s) => s.confidence === "LOW").length,
+      byCategory: safeSkillEvidence.reduce<Record<string, number>>((acc, s) => {
         const category = s.skill?.category ?? "Uncategorized";
         acc[category] = (acc[category] ?? 0) + 1;
         return acc;

@@ -34,10 +34,10 @@ test("current auth server keeps SDK session cookies, handlers, protected-route m
   expect(loginActions).toContain("getNeonAuth().signUp.email({");
 });
 
-test("registration completes Neon email-code verification when sign-up requires it", () => {
-  expect(loginActions).toContain("verificationRequired: true");
-  expect(registerForm).toContain("authClient.emailOtp.verifyEmail({");
-  expect(registerForm).toContain("authClient.emailOtp.sendVerificationOtp({");
-  expect(registerForm).toContain('type: "email-verification"');
-  expect(registerForm).toContain("Continue to sign in");
+test("registration opens a session without an email OTP step", () => {
+  expect(loginActions).not.toContain("verificationRequired");
+  expect(registerForm).not.toContain("emailOtp");
+  expect(registerForm).not.toContain('name="otp"');
+  expect(registerForm).toContain('callbackURL: "/auth/callback"');
+  expect(loginActions.match(/redirectTo: "\/auth\/callback"/g)).toHaveLength(2);
 });

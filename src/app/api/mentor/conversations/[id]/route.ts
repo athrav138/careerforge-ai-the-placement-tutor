@@ -10,19 +10,27 @@ async function getOwnedConversation(id: string, studentProfileId: string) {
 }
 
 export async function GET(_: Request, context: { params: Promise<{ id: string }> }) {
-  const params = await context.params;
-  const user = await getCurrentUser();
-  if (!user?.studentProfileId) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
-  const result = await getOwnedConversation(params.id, user.studentProfileId);
-  return result.response ?? NextResponse.json({ conversation: result.conversation });
+  try {
+    const params = await context.params;
+    const user = await getCurrentUser();
+    if (!user?.studentProfileId) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+    const result = await getOwnedConversation(params.id, user.studentProfileId);
+    return result.response ?? NextResponse.json({ conversation: result.conversation });
+  } catch {
+    return NextResponse.json({ error: "Unable to load mentor conversation." }, { status: 500 });
+  }
 }
 
 export async function DELETE(_: Request, context: { params: Promise<{ id: string }> }) {
-  const params = await context.params;
-  const user = await getCurrentUser();
-  if (!user?.studentProfileId) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
-  const result = await getOwnedConversation(params.id, user.studentProfileId);
-  if (result.response) return result.response;
-  await prisma.mentorConversation.delete({ where: { id: result.conversation!.id } });
-  return NextResponse.json({ success: true });
+  try {
+    const params = await context.params;
+    const user = await getCurrentUser();
+    if (!user?.studentProfileId) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+    const result = await getOwnedConversation(params.id, user.studentProfileId);
+    if (result.response) return result.response;
+    await prisma.mentorConversation.delete({ where: { id: result.conversation!.id } });
+    return NextResponse.json({ success: true });
+  } catch {
+    return NextResponse.json({ error: "Unable to delete mentor conversation." }, { status: 500 });
+  }
 }

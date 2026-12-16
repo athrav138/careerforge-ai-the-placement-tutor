@@ -69,6 +69,20 @@ const TECH_MENTIONS: Record<string, RegExp> = {
   "Jest": /\bjest\b/i,
   "Playwright": /\bplaywright\b/i,
   "Cypress": /\bcypress\b/i,
+  "Vitest": /\bvitest\b/i,
+  "pytest": /\bpytest\b/i,
+  "JUnit": /\bjunit\b/i,
+  "Redux": /\bredux\b/i,
+  "Vite": /\bvite\b/i,
+  "Webpack": /\bwebpack\b/i,
+  "Terraform": /\bterraform\b/i,
+  "Jenkins": /\bjenkins\b/i,
+  "Azure": /\bazure\b|microsoft azure/i,
+  "Google Cloud": /\bgoogle cloud\b|\bgcp\b/i,
+  "Supabase": /\bsupabase\b/i,
+  "Neon": /\bneon postgres\b|\bneon database\b/i,
+  "SQL": /\bsql\b/i,
+  "Elasticsearch": /\belasticsearch\b/i,
 };
 
 export function analyzeReadme(readmeText: string | null | undefined): ReadmeAnalysis | null {

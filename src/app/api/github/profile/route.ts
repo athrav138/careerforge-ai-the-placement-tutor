@@ -24,7 +24,9 @@ export async function GET() {
         createdAt: true,
         scope: true,
         ...(caps.connectionMeta ? { profileSnapshot: true, syncStatus: true, totalRepositories: true } : {}),
+        ...(caps.githubAppAuth ? { authMode: true } : {}),
         repositories: {
+          where: { isPublic: true, ...(caps.repositoryAccessibility ? { isAccessible: true } : {}) },
           select: {
             id: true,
             repositoryId: true,
@@ -53,6 +55,7 @@ export async function GET() {
             confidence: true,
             evidenceCount: true,
             repositoryIds: true,
+            ...(caps.skillProvenance ? { evidenceTypes: true, verificationStatus: true } : {}),
           },
         },
       },
@@ -63,8 +66,8 @@ export async function GET() {
     }
 
     const repos = connection.repositories;
-    const publicRepos = repos.filter((r) => r.isPublic);
-    const privateRepos = repos.filter((r) => !r.isPublic);
+    const syncStatus = caps.connectionMeta ? ((connection as { syncStatus?: string }).syncStatus ?? "IDLE") : "IDLE";
+    const skills = ["SYNCED", "PARTIAL"].includes(syncStatus) ? connection.skillEvidence : [];
 
     const snapshot = (connection as { profileSnapshot?: Record<string, unknown> | null }).profileSnapshot ?? null;
     const organizations = Array.isArray(snapshot?.organizations)
@@ -73,16 +76,16 @@ export async function GET() {
 
     const profileMetrics = {
       totalRepositories: repos.length,
-      publicRepositories: publicRepos.length,
-      privateRepositories: privateRepos.length,
+      publicRepositories: repos.length,
+      privateRepositories: 0,
       totalStars: repos.reduce((sum, r) => sum + r.stars, 0),
-      publicStars: publicRepos.reduce((sum, r) => sum + r.stars, 0),
+      publicStars: repos.reduce((sum, r) => sum + r.stars, 0),
       totalForks: repos.reduce((sum, r) => sum + r.forks, 0),
       repositoriesWithReadme: repos.filter((r) => r.hasReadme).length,
       repositoriesWithLicense: repos.filter((r) => r.hasLicense).length,
       uniqueLanguages: new Set(repos.map((r) => r.primaryLanguage).filter(Boolean)).size,
-      totalSkills: connection.skillEvidence.length,
-      highConfidenceSkills: connection.skillEvidence.filter((s) => s.confidence === "HIGH").length,
+      totalSkills: skills.length,
+      highConfidenceSkills: skills.filter((s) => s.confidence === "HIGH").length,
     };
 
     return NextResponse.json({
@@ -93,13 +96,15 @@ export async function GET() {
         isActive: connection.isActive,
         connectedAt: connection.createdAt,
         scope: connection.scope,
-        syncStatus: caps.connectionMeta ? ((connection as { syncStatus?: string }).syncStatus ?? "IDLE") : "IDLE",
+        syncStatus,
+        authorizationModel: "PUBLIC_REPOSITORIES_ONLY",
+        authMode: caps.githubAppAuth ? (connection as { authMode?: string }).authMode ?? "LEGACY_OAUTH" : "LEGACY_OAUTH",
       },
       profile: snapshot,
       organizations,
       metrics: profileMetrics,
       repositories: repos,
-      skills: connection.skillEvidence,
+      skills,
     });
   } catch (error) {
     console.error("GitHub profile error:", error);

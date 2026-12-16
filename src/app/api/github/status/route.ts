@@ -20,15 +20,36 @@ export async function GET() {
     if (!connection) {
       return NextResponse.json({
         connected: false,
-        oauthConfigured: Boolean(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET),
+        oauthConfigured: Boolean(process.env.GITHUB_APP_CLIENT_ID && process.env.GITHUB_APP_CLIENT_SECRET),
+        authorizationModel: "PUBLIC_REPOSITORIES_ONLY",
+        privateRepositoriesSupported: false,
       });
     }
 
-    const repoCount = await prisma.gitHubRepository.count({ where: { connectionId: connection.id } });
-    const meta = caps.connectionMeta ? await getGitHubConnectionMeta(connection.id) : null;
+    const visibleRepositoryWhere = {
+      connectionId: connection.id,
+      isPublic: true,
+      ...(caps.repositoryAccessibility ? { isAccessible: true } : {}),
+    };
+    const [repoCount, quarantinedRepositoryCount] = await Promise.all([
+      prisma.gitHubRepository.count({ where: visibleRepositoryWhere }),
+      prisma.gitHubRepository.count({
+        where: {
+          connectionId: connection.id,
+          OR: [
+            { isPublic: false },
+            ...(caps.repositoryAccessibility ? [{ isAccessible: false }] : []),
+          ],
+        },
+      }),
+    ]);
+    const meta = caps.connectionMeta ? await getGitHubConnectionMeta(connection.id, caps) : null;
+    const isDisconnected = !connection.isActive || (caps.connectionMeta && meta?.syncStatus === "DISCONNECTED");
 
     return NextResponse.json({
-      connected: true,
+      connected: !isDisconnected,
+      disconnected: isDisconnected,
+      historicalDataRetained: repoCount > 0 || quarantinedRepositoryCount > 0,
       username: connection.username,
       isActive: connection.isActive,
       scope: connection.scope,
@@ -39,10 +60,13 @@ export async function GET() {
       syncStartedAt: caps.connectionMeta ? (meta?.syncStartedAt ?? null) : null,
       totalRepositories: caps.connectionMeta ? (meta?.totalRepositories ?? repoCount) : repoCount,
       repositoryCount: repoCount,
-      needsReconnect: caps.connectionMeta && meta?.syncStatus === "AUTH_ERROR",
+      quarantinedRepositoryCount,
+      authorizationModel: "PUBLIC_REPOSITORIES_ONLY",
+      privateRepositoriesSupported: false,
+      needsReconnect: isDisconnected || Boolean(caps.connectionMeta && meta?.syncStatus === "AUTH_ERROR") || Boolean(caps.githubAppAuth && meta?.authMode !== "GITHUB_APP_PUBLIC"),
       featuredSupported: caps.featured,
       extendedMetadata: caps.extendedRepos,
-      oauthConfigured: Boolean(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET),
+      oauthConfigured: Boolean(process.env.GITHUB_APP_CLIENT_ID && process.env.GITHUB_APP_CLIENT_SECRET),
     });
   } catch (error) {
     console.error("GitHub status error:", error);

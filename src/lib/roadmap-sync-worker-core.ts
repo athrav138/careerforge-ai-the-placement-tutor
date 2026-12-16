@@ -1,5 +1,6 @@
 import type { ReconciliationConfig, ReconciliationResult } from "@/lib/github-reconciliation";
 import type { DrainResult } from "@/lib/roadmap-outbox";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { readBoundedRequestBody } from "@/lib/bounded-request-body";
 
 export const DEFAULT_RECONCILE_STALE_WINDOW_HOURS = 168;
@@ -100,7 +101,12 @@ export function createRoadmapSyncWorkerHandler(dependencies: RoadmapSyncWorkerDe
 
     const header = request.headers.get("authorization") ?? "";
     const token = header.startsWith("Bearer ") ? header.slice(7) : "";
-    if (!token || token !== secret) {
+    if (!token) {
+      return jsonResponse({ error: "Unauthorized." }, 401);
+    }
+    const tokenDigest = createHash("sha256").update(token).digest();
+    const secretDigest = createHash("sha256").update(secret).digest();
+    if (!timingSafeEqual(tokenDigest, secretDigest)) {
       return jsonResponse({ error: "Unauthorized." }, 401);
     }
 

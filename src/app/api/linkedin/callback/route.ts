@@ -2,10 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
 import {
   LINKEDIN_STATE_COOKIE,
+  consumeLinkedInOAuthState,
   exchangeLinkedInCode,
   fetchLinkedInUserInfo,
   getLinkedInOAuthConfig,
-  verifyLinkedInOAuthState,
+  verifyLinkedInIdToken,
+  verifyLinkedInOAuthTransaction,
 } from "@/lib/linkedin-oauth";
 import { prisma } from "@/lib/prisma";
 
@@ -29,21 +31,39 @@ export async function GET(request: NextRequest) {
   const url = new URL(request.url);
   const origin = url.origin;
 
-  const user = await getCurrentUser();
-  if (!user?.studentProfileId) {
-    return NextResponse.redirect(new URL("/login", origin));
+  let user: Awaited<ReturnType<typeof getCurrentUser>>;
+  try {
+    user = await getCurrentUser();
+  } catch {
+    return clearStateCookie(NextResponse.redirect(new URL("/login", origin)));
   }
-
-  const oauthError = url.searchParams.get("error");
-  if (oauthError) {
-    return redirectWith(request, { error: "linkedin_denied", detail: oauthError });
+  if (!user?.studentProfileId) {
+    return clearStateCookie(NextResponse.redirect(new URL("/login", origin)));
   }
 
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
   const cookieValue = request.cookies.get(LINKEDIN_STATE_COOKIE)?.value;
 
-  if (!code || !state || !verifyLinkedInOAuthState(state, cookieValue)) {
+  let tx: ReturnType<typeof verifyLinkedInOAuthTransaction> = null;
+  try {
+    tx = state
+      ? verifyLinkedInOAuthTransaction(state, cookieValue, user.studentProfileId)
+      : null;
+  } catch {
+    return redirectWith(request, { error: "oauth_not_configured" });
+  }
+  if (!tx || !consumeLinkedInOAuthState(state!, tx.exp)) {
+    return redirectWith(request, { error: "invalid_state" });
+  }
+
+  const oauthError = url.searchParams.get("error");
+  if (oauthError) {
+    const safeDetail = /^[A-Za-z0-9_.-]{1,64}$/.test(oauthError) ? oauthError : "provider_error";
+    return redirectWith(request, { error: "linkedin_denied", detail: safeDetail });
+  }
+
+  if (!code) {
     return redirectWith(request, { error: "invalid_state" });
   }
 
@@ -54,28 +74,64 @@ export async function GET(request: NextRequest) {
 
   let token;
   try {
-    token = await exchangeLinkedInCode(config, code);
+    token = await exchangeLinkedInCode(config, code, tx.codeVerifier);
   } catch {
     return redirectWith(request, { error: "token_exchange_failed" });
   }
 
-  let userInfo;
+  let subjectId: string;
+  let fullName: string | null = null;
+  let picture: string | null = null;
+
   try {
-    userInfo = await fetchLinkedInUserInfo(token.accessToken);
+    if (token.idToken) {
+      const claims = await verifyLinkedInIdToken(
+        token.idToken,
+        tx.nonce,
+        config.clientId,
+      );
+      subjectId = claims.sub;
+      fullName =
+        claims.name ||
+        [claims.given_name, claims.family_name].filter(Boolean).join(" ") ||
+        null;
+      picture = claims.picture ?? null;
+    } else {
+      const userInfo = await fetchLinkedInUserInfo(token.accessToken);
+      subjectId = userInfo.sub;
+      fullName =
+        userInfo.name ||
+        [userInfo.given_name, userInfo.family_name].filter(Boolean).join(" ") ||
+        null;
+      picture = userInfo.picture ?? null;
+    }
   } catch {
-    return redirectWith(request, { error: "userinfo_failed" });
+    return redirectWith(request, { error: "oidc_verification_failed" });
   }
 
-  const fullName =
-    userInfo.name ||
-    [userInfo.given_name, userInfo.family_name].filter(Boolean).join(" ") ||
-    null;
+  const subjectRef = `linkedin:sub:${subjectId}`;
 
   try {
+    const duplicateOwner = await prisma.linkedInProfile.findFirst({
+      where: {
+        sourceReference: subjectRef,
+        studentProfileId: { not: user.studentProfileId },
+      },
+      select: { id: true },
+    });
+    if (duplicateOwner) {
+      return redirectWith(request, { error: "linkedin_already_linked" });
+    }
+
     const now = new Date();
     const existing = await prisma.linkedInProfile.findUnique({
       where: { studentProfileId: user.studentProfileId },
-      select: { id: true, name: true, profileImageUrl: true },
+      select: {
+        id: true,
+        name: true,
+        profileImageUrl: true,
+        sourceReference: true,
+      },
     });
 
     if (existing) {
@@ -83,7 +139,8 @@ export async function GET(request: NextRequest) {
         where: { studentProfileId: user.studentProfileId },
         data: {
           name: fullName ?? existing.name,
-          profileImageUrl: userInfo.picture ?? existing.profileImageUrl,
+          profileImageUrl: picture ?? existing.profileImageUrl,
+          sourceReference: existing.sourceReference ?? subjectRef,
           apiConnectionStatus: "CONNECTED",
           lastSyncedAt: now,
         },
@@ -93,8 +150,9 @@ export async function GET(request: NextRequest) {
         data: {
           studentProfileId: user.studentProfileId,
           name: fullName,
-          profileImageUrl: userInfo.picture ?? null,
+          profileImageUrl: picture,
           importSource: "LINKEDIN_OAUTH",
+          sourceReference: subjectRef,
           importStatus: "PARTIAL",
           apiConnectionStatus: "CONNECTED",
           lastImportedAt: now,

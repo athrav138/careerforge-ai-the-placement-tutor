@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { getCurrentUser } from "@/lib/auth-server";
-import { connectAndSyncGitHub, syncGitHubConnection, GitHubSyncError } from "@/lib/github-sync";
+import { syncGitHubConnection, GitHubSyncError } from "@/lib/github-sync";
 import { synchronizeRoadmapAfterEvidence } from "@/lib/roadmap-sync";
 
 // POST /api/github/sync
@@ -16,23 +16,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Authentication required." }, { status: 401 });
     }
 
-    const body: unknown = await request.json().catch(() => null);
-    const hasTokenPayload =
-      body !== null &&
-      typeof body === "object" &&
-      typeof (body as Record<string, unknown>).accessToken === "string";
-
-    if (hasTokenPayload) {
-      const { accessToken, username } = body as Record<string, unknown>;
-      if (
-        typeof accessToken !== "string" || accessToken.length > 512 || !accessToken.trim() ||
-        typeof username !== "string" || username.length > 39 || !username.trim()
-      ) {
-        return NextResponse.json({ error: "A valid access token and username are required." }, { status: 400 });
-      }
-      const summary = await connectAndSyncGitHub(user.studentProfileId, accessToken.trim());
-      await synchronizeRoadmapAfterEvidence({ studentProfileId: user.studentProfileId, event: "GITHUB_EVIDENCE_SYNCED", eventId: randomUUID() });
-      return NextResponse.json({ success: true, ...summary });
+    const body = await request.json().catch(() => null);
+    if (body && typeof body === "object" && "accessToken" in body) {
+      return NextResponse.json({ error: "Credentials must be provided through GitHub authorization." }, { status: 400 });
     }
 
     const summary = await syncGitHubConnection(user.studentProfileId);

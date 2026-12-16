@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
 import { prisma } from "@/lib/prisma";
 import { getGitHubConnectionForUser } from "@/lib/github-sync";
+import { getGitHubSchemaCapabilities } from "@/lib/github-schema";
 
 // GET /api/github/activity — development activity derived ONLY from stored
 // repository push timestamps. No fabricated contribution streaks: GitHub's
@@ -18,8 +19,9 @@ export async function GET() {
       return NextResponse.json({ error: "GitHub not connected" }, { status: 404 });
     }
 
+    const caps = await getGitHubSchemaCapabilities();
     const repos = await prisma.gitHubRepository.findMany({
-      where: { connectionId: connection.id },
+      where: { connectionId: connection.id, isPublic: true, ...(caps.repositoryAccessibility ? { isAccessible: true } : {}) },
       select: {
         id: true, name: true, fullName: true, url: true, primaryLanguage: true,
         pushedAt: true, isPublic: true, stars: true, forks: true,

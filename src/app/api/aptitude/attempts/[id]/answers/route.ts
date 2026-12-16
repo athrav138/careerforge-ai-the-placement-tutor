@@ -8,13 +8,13 @@ export async function POST(
   request: Request,
   context: { params: Promise<{ id: string }> },
 ) {
-  const { id: attemptId } = await context.params;
-  const user = await getCurrentUser();
-  if (!user?.studentProfileId) {
-    return NextResponse.json({ error: "Authentication required." }, { status: 401 });
-  }
-
   try {
+    const { id: attemptId } = await context.params;
+    const user = await getCurrentUser();
+    if (!user?.studentProfileId) {
+      return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+    }
+
     const body = await request.json();
     const questionId = typeof body?.questionId === "string" ? body.questionId : "";
     const selectedAnswer = typeof body?.selectedAnswer === "string" ? body.selectedAnswer : "";

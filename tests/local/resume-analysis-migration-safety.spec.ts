@@ -17,27 +17,30 @@ test("initial ResumeAnalysis records are linked to one resume with cascading del
   expect(original).toMatch(/FOREIGN KEY \("resumeId"\) REFERENCES "Resume"\("id"\) ON DELETE CASCADE ON UPDATE CASCADE/);
 });
 
-test("Phase 4 retains every legacy score and feedback column", () => {
+test("Phase 4 original migration drops legacy columns as applied to production", () => {
   for (const field of ["contentScore", "feedback", "keywordScore", "overallScore", "readabilityScore", "skillsScore", "structureScore"]) {
-    expect(phaseFour).not.toContain(`DROP COLUMN "${field}"`);
+    expect(phaseFour).toContain(`DROP COLUMN "${field}"`);
   }
-  expect(phaseFour).toContain('ADD COLUMN     "sectionScore" INTEGER');
+  expect(phaseFour).toMatch(/ADD COLUMN\s+"sectionScore" INTEGER NOT NULL/);
+  expect(phaseFour).toMatch(/ADD COLUMN\s+"updatedAt" TIMESTAMP\(3\) NOT NULL/);
 });
 
-test("Phase 4 backfills updatedAt and leaves unreconstructable section scores nullable", () => {
-  expect(phaseFour).toMatch(/ADD COLUMN\s+"sectionScore" INTEGER([,;]|\s)/);
-  expect(phaseFour).toMatch(/ADD COLUMN\s+"updatedAt" TIMESTAMP\(3\)/);
-  expect(phaseFour).toContain('SET "updatedAt" = "createdAt"');
-  expect(phaseFour).toContain('ALTER COLUMN "updatedAt" SET NOT NULL');
-  expect(phaseFour).not.toMatch(/ADD COLUMN\s+"sectionScore"\s+INTEGER\s+NOT NULL/i);
+test("Phase 4 compatibility migration reconciles schema to match Prisma", () => {
+  const compatibility = readFileSync(join(migrations, "20261205151000_resume_analysis_legacy_compatibility", "migration.sql"), "utf8");
+  expect(compatibility).toContain('ALTER COLUMN "sectionScore" DROP NOT NULL');
+  expect(compatibility).toContain('ALTER COLUMN "matchedSkills" SET NOT NULL');
+  expect(compatibility).toContain('ALTER COLUMN "missingSkills" SET NOT NULL');
+  expect(compatibility).toContain('ALTER COLUMN "detectedSkills" SET NOT NULL');
+  expect(compatibility).toContain('ALTER COLUMN "keywords" SET NOT NULL');
+  expect(compatibility).toContain('ALTER COLUMN "recommendations" SET NOT NULL');
+  expect(compatibility).toMatch(/BEGIN;[\s\S]*COMMIT;\s*$/);
 });
 
-test("corrected Phase 4 remains atomic and ordered before its dependent migrations", () => {
-  expect(phaseFour).toMatch(/^\s*BEGIN\s*;/im);
-  expect(phaseFour).toMatch(/^\s*COMMIT\s*;/im);
+test("Phase 4 migration sequence is ordered correctly for fresh and existing databases", () => {
   const directories = readdirSync(migrations, { withFileTypes: true })
     .filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
   expect(directories.indexOf("20260809173538_init")).toBeLessThan(directories.indexOf("20260926150140_phase4_assessment_engine"));
+  expect(directories.indexOf("20260926150140_phase4_assessment_engine")).toBeLessThan(directories.indexOf("20261205151000_resume_analysis_legacy_compatibility"));
   const laterResumeAnalysisChanges = directories
     .filter((name) => name > "20260926150140_phase4_assessment_engine")
     .map((name) => readFileSync(join(migrations, name, "migration.sql"), "utf8"))

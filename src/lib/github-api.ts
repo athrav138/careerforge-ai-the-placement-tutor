@@ -68,13 +68,22 @@ export async function githubRequest<T>(
 ): Promise<T> {
   let attempt = 0;
   for (;;) {
-    const response = await fetchImpl(`${API_BASE}${endpoint}`, {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        Accept: "application/vnd.github.v3+json",
-        "User-Agent": "CareerForge-AI",
-      },
-    });
+    let response: Response;
+    try {
+      response = await fetchImpl(`${API_BASE}${endpoint}`, {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          Accept: "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28",
+          "User-Agent": "CareerForge-AI",
+        },
+      });
+    } catch {
+      if (attempt >= MAX_RETRIES) throw new GitHubApiError("GitHub API network request failed after retries.", 0);
+      await sleep(jitter(500 * 2 ** attempt));
+      attempt += 1;
+      continue;
+    }
 
     if (isRateLimited(response)) {
       const wait = retryAfterSeconds(response);
@@ -95,8 +104,7 @@ export async function githubRequest<T>(
     }
 
     if (!response.ok) {
-      const error = await response.text();
-      throw new GitHubApiError(`GitHub API error: ${response.status} - ${error.slice(0, 300)}`, response.status);
+      throw new GitHubApiError(`GitHub API error: ${response.status}.`, response.status);
     }
 
     return response.json();
@@ -120,6 +128,9 @@ export async function paginateGitHub<T>(
     if (!Array.isArray(batch) || batch.length === 0) break;
     items.push(...batch);
     if (batch.length < 100) break;
+    if (page === MAX_COLLECTION_PAGES) {
+      throw new GitHubApiError(`GitHub collection exceeded the ${MAX_COLLECTION_PAGES}-page safety limit.`, 502);
+    }
   }
   return items;
 }

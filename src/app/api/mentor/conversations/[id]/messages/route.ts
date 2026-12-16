@@ -12,8 +12,13 @@ const MENTOR_MESSAGE_INTERVAL_MS = 5_000;
 const recentMentorRequests = new Map<string, number>();
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
+  let user: Awaited<ReturnType<typeof getCurrentUser>>;
+  try {
+    user = await getCurrentUser();
+  } catch {
+    return NextResponse.json({ error: "Authentication service unavailable." }, { status: 503 });
+  }
   const params = await context.params;
-  const user = await getCurrentUser();
   if (!user?.studentProfileId) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
 
   const now = Date.now();
@@ -27,15 +32,22 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   const body = await request.json().catch(() => null) as Record<string, unknown> | null;
   const content = typeof body?.content === "string" ? body.content.trim() : "";
   if (!content || content.length > 2_000) return NextResponse.json({ error: "Message must be between 1 and 2,000 characters." }, { status: 400 });
-  const conversation = await prisma.mentorConversation.findUnique({ where: { id: params.id }, include: { messages: { orderBy: { createdAt: "desc" }, take: 40 } } });
-  if (!conversation) return NextResponse.json({ error: "Conversation not found." }, { status: 404 });
-  if (conversation.studentProfileId !== user.studentProfileId) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
-  const userMessage = await prisma.$transaction(async (tx) => {
-    const message = await tx.mentorMessage.create({ data: { conversationId: conversation.id, role: "USER", content } });
-    await tx.mentorConversation.update({ where: { id: conversation.id }, data: { updatedAt: new Date(), title: conversation.title ?? content.slice(0, 72) } });
-    return message;
-  });
+  let conversation;
+  let userMessage;
+  try {
+    conversation = await prisma.mentorConversation.findUnique({ where: { id: params.id }, include: { messages: { orderBy: { createdAt: "desc" }, take: 40 } } });
+    if (!conversation) return NextResponse.json({ error: "Conversation not found." }, { status: 404 });
+    if (conversation.studentProfileId !== user.studentProfileId) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+
+    userMessage = await prisma.$transaction(async (tx) => {
+      const message = await tx.mentorMessage.create({ data: { conversationId: conversation!.id, role: "USER", content } });
+      await tx.mentorConversation.update({ where: { id: conversation!.id }, data: { updatedAt: new Date(), title: conversation!.title ?? content.slice(0, 72) } });
+      return message;
+    });
+  } catch {
+    return NextResponse.json({ error: "Unable to save your mentor message." }, { status: 500 });
+  }
   try {
     const mentorContext = await buildMentorContext(user.studentProfileId);
     const { topic, items: history } = selectMentorHistory(

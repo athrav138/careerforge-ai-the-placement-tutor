@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
 import { prisma } from "@/lib/prisma";
-import { decryptGitHubToken } from "@/lib/github-token-crypto";
 import { GitHubClient } from "@/lib/github-client";
 import { analyzeReadme } from "@/lib/github-readme";
 import { evaluateProject } from "@/lib/github-project-score";
 import { getGitHubSchemaCapabilities } from "@/lib/github-schema";
+import { getGitHubAppAccessTokenForUser } from "@/lib/github-sync";
 
 // GET /api/github/repositories/[id]
 // [id] is the internal GitHubRepository row id (never a raw GitHub repo id
@@ -20,7 +20,7 @@ export async function GET(_: Request, context: { params: Promise<{ id: string }>
 
     const connection = await prisma.gitHubConnection.findUnique({
       where: { studentProfileId: user.studentProfileId },
-      select: { id: true, accessToken: true, username: true },
+      select: { id: true, username: true },
     });
     if (!connection) {
       return NextResponse.json({ error: "GitHub not connected" }, { status: 404 });
@@ -29,7 +29,7 @@ export async function GET(_: Request, context: { params: Promise<{ id: string }>
     const caps = await getGitHubSchemaCapabilities();
 
     const repo = await prisma.gitHubRepository.findFirst({
-      where: { id: params.id, connectionId: connection.id },
+      where: { id: params.id, connectionId: connection.id, isPublic: true, ...(caps.repositoryAccessibility ? { isAccessible: true } : {}) },
       select: {
         id: true, repositoryId: true, name: true, fullName: true, description: true,
         url: true, primaryLanguage: true, languages: true, stars: true, forks: true,
@@ -80,7 +80,7 @@ export async function GET(_: Request, context: { params: Promise<{ id: string }>
     } | null = null;
 
     try {
-      const token = decryptGitHubToken(connection.accessToken);
+      const token = await getGitHubAppAccessTokenForUser(user.studentProfileId);
       const client = new GitHubClient(token);
       const [owner, repoName] = repo.fullName.split("/");
       const [detail, readme, commits, contributors, releases] = await Promise.all([

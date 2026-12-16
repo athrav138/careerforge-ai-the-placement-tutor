@@ -26,41 +26,39 @@ test.describe("Signup validation and duplicate account handling", () => {
   });
 });
 
-test.describe("OTP delivery and verification contract", () => {
-  test("signup returns verificationRequired when email verification is pending", () => {
-    expect(loginActions).toContain("const user = await getCurrentUser();");
-    expect(loginActions).toContain("verificationRequired: true");
-    expect(loginActions).toContain("Enter the verification code sent to your email to activate your account.");
+test.describe("Signup without mandatory email verification", () => {
+  test("signup has no OTP state, form, send action, or verification redirect", () => {
+    expect(loginActions).not.toContain("verificationRequired");
+    expect(loginActions).not.toContain("emailOtp");
+    expect(registerForm).not.toContain('name="otp"');
+    expect(registerForm).not.toContain("emailOtp");
+    expect(registerForm).not.toContain("Verify Email");
+    expect(registerForm).toContain("useActionState(signup, undefined)");
+    expect(registerForm).toContain("action={signupAction}");
+    expect(registerForm).not.toContain("await signup(formData)");
+    expect(registerForm).toContain('callbackURL: "/auth/callback"');
+    expect(loginActions.match(/redirectTo: "\/auth\/callback"/g)).toHaveLength(2);
   });
 
-  test("register form validates OTP format and handles invalid, expired, reused, or missing OTP", () => {
-    expect(registerForm).toContain("if (!/^\\d{4,12}$/.test(otp))");
-    expect(registerForm).toContain('setError("Enter the verification code from your email.");');
-    expect(registerForm).toContain("authClient.emailOtp.verifyEmail({");
-    expect(registerForm).toContain("if (verificationError || !data?.status)");
-    expect(registerForm).toContain('setError("That verification code is invalid or expired. Request a new code and try again.");');
-  });
-
-  test("register form supports resending OTP and handles rate limiting or delivery failures", () => {
-    expect(registerForm).toContain("authClient.emailOtp.sendVerificationOtp({");
-    expect(registerForm).toContain('type: "email-verification"');
-    expect(registerForm).toContain('setMessage("A new verification code has been sent.");');
-    expect(registerForm).toContain('setError("We couldn\'t send another verification code. Please try again later.");');
-  });
-
-  test("successful OTP verification transitions account state to verified and prompts sign-in", () => {
-    expect(registerForm).toContain("setVerificationEmail(null);");
-    expect(registerForm).toContain("setVerified(true);");
-    expect(registerForm).toContain('setMessage("Your email is verified. Sign in to continue.");');
-    expect(registerForm).toContain("Continue to sign in");
+  test("signup and login expose Neon-managed Google OAuth initiation", () => {
+    const loginForm = read("src/app/login/login-form.tsx");
+    expect(registerForm).toContain('authClient.signIn.social({');
+    expect(registerForm).toContain('provider: "google"');
+    expect(loginForm).toContain('authClient.signIn.social({');
+    expect(loginForm).toContain('provider: "google"');
+    expect(loginForm).toContain('errorCallbackURL: "/login?error=oauth_failed"');
   });
 });
 
 test.describe("Login, session, and security contract", () => {
   test("login validates inputs and returns generic error for invalid credentials or unverified/nonexistent accounts", () => {
     expect(loginActions).toContain('if (!validEmail(email) || !password) return { error: "Enter a valid email and password." };');
-    expect(loginActions).toContain("await getNeonAuth().signIn.email({ email, password });");
+    expect(loginActions).toContain("getNeonAuth().signIn.email({ email, password })");
     expect(loginActions).toContain('return { error: "Email or password is incorrect." };');
+    const loginForm = read("src/app/login/login-form.tsx");
+    expect(loginForm).toContain("useActionState(login, undefined)");
+    expect(loginForm).toContain("action={loginAction}");
+    expect(loginForm).not.toContain("await login(formData)");
   });
 
   test("session endpoint and middleware enforce authentication and distinguish 401 from outages", () => {
@@ -68,5 +66,12 @@ test.describe("Login, session, and security contract", () => {
     expect(serverAuth).toContain("getNeonAuth().getSession({ query: {} })");
     expect(proxy).toContain('getNeonAuth().middleware({ loginUrl: "/login" })');
     expect(authHandler).toContain("getNeonAuth().handler().POST(request, context)");
+  });
+
+  test("OAuth callback resolves the application profile before opening the dashboard", () => {
+    const oauthCallback = read("src/app/auth/callback/route.ts");
+    expect(oauthCallback).toContain("getCurrentUser()");
+    expect(oauthCallback).toContain('new URL("/dashboard", request.url)');
+    expect(oauthCallback).toContain('error=profile_sync_failed');
   });
 });

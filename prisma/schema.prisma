@@ -84,6 +84,7 @@ model StudentProfile {
   assessmentAttempts     AssessmentAttempt[]
   skillPerformances      SkillPerformance[]
   githubConnection       GitHubConnection?
+  githubOAuthAttempts   GitHubOAuthAttempt[]
   linkedinProfile        LinkedInProfile?
   professionalEvidence    ProfessionalEvidence[]
   careerActions           CareerAction[]
@@ -947,6 +948,11 @@ model GitHubConnection {
   studentProfileId String   @unique
   username         String
   accessToken      String   // Encrypted OAuth token
+  refreshToken     String?  // Encrypted GitHub App user-token refresh token
+  tokenExpiresAt   DateTime?
+  refreshTokenExpiresAt DateTime?
+  githubUserId     String?  @unique
+  authMode         String   @default("LEGACY_OAUTH") // LEGACY_OAUTH | GITHUB_APP_PUBLIC
   scope            String?
   profileSnapshot  Json?    // Cached GitHub /user profile payload (no tokens)
   syncStatus       String   @default("IDLE") // IDLE | PENDING | SYNCING | SYNCED | PARTIAL | ERROR
@@ -967,6 +973,18 @@ model GitHubConnection {
   @@index([username])
 }
 
+model GitHubOAuthAttempt {
+  stateHash        String   @id
+  studentProfileId String
+  expiresAt        DateTime
+  consumedAt       DateTime?
+  createdAt        DateTime @default(now())
+
+  studentProfile   StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+
+  @@index([studentProfileId, expiresAt])
+}
+
 model GitHubRepository {
   id               String   @id @default(cuid())
   connectionId     String
@@ -981,8 +999,11 @@ model GitHubRepository {
   forks            Int      @default(0)
   topics           String[] @default([])
   isPublic         Boolean  @default(true)
+  isAccessible     Boolean  @default(true) // false when no longer available under the current public-only authorization
   hasReadme        Boolean  @default(false)
   readmeLength     Int?
+  readmeTechnologies String[] @default([])
+  manifestTechnologies String[] @default([])
   hasLicense       Boolean  @default(false)
   licenseName      String?
   isFork           Boolean  @default(false)
@@ -1015,6 +1036,9 @@ model GitHubSkillEvidence {
   skillId          String
   repositoryIds    String[] // Array of repository IDs demonstrating this skill
   confidence       String   // HIGH, MEDIUM, LOW
+  evidenceTypes    String[] @default([]) // e.g. LANGUAGE_STATISTICS, TOPIC, README, DEPENDENCY_MANIFEST
+  evidenceDetails  Json?    // Per repository evidence provenance; never a proficiency claim
+  verificationStatus String @default("UNVERIFIED") // GitHub evidence is supporting evidence, never assessment-verified
   evidenceCount    Int      @default(0)
   lastAnalyzedAt   DateTime @default(now())
   createdAt        DateTime @default(now())

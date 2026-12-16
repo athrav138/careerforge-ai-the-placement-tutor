@@ -70,7 +70,15 @@ export default function SiteFooter() {
         </div>
         <div className="flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-xs text-slate-400 sm:flex-row">
           <span>&copy; {new Date().getFullYear()} CareerForge AI. All rights reserved.</span>
-          <span>The Placement Tutor</span>
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <Link href="/privacy-policy" className="transition-colors hover:text-white">
+              Privacy Policy
+            </Link>
+            <Link href="/contact" className="transition-colors hover:text-white">
+              Contact
+            </Link>
+            <span>The Placement Tutor</span>
+          </div>
         </div>
       </div>
     </footer>

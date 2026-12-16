@@ -35,14 +35,16 @@ export type CareerSkillEvidence = {
 export const CAREER_SCORING_CONFIG = {
   sourceCredits: {
     PROJECT: 80,
-    GITHUB: 75,
+    GITHUB: 35,
     PROFESSIONAL: 70,
     RESUME: 45,
     LINKEDIN: 45,
     DECLARED: 30,
     INFERRED: 25,
   },
-  githubConfidenceCredits: { HIGH: 80, MEDIUM: 65, LOW: 45 },
+  // GitHub repository signals indicate supporting evidence only; they cannot
+  // establish assessed proficiency and therefore receive weak-signal credits.
+  githubConfidenceCredits: { HIGH: 50, MEDIUM: 40, LOW: 30 },
   professionalConfidenceCredits: { HIGH: 80, MEDIUM: 65, LOW: 45 },
   importanceWeights: { ESSENTIAL: 3, IMPORTANT: 2, OPTIONAL: 1 },
   defaultImportanceWeight: 1,
@@ -67,10 +69,10 @@ export const CAREER_SCORING_CONFIG = {
   scoringVersion: "evidence-v2",
 } as const;
 
-/** Evidence sources that represent substantiated capability. */
-const SUBSTANTIATED_SOURCES = new Set<CareerEvidenceSource>(["ASSESSMENT", "PROJECT", "GITHUB", "PROFESSIONAL"]);
-/** Weak signals: real profile data, but self-reported rather than verified. */
-const WEAK_SOURCES = new Set<CareerEvidenceSource>(["DECLARED", "RESUME", "LINKEDIN"]);
+/** Evidence sources that represent demonstrated capability. */
+const SUBSTANTIATED_SOURCES = new Set<CareerEvidenceSource>(["ASSESSMENT", "PROJECT", "PROFESSIONAL"]);
+/** Supporting signals that help recommendations but do not verify proficiency. */
+const WEAK_SOURCES = new Set<CareerEvidenceSource>(["DECLARED", "RESUME", "LINKEDIN", "GITHUB"]);
 
 export type CareerRoleRecommendation = {
   roleId: string;
@@ -200,7 +202,7 @@ export function rankCareerRoles(
       const supportedSkills = rows.filter((row) => row.selected).map(({ requirement }) => requirement.name.trim());
       const missingSkills = rows.filter((row) => !row.selected).map(({ requirement }) => requirement.name.trim());
       const assessedSkills = rows.filter((row) => row.items.some((item) => item.source === "ASSESSMENT")).map(({ requirement }) => requirement.name.trim());
-      const demonstratedSkills = rows.filter((row) => row.items.some((item) => ["PROJECT", "GITHUB", "PROFESSIONAL"].includes(item.source))).map(({ requirement }) => requirement.name.trim());
+      const demonstratedSkills = rows.filter((row) => row.items.some((item) => ["PROJECT", "PROFESSIONAL"].includes(item.source))).map(({ requirement }) => requirement.name.trim());
       const declaredUnverifiedSkills = rows.filter((row) => row.items.some((item) => WEAK_SOURCES.has(item.source)) && !row.items.some((item) => SUBSTANTIATED_SOURCES.has(item.source))).map(({ requirement }) => requirement.name.trim());
       const inferredSkills = rows.filter((row) => row.items.length > 0 && row.items.every((item) => item.source === "INFERRED")).map(({ requirement }) => requirement.name.trim());
       const assessmentEvidence = rows.filter((row) => row.items.some((item) => item.source === "ASSESSMENT")).map((row) => ({ skill: row.requirement.name.trim(), score: row.items.find((item) => item.source === "ASSESSMENT")!.score }));

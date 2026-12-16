@@ -101,12 +101,9 @@ export function evaluateProject(input: ProjectScoreInput): ProjectEvaluation {
   } else {
     improvements.push("Link a live demo or deployed homepage if one exists.");
   }
-  if ((input.watchers ?? 0) > 0 || input.stars > 0 || input.forks > 0) {
-    score += Math.min(9, input.stars + input.forks);
-    if (input.stars > 0) reasons.push(`${input.stars} star${input.stars === 1 ? "" : "s"}`);
-  }
 
-  // Activity & originality (0-20)
+  // Maintenance evidence is a positive signal only; stale activity never
+  // subtracts points, which protects educational and low-activity projects.
   const pushAge = daysSince(input.pushedAt);
   if (pushAge <= 90) {
     score += 8;
@@ -115,27 +112,16 @@ export function evaluateProject(input: ProjectScoreInput): ProjectEvaluation {
     score += 4;
     reasons.push("Active within the last year");
   } else {
-    missing.push("Recent activity");
-    improvements.push("Push recent improvements or document the project's current state.");
-  }
-  const repoAgeDays = daysSince(input.createdAt);
-  if (repoAgeDays > 14) {
-    score += 4;
-    reasons.push("Not a same-day throwaway repository");
+    improvements.push("If the project is still maintained, document its current status or push an update.");
   }
   if (input.isFork) {
     // Forks are not penalized to zero — they can demonstrate learning — but
     // they must not outrank original work on originality evidence alone.
-    score = Math.max(0, score - 10);
     reasons.push("Forked repository — original contribution unclear");
     improvements.push("If this fork contains your work, describe your specific contributions in the README.");
-  } else {
-    score += 6;
-    reasons.push("Original repository");
   }
   if (input.isArchived) {
-    score = Math.max(0, score - 5);
-    missing.push("Active maintenance");
+    reasons.push("Archived repository; archived status does not reduce this project score.");
   }
 
   // README documentation depth (0-15)

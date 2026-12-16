@@ -10,8 +10,8 @@ export async function POST() {
     }
 
     await prisma.$transaction(async (tx) => {
-      // Delete LinkedIn profile and all related data
-      await tx.linkedInProfile.delete({
+      // Delete LinkedIn profile and all related data idempotently
+      await tx.linkedInProfile.deleteMany({
         where: { studentProfileId: user.studentProfileId },
       });
     });

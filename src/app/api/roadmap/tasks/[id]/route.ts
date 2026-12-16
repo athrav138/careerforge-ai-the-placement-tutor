@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
+import { readBoundedJsonBody } from "@/lib/bounded-request-body";
 import { prisma } from "@/lib/prisma";
 import { ROADMAP_STATUSES, type RoadmapStatus } from "@/lib/roadmap";
 import { getCurrentSkillGapAnalysis } from "@/lib/skill-gap-service";
@@ -16,7 +17,14 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
   try {
     const user = await getCurrentUser();
     if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
-    const body = (await request.json()) as {
+    const parsed = await readBoundedJsonBody(request, 16 * 1024);
+    if ("error" in parsed) {
+      return NextResponse.json({ error: parsed.error }, { status: parsed.status });
+    }
+    if (!parsed.data || typeof parsed.data !== "object" || Array.isArray(parsed.data)) {
+      return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+    }
+    const body = parsed.data as {
       status?: string;
       verificationState?: string | null;
     };

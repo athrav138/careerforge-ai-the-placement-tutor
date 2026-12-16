@@ -25,6 +25,8 @@ type ProfileSnapshot = {
 
 type Status = {
   connected: boolean;
+  disconnected?: boolean;
+  historicalDataRetained?: boolean;
   oauthConfigured?: boolean;
   username?: string;
   isActive?: boolean;
@@ -180,6 +182,8 @@ export default function GitHubDashboard() {
           token_exchange_failed: "GitHub token exchange failed. Please try again.",
           store_failed: "Could not store the GitHub credential. Please try again.",
           oauth_not_configured: "GitHub OAuth is not configured on this deployment.",
+          github_app_expiring_tokens_required: "GitHub App expiring user tokens are required. Enable user-token expiration in GitHub App settings.",
+          authorization_unavailable: "GitHub authorization state could not be verified. Please try again.",
         };
         setError(messages[err] ?? "GitHub connection failed.");
       }
@@ -195,7 +199,7 @@ export default function GitHubDashboard() {
       if (!statusRes.ok) throw new Error(await readApiError(statusRes, "Failed to load GitHub status."));
       const statusData = (await statusRes.json()) as Status;
       setStatus(statusData);
-      if (!statusData.connected) { setLoading(false); return; }
+      if (!statusData.connected && !statusData.historicalDataRetained) { setLoading(false); return; }
 
       const [profileRes, repoRes, featuredRes, analyticsRes, activityRes] = await Promise.all([
         fetch("/api/github/profile"),
@@ -263,7 +267,7 @@ export default function GitHubDashboard() {
   }, [q]);
 
   const loadRepos = useCallback(async () => {
-    if (!status?.connected) return;
+    if (!status?.connected && !status?.historicalDataRetained) return;
     setRepoLoading(true);
     try {
       const params = new URLSearchParams({ page: String(page), pageSize: "24", sort });
@@ -277,7 +281,7 @@ export default function GitHubDashboard() {
     } finally {
       setRepoLoading(false);
     }
-  }, [status?.connected, page, sort, debouncedQ, visibility, language, forked, archived]);
+  }, [status?.connected, status?.historicalDataRetained, page, sort, debouncedQ, visibility, language, forked, archived]);
 
   useEffect(() => {
     const id = setTimeout(() => { void loadRepos(); }, 0);
@@ -285,11 +289,11 @@ export default function GitHubDashboard() {
   }, [loadRepos]);
 
   const handleDisconnect = async () => {
-    if (!window.confirm("Disconnect GitHub? This removes all synchronized repository data and featured selections from CareerForge.")) return;
+    if (!window.confirm("Disconnect GitHub? This revokes access and clears stored credentials while retaining your historical repository and skill evidence (excluded from Career Intelligence until you reconnect).")) return;
     try {
       const res = await fetch("/api/github/disconnect", { method: "POST" });
       if (!res.ok) throw new Error();
-      setProfile(null); setRepos(null); setFeatured(null); setAnalytics(null); setActivity(null);
+      setNotice("GitHub disconnected. Credentials were removed and historical portfolio data was retained.");
       await loadAll();
     } catch {
       setError("Failed to disconnect GitHub.");
@@ -356,10 +360,28 @@ export default function GitHubDashboard() {
         <div className="flex items-center justify-center gap-2 py-24 text-slate-400">
           <Loader2 className="animate-spin" size={20} /> Loading GitHub data…
         </div>
-      ) : !status?.connected ? (
+      ) : !status?.connected && !status?.historicalDataRetained ? (
         <ConnectPanel status={status} />
       ) : (
         <div className="space-y-6">
+          {!status?.connected && status?.historicalDataRetained && (
+            <Panel>
+              <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h2 className="text-base font-bold text-white">GitHub disconnected — viewing retained historical data</h2>
+                  <p className="text-sm text-slate-400">
+                    Stored credentials have been removed. Retained repository history and skill evidence are marked stale/unverified and excluded from Career Intelligence scoring until you reconnect.
+                  </p>
+                </div>
+                <a
+                  href="/api/github/connect"
+                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-500 to-[#4dd4df] px-5 py-2.5 text-sm font-semibold text-[#071421]"
+                >
+                  <GitBranch size={15} /> Reconnect GitHub
+                </a>
+              </div>
+            </Panel>
+          )}
           {/* Connection + sync bar */}
           <Panel>
             <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
@@ -374,33 +396,41 @@ export default function GitHubDashboard() {
                 )}
                 <div>
                   <div className="flex items-center gap-2">
-                    <h2 className="text-lg font-bold text-white">@{snapshot?.login ?? status.username}</h2>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[0.65rem] font-semibold text-emerald-300">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Connected
-                    </span>
-                    {status.needsReconnect && (
+                    <h2 className="text-lg font-bold text-white">@{snapshot?.login ?? status?.username}</h2>
+                    {status?.connected ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[0.65rem] font-semibold text-emerald-300">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Connected
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[0.65rem] font-semibold text-amber-300">
+                        Disconnected (Historical)
+                      </span>
+                    )}
+                    {status?.needsReconnect && (
                       <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-[0.65rem] font-semibold text-red-300">Reconnect needed</span>
                     )}
                   </div>
                   <p className="text-sm text-slate-400">
-                    {status.syncStatus && status.syncStatus !== "IDLE" ? `Sync: ${status.syncStatus.toLowerCase()}` : "Ready"}
-                    {status.lastSyncedAt ? ` · Last synced ${fmtDate(status.lastSyncedAt)}` : " · Never synced"}
-                    {status.totalRepositories != null ? ` · ${status.totalRepositories} repositories` : ""}
+                    {status?.syncStatus && status.syncStatus !== "IDLE" ? `Sync: ${status.syncStatus.toLowerCase()}` : "Ready"}
+                    {status?.lastSyncedAt ? ` · Last synced ${fmtDate(status.lastSyncedAt)}` : " · Never synced"}
+                    {status?.totalRepositories != null ? ` · ${status.totalRepositories} repositories` : ""}
                   </p>
-                  {status.scope && (
+                  {status?.scope && (
                     <p className="mt-0.5 text-xs text-slate-500">Scopes: {status.scope}</p>
                   )}
                 </div>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <Button variant="secondary" onClick={() => void handleSync()} disabled={syncing} icon={false}>
-                  {syncing ? <Loader2 size={15} className="animate-spin" /> : <RefreshCw size={15} />}
-                  {syncing ? "Syncing…" : "Sync now"}
-                </Button>
-                <Button variant="secondary" onClick={() => void handleDisconnect()} icon={false} className="text-red-300 hover:text-red-200">
-                  <X size={15} /> Disconnect
-                </Button>
-              </div>
+              {status?.connected && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button variant="secondary" onClick={() => void handleSync()} disabled={syncing} icon={false}>
+                    {syncing ? <Loader2 size={15} className="animate-spin" /> : <RefreshCw size={15} />}
+                    {syncing ? "Syncing…" : "Sync now"}
+                  </Button>
+                  <Button variant="secondary" onClick={() => void handleDisconnect()} icon={false} className="text-red-300 hover:text-red-200">
+                    <X size={15} /> Disconnect
+                  </Button>
+                </div>
+              )}
             </div>
           </Panel>
 
@@ -598,21 +628,21 @@ function ConnectPanel({ status }: { status: Status | null }) {
         </div>
         <h2 className="text-xl font-bold text-white">Connect your GitHub account</h2>
         <p className="mt-2 text-sm leading-6 text-slate-400">
-          CareerForge reads your public profile and repositories to power portfolio analytics,
-          skill evidence, and placement readiness. GitHub authorization uses the standard
-          OAuth flow — your password is never shared with CareerForge.
+          CareerForge uses GitHub App user authorization to read public profile information and public repositories for portfolio analytics and placement guidance. Your GitHub password is never shared with CareerForge.
         </p>
         <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-left text-xs leading-5 text-slate-400">
-          <p className="mb-1 font-semibold text-slate-300">What GitHub will ask you to authorize:</p>
+          <p className="mb-1 font-semibold text-slate-300">What GitHub access means:</p>
           <ul className="list-inside list-disc space-y-1">
-            <li><code className="text-[#79d8e3]">read:user</code> — your public profile information.</li>
-            <li><code className="text-[#79d8e3]">repo</code> — list repositories you can access, including private ones <em>you</em> own or collaborate on. Required to show your complete portfolio; you can revoke it anytime from GitHub → Settings → Applications.</li>
+            <li><strong>Public repositories only</strong> — CareerForge synchronizes public repositories. Private or inaccessible repositories are excluded from analysis; legacy records may be quarantined and hidden.</li>
+            <li><strong>Public profile information</strong> — Your username, bio, avatar, and public repository statistics.</li>
+            <li><strong>Refreshable credentials</strong> — The app requests <code>offline_access</code> so GitHub issues expiring access credentials and a refresh token. This does not grant repository permissions; GitHub App public-resource access is used for this integration.</li>
+            <li><strong>Supporting skill evidence</strong> — Repository metadata, README text, and supported dependency manifests can be analyzed for technologies. This is supporting GitHub evidence, not verified professional experience or assessed proficiency.</li>
           </ul>
-          <p className="mt-2">CareerForge stores an encrypted access token server-side. It is never sent to your browser, logs, or exports. Disconnecting removes all stored credentials and synchronized data.</p>
+          <p className="mt-2">Access and refresh tokens are encrypted and stored server-side; they are not sent to your browser, logged, or exported. Disconnecting revokes access and clears stored credentials while retaining your historical repositories, skill evidence, and featured selections as disconnected records (excluded from Career Intelligence scoring until you reconnect). GitHub token revocation is best-effort; if it fails, revoke CareerForge AI under GitHub Settings → Applications.</p>
         </div>
         {status?.oauthConfigured === false ? (
           <p className="mt-4 rounded-xl border border-amber-400/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
-            GitHub OAuth is not configured on this deployment (GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET missing). Contact the administrator.
+            GitHub OAuth is not configured on this deployment (GITHUB_APP_CLIENT_ID / GITHUB_APP_CLIENT_SECRET missing). Contact the administrator.
           </p>
         ) : (
           <a

@@ -15,8 +15,8 @@ const testDatabaseUrl = process.env.PLAYWRIGHT_TEST_DATABASE_URL;
 const testDirectUrl = process.env.PLAYWRIGHT_TEST_DIRECT_URL;
 const testAuthBaseUrl = process.env.PLAYWRIGHT_TEST_NEON_AUTH_BASE_URL;
 const testBranchId = process.env.PLAYWRIGHT_TEST_BRANCH_ID;
-const expectedTestBranchId = 'br-sparkling-lake-axf1jtg1';
-const expectedTestEndpointId = 'ep-falling-violet-axe7q5qh';
+const expectedTestBranchId = 'br-morning-snow-bd5vw0bv';
+const expectedTestEndpointId = 'ep-rough-waterfall-bdlpur2w';
 const productionEndpointMarker = 'ep-fancy-bread-axzex13s';
 
 function urlHostname(value: string | undefined, variableName: string): string {
@@ -57,12 +57,15 @@ if (integrationEnabled) {
   if (databaseHosts.some((hostname) => !hostname.startsWith(`${expectedTestEndpointId}.`) && !hostname.startsWith(`${expectedTestEndpointId}-`))) {
     throw new Error('Playwright database URLs must resolve to the verified isolated CareerForge integration-test endpoint.');
   }
+  if (databaseHosts.some((hostname) => !hostname.endsWith('.c-8.us-east-2.aws.neon.tech') || hostname.includes('.c-4.'))) {
+    throw new Error('Playwright integration database URLs must use the approved C-8 cluster.');
+  }
 
   if (authIntegrationEnabled) {
     const authUrl = new URL(testAuthBaseUrl!);
     if (
       authUrl.protocol !== 'https:'
-      || !authUrl.hostname.startsWith(`${expectedTestEndpointId}.neonauth.`)
+      || authUrl.hostname !== `${expectedTestEndpointId}.neonauth.c-8.us-east-2.aws.neon.tech`
       || authUrl.pathname.replace(/\/$/, '') !== '/neondb/auth'
     ) {
       throw new Error('PLAYWRIGHT_TEST_NEON_AUTH_BASE_URL must target Neon Auth on the verified isolated integration project.');

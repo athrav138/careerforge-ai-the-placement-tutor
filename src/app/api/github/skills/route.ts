@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
 import { prisma } from "@/lib/prisma";
+import { getGitHubSchemaCapabilities } from "@/lib/github-schema";
 
 export async function GET() {
   try {
@@ -9,17 +10,26 @@ export async function GET() {
       return NextResponse.json({ error: "Authentication required." }, { status: 401 });
     }
 
+    const caps = await getGitHubSchemaCapabilities();
     const connection = await prisma.gitHubConnection.findUnique({
       where: { studentProfileId: user.studentProfileId },
       select: {
         id: true,
         username: true,
+        isActive: true,
+        ...(caps.connectionMeta ? { syncStatus: true } : {}),
         skillEvidence: {
           select: {
+            id: true,
             confidence: true,
             evidenceCount: true,
             repositoryIds: true,
             skill: { select: { id: true, name: true, category: true } },
+            ...(caps.skillProvenance ? {
+              evidenceTypes: true,
+              evidenceDetails: true,
+              verificationStatus: true,
+            } : {}),
           },
           orderBy: {
             evidenceCount: "desc",
@@ -46,6 +56,8 @@ export async function GET() {
 
     const requiredSkills = studentProfile?.targetCareer?.skillRelations.map(s => s.name.toLowerCase()) || [];
 
+    const isDisconnected = !connection.isActive || (caps.connectionMeta && (connection as { syncStatus?: string }).syncStatus === "DISCONNECTED");
+
     const skills = connection.skillEvidence.map(evidence => ({
       id: evidence.skill.id,
       name: evidence.skill.name,
@@ -54,6 +66,14 @@ export async function GET() {
       evidenceCount: evidence.evidenceCount,
       repositoryIds: evidence.repositoryIds,
       isCareerRelevant: requiredSkills.includes(evidence.skill.name.toLowerCase()),
+      isHistorical: isDisconnected,
+      stale: isDisconnected,
+      // Provenance fields from GitHub App migration
+      ...(caps.skillProvenance ? {
+        evidenceTypes: evidence.evidenceTypes,
+        evidenceDetails: evidence.evidenceDetails,
+        verificationStatus: evidence.verificationStatus,
+      } : {}),
     }));
 
     // Group by confidence
@@ -79,6 +99,10 @@ export async function GET() {
       totalSkills: skills.length,
       careerRelevantSkills: careerAlignment.relevant.length,
       stronglyDemonstratedSkills: careerAlignment.stronglyDemonstrated.length,
+      // Metadata about evidence provenance support
+      evidenceProvenanceSupported: caps.skillProvenance,
+      connectionActive: !isDisconnected,
+      isHistorical: isDisconnected,
     });
   } catch (error) {
     console.error("GitHub skills error:", error);

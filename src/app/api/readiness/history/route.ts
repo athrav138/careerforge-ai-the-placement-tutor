@@ -5,12 +5,12 @@ import { calculateReadiness } from "@/lib/readiness";
 import { buildReadinessHistoryWhere } from "@/lib/readiness-analytics";
 
 export async function GET() {
-  const user = await getCurrentUser();
-  if (!user?.studentProfileId) {
-    return NextResponse.json({ error: "Authentication required." }, { status: 401 });
-  }
-
   try {
+    const user = await getCurrentUser();
+    if (!user?.studentProfileId) {
+      return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+    }
+
     const [snapshots, current] = await Promise.all([
       prisma.readinessScore.findMany({
         where: buildReadinessHistoryWhere(user.studentProfileId),
@@ -28,8 +28,7 @@ export async function GET() {
         computedAt: current.computedAt,
       },
     });
-  } catch (error) {
-    console.error("Unable to load readiness history:", error);
+  } catch {
     return NextResponse.json({ error: "Unable to load readiness history." }, { status: 500 });
   }
 }

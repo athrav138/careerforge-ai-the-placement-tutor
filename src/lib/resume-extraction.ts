@@ -235,10 +235,6 @@ export async function validateUploadedResumeDocument(
   bytes: Buffer,
 ): Promise<{ fileType: ResumeFileType; quality: ExtractionQualityReport }> {
   const { fileType, extractedText } = await extractResumeText(fileName, bytes);
-  if (fileType === "DOCX") {
-    const { validateSafeDocxArchive } = await import("@/lib/safe-docx");
-    await validateSafeDocxArchive(bytes);
-  }
   const quality = assessExtractionQuality(extractedText);
   if (quality.hasUnreadableStructure && quality.wordCount < 5) {
     throw new ResumeExtractionError("unreadable");

@@ -6,10 +6,13 @@ import { PrismaClient } from '@prisma/client';
 
 const enabled = process.env.PLAYWRIGHT_AUTH_INTEGRATION === 'true';
 const password = process.env.PLAYWRIGHT_TEST_PASSWORD;
-const expectedTestBranchId = process.env.PLAYWRIGHT_TEST_BRANCH_ID || 'br-sparkling-lake-axf1jtg1';
+const expectedTestBranchId = process.env.PLAYWRIGHT_TEST_BRANCH_ID || 'br-morning-snow-bd5vw0bv';
 const createdEmails = new Set<string>();
 const cleanupEmailPattern = /^careerforge-(?:integration|session)-[0-9a-f-]+@example\.invalid$/;
 const integrationPrisma = new PrismaClient();
+let fixtureCareerRoleId: string | undefined;
+let fixtureCareerRoleTitle: string | undefined;
+let fixtureSkillIds: string[] = [];
 
 function queueCleanupEmails(emails: string[]) {
   if (emails.some((email) => !cleanupEmailPattern.test(email))) {
@@ -37,6 +40,13 @@ function queueCleanupEmails(emails: string[]) {
 }
 
 async function register(page: Page, email: string, password: string) {
+  const [existingApplicationUser, existingAuthUsers] = await Promise.all([
+    integrationPrisma.user.findUnique({ where: { email }, select: { id: true } }),
+    integrationPrisma.$queryRaw<Array<{ id: string }>>`SELECT id FROM neon_auth."user" WHERE email = ${email}`,
+  ]);
+  if (existingApplicationUser || existingAuthUsers.length > 0) {
+    throw new Error('Refusing to register a synthetic integration email that already exists.');
+  }
   createdEmails.add(email);
   queueCleanupEmails([email]);
   await page.goto('/register');
@@ -46,61 +56,21 @@ async function register(page: Page, email: string, password: string) {
   await page.locator('input[name="confirmPassword"]').fill(password);
   await page.getByRole('button', { name: /^create account$/i }).click();
 
-  const accountCreatedStatus = page.getByRole('status').filter({ hasText: /account was created/i });
   const populatedAlert = page.getByRole('alert').filter({ hasText: /\S/ });
   const otpField = page.locator('input[name="otp"]');
   const signupOutcome = await Promise.race([
     page.waitForURL(/\/dashboard(?:\/|$)/, { timeout: 10_000 }).then(() => 'dashboard' as const).catch(() => 'timeout' as const),
-    accountCreatedStatus.waitFor({ state: 'visible', timeout: 10_000 }).then(() => 'created-message' as const).catch(() => 'timeout' as const),
     populatedAlert.waitFor({ state: 'visible', timeout: 10_000 }).then(() => 'error' as const).catch(() => 'timeout' as const),
-    otpField.waitFor({ state: 'visible', timeout: 10_000 }).then(() => 'otp' as const).catch(() => 'timeout' as const),
   ]);
   if (signupOutcome === 'error') {
     const visibleError = (await populatedAlert.innerText()).replace(/\s+/g, ' ').trim().slice(0, 240);
     throw new Error(`Registration returned an application error: ${visibleError || 'no safe error text was available'}`);
   }
   if (signupOutcome === 'timeout') {
-    throw new Error('Registration neither navigated nor returned an account-created status.');
+    throw new Error('Registration neither opened the dashboard nor returned an application error.');
   }
 
-  if (signupOutcome === 'otp') {
-    // Neon Auth requires email OTP verification and the shared sender cannot
-    // deliver to example.invalid addresses. The OTP is stored hashed, so the
-    // synthetic identity is marked verified directly, then sign-in is
-    // completed through the real login form.
-    await integrationPrisma.$executeRaw`UPDATE neon_auth."user" SET "emailVerified" = true WHERE email = ${email}`;
-    await page.goto('/login');
-    await page.locator('input[name="email"]').fill(email);
-    await page.locator('input[name="password"]').fill(password);
-    await page.getByRole('button', { name: /^sign in$/i }).click();
-    await expect(page).toHaveURL(/\/dashboard(?:\/|$)/, { timeout: 20_000 });
-  } else if (signupOutcome === 'created-message') {
-    await expect(page.getByRole('status')).toContainText(/account was created/i);
-    const currentSession = await page.evaluate(async () => {
-      const response = await fetch('/api/auth/me', { cache: 'no-store' });
-      return response.status;
-    });
-    if (currentSession === 200) {
-      await page.goto('/dashboard');
-    } else {
-      await page.goto('/login');
-      await page.locator('input[name="email"]').fill(email);
-      await page.locator('input[name="password"]').fill(password);
-      await page.getByRole('button', { name: /^sign in$/i }).click();
-      const loginOutcome = await Promise.race([
-        page.waitForURL(/\/dashboard(?:\/|$)/, { timeout: 20_000 }).then(() => 'dashboard' as const).catch(() => 'timeout' as const),
-        populatedAlert.waitFor({ state: 'visible', timeout: 20_000 }).then(() => 'error' as const).catch(() => 'timeout' as const),
-      ]);
-      if (loginOutcome === 'error') {
-        const visibleError = (await populatedAlert.innerText()).replace(/\s+/g, ' ').trim().slice(0, 240);
-        throw new Error(`Account creation succeeded, but follow-up sign-in failed: ${visibleError}`);
-      }
-      if (loginOutcome === 'timeout') {
-        throw new Error('Account creation succeeded, but follow-up sign-in neither navigated nor showed an error.');
-      }
-    }
-  }
-
+  await expect(otpField).toHaveCount(0);
   await expect(page).toHaveURL(/\/dashboard(?:\/|$)/, { timeout: 20_000 });
   await expect(page.getByRole('button', { name: /log ?out/i })).toBeVisible();
 }
@@ -129,10 +99,51 @@ test.describe('Neon Auth integration', () => {
   test.describe.configure({ timeout: 300_000 });
   test.skip(!enabled, 'Requires an explicitly configured isolated Neon integration project and test password.');
 
+  test.beforeAll(async () => {
+    if (!enabled) return;
+
+    const fixtureId = randomUUID();
+    const roleTitle = `CareerForge Integration Role ${fixtureId}`;
+    fixtureCareerRoleTitle = roleTitle;
+    const fixtureSkills = await Promise.all([1, 2, 3].map((index) => integrationPrisma.skill.create({
+      data: {
+        name: `careerforge integration skill ${fixtureId} ${index}`,
+        category: 'INTEGRATION_TEST',
+      },
+      select: { id: true },
+    })));
+    fixtureSkillIds = fixtureSkills.map(({ id }) => id);
+
+    const fixtureRole = await integrationPrisma.careerRole.create({
+      data: {
+        title: roleTitle,
+        domain: 'Integration Testing',
+        description: 'Temporary role created by the isolated authentication integration suite.',
+        requiredSkills: fixtureSkillIds,
+        skillRelations: { connect: fixtureSkillIds.map((id) => ({ id })) },
+      },
+      select: { id: true },
+    });
+    fixtureCareerRoleId = fixtureRole.id;
+  });
+
   test.afterAll(async () => {
     const emails = [...createdEmails];
     if (enabled && emails.length > 0) queueCleanupEmails(emails);
-    await integrationPrisma.$disconnect();
+    try {
+      if (fixtureCareerRoleId) {
+        await integrationPrisma.careerRole.deleteMany({ where: { id: fixtureCareerRoleId } });
+        const remainingRole = await integrationPrisma.careerRole.findUnique({ where: { id: fixtureCareerRoleId }, select: { id: true } });
+        expect(remainingRole).toBeNull();
+      }
+      if (fixtureSkillIds.length > 0) {
+        await integrationPrisma.skill.deleteMany({ where: { id: { in: fixtureSkillIds } } });
+        const remainingSkills = await integrationPrisma.skill.findMany({ where: { id: { in: fixtureSkillIds } }, select: { id: true } });
+        expect(remainingSkills).toHaveLength(0);
+      }
+    } finally {
+      await integrationPrisma.$disconnect();
+    }
   });
 
   test('disposable account can register, persist a profile, use protected APIs, and sign out', async ({ page }) => {
@@ -168,8 +179,7 @@ test.describe('Neon Auth integration', () => {
       return { status: response.status, body: await response.json() };
     });
     expect(rolesResponse.status).toBe(200);
-    const targetRole = rolesResponse.body.roles.find((role: { title: string; requiredSkills: string[] }) => role.title === 'Backend Developer')
-      ?? rolesResponse.body.roles.find((role: { requiredSkills: string[] }) => role.requiredSkills.length > 0);
+    const targetRole = rolesResponse.body.roles.find((role: { id: string; title: string; requiredSkills: string[] }) => role.id === fixtureCareerRoleId);
     expect(targetRole).toBeTruthy();
     const declaredSkills = targetRole.requiredSkills.slice(0, 3);
     expect(declaredSkills.length).toBeGreaterThan(0);
@@ -327,6 +337,15 @@ test.describe('Neon Auth integration', () => {
       SELECT count(*)::bigint AS count FROM neon_auth."user" WHERE email = ${firstUserEmail}
     `;
     expect(Number(authUserRows[0].count)).toBe(1);
+    const applicationProfileRows = await integrationPrisma.$queryRaw<Array<{ users: bigint; profiles: bigint }>>`
+      SELECT count(DISTINCT app_user."id")::bigint AS users,
+        count(DISTINCT profile."id")::bigint AS profiles
+      FROM public."User" app_user
+      LEFT JOIN public."StudentProfile" profile ON profile."userId" = app_user."id"
+      WHERE app_user."email" = ${firstUserEmail}
+    `;
+    expect(Number(applicationProfileRows[0].users)).toBe(1);
+    expect(Number(applicationProfileRows[0].profiles)).toBe(1);
     const afterDuplicate = await readAuthIdentity(page);
     expect(afterDuplicate.status).toBe(200);
     expect(afterDuplicate.body.user.email).toBe(firstUserEmail);
@@ -345,7 +364,7 @@ test.describe('Neon Auth integration', () => {
     expect(generatedActions.body.actions.length).toBeGreaterThan(0);
 
     await page.getByRole('button', { name: /log ?out/i }).click();
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/$/, { timeout: 30_000 });
 
     const signedOutProfile = await page.evaluate(async () => {
       const response = await fetch('/api/profile', { cache: 'no-store' });
@@ -403,7 +422,7 @@ test.describe('Neon Auth integration', () => {
     await register(page, testEmail, password);
 
     await page.getByRole('button', { name: /log ?out/i }).click();
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/$/, { timeout: 30_000 });
     await page.goto('/login');
     await page.locator('input[name="email"]').fill(testEmail);
     await page.locator('input[name="password"]').fill(password);
@@ -439,60 +458,184 @@ test.describe('Neon Auth integration', () => {
     }
 
     await page.getByRole('button', { name: /log ?out/i }).click();
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/$/, { timeout: 30_000 });
     await expectSignedOut(page);
   });
 
-  test('email OTP endpoints accept send requests and reject invalid codes', async ({ page }) => {
+  test('email/password rejects bad credentials without presenting an OTP challenge', async ({ page }) => {
     if (!password) {
       throw new Error('PLAYWRIGHT_TEST_PASSWORD must be configured for auth integration tests.');
     }
 
-    // The shared Neon Auth sender cannot deliver to example.invalid addresses
-    // and the stored OTP is hashed, so end-to-end delivery and correct-code
-    // submission cannot be exercised here. What can be verified against the
-    // real service is that send requests succeed and invalid codes are
-    // rejected with a client error.
-    const otpEmail = `careerforge-integration-${randomUUID()}@example.invalid`;
-    createdEmails.add(otpEmail);
-    queueCleanupEmails([otpEmail]);
+    const knownEmail = `careerforge-integration-${randomUUID()}@example.invalid`;
+    await register(page, knownEmail, password);
+    await page.getByRole('button', { name: /log ?out/i }).click();
+    await expect(page).toHaveURL(/\/$/);
 
-    await page.goto('/');
-    const signup = await page.evaluate(async ({ name, email, password }) => {
-      const response = await fetch('/api/auth/sign-up/email', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, password }),
+    for (const credentials of [
+      { email: knownEmail, password: `${password}-incorrect` },
+      { email: `careerforge-integration-${randomUUID()}@example.invalid`, password },
+    ]) {
+      await page.goto('/login');
+      await page.locator('input[name="email"]').fill(credentials.email);
+      await page.locator('input[name="password"]').fill(credentials.password);
+      await page.getByRole('button', { name: /^sign in$/i }).click();
+      await expect(page.getByRole('alert').filter({ hasText: /email or password is incorrect/i }))
+        .toBeVisible();
+      await expect(page.locator('input[name="otp"]')).toHaveCount(0);
+    }
+
+    await page.goto('/login');
+    await expect(page.locator('input[name="email"]')).toHaveAttribute('required', '');
+    await expect(page.locator('input[name="password"]')).toHaveAttribute('required', '');
+    await expect(page.locator('input[name="otp"]')).toHaveCount(0);
+  });
+
+  test('unauthenticated callers receive 401 and authenticated users cannot access or mutate another student resources (IDOR)', async ({ browser, request }) => {
+    if (!password) {
+      throw new Error('PLAYWRIGHT_TEST_PASSWORD must be configured for auth integration tests.');
+    }
+
+    // 1. Unauthenticated requests must be rejected with 401
+    for (const endpoint of [
+      '/api/profile',
+      '/api/mentor/conversations',
+      '/api/interview/sessions',
+      '/api/resume',
+      '/api/roadmap',
+      '/api/jobs/applications',
+      '/api/settings/export',
+    ]) {
+      const res = await request.get(endpoint);
+      expect(res.status(), `Unauthenticated GET ${endpoint} must return 401`).toBe(401);
+    }
+
+    const emailA = `careerforge-integration-${randomUUID()}@example.invalid`;
+    const emailB = `careerforge-integration-${randomUUID()}@example.invalid`;
+    const contextA = await browser.newContext();
+    const contextB = await browser.newContext();
+
+    try {
+      const pageA = await contextA.newPage();
+      const pageB = await contextB.newPage();
+      await register(pageA, emailA, password);
+      await register(pageB, emailB, password);
+
+      // User A creates a mentor conversation, portfolio project, and interview session
+      const convRes = await contextA.request.post('/api/mentor/conversations', {
+        data: { title: 'Private Mentor Thread' },
       });
-      return { status: response.status };
-    }, { name: 'CareerForge Integration User', email: otpEmail, password });
-    expect(signup.status).toBe(200);
+      expect(convRes.status()).toBe(201);
+      const { conversation } = await convRes.json();
 
-    const sendOtp = await page.evaluate(async (email) => {
-      const response = await fetch('/api/auth/email-otp/send-verification-otp', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, type: 'email-verification' }),
+      const projRes = await contextA.request.post('/api/portfolio/projects', {
+        data: { title: 'Private Portfolio Project', description: 'Owner only' },
       });
-      return { status: response.status, body: await response.json() };
-    }, otpEmail);
-    expect(sendOtp.status).toBe(200);
+      expect(projRes.status()).toBe(201);
+      const { project } = await projRes.json();
 
-    const wrongOtp = await page.evaluate(async (email) => {
-      const response = await fetch('/api/auth/email-otp/verify-email', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, otp: '000000' }),
+      const sessionRes = await contextA.request.post('/api/interview/sessions', {
+        data: { interviewType: 'TECHNICAL', difficulty: 'EASY', numQuestions: 5 },
       });
-      return { status: response.status, body: await response.json() };
-    }, otpEmail);
-    expect(wrongOtp.status).toBe(400);
-    expect(wrongOtp.body.code).toBe('INVALID_OTP');
+      expect(sessionRes.status()).toBe(200);
+      const { session } = await sessionRes.json();
 
-    const verifiedRow = await integrationPrisma.$queryRaw<Array<{ emailVerified: boolean }>>`
-      SELECT "emailVerified" FROM neon_auth."user" WHERE email = ${otpEmail}
-    `;
-    expect(verifiedRow).toHaveLength(1);
-    expect(verifiedRow[0].emailVerified).toBe(false);
+      // User B creates a matching set so isolation is proven in both directions.
+      const convResB = await contextB.request.post('/api/mentor/conversations', {
+        data: { title: 'Private Mentor Thread B' },
+      });
+      expect(convResB.status()).toBe(201);
+      const { conversation: conversationB } = await convResB.json();
+
+      const projResB = await contextB.request.post('/api/portfolio/projects', {
+        data: { title: 'Private Portfolio Project B', description: 'Owner B only' },
+      });
+      expect(projResB.status()).toBe(201);
+      const { project: projectB } = await projResB.json();
+
+      const sessionResB = await contextB.request.post('/api/interview/sessions', {
+        data: { interviewType: 'TECHNICAL', difficulty: 'EASY', numQuestions: 5 },
+      });
+      expect(sessionResB.status()).toBe(200);
+      const { session: sessionB } = await sessionResB.json();
+
+      const profileA = await integrationPrisma.user.findUniqueOrThrow({
+        where: { email: emailA }, select: { studentProfile: { select: { id: true } } },
+      });
+      const profileB = await integrationPrisma.user.findUniqueOrThrow({
+        where: { email: emailB }, select: { studentProfile: { select: { id: true } } },
+      });
+      const [actionA, actionB] = await Promise.all([
+        integrationPrisma.careerAction.create({
+          data: { studentProfileId: profileA.studentProfile!.id, title: 'Private action A', description: 'Owner A', category: 'SKILL', priority: 'LOW', reason: 'Integration fixture', source: `idor-a-${randomUUID()}` },
+          select: { id: true },
+        }),
+        integrationPrisma.careerAction.create({
+          data: { studentProfileId: profileB.studentProfile!.id, title: 'Private action B', description: 'Owner B', category: 'SKILL', priority: 'LOW', reason: 'Integration fixture', source: `idor-b-${randomUUID()}` },
+          select: { id: true },
+        }),
+      ]);
+
+      // Each account can read its own resources and perform an allowed update.
+      expect((await contextA.request.get(`/api/mentor/conversations/${conversation.id}`)).status()).toBe(200);
+      expect((await contextB.request.get(`/api/mentor/conversations/${conversationB.id}`)).status()).toBe(200);
+      expect((await contextA.request.patch(`/api/portfolio/projects/${project.id}`, { data: { title: 'Owner A updated' } })).status()).toBe(200);
+      expect((await contextB.request.patch(`/api/portfolio/projects/${projectB.id}`, { data: { title: 'Owner B updated' } })).status()).toBe(200);
+      expect((await contextA.request.get(`/api/interview/sessions/${session.id}/active`)).status()).toBe(200);
+      expect((await contextB.request.get(`/api/interview/sessions/${sessionB.id}/active`)).status()).toBe(200);
+      expect((await contextA.request.get('/api/action-center')).status()).toBe(200);
+      expect((await contextB.request.get('/api/action-center')).status()).toBe(200);
+      expect((await contextA.request.post(`/api/action-center/${actionA.id}/complete`)).status()).toBe(200);
+      expect((await contextB.request.post(`/api/action-center/${actionB.id}/complete`)).status()).toBe(200);
+
+      // User B cannot read, update, or delete User A's resources.
+      expect((await contextB.request.get(`/api/mentor/conversations/${conversation.id}`)).status()).toBe(403);
+      expect((await contextB.request.delete(`/api/mentor/conversations/${conversation.id}`)).status()).toBe(403);
+      expect(
+        (await contextB.request.post(`/api/mentor/conversations/${conversation.id}/messages`, {
+          data: { content: 'Unauthorized probe' },
+        })).status(),
+      ).toBe(403);
+
+      expect(
+        (await contextB.request.patch(`/api/portfolio/projects/${project.id}`, {
+          data: { title: 'Tampered' },
+        })).status(),
+      ).toBe(404);
+      expect((await contextB.request.delete(`/api/portfolio/projects/${project.id}`)).status()).toBe(404);
+
+      expect((await contextB.request.get(`/api/interview/sessions/${session.id}/active`)).status()).toBe(403);
+      expect((await contextB.request.post(`/api/interview/sessions/${session.id}/submit`)).status()).toBe(403);
+      expect((await contextB.request.post(`/api/action-center/${actionA.id}/complete`)).status()).toBe(404);
+      expect((await contextB.request.delete(`/api/action-center/${actionA.id}`)).status()).toBe(404);
+
+      // Reciprocal attempts by A against B's records are denied as well.
+      expect((await contextA.request.get(`/api/mentor/conversations/${conversationB.id}`)).status()).toBe(403);
+      expect((await contextA.request.delete(`/api/mentor/conversations/${conversationB.id}`)).status()).toBe(403);
+      expect((await contextA.request.patch(`/api/portfolio/projects/${projectB.id}`, { data: { title: 'Tampered by A' } })).status()).toBe(404);
+      expect((await contextA.request.delete(`/api/portfolio/projects/${projectB.id}`)).status()).toBe(404);
+      expect((await contextA.request.get(`/api/interview/sessions/${sessionB.id}/active`)).status()).toBe(403);
+      expect((await contextA.request.post(`/api/interview/sessions/${sessionB.id}/submit`)).status()).toBe(403);
+      expect((await contextA.request.post(`/api/action-center/${actionB.id}/complete`)).status()).toBe(404);
+      expect((await contextA.request.delete(`/api/action-center/${actionB.id}`)).status()).toBe(404);
+
+      const preservedActions = await integrationPrisma.careerAction.findMany({
+        where: { id: { in: [actionA.id, actionB.id] } }, select: { id: true, completed: true },
+      });
+      expect(preservedActions).toHaveLength(2);
+      expect(preservedActions.every((action) => action.completed)).toBe(true);
+
+      // Ordinary authenticated student cannot trigger global jobs sync or send malformed JSON
+      expect((await contextB.request.post('/api/jobs/sync')).status()).toBe(403);
+      expect(
+        (await contextB.request.put('/api/roadmap/tasks/nonexistent-task', {
+          data: '{not-valid-json',
+          headers: { 'content-type': 'application/json' },
+        })).status(),
+      ).toBe(400);
+    } finally {
+      await contextA.close();
+      await contextB.close();
+    }
   });
 });

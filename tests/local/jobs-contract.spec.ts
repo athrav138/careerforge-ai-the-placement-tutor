@@ -13,10 +13,13 @@ test("job APIs are authenticated, ownership-scoped, and validate untrusted input
   const applicationRoute = read("src/app/api/jobs/applications/[id]/route.ts");
   const jobs = read("src/lib/jobs.ts");
 
-  for (const route of [listRoute, detailRoute, syncRoute, applicationsRoute, applicationRoute]) {
+  for (const route of [listRoute, detailRoute, applicationsRoute, applicationRoute]) {
     expect(route).toContain("getCurrentUser()");
     expect(route).toContain("studentProfileId");
   }
+  expect(syncRoute).toContain("hasValidWorkerSecret");
+  expect(syncRoute).toContain("timingSafeEqual");
+  expect(syncRoute).toContain("403");
   expect(listRoute).toContain("Cache-Control");
   expect(detailRoute).toContain("Cache-Control");
   expect(applicationsRoute).toContain("isJobApplicationStage");

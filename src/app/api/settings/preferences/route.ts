@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
+import { readBoundedJsonBody } from "@/lib/bounded-request-body";
 import {
   DEFAULT_SETTINGS_PREFERENCES,
   PreferenceSchemaUnavailableError,
@@ -53,7 +54,11 @@ export async function PATCH(request: Request) {
     const user = await getCurrentUser();
     if (!user) return noStore(NextResponse.json({ error: "Authentication required." }, { status: 401 }));
 
-    const body: unknown = await request.json().catch(() => null);
+    const parsed = await readBoundedJsonBody(request, 16 * 1024);
+    if ("error" in parsed) {
+      return noStore(NextResponse.json({ error: parsed.error }, { status: parsed.status }));
+    }
+    const body: unknown = parsed.data;
     if (!body || typeof body !== "object" || Array.isArray(body)) {
       return noStore(NextResponse.json({ error: "A valid settings object is required." }, { status: 400 }));
     }

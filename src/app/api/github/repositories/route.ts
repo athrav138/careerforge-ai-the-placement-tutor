@@ -38,6 +38,9 @@ export async function GET(request: Request) {
     const pageSize = Math.min(100, Math.max(1, Number.parseInt(params.get("pageSize") ?? "24", 10) || 24));
     const q = (params.get("q") ?? "").trim().slice(0, 200);
     const visibility = params.get("visibility") ?? "all";
+    if (visibility === "private") {
+      return NextResponse.json({ error: "Private repositories are not supported by the public-only GitHub connection." }, { status: 400 });
+    }
     const sortParam = (params.get("sort") ?? "updated") as SortKey;
     const sort = SORTS[sortParam] ?? SORTS.updated;
     const language = (params.get("language") ?? "").trim().slice(0, 100);
@@ -45,10 +48,11 @@ export async function GET(request: Request) {
     const forkedParam = params.get("forked");
     const archivedParam = params.get("archived");
 
-    const where: Prisma.GitHubRepositoryWhereInput = { connectionId: connection.id };
-
-    if (visibility === "public") where.isPublic = true;
-    else if (visibility === "private") where.isPublic = false;
+    const where: Prisma.GitHubRepositoryWhereInput = {
+      connectionId: connection.id,
+      isPublic: true,
+      ...(caps.repositoryAccessibility ? { isAccessible: true } : {}),
+    };
 
     if (q) {
       where.OR = [
@@ -102,14 +106,13 @@ export async function GET(request: Request) {
     ]);
 
     // Lightweight facets for the filter UI (computed over the full dataset).
-    const [languageGroups, publicCount, privateCount] = await Promise.all([
+    const [languageGroups, publicCount] = await Promise.all([
       prisma.gitHubRepository.groupBy({
         by: ["primaryLanguage"],
-        where: { connectionId: connection.id, primaryLanguage: { not: null } },
+        where: { ...where, primaryLanguage: { not: null } },
         _count: { _all: true },
       }),
-      prisma.gitHubRepository.count({ where: { connectionId: connection.id, isPublic: true } }),
-      prisma.gitHubRepository.count({ where: { connectionId: connection.id, isPublic: false } }),
+      prisma.gitHubRepository.count({ where }),
     ]);
 
     return NextResponse.json({
@@ -121,7 +124,7 @@ export async function GET(request: Request) {
         languages: languageGroups
           .map((g) => ({ language: g.primaryLanguage, count: g._count._all }))
           .sort((a, b) => b.count - a.count),
-        visibility: { public: publicCount, private: privateCount },
+        visibility: { public: publicCount, private: 0 },
       },
       syncedAt: connection.lastSyncedAt,
       extendedMetadata: caps.extendedRepos,

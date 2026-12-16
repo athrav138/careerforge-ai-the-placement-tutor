@@ -37,3 +37,27 @@ export async function readBoundedRequestBody(request: Request, maxBytes: number)
   }
   return body;
 }
+
+export type BoundedJsonResult =
+  | { ok: true; data: unknown }
+  | { ok: false; status: 400 | 413; error: string };
+
+/** Read and parse a JSON request body within maxBytes, returning 413 on overflow or 400 on malformed JSON. */
+export async function readBoundedJsonBody(
+  request: Request,
+  maxBytes = 64 * 1024,
+): Promise<BoundedJsonResult> {
+  const rawBytes = await readBoundedRequestBody(request, maxBytes);
+  if (rawBytes === null) {
+    return { ok: false, status: 413, error: "Request body is too large." };
+  }
+  const text = new TextDecoder("utf-8", { fatal: false }).decode(rawBytes).trim();
+  if (!text) {
+    return { ok: false, status: 400, error: "Invalid request body." };
+  }
+  try {
+    return { ok: true, data: JSON.parse(text) };
+  } catch {
+    return { ok: false, status: 400, error: "Invalid JSON request body." };
+  }
+}

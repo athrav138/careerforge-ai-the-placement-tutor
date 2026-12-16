@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { signup } from "../login/actions";
 import { authClient } from "@/lib/auth";
 import BrandLogo from "@/components/brand-logo";
@@ -9,74 +10,26 @@ import BrandLogo from "@/components/brand-logo";
 export default function Register() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
-  const [verificationEmail, setVerificationEmail] = useState<string | null>(null);
-  const [verified, setVerified] = useState(false);
+  const [signupState, signupAction, signupPending] = useActionState(signup, undefined);
+  const router = useRouter();
+
+  useEffect(() => {
+    if (signupState?.redirectTo) router.replace(signupState.redirectTo);
+  }, [router, signupState?.redirectTo]);
 
   const handleGoogleLogin = async () => {
+    if (loading) return;
+    setLoading(true);
     setError("");
     try {
       const { error: oauthError } = await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/dashboard",
+        callbackURL: "/auth/callback",
+        errorCallbackURL: "/login?error=oauth_failed",
       });
       if (oauthError) setError("Google sign-up is unavailable. Please try again.");
     } catch {
       setError("Google sign-up is unavailable. Please try again.");
-    }
-  };
-
-  const handleVerifyEmail = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!verificationEmail) return;
-
-    const otp = String(new FormData(event.currentTarget).get("otp") ?? "").trim();
-    if (!/^\d{4,12}$/.test(otp)) {
-      setError("Enter the verification code from your email.");
-      return;
-    }
-
-    setLoading(true);
-    setError("");
-    setMessage("");
-    try {
-      const { data, error: verificationError } = await authClient.emailOtp.verifyEmail({
-        email: verificationEmail,
-        otp,
-      });
-      if (verificationError || !data?.status) {
-        setError("That verification code is invalid or expired. Request a new code and try again.");
-        return;
-      }
-
-      setVerificationEmail(null);
-      setVerified(true);
-      setMessage("Your email is verified. Sign in to continue.");
-    } catch {
-      setError("We couldn't verify that code. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleResendVerification = async () => {
-    if (!verificationEmail) return;
-
-    setLoading(true);
-    setError("");
-    setMessage("");
-    try {
-      const { error: resendError } = await authClient.emailOtp.sendVerificationOtp({
-        email: verificationEmail,
-        type: "email-verification",
-      });
-      if (resendError) {
-        setError("We couldn't send another verification code. Please try again later.");
-        return;
-      }
-      setMessage("A new verification code has been sent.");
-    } catch {
-      setError("We couldn't send another verification code. Please try again later.");
     } finally {
       setLoading(false);
     }
@@ -116,33 +69,18 @@ export default function Register() {
             </Link>
           </div>
 
-          <h1 className="text-3xl font-semibold tracking-tight">
-            {verificationEmail ? "Verify your email" : verified ? "Email verified" : "Create your account"}
-          </h1>
-          <p className="mt-2 text-sm leading-6 text-slate-400">
-            {verificationEmail
-              ? <>Enter the code sent to <span className="font-medium text-slate-200">{verificationEmail}</span>.</>
-              : verified
-                ? "Your account is ready."
-                : "Set up your student profile and start shaping your preparation plan."}
-          </p>
+          <h1 className="text-3xl font-semibold tracking-tight">Create your account</h1>
+          <p className="mt-2 text-sm leading-6 text-slate-400">Set up your student profile and start shaping your preparation plan.</p>
 
-          {error && (
+          {(error || signupState?.error) && (
             <div role="alert" className="mt-5 mb-6 rounded-xl border border-red-300/20 bg-red-400/10 p-4 text-sm leading-6 text-red-100">
-              {error}
+              {error || signupState?.error}
             </div>
           )}
-          {message && (
-            <div role="status" className="mt-5 mb-6 rounded-xl border border-emerald-300/20 bg-emerald-400/10 p-4 text-sm leading-6 text-emerald-100">
-              {message}
-            </div>
-          )}
-
-          {!verificationEmail && !verified && (
-            <>
           <button
             onClick={handleGoogleLogin}
             type="button"
+            disabled={loading}
             className="mt-7 mb-6 flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 font-medium text-white transition-colors hover:bg-white/[0.08]"
           >
             <svg viewBox="0 0 24 24" className="w-5 h-5" aria-hidden="true">
@@ -151,7 +89,7 @@ export default function Register() {
               <path d="M5.26498 14.2949C5.02498 13.5699 4.88501 12.7999 4.88501 11.9999C4.88501 11.1999 5.01998 10.4299 5.26498 9.7049L1.275 6.60986C0.46 8.22986 0 10.0599 0 11.9999C0 13.9399 0.46 15.7699 1.28 17.3899L5.26498 14.2949Z" fill="#FBBC05" />
               <path d="M12.0004 24.0001C15.2404 24.0001 17.9654 22.935 19.9454 21.095L16.0804 18.095C15.0054 18.82 13.6204 19.245 12.0004 19.245C8.8704 19.245 6.21537 17.135 5.26537 14.29L1.27539 17.385C3.25539 21.31 7.3104 24.0001 12.0004 24.0001Z" fill="#34A853" />
             </svg>
-            Continue with Google
+            {loading ? "Connecting to Google..." : "Continue with Google"}
           </button>
 
           <div className="relative mb-6">
@@ -163,22 +101,7 @@ export default function Register() {
             </div>
           </div>
 
-          <form aria-busy={loading} action={async (formData) => {
-            setLoading(true);
-            setError("");
-            setMessage("");
-            const email = String(formData.get("email") ?? "").trim().toLowerCase();
-            try {
-              const res = await signup(formData);
-              if (res.error) setError(res.error);
-              if (res.verificationRequired) setVerificationEmail(email);
-              if (res.message) setMessage(res.message);
-            } catch {
-              setError("Unable to create your account. Please try again.");
-            } finally {
-              setLoading(false);
-            }
-          }} className="space-y-4">
+          <form aria-busy={loading || signupPending} action={signupAction} className="space-y-4">
             <div>
               <label htmlFor="register-name" className="mb-2 block text-sm font-medium text-slate-300">Full name</label>
               <input
@@ -230,69 +153,17 @@ export default function Register() {
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || signupPending}
               className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-500 to-[#4dd4df] px-4 py-3 font-semibold text-[#08111f] transition-all hover:brightness-105 disabled:cursor-wait disabled:opacity-60"
             >
-              {loading ? "Creating account..." : "Create Account"}
+              {signupPending ? "Creating account..." : "Create Account"}
             </button>
-          </form>
-            </>
-          )}
+            </form>
 
-          {verificationEmail && (
-            <section aria-label="Email verification">
-              <form onSubmit={handleVerifyEmail} aria-busy={loading} className="mt-6 space-y-4">
-                <div>
-                  <label htmlFor="register-verification-code" className="mb-2 block text-sm font-medium text-slate-300">Verification code</label>
-                  <input
-                    id="register-verification-code"
-                    name="otp"
-                    type="text"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    required
-                    minLength={4}
-                    maxLength={12}
-                    pattern="[0-9]{4,12}"
-                    disabled={loading}
-                    className="w-full rounded-xl border border-white/10 bg-[#0b1524] px-4 py-3 text-sm text-white transition-colors placeholder:text-slate-500 focus:border-[#79d8e3] focus:outline-none focus:ring-2 focus:ring-[#79d8e3]/20"
-                    placeholder="Enter your code"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-500 to-[#4dd4df] px-4 py-3 font-semibold text-[#08111f] transition-all hover:brightness-105 disabled:cursor-wait disabled:opacity-60"
-                >
-                  {loading ? "Verifying..." : "Verify Email"}
-                </button>
-              </form>
-              <button
-                type="button"
-                onClick={handleResendVerification}
-                disabled={loading}
-                className="mt-4 w-full text-sm font-medium text-[#79d8e3] transition-colors hover:text-white disabled:cursor-wait disabled:opacity-60"
-              >
-                Resend verification code
-              </button>
-            </section>
-          )}
-
-          {verified && (
-            <Link
-              href="/login"
-              className="mt-6 flex min-h-12 w-full items-center justify-center rounded-xl bg-gradient-to-r from-blue-500 to-[#4dd4df] px-4 py-3 font-semibold text-[#08111f] transition-all hover:brightness-105"
-            >
-              Continue to sign in
-            </Link>
-          )}
-
-          {!verified && (
             <p className="text-sm text-slate-400 text-center mt-8">
               Already have an account?{" "}
               <Link href="/login" className="font-semibold text-[#79d8e3] transition-colors hover:text-white">Sign in</Link>
             </p>
-          )}
         </div>
       </div>
     </main>

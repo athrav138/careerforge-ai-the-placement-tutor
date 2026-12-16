@@ -1,5 +1,3 @@
-import "server-only";
-
 import {
   GitHubApiError,
   GitHubRateLimitError,
@@ -15,6 +13,7 @@ import {
 export { GitHubApiError, GitHubRateLimitError };
 
 export interface GitHubProfile {
+  id: number;
   login: string;
   name: string | null;
   bio: string | null;
@@ -116,25 +115,21 @@ export class GitHubClient {
     return this.fetch<GitHubProfile>("/user");
   }
 
-  async getOrganizations(): Promise<GitHubOrganization[]> {
-    return paginateGitHub<GitHubOrganization>(this.accessToken, "/user/orgs", this.fetchImpl);
-  }
-
-  /**
-   * Fetch EVERY repository visible to the token: owned, collaborator, and
-   * organization-member repos, public and private (when the `repo` scope was
-   * granted). Paginates until GitHub stops returning full pages; throws on
-   * any failed page so callers never mistake a partial listing for complete.
-   */
-  async getAllRepositories(): Promise<GitHubRepository[]> {
+  /** Fetch only public repositories owned by the authenticated GitHub account. */
+  async getPublicOwnedRepositories(username: string): Promise<GitHubRepository[]> {
+    if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/.test(username)) {
+      throw new Error("Invalid GitHub username.");
+    }
     const repos = await paginateGitHub<GitHubRepository>(
       this.accessToken,
-      "/user/repos?visibility=all&affiliation=owner,collaborator,organization_member&sort=updated",
+      `/users/${encodeURIComponent(username)}/repos?type=owner&sort=updated`,
       this.fetchImpl,
     );
-    // The same repo can appear under multiple affiliations — dedupe by id.
+    // Fail closed if provider payloads ever include a repository that is not
+    // explicitly public. This policy is enforced independently of UI filters.
     const seen = new Set<number>();
     return repos.filter((repo) => {
+      if (repo.visibility !== "public" || repo.private === true) return false;
       if (seen.has(repo.id)) return false;
       seen.add(repo.id);
       return true;
@@ -148,17 +143,49 @@ export class GitHubClient {
   async getRepositoryLanguages(owner: string, repo: string): Promise<GitHubLanguages> {
     try {
       return await this.fetch<GitHubLanguages>(`/repos/${owner}/${repo}/languages`);
-    } catch {
-      return {};
+    } catch (error) {
+      if (error instanceof GitHubApiError && error.status === 404) return {};
+      throw error;
     }
   }
 
   async getRepositoryReadme(owner: string, repo: string): Promise<GitHubReadmeContent | null> {
     try {
       return await this.fetch<GitHubReadmeContent>(`/repos/${owner}/${repo}/readme`);
-    } catch {
-      return null;
+    } catch (error) {
+      if (error instanceof GitHubApiError && error.status === 404) return null;
+      throw error;
     }
+  }
+
+  async getDependencyManifestTexts(owner: string, repo: string): Promise<string[]> {
+    type Entry = { name?: string; type?: string; path?: string };
+    const supported = new Set([
+      "package.json", "requirements.txt", "pyproject.toml", "cargo.toml", "go.mod",
+      "pom.xml", "build.gradle", "build.gradle.kts", "gemfile", "composer.json",
+    ]);
+    let entries: Entry[];
+    try {
+      entries = await this.fetch<Entry[]>(`/repos/${owner}/${repo}/contents`);
+    } catch (error) {
+      if (error instanceof GitHubApiError && error.status === 404) return [];
+      throw error;
+    }
+    if (!Array.isArray(entries)) return [];
+    const paths = entries
+      .filter((entry) => entry.type === "file" && typeof entry.name === "string" && supported.has(entry.name.toLowerCase()))
+      .map((entry) => entry.path ?? entry.name!)
+      .slice(0, 10);
+    const texts = await Promise.all(paths.map(async (path) => {
+      try {
+        const content = await this.fetch<GitHubReadmeContent>(`/repos/${owner}/${repo}/contents/${path.split("/").map(encodeURIComponent).join("/")}`);
+        return GitHubClient.decodeReadme(content, 50_000);
+      } catch (error) {
+        if (error instanceof GitHubApiError && error.status === 404) return null;
+        throw error;
+      }
+    }));
+    return texts.filter((text): text is string => text !== null);
   }
 
   async getRecentCommits(owner: string, repo: string, perPage = 10): Promise<GitHubCommit[]> {
@@ -271,32 +298,45 @@ export function detectTechnologies(
   repoName: string,
   topics: string[]
 ): string[] {
-  const detected = new Set<string>();
+  return Array.from(detectTechnologyEvidence(languages, repoName, topics).keys());
+}
 
-  // Check languages
-  for (const [lang, bytes] of Object.entries(languages)) {
-    for (const [tech, keywords] of Object.entries(TECHNOLOGY_MAP)) {
-      if (keywords.some(k => lang.toLowerCase().includes(k.toLowerCase()))) {
-        detected.add(tech);
-      }
-    }
+function normalizeTechnologyTerm(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9+#.]/g, "");
+}
+
+function resolveTechnology(term: string): string | null {
+  const normalized = normalizeTechnologyTerm(term);
+  for (const [technology, aliases] of Object.entries(TECHNOLOGY_MAP)) {
+    if ([technology, ...aliases].some((alias) => normalizeTechnologyTerm(alias) === normalized)) return technology;
   }
+  return null;
+}
 
-  // Check repository name
-  for (const [tech, keywords] of Object.entries(TECHNOLOGY_MAP)) {
-    if (keywords.some(k => repoName.toLowerCase().includes(k.toLowerCase()))) {
-      detected.add(tech);
-    }
+/** Keep extracted skills tied to specific, reviewable repository evidence. */
+export function detectTechnologyEvidence(
+  languages: GitHubLanguages,
+  repoName: string,
+  topics: string[],
+  readmeTechnologies: string[] = [],
+  manifestTechnologies: string[] = [],
+): Map<string, string[]> {
+  const evidence = new Map<string, Set<string>>();
+  const add = (term: string, source: string) => {
+    const technology = resolveTechnology(term);
+    if (!technology) return;
+    const sources = evidence.get(technology) ?? new Set<string>();
+    sources.add(source);
+    evidence.set(technology, sources);
+  };
+
+  for (const [language, bytes] of Object.entries(languages)) {
+    if (bytes > 0) add(language, "LANGUAGE_STATISTICS");
   }
+  for (const topic of topics) add(topic, "TOPIC");
+  for (const part of repoName.split(/[^A-Za-z0-9+#.]+/)) add(part, "REPOSITORY_NAME");
+  for (const technology of readmeTechnologies) add(technology, "README");
+  for (const technology of manifestTechnologies) add(technology, "DEPENDENCY_MANIFEST");
 
-  // Check topics
-  for (const topic of topics) {
-    for (const [tech, keywords] of Object.entries(TECHNOLOGY_MAP)) {
-      if (keywords.some(k => topic.toLowerCase().includes(k.toLowerCase()))) {
-        detected.add(tech);
-      }
-    }
-  }
-
-  return Array.from(detected);
+  return new Map(Array.from(evidence, ([technology, sources]) => [technology, Array.from(sources)]));
 }

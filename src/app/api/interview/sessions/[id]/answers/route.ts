@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
+import { readBoundedJsonBody } from "@/lib/bounded-request-body";
 import { prisma } from "@/lib/prisma";
 import {
   evaluateAnswerWithGemini,
@@ -30,7 +31,11 @@ export async function POST(
       return NextResponse.json({ error: "Authentication required." }, { status: 401 });
     }
 
-    const body: unknown = await request.json().catch(() => null);
+    const parsed = await readBoundedJsonBody(request, 32 * 1024);
+    if ("error" in parsed) {
+      return NextResponse.json({ error: parsed.error }, { status: parsed.status });
+    }
+    const body: unknown = parsed.data;
     if (!isAnswerRequest(body)) {
       return NextResponse.json(
         { error: "answerId and answerText are required." },

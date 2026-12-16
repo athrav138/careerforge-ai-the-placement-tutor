@@ -14,11 +14,26 @@ export interface GitHubSchemaCapabilities {
   extendedRepos: boolean;
   /** GitHubFeaturedRepository table exists. */
   featured: boolean;
+  /** Expiring GitHub App credentials and account ownership columns exist. */
+  githubAppAuth: boolean;
+  /** One-time, profile-bound OAuth attempts table exists. */
+  oauthAttempts: boolean;
+  /** Skill evidence provenance columns exist. */
+  skillProvenance: boolean;
+  /** Persisted README technology evidence column exists. */
+  readmeTechnologyEvidence: boolean;
+  /** Persisted dependency manifest evidence column exists. */
+  manifestTechnologyEvidence: boolean;
+  /** Repository availability/quarantine flag exists. */
+  repositoryAccessibility: boolean;
 }
 
 let cached: Promise<GitHubSchemaCapabilities> | null = null;
 
-async function probe(select: Record<string, unknown>, model: "gitHubConnection" | "gitHubRepository" | "gitHubFeaturedRepository"): Promise<boolean> {
+async function probe(
+  select: Record<string, unknown>,
+  model: "gitHubConnection" | "gitHubRepository" | "gitHubFeaturedRepository" | "gitHubOAuthAttempt" | "gitHubSkillEvidence",
+): Promise<boolean> {
   try {
     const delegate = prisma[model] as unknown as { findFirst?: (args: unknown) => Promise<unknown> } | undefined;
     // A stale generated client (e.g. dev server started before `prisma generate`)
@@ -38,12 +53,18 @@ async function probe(select: Record<string, unknown>, model: "gitHubConnection" 
 export function getGitHubSchemaCapabilities(): Promise<GitHubSchemaCapabilities> {
   if (!cached) {
     cached = (async () => {
-      const [connectionMeta, extendedRepos, featured] = await Promise.all([
+      const [connectionMeta, extendedRepos, featured, githubAppAuth, oauthAttempts, skillProvenance, readmeTechnologyEvidence, manifestTechnologyEvidence, repositoryAccessibility] = await Promise.all([
         probe({ syncStatus: true }, "gitHubConnection"),
         probe({ isFork: true }, "gitHubRepository"),
         probe({ id: true }, "gitHubFeaturedRepository"),
+        probe({ githubUserId: true, refreshToken: true, tokenExpiresAt: true, refreshTokenExpiresAt: true, authMode: true }, "gitHubConnection"),
+        probe({ stateHash: true }, "gitHubOAuthAttempt"),
+        probe({ evidenceTypes: true, evidenceDetails: true, verificationStatus: true }, "gitHubSkillEvidence"),
+        probe({ readmeTechnologies: true }, "gitHubRepository"),
+        probe({ manifestTechnologies: true }, "gitHubRepository"),
+        probe({ isAccessible: true }, "gitHubRepository"),
       ]);
-      return { connectionMeta, extendedRepos, featured };
+      return { connectionMeta, extendedRepos, featured, githubAppAuth, oauthAttempts, skillProvenance, readmeTechnologyEvidence, manifestTechnologyEvidence, repositoryAccessibility };
     })();
     cached.catch(() => {
       cached = null; // allow retry after transient failures
