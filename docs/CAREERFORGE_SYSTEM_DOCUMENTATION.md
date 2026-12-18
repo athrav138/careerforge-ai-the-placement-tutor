@@ -2,9 +2,11 @@
 
 This document describes the system represented by the current repository source. Source files and Prisma schema are authoritative when details change. Historical audit and test documents record results from their stated dates; they are not evidence that those checks pass today.
 
+**Current product update (2026-12-17):** GitHub and LinkedIn application modules have been retired. Their dated implementation, credential, and migration records remain historical. Legacy schema and event values are retained for compatibility; no live integration setup is required. Profile Optimize and Placement Readiness are presented together as **Profile & Placement Readiness**, with separate profile quality and placement readiness scores.
+
 ## 1. Product and scope
 
-CareerForge AI is a student placement preparation application. It brings career and skill planning, preparation tasks, aptitude and interview practice, resume analysis, professional evidence, job tracking, mentoring, and readiness analytics into a Next.js web app. Readiness is a weighted preparation index over stored evidence. It is not a validated prediction of placement probability.
+CareerForge AI is a student placement preparation application. It brings career and skill planning, preparation tasks, aptitude and interview practice, resume analysis, student-entered project evidence, job tracking, mentoring, and readiness analytics into a Next.js web app. Readiness is a weighted preparation index over supported student evidence. It is not a validated prediction of placement probability.
 
 The app is a single student-facing system. There is no institutional analytics or admin application in the current route tree. Features that depend on provider credentials or live services remain conditional and should not be assumed operational in every deployment.
 
@@ -41,17 +43,17 @@ Next.js App Router maps each `page.tsx` to a web page and each API `route.ts` to
 | `/dashboard/resume`, `/dashboard/aptitude`, `/dashboard/interview` | Resume, aptitude, and interview practice |
 | `/dashboard/interview/[id]`, `/dashboard/interview/[id]/result`, `/dashboard/aptitude/results/[id]` | Active and completed practice details |
 | `/dashboard/projects`, `/dashboard/portfolio` | Project recommendations and portfolio evidence |
-| `/dashboard/jobs`, `/dashboard/placement-tracking` | Job recommendations and application tracking |
-| `/dashboard/analytics`, `/dashboard/action-center` | Readiness history and prioritized actions |
-| `/dashboard/mentor`, `/dashboard/notifications` | Mentor conversations and notifications |
-| `/dashboard/github`, `/dashboard/linkedin`, `/dashboard/profile-optimization` | External professional evidence and optimization guidance |
+| `/dashboard/jobs` | Job recommendations and application tracking |
+| `/dashboard/profile-optimization` | Combined Profile & Placement Readiness workspace; profile quality and placement readiness remain separate measurements |
+| `/dashboard/analytics` | Readiness history route retained; it is not a separate main-navigation module |
+| `/dashboard/mentor` | Mentor conversations |
 | `/dashboard/profile`, `/dashboard/settings` | Student profile and account settings |
 
 `src/app/layout.tsx` supplies global metadata, styling, and the PWA install provider. `src/app/dashboard/layout.tsx` supplies dashboard navigation and content layout. The root layout does not wrap every page in a global auth provider; auth checks are performed through Neon Auth middleware, server handlers, and client calls to `/api/auth/me` as appropriate.
 
 ## 4. API surface
 
-There are 73 App Router API handler files under `src/app/api`. Dynamic identifiers are shown as `[id]`, `[skillId]`, and `[...path]`.
+App Router API handlers are discovered from `src/app/api`. Dynamic identifiers are shown as `[id]`, `[skillId]`, and `[...path]`.
 
 | API path(s) | Responsibility |
 | --- | --- |
@@ -68,9 +70,6 @@ There are 73 App Router API handler files under `src/app/api`. Dynamic identifie
 | `/api/projects`, `/api/projects/[id]`, `/api/projects/recommendations`, `/api/projects/recommendations/[id]`, `/api/projects/recommendations/refresh`, `/api/projects/recommendations/history` | Project catalog, recommendations, and completion evidence |
 | `/api/professional-evidence` | Aggregate professional evidence operations |
 | `/api/jobs`, `/api/jobs/recommended`, `/api/jobs/[id]`, `/api/jobs/[id]/match`, `/api/jobs/[id]/save`, `/api/jobs/[id]/apply`, `/api/applications`, `/api/applications/[id]` | Job discovery, matching, saved jobs, and applications |
-| `/api/github/profile`, `/api/github/sync`, `/api/github/skills`, `/api/github/analytics`, `/api/github/disconnect` | GitHub connection, repository synchronization, and skill evidence |
-| `/api/linkedin/profile`, `/api/linkedin/import`, `/api/linkedin/analytics`, `/api/linkedin/disconnect` | LinkedIn profile import, evidence, analytics, and disconnect |
-| `/api/notifications`, `/api/notifications/[id]`, `/api/notifications/read-all` | Student notifications and read state |
 
 This is a route inventory, not a method-by-method API contract. Read the referenced `route.ts` for accepted methods, validation, response shape, and side effects. Most private handlers obtain the current user on the server and scope Prisma queries to that user's `studentProfileId`; do not infer a route's authorization behavior from its path alone.
 
@@ -90,7 +89,7 @@ The career catalog and required skill relations are stored in Prisma. Career ana
 
 ### Practice and evidence
 
-Aptitude assessment attempts store answers and results; skill performance summarizes accuracy and classification per student skill. Interview sessions store question/answer records and evaluation metrics. Resume upload extracts PDF/DOCX text server-side and stores extracted text and metadata; a separate analysis path generates and persists resume analysis. Project recommendations and status, GitHub repository data, LinkedIn profile details, and professional evidence add further signals.
+Aptitude assessment attempts store answers and results; skill performance summarizes accuracy and classification per student skill. Interview sessions store question/answer records and evaluation metrics. Resume upload extracts PDF/DOCX text server-side and stores extracted text and metadata; a separate analysis path generates and persists resume analysis. Profile information, student-entered skills and projects, assessment results, resume analysis, and learning activity provide evidence for recommendations and preparation views.
 
 ### Jobs and actions
 
@@ -98,7 +97,7 @@ Job recommendation logic compares role/profile and preparation evidence, persist
 
 ### Readiness and analytics
 
-`src/lib/readiness.ts` computes nine component metrics from persisted records. `src/lib/readiness-calculation.ts` defines the aggregate weights: career 12%, skills 18%, resume 12%, aptitude 12%, interview 12%, learning 12%, projects 8%, GitHub 7%, and LinkedIn 7%. The weighted sum is normalized over available evidence and rounded/bounded from 0 to 100; unavailable metrics are excluded from the score and reduce coverage. Below 40% coverage the category is `Early estimate`; zero coverage is `Not measured`. Some metrics are role-specific. A readiness snapshot is saved at most once per student per local calendar day when analytics requests it. Analytics combines current metrics with saved snapshots and selected recorded activity; it does not infer login streaks or backfill historical records.
+`src/lib/readiness.ts` computes seven component metrics from persisted records. The remaining weights are career 12%, skills 18%, resume 12%, aptitude 12%, interview 12%, learning 12%, and projects 8%. The weighted score is normalized over available evidence and bounded from 0 to 100; unavailable metrics are excluded from the score and reduce coverage. Profile quality/completeness is calculated separately in the Profile & Placement Readiness workspace and does not feed the placement readiness score. Some metrics are role-specific. A readiness snapshot is saved at most once per student per local calendar day when analytics requests it. Analytics combines current metrics with saved snapshots and selected recorded activity; it does not infer login streaks or backfill historical records.
 
 Readiness and recommendation scores are heuristic preparation measures. They should not be presented as measured placement probabilities or validated employment outcomes.
 
@@ -115,14 +114,13 @@ Readiness and recommendation scores are heuristic preparation measures. They sho
 | Assessment and aptitude | `Question`, `Assessment`, `AssessmentQuestion`, `AssessmentAttempt`, `AssessmentAnswer`, `AptitudeAttempt`, `SkillPerformance` |
 | Interview | `InterviewQuestion`, `InterviewSession`, `InterviewAnswer`, `InterviewEvaluation`, `LegacyInterviewEvaluation` |
 | Projects and readiness | `Project`, `ProjectRecommendation`, `ReadinessScore` |
-| Mentor and notifications | `MentorConversation`, `MentorMessage`, `Notification` |
-| GitHub evidence | `GitHubConnection`, `GitHubRepository`, `GitHubSkillEvidence` |
-| LinkedIn evidence | `LinkedInProfile`, `LinkedInSkill`, `LinkedInExperience`, `LinkedInEducation` |
+| Mentor and retained records | `MentorConversation`, `MentorMessage`, legacy `Notification` records |
+| Legacy integration compatibility | GitHub and LinkedIn schema models and prior migration records remain in Prisma history; the current app has no corresponding connection, import, or synchronization modules. Schema cleanup requires a separate migration review. |
 | Cross-module evidence and jobs | `ProfessionalEvidence`, `JobOpportunity`, `JobRecommendation`, `JobApplication`, `CareerAction` |
 
-The profile is the ownership root for most student activity; child relations generally cascade on profile deletion. The schema also uses uniqueness constraints for identity links, one-to-one profile integrations, per-student skill/evidence rows, and per-student recommendations/applications. Arrays and JSON fields are used for structured evidence, actions, skills, and provider response data. Consult the schema for exact scalar types, relation behavior, constraints, and indexes.
+The profile is the ownership root for most student activity; child relations generally cascade on profile deletion. The schema also uses uniqueness constraints for identity links, legacy one-to-one integration records, per-student skill/evidence rows, and per-student recommendations/applications. Arrays and JSON fields are used for structured evidence, actions, skills, and provider response data. Consult the schema for exact scalar types, relation behavior, constraints, and indexes.
 
-There are 23 checked-in SQL migration directories plus the migration lock file in this worktree. Migrations are part of the deployed database contract and must be reviewed and applied only against the intended environment. This audit did not run migrations or alter database data; the deployed migration history is unknown. `prisma/seed.mjs` supplies reference career/skill data; `prisma/verify-seed.mjs` is a focused seed verification utility.
+There are 34 checked-in SQL migration directories plus the migration lock file in this worktree. Migrations are part of the deployed database contract and must be reviewed and applied only against the intended environment. This audit did not run migrations or alter database data; consult the current approved migration-ledger evidence before database work. `prisma/seed.mjs` supplies reference career/skill data; `prisma/verify-seed.mjs` is a focused seed verification utility.
 
 The Prisma singleton in `src/lib/prisma.ts` reuses the client during non-production hot reload and logs queries/warnings/errors in development, errors only otherwise. Database access is server-side; connection values are not client configuration.
 
@@ -133,8 +131,7 @@ The Prisma singleton in `src/lib/prisma.ts` reuses the client during non-product
 | Neon PostgreSQL | Application persistence | `DATABASE_URL`; Prisma. No live provider state is changed by this documentation task. |
 | Neon Managed Auth | Credentials, sessions, and auth route handlers | `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET`; URL must match the intended Neon branch/database. |
 | Gemini | Mentor replies and interview answer evaluation | Optional server-only `GEMINI_API_KEY`; provider calls can fail or be unavailable. Career skill matching and readiness aggregation are rule-based, not generated by Gemini. |
-| GitHub | Repository synchronization and skill evidence | User authorization workflow plus `GITHUB_TOKEN_ENCRYPTION_KEY` for stored token encryption. The key must remain stable while ciphertext exists. |
-| LinkedIn | Profile import and profile evidence | Import flow and student-provided/available profile data; this is not evidence of a general LinkedIn API integration beyond the code path. |
+| Student evidence | Profile, resume, declared skills, assessments, learning activity, and student-entered projects | Account-scoped application data; no GitHub or LinkedIn connection is required. |
 
 The mentor builds context from saved student preparation data and recent conversation history, asks for a structured response, and validates action suggestions against supplied candidates. Interview evaluation requests structured JSON and validates score ranges, feedback, and improvement list bounds. API keys remain server-side. Provider behavior is not established by offline tests.
 
@@ -149,7 +146,6 @@ The mentor builds context from saved student preparation data and recent convers
 | `NEON_AUTH_COOKIE_SECRET` | Required for auth; at least 32 characters | Secret used by the server auth SDK to protect cookies. |
 | `NEXT_PUBLIC_SITE_URL` | Required for account recovery links | Public app origin; this is intentionally public and must not contain credentials. |
 | `GEMINI_API_KEY` | Optional until AI features are used | Server-side Gemini access for supported mentor/interview functions. |
-| `GITHUB_TOKEN_ENCRYPTION_KEY` | Optional until stored GitHub tokens are used | Base64-encoded 32-byte key used to encrypt/decrypt GitHub tokens. Changing it can make existing ciphertext unreadable. |
 | `DIRECT_URL` | Optional app config; required by some guarded database scripts | Direct connection used by guarded Neon audit/integration tooling. |
 | `PLAYWRIGHT_AUTH_INTEGRATION`, `PLAYWRIGHT_DATABASE_INTEGRATION` | Optional test opt-in | Enables isolated integration paths; only use a dedicated approved test project. |
 | `PLAYWRIGHT_TEST_BRANCH_ID`, `PLAYWRIGHT_TEST_DATABASE_URL`, `PLAYWRIGHT_TEST_DIRECT_URL`, `PLAYWRIGHT_TEST_NEON_AUTH_BASE_URL`, `PLAYWRIGHT_TEST_PASSWORD` | Test-only | Credentials and target identity for guarded integration scripts. Do not reuse production values. |
@@ -170,7 +166,7 @@ Commands are taken from the current `package.json`; PowerShell is required by th
 | `npx tsc --noEmit` | Type-check without emitting JavaScript. |
 | `npx prisma validate` | Validate the Prisma schema using configured environment variables; it does not connect to or migrate the database. |
 | `npx prisma generate` | Generate the Prisma Client from the current schema. |
-| `npm run build` | Generate Prisma Client and run `next build`. |
+| `npm run build` | Generate Prisma Client and run `next build --webpack` (the repository build script pins the verified webpack backend). |
 | `npm run start` | Serve the production build locally. |
 | `npm run db:seed` | Run the Prisma seed script against the configured database. Review the target before use. |
 | `npm test`, `npm run test:offline`, `npm run test:api`, `npm run test:e2e` | Invoke the guarded offline Playwright runner for its named suite. |
@@ -194,7 +190,7 @@ The offline lifecycle/Playwright suite is not run as part of ordinary documentat
 - Neon Auth is the credential/session provider. Server code validates the session and resolves an application profile; student data queries are expected to use the resolved server profile ID.
 - The user-to-Neon identity link is based on provider identity; email-based linking requires provider-verified email. The client does not supply the authoritative student profile ID for these lookups.
 - Prisma and provider credentials are server-side. Only the site URL is deliberately `NEXT_PUBLIC_*`.
-- GitHub tokens are encrypted by `src/lib/github-token-crypto.ts` when the feature is configured. Key stability is required to preserve decryption.
+- Legacy GitHub and LinkedIn evidence values are excluded from current profile optimization, career recommendations, and readiness. Compatibility filters and historical schema are retained pending a separately reviewed schema cleanup.
 - Resume uploads are authenticated, capped at 5 MiB, and accept PDF or DOCX according to the upload handler. Text is extracted server-side and persisted in the database; the application does not store the uploaded binary in a configured object store in that handler.
 - The service worker bypasses API, Neon Auth, non-GET, cross-origin, and Authorization-header requests. It provides an offline navigation fallback and caches selected static brand/PWA assets; it does not make private dashboard data available offline.
 - Handlers should be reviewed individually for validation, ownership checks, rate limits, and error behavior. This document does not assert unverified security controls.
@@ -210,7 +206,7 @@ Pages and interactive components use client components where browser state, form
 
 `next.config.mjs` contains development-origin and deployment ID configuration. Package scripts build with Next.js after generating Prisma Client. `.github/workflows/build.yml` is the CI source of truth for current checks. The repository includes a Neon PR branch workflow, but that file alone is not evidence of a production deployment pipeline. Configure database/auth/provider settings independently in each deployment environment and use the same Neon branch for app data and Auth.
 
-Before any release, review the current Neon setup, migration history, backups, dependency audit, Auth configuration, SMTP/origin settings, GitHub encryption key continuity, and provider readiness. Historical documentation reports unresolved dependency/security and live-auth verification limits; refresh them against the actual release environment. No deployment action is part of this repository cleanup.
+Before any release, review the current Neon setup, migration history, backups, dependency audit, Auth configuration, SMTP/origin settings, and provider readiness. Historical documentation reports unresolved dependency/security and live-auth verification limits; refresh them against the actual release environment. No deployment action is part of this repository cleanup.
 
 ## 14. Current feature status
 
@@ -221,16 +217,14 @@ Status below means a corresponding route, handler, or domain implementation exis
 | Public site and PWA | Implemented | `src/app/page.tsx`, `src/app/manifest.ts`, `public/sw.js` | Browser and install behavior varies by platform; QA records are historical. |
 | Neon Auth and onboarding | Implemented with provider dependency | `src/lib/auth-server.ts`, `src/proxy.ts`, `src/app/api/auth/`, `src/app/onboarding/page.tsx` | Verify live provider configuration and authenticated lifecycle in a dedicated test environment. |
 | Student profile and career analysis | Implemented | `src/app/api/profile/`, `src/app/api/career/`, `src/lib/skill-normalization.ts` | Depends on database/reference data and live auth. |
-| Readiness, analytics, and action center | Implemented | `src/lib/readiness.ts`, `src/app/api/analytics/`, `src/lib/action-center.ts` | Heuristic measure; current data and history vary by student. |
+| Profile & Placement Readiness | Implemented as one workspace with distinct profile quality and placement readiness measurements | `src/app/dashboard/profile-optimization/page.tsx`, `src/lib/profile-quality-analysis.ts`, `src/lib/readiness.ts` | Scores are separate heuristics; analytics history route/services remain available but are not a separate main-navigation module. |
 | Roadmap and preparation overview | Implemented | `src/lib/placement-preparation.ts`, `src/app/api/roadmap/`, `src/app/api/placement-preparation/` | Depends on persisted profile and career analysis. |
 | Resume upload and analysis | Implemented | `src/app/api/resume/`, `src/app/dashboard/resume/page.tsx` | Parser/provider path and retention requirements need deployment review. |
 | Aptitude and interview practice | Implemented | `src/app/api/aptitude/`, `src/app/api/interview/`, `src/lib/gemini.ts` | Gemini-backed evaluation requires a valid key/provider response; offline suite does not prove live behavior. |
 | Projects and portfolio | Implemented | `src/app/api/projects/`, `src/app/dashboard/projects/page.tsx`, `src/app/dashboard/portfolio/page.tsx` | Recommendation data and student evidence determine available content. |
-| GitHub evidence | Implemented with external integration dependency | `src/app/api/github/`, `src/lib/github-client.ts`, `src/lib/github-token-crypto.ts` | Authorization, provider availability, and encryption key configuration are required. |
-| LinkedIn evidence | Import and evidence workflows implemented | `src/app/api/linkedin/`, `src/app/dashboard/linkedin/page.tsx` | Import path and provider/data availability require environment-specific verification. |
 | Job matching and application tracking | Implemented | `src/lib/jobs.ts`, `src/app/api/jobs/`, `src/app/api/applications/` | Requires available job/reference data; no placement prediction is implied. |
 | Mentor | Implemented with optional Gemini dependency | `src/lib/mentor/`, `src/app/api/mentor/` | Requires Gemini and live end-to-end validation. |
-| Notifications and settings | Implemented | `src/app/api/notifications/`, `src/app/dashboard/settings/page.tsx` | Delivery and browser install behavior depend on runtime/platform configuration. |
+| Settings | Implemented | `src/app/dashboard/settings/page.tsx` | Available controls depend on configured runtime services. |
 
 ## 15. Known limits and technical debt
 
@@ -253,7 +247,7 @@ No separate product roadmap is defined by the current active route tree. Histori
 | Student profile | CareerForge application record associated with a Neon Auth user and owner of most preparation data. |
 | Career analysis | Saved deterministic comparison between a student's declared skills and a selected role's required skills. |
 | Readiness | Weighted summary of available career, learning, practice, and professional evidence; not a placement probability. |
-| Evidence | Stored signal from resume, project, assessment, interview, GitHub, LinkedIn, or another supported source. |
+| Evidence | Stored signal from profile information, resume, student-entered project, assessment, interview, learning, or another supported student source. |
 | Neon Auth | Managed external identity/session service used by this app. |
 | Prisma migration | Checked-in SQL change to the PostgreSQL schema; deployment is an explicit environment operation. |
 | Offline suite | Playwright checks run against a local server with deliberately unavailable dummy auth/database endpoints. |
@@ -267,7 +261,7 @@ No separate product roadmap is defined by the current active route tree. Histori
 - Career analysis and role data: `src/app/api/career/`, Prisma `CareerRole`/`RoleSkill` models, `src/lib/skill-normalization.ts`
 - Placement overview and actions: `src/lib/placement-preparation.ts`, `src/lib/action-center.ts`, `src/app/api/placement-preparation/`, `src/app/api/action-center/`
 - AI: `src/lib/gemini.ts`, `src/lib/mentor/`, `src/app/api/mentor/`
-- Resume and integrations: `src/app/api/resume/`, `src/app/api/github/`, `src/app/api/linkedin/`, `src/lib/github-token-crypto.ts`
+- Resume and analysis: `src/app/api/resume/`, `src/lib/resume-analysis.ts`
 - UI/PWA: `src/components/`, `src/app/globals.css`, `src/app/manifest.ts`, `public/sw.js`
 - Environment and scripts: `.env.example`, `package.json`, `tests/run-offline.ps1`, `tests/run-neon-integration.ps1`
 - Setup, operations, and verification history: `docs/NEON_SETUP.md`, `docs/ENGINEERING_AUDIT.md`, `TEST_SUMMARY.md`, `AUTH_E2E_RESULTS.md`
