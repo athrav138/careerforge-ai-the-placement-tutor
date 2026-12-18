@@ -59,8 +59,8 @@ async function register(page: Page, email: string, password: string) {
   const populatedAlert = page.getByRole('alert').filter({ hasText: /\S/ });
   const otpField = page.locator('input[name="otp"]');
   const signupOutcome = await Promise.race([
-    page.waitForURL(/\/dashboard(?:\/|$)/, { timeout: 10_000 }).then(() => 'dashboard' as const).catch(() => 'timeout' as const),
-    populatedAlert.waitFor({ state: 'visible', timeout: 10_000 }).then(() => 'error' as const).catch(() => 'timeout' as const),
+    page.waitForURL(/\/dashboard(?:\/|$)/, { timeout: 30_000 }).then(() => 'dashboard' as const).catch(() => 'timeout' as const),
+    populatedAlert.waitFor({ state: 'visible', timeout: 30_000 }).then(() => 'error' as const).catch(() => 'timeout' as const),
   ]);
   if (signupOutcome === 'error') {
     const visibleError = (await populatedAlert.innerText()).replace(/\s+/g, ' ').trim().slice(0, 240);
@@ -68,6 +68,15 @@ async function register(page: Page, email: string, password: string) {
   }
   if (signupOutcome === 'timeout') {
     throw new Error('Registration neither opened the dashboard nor returned an application error.');
+  }
+
+  const cookies = await page.context().cookies();
+  for (const cookieName of ['__Secure-neon-auth.session_token', '__Secure-neon-auth.local.session_data']) {
+    const cookie = cookies.find(({ name }) => name === cookieName);
+    expect(cookie, `${cookieName} should be present after signup`).toBeDefined();
+    expect(cookie?.secure).toBe(true);
+    expect(cookie?.httpOnly).toBe(true);
+    expect(cookie?.path).toBe('/');
   }
 
   await expect(otpField).toHaveCount(0);

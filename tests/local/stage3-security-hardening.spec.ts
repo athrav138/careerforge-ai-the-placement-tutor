@@ -2,7 +2,6 @@ import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { readBoundedJsonBody } from "../../src/lib/bounded-request-body";
-import { consumeLinkedInOAuthState } from "../../src/lib/linkedin-oauth";
 import { createRoadmapSyncWorkerHandler } from "../../src/lib/roadmap-sync-worker-core";
 
 const root = join(__dirname, "..", "..");
@@ -38,27 +37,9 @@ test.describe("Stage 3 low-severity security hardening", () => {
     expect(oversized).toEqual({ ok: false, status: 413, error: "Request body is too large." });
   });
 
-  test("consumeLinkedInOAuthState enforces single-use state consumption", () => {
-    const futureExp = Math.floor(Date.now() / 1000) + 300;
-    const state = `state-${Date.now()}-${Math.random()}`;
-    expect(consumeLinkedInOAuthState(state, futureExp)).toBe(true);
-    expect(consumeLinkedInOAuthState(state, futureExp)).toBe(false);
-  });
-
   test("createRoadmapSyncWorkerHandler uses timing-safe Bearer comparison", async () => {
     const handler = createRoadmapSyncWorkerHandler({
       getSecret: () => "super-secret-worker-token-value",
-      reconcile: async () => ({
-        mode: "all" as const,
-        staleWindowHours: 24,
-        profilesScanned: 0,
-        missingEventsEnqueued: 0,
-        skippedUpToDate: 0,
-        skippedNoEvidence: 0,
-        skippedDisabled: 0,
-        skippedMissingSchema: 0,
-        errors: 0,
-      }),
       drain: async () => ({ claimed: 0, completed: 0, failed: 0, retried: 0 }),
     });
 

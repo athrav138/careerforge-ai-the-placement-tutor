@@ -31,10 +31,8 @@ function baseInput(overrides: Partial<ProfileQualityInput> = {}): ProfileQuality
       { skillId: "kubernetes", name: "Kubernetes", declared: false, assessed: false, measuredScore: null, required: true, importance: "IMPORTANT", mandatory: false, severity: "UNVERIFIED", priority: "ASSESSMENT_NEEDED" },
     ],
     skillCoverage: { requiredSkillCount: 2, assessedRequiredSkillCount: 1, coveragePercentage: 50, highPriorityCount: 0 },
-    evidenceSkills: { resume: [], linkedin: [], github: [], projects: [], assessed: ["Python"] },
+    evidenceSkills: { resume: [], projects: [], assessed: ["Python"] },
     resume: null,
-    linkedin: null,
-    github: null,
     portfolio: null,
     portfolioCapabilities: { fields: false, projects: false, skills: false },
     completedProjects: [],
@@ -54,7 +52,6 @@ test("profile quality separates assessed, declared, and missing role evidence", 
     "projects",
     "careerAlignment",
     "resumeConsistency",
-    "linkedinConsistency",
   ]);
   expect(skills.Python?.evidenceState).toBe("ASSESSED");
   expect(skills.SQL?.evidenceState).toBe("UNVERIFIED");
@@ -63,15 +60,14 @@ test("profile quality separates assessed, declared, and missing role evidence", 
   expect(report.categories.find((category) => category.key === "careerAlignment")?.issues.some((item) => item.detail.includes("does not prove"))).toBe(true);
 });
 
-test("missing resume and LinkedIn data are information gaps rather than weaknesses", () => {
+test("missing resume data is an information gap and integrations do not create profile requirements", () => {
   const report = analyzeProfileQuality(baseInput());
   const resume = report.categories.find((category) => category.key === "resumeConsistency");
-  const linkedin = report.categories.find((category) => category.key === "linkedinConsistency");
 
   expect(resume?.status).toBe("MISSING_DATA");
-  expect(linkedin?.status).toBe("MISSING_DATA");
   expect(resume?.issues[0]?.detail).toContain("evidence source");
   expect(report.recommendations.some((item) => item.id === "resume-missing")).toBe(true);
+  expect(report.recommendations.some((item) => /github|linkedin/i.test(`${item.title} ${item.detail}`))).toBe(false);
 });
 
 test("portfolio projects contribute editable evidence and project-quality scoring", () => {

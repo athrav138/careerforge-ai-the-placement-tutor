@@ -1,45 +1,12 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import {
-  createLinkedInOAuthTransaction,
-  verifyLinkedInOAuthTransaction,
-} from "../../src/lib/linkedin-oauth";
 import { safePortfolioUrl } from "../../src/lib/public-portfolio-urls";
 
 const root = join(__dirname, "..", "..");
 const read = (path: string) => readFileSync(join(root, path), "utf8");
 
 test.describe("Stage 2 moderate security remediation", () => {
-  test("LinkedIn OAuth state signing fails closed when secrets are missing", () => {
-    const prevLinkedIn = process.env.LINKEDIN_CLIENT_SECRET;
-    const prevAuth = process.env.AUTH_SECRET;
-    delete process.env.LINKEDIN_CLIENT_SECRET;
-    delete process.env.AUTH_SECRET;
-
-    try {
-      expect(() => createLinkedInOAuthTransaction("student-123")).toThrow(
-        "LinkedIn OAuth state secret is not configured.",
-      );
-      expect(() =>
-        verifyLinkedInOAuthTransaction("state", `payload.${"0".repeat(64)}`, "student-123"),
-      ).toThrow("LinkedIn OAuth state secret is not configured.");
-    } finally {
-      if (prevLinkedIn !== undefined) process.env.LINKEDIN_CLIENT_SECRET = prevLinkedIn;
-      if (prevAuth !== undefined) process.env.AUTH_SECRET = prevAuth;
-    }
-
-    const oauthSource = read("src/lib/linkedin-oauth.ts");
-    expect(oauthSource).not.toContain("linkedin-oauth-fallback-secret");
-  });
-
-  test("LinkedIn OAuth callback validates state before processing provider error/detail", () => {
-    const callbackSource = read("src/app/api/linkedin/callback/route.ts");
-    const stateCheckIndex = callbackSource.indexOf("verifyLinkedInOAuthTransaction(");
-    const errorParamIndex = callbackSource.indexOf('url.searchParams.get("error")');
-    expect(stateCheckIndex).toBeGreaterThan(-1);
-    expect(errorParamIndex).toBeGreaterThan(stateCheckIndex);
-  });
 
   test("jobs sync route restricts global sync to worker/cron secret and rejects students with 403", () => {
     const syncSource = read("src/app/api/jobs/sync/route.ts");
@@ -69,10 +36,6 @@ test.describe("Stage 2 moderate security remediation", () => {
       "src/app/api/mentor/conversations/route.ts",
       "src/app/api/mentor/conversations/[id]/route.ts",
       "src/app/api/mentor/conversations/[id]/messages/route.ts",
-      "src/app/api/github/connect/route.ts",
-      "src/app/api/github/callback/route.ts",
-      "src/app/api/linkedin/connect/route.ts",
-      "src/app/api/linkedin/callback/route.ts",
       "src/app/api/readiness/route.ts",
       "src/app/api/readiness/history/route.ts",
       "src/app/api/readiness/summary/route.ts",
