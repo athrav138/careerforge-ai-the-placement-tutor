@@ -62,12 +62,20 @@ test("integration runner validates the migrated target and no longer requires an
 
 test("integration target validation rejects a non-approved endpoint", async () => {
   const { requireTargetEnvironment } = await import(pathToFileURL(verifierPath).href);
-  const original = process.env.DIRECT_URL;
+  const saved = {
+    DIRECT_URL: process.env.DIRECT_URL,
+    DATABASE_URL: process.env.DATABASE_URL,
+    NEON_AUTH_BASE_URL: process.env.NEON_AUTH_BASE_URL,
+  };
   process.env.DIRECT_URL = "postgresql://user:pass@unexpected.example/neondb";
+  process.env.DATABASE_URL = "postgresql://user:pass@ep-rough-waterfall-bdlpur2w-pooler.c-8.us-east-2.aws.neon.tech/neondb";
+  process.env.NEON_AUTH_BASE_URL = "https://ep-rough-waterfall-bdlpur2w.neonauth.c-8.us-east-2.aws.neon.tech/neondb/auth";
   try {
     expect(() => requireTargetEnvironment()).toThrow("does not match the approved integration project");
   } finally {
-    if (original === undefined) delete process.env.DIRECT_URL;
-    else process.env.DIRECT_URL = original;
+    for (const [key, value] of Object.entries(saved)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
   }
 });
