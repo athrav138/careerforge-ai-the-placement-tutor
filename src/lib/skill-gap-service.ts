@@ -196,8 +196,6 @@ export async function calculateCurrentSkillGaps(
       select: {
         portfolioSkills: { select: { skill: { select: { name: true } } } },
         portfolioProjects: { where: { status: "COMPLETED" }, select: { skillsDemonstrated: true, technologies: true, completedAt: true, updatedAt: true } },
-        githubConnection: { select: { isActive: true, syncStatus: true, skillEvidence: { select: { skillId: true, skill: { select: { name: true } }, lastAnalyzedAt: true } } } },
-        linkedinProfile: { select: { lastSyncedAt: true, skills: { select: { skillId: true, skill: { select: { name: true } } } } } },
         professionalEvidence: { select: { skillId: true, skill: { select: { name: true } }, source: true, evidenceType: true, updatedAt: true } },
         resumes: { where: { status: "ANALYZED" }, orderBy: { createdAt: "desc" }, take: 1, select: { createdAt: true, analysis: { select: { matchedSkills: true, detectedSkills: true } } } },
       },
@@ -206,19 +204,13 @@ export async function calculateCurrentSkillGaps(
       for (const name of [...project.skillsDemonstrated, ...project.technologies]) addNamedEvidence(name, "COMPLETED_PORTFOLIO_PROJECT", true, project.completedAt ?? project.updatedAt);
     }
     for (const item of evidenceProfile?.portfolioSkills ?? []) addNamedEvidence(item.skill.name, "PORTFOLIO_SELECTED", false);
-    const github = evidenceProfile?.githubConnection;
-    if (github?.isActive && ["SYNCED", "PARTIAL"].includes(github.syncStatus)) {
-      for (const item of github.skillEvidence) demonstratedSkills.push({ skillId: item.skillId, name: item.skill.name, source: "GITHUB_REPOSITORY", observedAt: item.lastAnalyzedAt });
-    }
     for (const item of evidenceProfile?.professionalEvidence ?? []) {
-      if (["PROJECT", "GITHUB", "APTITUDE", "INTERVIEW"].includes(item.source.toUpperCase()) && item.evidenceType.toUpperCase() !== "INFERRED") {
+      if (["PROJECT", "APTITUDE", "INTERVIEW"].includes(item.source.toUpperCase()) && item.evidenceType.toUpperCase() !== "INFERRED") {
         demonstratedSkills.push({ skillId: item.skillId, name: item.skill.name, source: `${item.source}_${item.evidenceType}`, observedAt: item.updatedAt });
-      } else if (["RESUME", "LINKEDIN"].includes(item.source.toUpperCase())) {
+      } else if (["RESUME"].includes(item.source.toUpperCase())) {
         addNamedEvidence(item.skill.name, item.source.toUpperCase(), false, item.updatedAt);
       }
     }
-    const linkedin = evidenceProfile?.linkedinProfile;
-    for (const item of linkedin?.skills ?? []) addNamedEvidence(item.skill.name, "LINKEDIN", false, linkedin?.lastSyncedAt);
     const resume = evidenceProfile?.resumes[0];
     for (const name of [...(resume?.analysis?.matchedSkills ?? []), ...(resume?.analysis?.detectedSkills ?? [])]) addNamedEvidence(name, "RESUME", false, resume?.createdAt);
   } catch (error) {

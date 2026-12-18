@@ -2,6 +2,8 @@
 
 Updated: 2026-10-20
 
+> **Historical summary:** The table below records test results from 2026-10-20 and predates the GitHub/LinkedIn module retirement. Current checkout verification is summarized in [the integration retirement and compatibility audit](docs/EXTERNAL_INTEGRATION_RETIREMENT.md). Historical counts and integration specs below are not current.
+
 ## Test groups
 
 | Group | Count | Latest verified result | Coverage and limits |

@@ -26,8 +26,7 @@ export type ProfileQualityCategory = {
     | "skills"
     | "projects"
     | "careerAlignment"
-    | "resumeConsistency"
-    | "linkedinConsistency";
+    | "resumeConsistency";
   label: string;
   score: number;
   status: ProfileQualityStatus;
@@ -108,8 +107,6 @@ export type ProfileQualityInput = {
   } | null;
   evidenceSkills: {
     resume: string[];
-    linkedin: string[];
-    github: string[];
     projects: string[];
     assessed: string[];
   };
@@ -124,21 +121,6 @@ export type ProfileQualityInput = {
     matchedSkills: string[];
     missingSkills: string[];
     analyzedAt: string | null;
-  } | null;
-  linkedin: {
-    headline: string | null;
-    about: string | null;
-    skills: string[];
-    experienceCount: number;
-    educationCount: number;
-    lastSyncedAt: string | null;
-  } | null;
-  github: {
-    username: string;
-    publicRepositoryCount: number;
-    repositoriesWithReadme: number;
-    skillEvidenceCount: number;
-    lastSyncedAt: string | null;
   } | null;
   portfolio: {
     available: boolean;
@@ -198,8 +180,6 @@ export type ProfileQualityReport = {
   sources: {
     profile: boolean;
     resume: boolean;
-    github: boolean;
-    linkedin: boolean;
     portfolio: boolean;
     assessedSkills: boolean;
   };
@@ -235,8 +215,6 @@ function evidenceSourcesFor(skillName: string, input: ProfileQualityInput) {
   const normalized = normalizeSkillName(skillName);
   const has = (names: string[]) => names.some((name) => normalizeSkillName(name) === normalized || containsSkill(name, skillName));
   if (has(input.evidenceSkills.resume)) sources.push("RESUME");
-  if (has(input.evidenceSkills.linkedin)) sources.push("LINKEDIN");
-  if (has(input.evidenceSkills.github)) sources.push("GITHUB");
   if (has(input.evidenceSkills.projects)) sources.push("PROJECT");
   if (has(input.evidenceSkills.assessed)) sources.push("ASSESSED");
   return sources;
@@ -330,8 +308,8 @@ export function analyzeProfileQuality(input: ProfileQualityInput): ProfileQualit
   ].map(clean).join(" ");
   const portfolioProjects = input.portfolio?.projects ?? [];
   const portfolioAvailable = Boolean(input.portfolio?.available);
-  const headline = clean(input.portfolio?.headline) || clean(input.linkedin?.headline);
-  const summary = clean(input.portfolio?.summary) || clean(input.profile.careerGoal) || clean(input.linkedin?.about);
+  const headline = clean(input.portfolio?.headline);
+  const summary = clean(input.portfolio?.summary) || clean(input.profile.careerGoal);
   const requiredSkills = input.roleSkills.filter((skill) => skill.required);
   const assessedRequired = requiredSkills.filter((skill) => skill.assessed).length;
   const declaredRequired = requiredSkills.filter((skill) => skill.declared).length;
@@ -343,7 +321,6 @@ export function analyzeProfileQuality(input: ProfileQualityInput): ProfileQualit
   const unverifiedDeclared = input.declaredSkills.filter((skill) => !skill.assessed && evidenceSourcesFor(skill.name, input).length === 0);
   const resumeSkills = input.resume?.detectedSkills ?? [];
   const resumeOnlySkills = resumeSkills.filter((skill) => !input.declaredSkills.some((declared) => normalizeSkillName(declared.name) === normalizeSkillName(skill)));
-  const linkedinOnlySkills = (input.linkedin?.skills ?? []).filter((skill) => !input.declaredSkills.some((declared) => normalizeSkillName(declared.name) === normalizeSkillName(skill)));
   const skillRows = buildSkillRows(input);
   const completedEvidenceCount = input.completedProjects.length + portfolioProjects.filter((project) => project.status === "COMPLETED").length;
   const projectScores = portfolioProjects.map(projectQualityScore);
@@ -354,9 +331,8 @@ export function analyzeProfileQuality(input: ProfileQualityInput): ProfileQualit
     { label: "Education", done: Boolean(input.profile.degree || input.profile.branch || input.profile.graduationYear), weight: 10 },
     { label: "Declared skills", done: input.declaredSkills.length > 0, weight: 18 },
     { label: "Professional summary", done: hasSubstantiveText(summary, 12), weight: 12 },
-    { label: "Project evidence", done: portfolioProjects.length > 0 || input.completedProjects.length > 0 || (input.github?.publicRepositoryCount ?? 0) > 0, weight: 16 },
+    { label: "Project evidence", done: portfolioProjects.length > 0 || input.completedProjects.length > 0, weight: 20 },
     { label: "Resume", done: Boolean(input.resume), weight: 10 },
-    { label: "Public profile evidence", done: Boolean(input.linkedin || input.github), weight: 10 },
     { label: "Experience or certifications", done: hasSubstantiveText(input.profile.experienceText, 5) || hasSubstantiveText(input.profile.certifications, 2), weight: 10 },
   ];
   const completenessTotal = completenessChecks.reduce((sum, item) => sum + item.weight, 0);
@@ -368,13 +344,10 @@ export function analyzeProfileQuality(input: ProfileQualityInput): ProfileQualit
   if (!hasSubstantiveText(summary, 12)) completenessIssues.push(issue("summary", "MEDIUM", "Write a professional summary", "A concise summary helps recruiters and the optimizer understand your focus.", portfolioAvailable ? "/dashboard/portfolio" : "/dashboard/profile"));
   if (portfolioProjects.length === 0 && input.completedProjects.length === 0) completenessIssues.push(issue("projects", "HIGH", "Add project evidence", "Projects are the strongest way to demonstrate skills beyond self-declared lists.", "/dashboard/portfolio"));
   if (!input.resume) completenessIssues.push(issue("resume", "HIGH", "Upload a resume", "A resume provides another evidence source for consistency checks and ATS feedback.", "/dashboard/resume"));
-  if (!input.linkedin && !input.github) completenessIssues.push(issue("public-evidence", "MEDIUM", "Connect public evidence", "GitHub or LinkedIn evidence makes your profile easier to verify.", "/dashboard/github"));
 
   const presentationScoreParts = [
     { label: "Portfolio headline", value: hasSubstantiveText(input.portfolio?.headline, 3) ? 30 : hasSubstantiveText(headline, 3) ? 18 : 0, max: 30 },
     { label: "Portfolio summary", value: hasSubstantiveText(input.portfolio?.summary, 12) ? 30 : hasSubstantiveText(summary, 12) ? 18 : 0, max: 30 },
-    { label: "LinkedIn headline", value: hasSubstantiveText(input.linkedin?.headline, 3) ? 15 : 0, max: 15 },
-    { label: "LinkedIn about", value: hasSubstantiveText(input.linkedin?.about, 12) ? 15 : 0, max: 15 },
     { label: "Specific language", value: isGenericLanguage(headline) || isGenericLanguage(summary) ? 0 : 10, max: 10 },
   ];
   const presentationScore = clamp(presentationScoreParts.reduce((sum, item) => sum + item.value, 0));
@@ -382,7 +355,6 @@ export function analyzeProfileQuality(input: ProfileQualityInput): ProfileQualit
   if (!hasSubstantiveText(input.portfolio?.headline, 3)) presentationIssues.push(issue("headline", "MEDIUM", "Add a professional headline", "A specific headline should name your target direction and strongest evidence, not a generic title.", "/dashboard/portfolio"));
   if (!hasSubstantiveText(input.portfolio?.summary, 12)) presentationIssues.push(issue("portfolio-summary", "MEDIUM", "Improve your professional summary", "Use verified skills, education, and project evidence in a concise summary.", "/dashboard/portfolio"));
   if (isGenericLanguage(headline) || isGenericLanguage(summary)) presentationIssues.push(issue("generic-language", "LOW", "Replace generic profile language", "Phrases such as hardworking or passionate are less persuasive than concrete skills and evidence.", "/dashboard/portfolio"));
-  if (input.linkedin && (!hasSubstantiveText(input.linkedin.headline, 3) || !hasSubstantiveText(input.linkedin.about, 12))) presentationIssues.push(issue("linkedin-story", "LOW", "Strengthen LinkedIn presentation", "Add a specific headline and About section, then re-import the profile if needed.", "/dashboard/linkedin"));
 
   const coverageScore = input.skillCoverage?.coveragePercentage ?? (requiredSkills.length ? Math.round((assessedRequired / requiredSkills.length) * 100) : null);
   const skillEvidenceScore = requiredSkills.length
@@ -399,14 +371,12 @@ export function analyzeProfileQuality(input: ProfileQualityInput): ProfileQualit
   const projectEvidenceScore = clamp(
     Math.min(35, portfolioProjects.length * 12 + Math.min(12, input.completedProjects.length * 6))
     + (portfolioProjects.length ? Math.round(averageProjectScore * 0.35) : 0)
-    + (input.github ? Math.min(20, (input.github.repositoriesWithReadme / Math.max(1, input.github.publicRepositoryCount)) * 20) : 0)
     + (portfolioProjects.some((project) => project.outcomes.length || project.learningOutcomes.length) ? 10 : 0),
   );
   const projectIssues: ProfileQualityIssue[] = [];
   const thinProjects = portfolioProjects.filter((project) => projectQualityScore(project) < 45);
   if (portfolioProjects.length === 0 && input.completedProjects.length === 0) projectIssues.push(issue("no-projects", "HIGH", "Add project evidence", "Add at least one project with problem, solution, technologies, and outcome details.", "/dashboard/portfolio"));
   if (thinProjects.length > 0) projectIssues.push(issue("thin-projects", "MEDIUM", "Expand project descriptions", `${thinProjects.length} portfolio project${thinProjects.length === 1 ? " is" : "s are"} missing details that make the work verifiable.`, "/dashboard/portfolio"));
-  if (input.github && input.github.publicRepositoryCount > 0 && input.github.repositoriesWithReadme < input.github.publicRepositoryCount) projectIssues.push(issue("github-readmes", "LOW", "Document public repositories", "READMEs make repository evidence easier for recruiters and the optimizer to evaluate.", "/dashboard/github"));
 
   const roleAlignmentScore = !input.targetRole
     ? 0
@@ -419,7 +389,7 @@ export function analyzeProfileQuality(input: ProfileQualityInput): ProfileQualit
   if (!input.targetRole) careerIssues.push(issue("no-target-role", "HIGH", "Select a target career", "Without a target role, profile suggestions cannot be role-specific.", "/dashboard/career"));
   if (missingRoleEvidence.length > 0) careerIssues.push(issue("role-evidence", "HIGH", "Close missing role evidence", "Missing evidence means the profile does not currently show proof; it does not prove you lack the skill.", "/dashboard/skills"));
   if (!input.careerAnalysis) careerIssues.push(issue("no-career-analysis", "MEDIUM", "Run a career analysis", "A saved career analysis provides a transparent matched/missing skill baseline.", "/dashboard/career"));
-  if (resumeOnlySkills.length > 0 || linkedinOnlySkills.length > 0) careerIssues.push(issue("cross-source-skills", "LOW", "Reconcile skills across sources", "Some skills appear in resumes or LinkedIn but are not declared in your profile.", "/dashboard/profile"));
+  if (resumeOnlySkills.length > 0) careerIssues.push(issue("cross-source-skills", "LOW", "Reconcile skills across sources", "Some skills appear in your resume but are not declared in your profile.", "/dashboard/profile"));
 
   const resumeScore = !input.resume
     ? 0
@@ -433,23 +403,6 @@ export function analyzeProfileQuality(input: ProfileQualityInput): ProfileQualit
     if ((input.resume.atsScore ?? 100) < 70) resumeIssues.push(issue("resume-ats", "MEDIUM", "Improve resume ATS coverage", `Your latest ATS score is ${input.resume.atsScore ?? "not available"}%.`, "/dashboard/resume"));
     if (resumeOnlySkills.length > 0) resumeIssues.push(issue("resume-profile-skills", "LOW", "Reconcile resume-only skills", `${resumeOnlySkills.slice(0, 3).join(", ")} appear in resume evidence but are not declared in your profile.`, "/dashboard/resume"));
     if (input.resume.missingSkills.length > 0) resumeIssues.push(issue("resume-role-skills", "LOW", "Review missing role keywords", `${input.resume.missingSkills.slice(0, 3).join(", ")} are not visible in the latest resume analysis.`, "/dashboard/resume"));
-  }
-
-  const linkedinScore = !input.linkedin
-    ? 0
-    : clamp(
-        (hasSubstantiveText(input.linkedin.headline, 3) ? 20 : 0)
-        + (hasSubstantiveText(input.linkedin.about, 12) ? 20 : 0)
-        + (input.linkedin.skills.length ? Math.min(35, (input.linkedin.skills.filter((skill) => input.declaredSkills.some((declared) => normalizeSkillName(declared.name) === normalizeSkillName(skill))).length / Math.max(1, input.declaredSkills.length)) * 35) : 0)
-        + (input.linkedin.experienceCount > 0 ? 15 : 0)
-        + (input.linkedin.educationCount > 0 ? 10 : 0),
-      );
-  const linkedinIssues: ProfileQualityIssue[] = [];
-  if (!input.linkedin) linkedinIssues.push(issue("linkedin-missing", "MEDIUM", "Import LinkedIn evidence", "LinkedIn can verify your public headline, story, and professional history.", "/dashboard/linkedin"));
-  else {
-    if (!hasSubstantiveText(input.linkedin.headline, 3) || !hasSubstantiveText(input.linkedin.about, 12)) linkedinIssues.push(issue("linkedin-content", "MEDIUM", "Complete LinkedIn headline and About", "A specific LinkedIn story should align with your target role and portfolio evidence.", "/dashboard/linkedin"));
-    if (linkedinOnlySkills.length > 0) linkedinIssues.push(issue("linkedin-skills", "LOW", "Reconcile LinkedIn skills", `${linkedinOnlySkills.slice(0, 3).join(", ")} appear on LinkedIn but are not declared in CareerForge.`, "/dashboard/linkedin"));
-    if (input.linkedin.experienceCount === 0 && input.linkedin.educationCount === 0) linkedinIssues.push(issue("linkedin-history", "LOW", "Add LinkedIn history", "Experience or education entries make the imported profile more useful for consistency checks.", "/dashboard/linkedin"));
   }
 
   const categories: ProfileQualityCategory[] = [
@@ -472,7 +425,6 @@ export function analyzeProfileQuality(input: ProfileQualityInput): ProfileQualit
       metrics: [
         { label: "Headline", value: hasSubstantiveText(headline, 3) ? "Present" : "Missing or thin" },
         { label: "Summary", value: `${wordCount(summary)} words` },
-        { label: "LinkedIn story", value: input.linkedin ? (hasSubstantiveText(input.linkedin.headline, 3) && hasSubstantiveText(input.linkedin.about, 12) ? "Present" : "Incomplete") : "Not imported" },
       ],
       strengths: presentationScore >= 75 ? ["Your headline and summary are reasonably specific."] : [],
       issues: presentationIssues,
@@ -494,14 +446,13 @@ export function analyzeProfileQuality(input: ProfileQualityInput): ProfileQualit
     },
     {
       key: "projects", label: "Project evidence", score: projectEvidenceScore,
-      status: statusFor(projectEvidenceScore, portfolioProjects.length === 0 && input.completedProjects.length === 0 && !input.github),
+      status: statusFor(projectEvidenceScore, portfolioProjects.length === 0 && input.completedProjects.length === 0),
       summary: portfolioProjects.length || input.completedProjects.length
         ? `${portfolioProjects.length} portfolio project${portfolioProjects.length === 1 ? "" : "s"} and ${input.completedProjects.length} completed recommendation${input.completedProjects.length === 1 ? "" : "s"} are available as evidence.`
-        : "Project evidence is missing or only available through connected repositories.",
+        : "Add a portfolio project or complete a recommended project to demonstrate your skills.",
       metrics: [
         { label: "Portfolio projects", value: String(portfolioProjects.length) },
         { label: "Completed evidence", value: String(completedEvidenceCount) },
-        { label: "GitHub repositories", value: input.github ? String(input.github.publicRepositoryCount) : "Not connected" },
         { label: "Average project detail", value: portfolioProjects.length ? `${Math.round(averageProjectScore)}%` : "No projects" },
       ],
       strengths: portfolioProjects.length > 0 ? ["You have portfolio projects that can be strengthened with clearer evidence."] : [],
@@ -540,21 +491,7 @@ export function analyzeProfileQuality(input: ProfileQualityInput): ProfileQualit
       strengths: input.resume?.analyzed && (input.resume.atsScore ?? 0) >= 75 ? ["Your latest resume has a strong ATS baseline."] : [],
       issues: resumeIssues,
     },
-    {
-      key: "linkedinConsistency", label: "LinkedIn consistency", score: linkedinScore,
-      status: statusFor(linkedinScore, !input.linkedin),
-      summary: input.linkedin
-        ? `${input.linkedin.skills.length} LinkedIn skills and ${input.linkedin.experienceCount} experience entr${input.linkedin.experienceCount === 1 ? "y" : "ies"} are available for comparison.`
-        : "No LinkedIn profile has been imported.",
-      metrics: [
-        { label: "Headline", value: hasSubstantiveText(input.linkedin?.headline, 3) ? "Present" : "Missing or thin" },
-        { label: "About", value: hasSubstantiveText(input.linkedin?.about, 12) ? "Present" : "Missing or thin" },
-        { label: "LinkedIn skills", value: String(input.linkedin?.skills.length ?? 0) },
-        { label: "LinkedIn-only skills", value: String(linkedinOnlySkills.length) },
-      ],
-      strengths: input.linkedin && linkedinScore >= 70 ? ["LinkedIn evidence is reasonably aligned with your profile."] : [],
-      issues: linkedinIssues,
-    },
+
   ];
 
   const strengths = categories.flatMap((category) => category.strengths);
@@ -563,8 +500,6 @@ export function analyzeProfileQuality(input: ProfileQualityInput): ProfileQualit
     ...(input.declaredSkills.length === 0 ? ["Declared skills"] : []),
     ...(portfolioProjects.length === 0 && input.completedProjects.length === 0 ? ["Project evidence"] : []),
     ...(!input.resume ? ["Resume"] : []),
-    ...(!input.linkedin ? ["LinkedIn profile"] : []),
-    ...(!input.github ? ["GitHub evidence"] : []),
     ...(missingRoleEvidence.length ? [`Evidence for ${missingRoleEvidence.slice(0, 3).map((skill) => skill.name).join(", ")}`] : []),
   ];
   const recommendations = [...new Map(categories.flatMap((category) => category.issues).map((item) => [item.id, item])).values()]
@@ -592,8 +527,6 @@ export function analyzeProfileQuality(input: ProfileQualityInput): ProfileQualit
     sources: {
       profile: Boolean(input.targetRole || input.declaredSkills.length || profileText),
       resume: Boolean(input.resume),
-      github: Boolean(input.github),
-      linkedin: Boolean(input.linkedin),
       portfolio: portfolioAvailable,
       assessedSkills: input.declaredSkills.some((skill) => skill.assessed) || input.skillCoverage !== null,
     },

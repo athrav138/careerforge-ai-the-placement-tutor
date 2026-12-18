@@ -1,14 +1,17 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
+import { readBoundedJsonBody } from "@/lib/bounded-request-body";
 import { isProjectRecommendationStatus } from "@/lib/projects";
 import { legacyProjectSelect, legacyProjectWithSkillsSelect } from "@/lib/projects";
 import { prisma } from "@/lib/prisma";
+import { safePortfolioUrl } from "@/lib/public-portfolio-urls";
 import { isMissingSchemaError, warnLegacyFallback } from "@/lib/schema-compat";
 
 export async function GET(_: Request, context: { params: Promise<{ id: string }> }) {
-  const params = await context.params;
-  const user = await getCurrentUser();
-  if (!user?.studentProfileId) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  try {
+    const params = await context.params;
+    const user = await getCurrentUser();
+    if (!user?.studentProfileId) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
 
   let recommendation;
   try {
@@ -38,20 +41,42 @@ export async function GET(_: Request, context: { params: Promise<{ id: string }>
   if (!recommendation) return NextResponse.json({ error: "Project recommendation not found." }, { status: 404 });
   if (recommendation.studentProfileId !== user.studentProfileId) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   return NextResponse.json({ recommendation });
+  } catch {
+    return NextResponse.json({ error: "Unable to load this project recommendation." }, { status: 500 });
+  }
 }
 
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
-  const params = await context.params;
-  const user = await getCurrentUser();
-  if (!user?.studentProfileId) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  try {
+    const params = await context.params;
+    const user = await getCurrentUser();
+    if (!user?.studentProfileId) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
 
-  const body = await request.json().catch(() => null) as Record<string, unknown> | null;
-  if (!body || !isProjectRecommendationStatus(body.status)) {
-    return NextResponse.json({ error: "A valid project status is required." }, { status: 400 });
-  }
-  const repositoryUrl = typeof body.repositoryUrl === "string" ? body.repositoryUrl.trim() || null : null;
-  const demoUrl = typeof body.demoUrl === "string" ? body.demoUrl.trim() || null : null;
-  const summary = typeof body.summary === "string" ? body.summary.trim().slice(0, 2_000) || null : null;
+    const parsed = await readBoundedJsonBody(request, 32 * 1024);
+    if ("error" in parsed) {
+      return NextResponse.json({ error: parsed.error }, { status: parsed.status });
+    }
+    const body = (parsed.data && typeof parsed.data === "object" && !Array.isArray(parsed.data)
+      ? parsed.data
+      : null) as Record<string, unknown> | null;
+    if (!body || !isProjectRecommendationStatus(body.status)) {
+      return NextResponse.json({ error: "A valid project status is required." }, { status: 400 });
+    }
+    let repositoryUrl: string | null = null;
+    if (body.repositoryUrl != null && body.repositoryUrl !== "") {
+      if (typeof body.repositoryUrl !== "string" || !safePortfolioUrl(body.repositoryUrl)) {
+        return NextResponse.json({ error: "Project links must use HTTP or HTTPS." }, { status: 400 });
+      }
+      repositoryUrl = safePortfolioUrl(body.repositoryUrl);
+    }
+    let demoUrl: string | null = null;
+    if (body.demoUrl != null && body.demoUrl !== "") {
+      if (typeof body.demoUrl !== "string" || !safePortfolioUrl(body.demoUrl)) {
+        return NextResponse.json({ error: "Project links must use HTTP or HTTPS." }, { status: 400 });
+      }
+      demoUrl = safePortfolioUrl(body.demoUrl);
+    }
+    const summary = typeof body.summary === "string" ? body.summary.trim().slice(0, 2_000) || null : null;
 
   let recommendation;
   try {
@@ -115,4 +140,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     updated = { ...legacy, project: { ...legacy.project, skillRelations: [] } };
   }
   return NextResponse.json({ recommendation: updated });
+  } catch {
+    return NextResponse.json({ error: "Unable to update this project recommendation." }, { status: 500 });
+  }
 }

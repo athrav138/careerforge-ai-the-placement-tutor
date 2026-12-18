@@ -4,6 +4,8 @@
 **Phase:** A — route/source inventory  
 **Rule:** A route or service existing in source is not sufficient evidence of a complete module.
 
+> **Historical snapshot (2026-12-04):** The GitHub and LinkedIn rows below describe the pre-retirement application and are not current product status. See [the current integration retirement and compatibility audit](EXTERNAL_INTEGRATION_RETIREMENT.md).
+
 | Module | Frontend/API source | Data/auth source | Current verification status |
 | --- | --- | --- | --- |
 | Dashboard/readiness | Present | Overview/readiness services and student profile scoping present | Prior local tests reported; no current authenticated browser verification |

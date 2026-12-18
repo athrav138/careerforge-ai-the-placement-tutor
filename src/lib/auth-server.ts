@@ -43,7 +43,7 @@ type NeonIdentity = {
   name: string;
 };
 
-/** Link Neon Auth identities to app profiles without allowing unverified email claims to claim an existing profile. */
+/** Link Neon Auth identities without allowing unverified email claims to claim an existing profile. */
 export async function syncNeonAuthUser(authUser: NeonIdentity): Promise<void> {
   const linkedUser = await prisma.user.findUnique({
     where: { neonAuthUserId: authUser.id },
@@ -115,7 +115,6 @@ export async function getCurrentUser(): Promise<SafeUser | null> {
   const authUser = session?.user;
   if (!authUser?.email) return null;
 
-    // Best-effort sync — a slow or failing DB sync must NOT invalidate the session.
   try {
     await syncNeonAuthUser({
       id: authUser.id,
@@ -124,7 +123,30 @@ export async function getCurrentUser(): Promise<SafeUser | null> {
       name: authUser.name,
     });
   } catch (syncError) {
-    console.warn("syncNeonAuthUser failed (non-fatal):", syncError);
+    const code = syncError instanceof Prisma.PrismaClientKnownRequestError ? syncError.code : undefined;
+    const safeMessage = syncError instanceof Error
+      ? syncError.message
+        .replace(/(?:postgres(?:ql)?|https?):\/\/[^\s"'<>]+/gi, "[REDACTED_URL]")
+        .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "[REDACTED_EMAIL]")
+        .replace(/\bBearer\s+\S+/gi, "Bearer [REDACTED]")
+        .replace(/\b(?:eyJ[A-Za-z0-9_-]{10,}\.){2}[A-Za-z0-9_-]+\b/g, "[REDACTED_TOKEN]")
+        .slice(0, 1000)
+      : undefined;
+    console.error("Unable to associate the Neon Auth identity with an application profile.", {
+      operation: "profile.sync",
+      errorName: syncError instanceof Error ? syncError.name : "UnknownError",
+      code,
+      message: safeMessage,
+      stack: syncError instanceof Error
+        ? syncError.stack
+          ?.replace(/(?:postgres(?:ql)?|https?):\/\/[^\s"'<>]+/gi, "[REDACTED_URL]")
+          .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "[REDACTED_EMAIL]")
+          .replace(/\bBearer\s+\S+/gi, "Bearer [REDACTED]")
+          .replace(/\b(?:eyJ[A-Za-z0-9_-]{10,}\.){2}[A-Za-z0-9_-]+\b/g, "[REDACTED_TOKEN]")
+          .slice(0, 4000)
+        : undefined,
+    });
+    throw new Error("Unable to load the application profile.");
   }
 
   const user = await prisma.user.findUnique({

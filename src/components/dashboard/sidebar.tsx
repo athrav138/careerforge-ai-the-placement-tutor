@@ -7,7 +7,6 @@ import { useRouter } from "next/navigation";
 import { authClient, clearSession, getSession, type UserSession } from "@/lib/auth";
 import { resolveStudentIdentityDisplay } from "@/lib/student-identity-display";
 import {
-  Activity,
   Award,
   BarChart3,
   BookOpenCheck,
@@ -24,7 +23,6 @@ import {
   Menu,
   Mic,
   Settings,
-  Sparkles,
   Target,
   X,
   Bot,
@@ -61,11 +59,8 @@ const groups = [
     label: "Grow your career",
     items: [
       { href: "/dashboard/jobs", label: "Job matches", icon: Briefcase },
-      { href: "/dashboard/analytics", label: "Readiness analytics", icon: Activity },
       { href: "/dashboard/mentor", label: "AI mentor", icon: Bot },
-      { href: "/dashboard/profile-optimization", label: "Profile optimizer", icon: Sparkles },
-      { href: "/dashboard/github", label: "GitHub insights", icon: FolderKanban },
-      { href: "/dashboard/linkedin", label: "LinkedIn profile", icon: BriefcaseBusiness },
+      { href: "/dashboard/profile-optimization", label: "Profile & Placement Readiness", icon: Target },
     ],
   },
 ];

@@ -174,7 +174,6 @@ const careerForge = [
   "Production ATS parser & diagnostic scoring",
   "Clear skill gaps for selected career roles",
   "Preparation progress in one place",
-  "Verified GitHub and LinkedIn evidence sync",
 ];
 
 const heroHighlights = ["Choose a career direction", "Build a focused preparation plan", "See progress across your work"];

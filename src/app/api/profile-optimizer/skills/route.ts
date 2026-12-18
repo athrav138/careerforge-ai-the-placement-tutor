@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
+import { readBoundedJsonBody } from "@/lib/bounded-request-body";
 import { prisma } from "@/lib/prisma";
 import { buildDeclaredSkillCreateData } from "@/lib/profile-skills";
 import { getCurrentSkillGapAnalysis } from "@/lib/skill-gap-service";
@@ -16,7 +17,9 @@ export async function POST(request: Request) {
   if (!user?.studentProfileId) return reply({ error: "Authentication required." }, 401);
 
   try {
-    const body: unknown = await request.json().catch(() => null);
+    const parsed = await readBoundedJsonBody(request, 32 * 1024);
+    if (parsed.ok === false) return reply({ error: parsed.error }, parsed.status);
+    const body: unknown = parsed.data;
     if (!body || typeof body !== "object" || Array.isArray(body)) {
       return reply({ error: "A valid skill selection is required." }, 400);
     }

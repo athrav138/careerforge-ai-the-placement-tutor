@@ -26,8 +26,6 @@ type ProfileFormValues = {
   certifications: string;
   projects: string;
   experience: string;
-  github: string;
-  linkedin: string;
   portfolio: string;
 };
 
@@ -52,8 +50,6 @@ const emptyProfile: ProfileFormValues = {
   certifications: "",
   projects: "",
   experience: "",
-  github: "",
-  linkedin: "",
   portfolio: "",
 };
 
@@ -197,8 +193,6 @@ export default function ProfileForm({ redirectAfterSave = false }: { redirectAft
       <div className="grid gap-5 md:grid-cols-2">
         <Field label="CERTIFICATIONS" value={form.certifications} onChange={(value) => updateField("certifications", value)} placeholder="Certification names" />
         <Field label="INTERNSHIP / EXPERIENCE" value={form.experience} onChange={(value) => updateField("experience", value)} placeholder="Role, company, duration" />
-        <Field label="GITHUB" value={form.github} onChange={(value) => updateField("github", value)} placeholder="https://github.com/..." />
-        <Field label="LINKEDIN" value={form.linkedin} onChange={(value) => updateField("linkedin", value)} placeholder="https://linkedin.com/in/..." />
         <Field label="PORTFOLIO" value={form.portfolio} onChange={(value) => updateField("portfolio", value)} placeholder="https://..." />
       </div>
       <Field label="PROJECTS" value={form.projects} onChange={(value) => updateField("projects", value)} placeholder="Project names and short descriptions" />

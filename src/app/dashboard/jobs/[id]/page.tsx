@@ -35,7 +35,7 @@ const PREP_LINKS = [
   { href: "/dashboard/roadmap", label: "Learning roadmap", icon: Map },
   { href: "/dashboard/resume", label: "Resume review", icon: FileText },
   { href: "/dashboard/portfolio", label: "Career portfolio", icon: Award },
-  { href: "/dashboard/profile-optimization", label: "Profile optimizer", icon: Sparkles },
+  { href: "/dashboard/profile-optimization", label: "Profile & Placement Readiness", icon: Sparkles },
 ];
 
 function formatDate(value: string | null): string {
@@ -267,7 +267,7 @@ export default function JobDetailPage() {
                   <p className="text-sm text-slate-400">
                     {match.matchPercentage === null
                       ? "This listing does not state skill requirements, so a match score is unavailable."
-                      : `Vacancy-specific skill-overlap score for ${detail.targetRole ? `your ${detail.targetRole} career profile` : "your profile"}. It combines required-skill coverage (60%), preferred-skill coverage (15%), and the share supported by assessments, completed projects, repository signals, or professional evidence (25%). Resume and LinkedIn mentions remain unverified. This is separate from your career-role match and does not guarantee eligibility or selection.`}
+                      : `Vacancy-specific skill-overlap score for ${detail.targetRole ? `your ${detail.targetRole} career profile` : "your profile"}. It combines required-skill coverage (60%), preferred-skill coverage (15%), and the share supported by assessments, completed projects, or professional evidence (25%). This is separate from your career-role match and does not guarantee eligibility or selection.`}
                   </p>
                 </div>
 

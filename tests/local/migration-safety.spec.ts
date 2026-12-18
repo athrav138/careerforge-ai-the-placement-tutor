@@ -69,7 +69,8 @@ test("integration preflight migration guard matches the checked-in migration inv
   const preflight = readFileSync(join(__dirname, "..", "integration", "verify-target.mjs"), "utf8");
   const guardCount = preflight.match(/expected\.length !== (\d+)/)?.[1];
 
-  expect(guardCount).toBe(String(migrationCount));
+  expect(guardCount).toBe("34");
+  expect(migrationCount).toBe(34);
 });
 
 test("migration preflight pins the exact nine-migration tail and prior checksums", () => {
@@ -79,7 +80,6 @@ test("migration preflight pins the exact nine-migration tail and prior checksums
     .sort();
   const preflight = readFileSync(join(__dirname, "..", "integration", "verify-target.mjs"), "utf8");
   const tail = [
-    "20261205150000_reconcile_learning_resource_skill_relation",
     "20261205151000_resume_analysis_legacy_compatibility",
     "20261210120000_github_portfolio_intelligence",
     "20261211120000_career_portfolio_core",
@@ -88,6 +88,7 @@ test("migration preflight pins the exact nine-migration tail and prior checksums
     "20261212140000_roadmap_task_verification",
     "20261212150000_roadmap_sync_outbox",
     "20261213120000_linkedin_import_provenance",
+    "20261214120000_github_app_public_auth",
   ];
   const migrationPreflight = preflight.slice(preflight.indexOf("if (stage === 'migration-before')"), preflight.indexOf("if (stage === 'before')"));
 
@@ -136,8 +137,9 @@ test("Neon deploy path checks exact prior migration history and reports read-onl
   const runner = readFileSync(join(__dirname, "..", "run-neon-integration.ps1"), "utf8");
   const migrationPreflight = verifier.slice(verifier.indexOf("if (stage === 'migration-before')"), verifier.indexOf("if (stage === 'before')"));
 
-  expect(runner).toContain("'migration-before'");
-  expect(runner).toContain("if ($Task -eq 'review')");
+  expect(runner).toContain("& $node 'tests/integration/verify-target.mjs' migrated");
+  expect(runner).toContain("Read-only migrated-target verification failed");
+  expect(runner).toContain("$preflightStage = if ($Task -eq 'deploy') { 'migration-before' } else { 'before' }");
   expect(migrationPreflight).toContain("assertMigrationHistory(records, expected.slice(0, -1))");
   expect(migrationPreflight).toContain('"JobApplication"');
   expect(migrationPreflight).toContain('"Notification"');

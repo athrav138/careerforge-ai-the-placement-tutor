@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
+import { readBoundedJsonBody } from "@/lib/bounded-request-body";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -19,10 +20,10 @@ export async function POST(request: Request) {
     recentRequests.set(user.id, now);
 
     let detailed = false;
-    try {
-      const body: unknown = await request.json();
-      detailed = Boolean(body && typeof body === "object" && !Array.isArray(body) && (body as Record<string, unknown>).style === "detailed");
-    } catch { /* concise is the default */ }
+    const parsed = await readBoundedJsonBody(request, 16 * 1024, { allowEmpty: true });
+    if (parsed.ok === false) return reply({ error: parsed.error }, parsed.status);
+    const body = parsed.data;
+    detailed = Boolean(body && typeof body === "object" && !Array.isArray(body) && (body as Record<string, unknown>).style === "detailed");
 
     const profile = await prisma.studentProfile.findUnique({
       where: { id: user.studentProfileId },

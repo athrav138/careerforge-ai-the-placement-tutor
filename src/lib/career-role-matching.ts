@@ -15,7 +15,7 @@ export type CareerRoleSkillRequirement = {
   verified?: boolean;
 };
 
-export type CareerEvidenceSource = "ASSESSMENT" | "PROJECT" | "GITHUB" | "PROFESSIONAL" | "RESUME" | "LINKEDIN" | "DECLARED" | "INFERRED";
+export type CareerEvidenceSource = "ASSESSMENT" | "PROJECT" | "PROFESSIONAL" | "RESUME" | "DECLARED" | "INFERRED";
 
 export type CareerSkillEvidence = {
   name: string;
@@ -35,14 +35,11 @@ export type CareerSkillEvidence = {
 export const CAREER_SCORING_CONFIG = {
   sourceCredits: {
     PROJECT: 80,
-    GITHUB: 75,
     PROFESSIONAL: 70,
     RESUME: 45,
-    LINKEDIN: 45,
     DECLARED: 30,
     INFERRED: 25,
   },
-  githubConfidenceCredits: { HIGH: 80, MEDIUM: 65, LOW: 45 },
   professionalConfidenceCredits: { HIGH: 80, MEDIUM: 65, LOW: 45 },
   importanceWeights: { ESSENTIAL: 3, IMPORTANT: 2, OPTIONAL: 1 },
   defaultImportanceWeight: 1,
@@ -51,14 +48,12 @@ export const CAREER_SCORING_CONFIG = {
    * Stale evidence still counts toward scores — it is surfaced for
    * revalidation, never deleted or penalized. Permanent records (completed
    * projects, professional evidence) and self-declarations do not expire.
-   * Assessment results age fastest because skills decay; synced profile
-   * sources (GitHub, resume, LinkedIn) refresh on a half-yearly cadence.
+   * Assessment results age fastest because skills decay; resume evidence is
+   * refreshed on a half-yearly cadence.
    */
   freshnessDays: {
     ASSESSMENT: 365,
-    GITHUB: 180,
     RESUME: 180,
-    LINKEDIN: 365,
     PROJECT: null,
     PROFESSIONAL: null,
     DECLARED: null,
@@ -67,10 +62,10 @@ export const CAREER_SCORING_CONFIG = {
   scoringVersion: "evidence-v2",
 } as const;
 
-/** Evidence sources that represent substantiated capability. */
-const SUBSTANTIATED_SOURCES = new Set<CareerEvidenceSource>(["ASSESSMENT", "PROJECT", "GITHUB", "PROFESSIONAL"]);
-/** Weak signals: real profile data, but self-reported rather than verified. */
-const WEAK_SOURCES = new Set<CareerEvidenceSource>(["DECLARED", "RESUME", "LINKEDIN"]);
+/** Evidence sources that represent demonstrated capability. */
+const SUBSTANTIATED_SOURCES = new Set<CareerEvidenceSource>(["ASSESSMENT", "PROJECT", "PROFESSIONAL"]);
+/** Supporting signals that help recommendations but do not verify proficiency. */
+const WEAK_SOURCES = new Set<CareerEvidenceSource>(["DECLARED", "RESUME"]);
 
 export type CareerRoleRecommendation = {
   roleId: string;
@@ -89,7 +84,7 @@ export type CareerRoleRecommendation = {
   evidenceMatchScore: number | null;
   /** Weighted share of role skills with any non-inferred signal (includes declarations). */
   evidenceCoverage: number | null;
-  /** Weighted share of role skills backed by assessed, project, GitHub, or professional evidence. */
+  /** Weighted share of role skills backed by assessed, project, or professional evidence. */
   substantiatedCoverage: number | null;
   assessedCoverage: number | null;
   demonstratedCoverage: number | null;
@@ -200,7 +195,7 @@ export function rankCareerRoles(
       const supportedSkills = rows.filter((row) => row.selected).map(({ requirement }) => requirement.name.trim());
       const missingSkills = rows.filter((row) => !row.selected).map(({ requirement }) => requirement.name.trim());
       const assessedSkills = rows.filter((row) => row.items.some((item) => item.source === "ASSESSMENT")).map(({ requirement }) => requirement.name.trim());
-      const demonstratedSkills = rows.filter((row) => row.items.some((item) => ["PROJECT", "GITHUB", "PROFESSIONAL"].includes(item.source))).map(({ requirement }) => requirement.name.trim());
+      const demonstratedSkills = rows.filter((row) => row.items.some((item) => ["PROJECT", "PROFESSIONAL"].includes(item.source))).map(({ requirement }) => requirement.name.trim());
       const declaredUnverifiedSkills = rows.filter((row) => row.items.some((item) => WEAK_SOURCES.has(item.source)) && !row.items.some((item) => SUBSTANTIATED_SOURCES.has(item.source))).map(({ requirement }) => requirement.name.trim());
       const inferredSkills = rows.filter((row) => row.items.length > 0 && row.items.every((item) => item.source === "INFERRED")).map(({ requirement }) => requirement.name.trim());
       const assessmentEvidence = rows.filter((row) => row.items.some((item) => item.source === "ASSESSMENT")).map((row) => ({ skill: row.requirement.name.trim(), score: row.items.find((item) => item.source === "ASSESSMENT")!.score }));
@@ -220,7 +215,7 @@ export function rankCareerRoles(
         .filter((row) => row.items.some((item) => item.source === "ASSESSMENT"))
         .reduce((total, row) => total + row.weight, 0);
       const demonstratedWeight = rows
-        .filter((row) => row.items.some((item) => ["PROJECT", "GITHUB", "PROFESSIONAL"].includes(item.source)))
+        .filter((row) => row.items.some((item) => ["PROJECT", "PROFESSIONAL"].includes(item.source)))
         .reduce((total, row) => total + row.weight, 0);
       const declaredWeight = rows
         .filter((row) => row.items.some((item) => WEAK_SOURCES.has(item.source)))

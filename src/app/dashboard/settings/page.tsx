@@ -1,11 +1,11 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import DashboardHeader from "@/components/dashboard/header";
 import Panel from "@/components/ui/panel";
 import { Settings as SettingsIcon, SlidersHorizontal, User, ShieldCheck, Download } from "lucide-react";
-import { authClient, clearSession, getSession, type UserSession } from "@/lib/auth";
+import { clearSession, getSession, type UserSession } from "@/lib/auth";
 import PwaInstallButton from "@/components/pwa-install-button";
 
 type Preferences = { mentorTone: string; recommendationFrequency: string; portfolioVisibility: string };
@@ -22,15 +22,6 @@ const fieldClass =
   "mt-1 w-full rounded-xl border border-white/10 bg-slate-950/70 px-3 py-2.5 text-sm text-white outline-none focus:border-cyan-400";
 const secondaryButton =
   "rounded-lg border border-white/15 px-4 py-2 text-sm font-semibold text-slate-100 transition-colors hover:bg-white/5 disabled:opacity-50";
-
-function authErrorMessage(error: unknown, fallback: string) {
-  if (error && typeof error === "object") {
-    const e = error as { message?: string; status?: number; statusText?: string };
-    if (e.status === 429) return "Too many attempts. Please wait a moment and try again.";
-    if (e.message) return e.message;
-  }
-  return fallback;
-}
 
 export default function Settings() {
   const router = useRouter();
@@ -72,46 +63,6 @@ export default function Settings() {
       active = false;
     };
   }, []);
-
-  const submitPassword = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setError("");
-    setMessage("");
-    setWorking("password");
-    const form = event.currentTarget;
-    const currentPassword = String(new FormData(form).get("currentPassword") ?? "");
-    const newPassword = String(new FormData(form).get("newPassword") ?? "");
-    const confirmation = String(new FormData(form).get("confirmPassword") ?? "");
-    if (!currentPassword) {
-      setError("Enter your current password.");
-      setWorking("");
-      return;
-    }
-    if (newPassword.length < 8) {
-      setError("New password must contain at least 8 characters.");
-      setWorking("");
-      return;
-    }
-    if (newPassword !== confirmation) {
-      setError("New password and confirmation do not match.");
-      setWorking("");
-      return;
-    }
-    try {
-      const { error: authError } = await authClient.changePassword({
-        currentPassword,
-        newPassword,
-        revokeOtherSessions: true,
-      });
-      if (authError) throw authError;
-      form.reset();
-      setMessage("Password changed. Other active sessions were signed out.");
-    } catch (cause) {
-      setError(authErrorMessage(cause, "Password could not be changed. Check your current password and try again."));
-    } finally {
-      setWorking("");
-    }
-  };
 
   const savePreference = async (key: keyof Preferences, value: string) => {
     if (!preferences) return;
@@ -227,49 +178,9 @@ export default function Settings() {
                 </dd>
               </div>
             </dl>
-            <p className="mb-4 text-xs text-slate-400">
-              Your email and password are managed by Neon Auth.
+            <p className="text-xs text-slate-400">
+              Your email is managed by Neon Auth.
             </p>
-            <form onSubmit={submitPassword} className="space-y-3 border-t border-white/10 pt-4">
-              <label className="block text-sm text-slate-300">
-                Current password
-                <input
-                  name="currentPassword"
-                  type="password"
-                  required
-                  autoComplete="current-password"
-                  className={fieldClass}
-                  disabled={Boolean(working)}
-                />
-              </label>
-              <label className="block text-sm text-slate-300">
-                New password
-                <input
-                  name="newPassword"
-                  type="password"
-                  required
-                  minLength={8}
-                  autoComplete="new-password"
-                  className={fieldClass}
-                  disabled={Boolean(working)}
-                />
-              </label>
-              <label className="block text-sm text-slate-300">
-                Confirm new password
-                <input
-                  name="confirmPassword"
-                  type="password"
-                  required
-                  minLength={8}
-                  autoComplete="new-password"
-                  className={fieldClass}
-                  disabled={Boolean(working)}
-                />
-              </label>
-              <button type="submit" disabled={Boolean(working)} className={secondaryButton}>
-                {working === "password" ? "Updating…" : "Change password"}
-              </button>
-            </form>
           </Panel>
 
           <Panel className="rounded-2xl p-5">

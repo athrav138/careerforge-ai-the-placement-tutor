@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { getCurrentUser } from "@/lib/auth-server";
+import { readBoundedJsonBody } from "@/lib/bounded-request-body";
 import { prisma } from "@/lib/prisma";
 import { refreshSkillGapSnapshot } from "@/lib/skill-gap-service";
 import { isMissingSchemaError, warnLegacyFallback } from "@/lib/schema-compat";
@@ -51,12 +52,14 @@ export async function POST(request: Request) {
     if (!user) return failure("UNAUTHENTICATED", requestId);
 
     stage = "request-validation";
-    let body: unknown;
-    try {
-      body = await request.json();
-    } catch {
-      return failure("INVALID_CAREER", requestId);
+    const parsed = await readBoundedJsonBody(request, 16 * 1024);
+    if (parsed.ok === false) {
+      return NextResponse.json(
+        { error: parsed.error, code: "INVALID_CAREER", requestId },
+        { status: parsed.status },
+      );
     }
+    const body = parsed.data;
     const careerRoleId = body && typeof body === "object" && "careerRoleId" in body
       ? (body as { careerRoleId?: unknown }).careerRoleId
       : null;

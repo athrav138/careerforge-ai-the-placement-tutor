@@ -1,39 +1,69 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { headers } from "next/headers";
-import { getNeonAuth, getCurrentUser } from "@/lib/auth-server";
+import { getNeonAuth } from "@/lib/auth-server";
 
-type SignupResult = {
+export type AuthActionResult = {
   error?: string;
-  message?: string;
-  verificationRequired?: boolean;
+  redirectTo?: "/auth/callback";
 };
 
 function validEmail(email: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
-export async function login(formData: FormData) {
+function sanitizedAuthFailure(operation: string, error: unknown) {
+  const details = error && typeof error === "object"
+    ? error as { name?: unknown; message?: unknown; stack?: unknown; status?: unknown; code?: unknown }
+    : {};
+  const redact = (value: unknown) => typeof value === "string"
+    ? value
+      .replace(/(?:postgres(?:ql)?|https?):\/\/[^\s"'<>]+/gi, "[REDACTED_URL]")
+      .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "[REDACTED_EMAIL]")
+      .replace(/\bBearer\s+\S+/gi, "Bearer [REDACTED]")
+      .replace(/\b(?:eyJ[A-Za-z0-9_-]{10,}\.){2}[A-Za-z0-9_-]+\b/g, "[REDACTED_TOKEN]")
+      .slice(0, 4000)
+    : undefined;
+  const code = typeof details.code === "string" && /^[A-Z0-9_-]{1,64}$/i.test(details.code)
+    ? details.code
+    : undefined;
+
+  console.error("Neon Auth operation failed.", {
+    operation,
+    errorName: typeof details.name === "string" ? details.name.slice(0, 64) : "UnknownError",
+    status: typeof details.status === "number" ? details.status : undefined,
+    code,
+    message: redact(details.message),
+    stack: redact(details.stack),
+  });
+}
+
+export async function login(_previousState: AuthActionResult | undefined, formData: FormData): Promise<AuthActionResult> {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
   if (!validEmail(email) || !password) return { error: "Enter a valid email and password." };
 
-  const { error } = await getNeonAuth().signIn.email({ email, password });
+  let error: unknown;
+  try {
+    ({ error } = await getNeonAuth().signIn.email({ email, password }));
+  } catch {
+    console.warn("Neon Auth sign-in request failed before a response was received.");
+    return { error: "Sign-in is temporarily unavailable. Please try again." };
+  }
   if (error) {
     const safeError = error as { status?: number; code?: string };
     console.warn("Neon Auth sign-in rejected", { status: safeError.status, code: safeError.code });
     return { error: "Email or password is incorrect." };
   }
 
-  // The Auth SDK writes the new session cookie on the action response. Resolve
-  // the session and lazily link its application profile on the next request.
   revalidatePath("/dashboard", "layout");
-  redirect("/dashboard");
+  // The Next.js adapter has just written the session cookie to the outgoing
+  // response. Navigate after the action response so the callback can read it.
+  return { redirectTo: "/auth/callback" };
 }
 
-export async function signup(formData: FormData): Promise<SignupResult> {
+export async function signup(_previousState: AuthActionResult | undefined, formData: FormData): Promise<AuthActionResult> {
   const name = String(formData.get("name") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
@@ -44,12 +74,27 @@ export async function signup(formData: FormData): Promise<SignupResult> {
   if (password.length < 8) return { error: "Password must be at least 8 characters." };
   if (password !== confirmPassword) return { error: "Passwords do not match." };
 
-  const { error } = await getNeonAuth().signUp.email({
-    email,
-    name,
-    password,
-    callbackURL: "/dashboard",
-  });
+  let error: unknown;
+  const signupStartedAt = Date.now();
+  console.info("Neon Auth signup request started.", { operation: "signup.email" });
+  try {
+    ({ error } = await getNeonAuth().signUp.email({
+      email,
+      name,
+      password,
+    }));
+    const safeError = error as { status?: number; code?: string } | undefined;
+    console.info("Neon Auth signup request completed.", {
+      operation: "signup.email",
+      elapsedMs: Date.now() - signupStartedAt,
+      rejected: Boolean(error),
+      status: safeError?.status,
+      code: safeError?.code,
+    });
+  } catch (signupError) {
+    sanitizedAuthFailure("signup.email", signupError);
+    return { error: "Unable to create your account. Please try again." };
+  }
   if (error) {
     const safeError = error as { status?: number; code?: string; message?: string };
     const requestHeaders = await headers();
@@ -79,16 +124,10 @@ export async function signup(formData: FormData): Promise<SignupResult> {
     return { error: "Unable to create your account. Please try again or sign in." };
   }
 
-  const user = await getCurrentUser();
-  if (!user) {
-    return {
-      verificationRequired: true,
-      message: "Enter the verification code sent to your email to activate your account.",
-    };
-  }
-
   revalidatePath("/dashboard", "layout");
-  redirect("/dashboard");
+  // The Next.js adapter has just written the session cookie to the outgoing
+  // response. Navigate after the action response so the callback can read it.
+  return { redirectTo: "/auth/callback" };
 }
 
 export async function requestPasswordReset(formData: FormData) {
@@ -102,8 +141,8 @@ export async function requestPasswordReset(formData: FormData) {
     const redirectTo = new URL("/reset-password", siteUrl).toString();
     const { error } = await getNeonAuth().requestPasswordReset({ email, redirectTo });
     if (error) return { error: "Password reset could not be started. Please try again later." };
-  } catch (error) {
-    console.error("Password reset request failed:", error);
+  } catch {
+    console.warn("Password reset request failed before a response was received.");
     return { error: "Password reset could not be started. Please try again later." };
   }
 
@@ -118,8 +157,13 @@ export async function updatePassword(formData: FormData) {
   if (password.length < 8) return { error: "Password must be at least 8 characters." };
   if (password !== confirmPassword) return { error: "Passwords do not match." };
 
-  const { error } = await getNeonAuth().resetPassword({ newPassword: password, token });
-  if (error) return { error: "Unable to update your password. Request a new reset link and try again." };
+  try {
+    const { error } = await getNeonAuth().resetPassword({ newPassword: password, token });
+    if (error) return { error: "Unable to update your password. Request a new reset link and try again." };
+  } catch (resetError) {
+    sanitizedAuthFailure("password.reset", resetError);
+    return { error: "Unable to update your password. Request a new reset link and try again." };
+  }
 
   revalidatePath("/", "layout");
   return { message: "Your password has been updated. You can now sign in." };

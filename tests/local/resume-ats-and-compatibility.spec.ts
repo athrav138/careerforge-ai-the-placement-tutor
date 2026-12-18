@@ -113,8 +113,7 @@ test("detailed ATS engine extracts contact info, sections, canonical skills, and
   expect(analysis.dimensions.every((d) => d.available && typeof d.score === "number")).toBe(true);
 
   expect(analysis.contactInfo?.email).toBe("atharva.demo@example.com");
-  expect(analysis.contactInfo?.githubUrl).toContain("github.com/atharva-demo");
-  expect(analysis.contactInfo?.linkedinUrl).toContain("linkedin.com/in/atharva-demo");
+  expect(analysis.contactInfo?.portfolioUrl).toContain("github.com/atharva-demo");
 
   const detectedNames = analysis.skillsAnalysis.detectedSkills.map((s) => s.name);
   expect(detectedNames).toContain("TypeScript");

@@ -10,8 +10,6 @@ const protectedRoutes = [
   '/api/readiness/history',
   '/api/placement-preparation',
   '/api/action-center',
-  '/api/github/profile',
-  '/api/linkedin/profile',
   '/api/resume',
 ];
 

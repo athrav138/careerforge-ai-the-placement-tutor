@@ -16,8 +16,6 @@ type ReadinessPanelProps = {
       interview: { score: number; available: boolean };
       learning: { score: number; available: boolean };
       projects: { score: number; available: boolean };
-      github: { score: number; available: boolean };
-      linkedin: { score: number; available: boolean };
     };
     recommendations?: { id: string; title: string; detail: string; href: string }[];
   } | null;
@@ -49,8 +47,6 @@ export default function ReadinessPanel({ readiness }: ReadinessPanelProps) {
           <ScoreBar label="Interview Confidence" value={metrics?.interview.available ? metrics.interview.score : null} accent="#f59e0b" />
           <ScoreBar label="Learning Progress" value={metrics?.learning.available ? metrics.learning.score : null} accent="#4dd4df" />
           <ScoreBar label="Projects" value={metrics?.projects?.available ? metrics.projects.score : null} accent="#ec4899" />
-          <ScoreBar label="GitHub" value={metrics?.github?.available ? metrics.github.score : null} accent="#06b6d4" />
-          <ScoreBar label="LinkedIn" value={metrics?.linkedin?.available ? metrics.linkedin.score : null} accent="#0284c7" />
         </div>
       </div>
     </Panel>

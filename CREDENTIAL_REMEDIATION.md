@@ -3,6 +3,8 @@
 **Generated:** 2026-10-20
 **Environment:** Node v24.16.0, npm v11.13.0
 
+> **Historical report:** Generated 2026-10-20, before retirement of the GitHub application integration. Any GitHub OAuth/token-key setup steps below are historical and must not be applied to the current checkout. Reassess other credential findings against the current code and environment before acting.
+
 ## Executive Summary
 
 This report assesses credential exposure risks and provides owner action items for credential containment and rotation. No credentials were rotated, modified, or disclosed during this assessment.

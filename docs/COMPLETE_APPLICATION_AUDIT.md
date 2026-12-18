@@ -4,6 +4,8 @@
 **Phase:** A — source and repository inventory  
 **Verification boundary:** Static local review only; no external systems were contacted.
 
+> **Historical snapshot (2026-12-04):** This inventory predates the GitHub and LinkedIn module retirement. Its route counts, dependency list, and module inventory are not current. See [the current integration retirement and compatibility audit](EXTERNAL_INTEGRATION_RETIREMENT.md).
+
 ## Application shape
 
 The app is organized as a Next.js App Router application under `src/app`, with shared UI in `src/components`, server-side business and integration services in `src/lib`, a Prisma schema and migrations in `prisma`, browser/API/local/integration specs in `tests`, and GitHub Actions under `.github/workflows`.

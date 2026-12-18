@@ -51,8 +51,6 @@ export type PlacementAnalyticsPayload = {
     coveragePercentage: number | null;
     skillsNeedingAssessment: string[];
     evidenceCounts: { declared: number; assessed: number; portfolioSelected: number; portfolioBacked: number; resumeBacked: number };
-    githubBackedCount: number;
-    linkedinBackedCount: number;
     professionalEvidenceCount: number;
     evidenceCoveragePercentage: number | null;
     criticalSkillGaps: string[];
@@ -332,8 +330,6 @@ export async function getPlacementAnalytics(studentProfileId: string): Promise<P
         portfolioBacked: uniqueSkillCount(portfolioSkillNames),
         resumeBacked: uniqueSkillCount(resumeSkillNames),
       },
-      githubBackedCount: uniqueSkillCount(roleMatch?.evidenceSources.filter((item) => item.source === "GITHUB").map((item) => item.skill) ?? []),
-      linkedinBackedCount: uniqueSkillCount(roleMatch?.evidenceSources.filter((item) => item.source === "LINKEDIN").map((item) => item.skill) ?? []),
       professionalEvidenceCount: uniqueSkillCount(roleMatch?.evidenceSources.filter((item) => item.source === "PROFESSIONAL").map((item) => item.skill) ?? []),
       evidenceCoveragePercentage: roleMatch?.evidenceCoverage ?? (gapResult?.requiredSkillCount ? 0 : null),
       criticalSkillGaps: gapRows.filter((skill) => skill.required && skill.severity === "HIGH").map((skill) => skill.name).slice(0, 8),

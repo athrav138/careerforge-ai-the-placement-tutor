@@ -13,7 +13,7 @@ import { StudentSummary, StudentAvatar } from "@/components/dashboard/overview/s
 import { CareerSummary, SkillGapSummary } from "@/components/dashboard/overview/insights";
 import { RoadmapWidget, ResumeWidget } from "@/components/dashboard/overview/progress";
 import { AptitudeWidget, InterviewWidget } from "@/components/dashboard/overview/performance";
-import { ProjectsWidget, IntegrationsWidget } from "@/components/dashboard/overview/evidence";
+import { ProjectsWidget } from "@/components/dashboard/overview/evidence";
 import { ActionsWidget, MentorWidget } from "@/components/dashboard/overview/activity";
 import { SectionLabel, SectionTitle, ErrorState } from "@/components/dashboard/overview/section";
 
@@ -100,8 +100,6 @@ function ReadinessSection({ section, onRetry }: { section: OverviewSection<Readi
                 ["Interview", metrics?.interview],
                 ["Learning", metrics?.learning],
                 ["Projects", metrics?.projects],
-                ["GitHub", metrics?.github],
-                ["LinkedIn", metrics?.linkedin],
               ].map(([label, metric]) => {
                 const m = metric as { score: number; available: boolean; explanation?: string } | undefined;
                 return (
@@ -122,7 +120,7 @@ function ReadinessSection({ section, onRetry }: { section: OverviewSection<Readi
             </ul>
           ) : null}
           <p className="mt-4 text-[11px] text-slate-500">
-            Readiness is a normalized weighted average of measured areas (career 12%, skills 18%, resume 12%, aptitude 12%, interview 12%, learning 12%, projects 8%, GitHub 7%, LinkedIn 7%). Areas without evidence are excluded rather than scored zero.
+            Readiness is a normalized weighted average of measured career, skills, resume, aptitude, interview, learning, and project evidence. Areas without evidence are excluded rather than scored zero.
           </p>
         </>
       )}
@@ -257,9 +255,6 @@ export default function Dashboard() {
           <div className="mb-6 grid gap-6 [&>*]:min-w-0">
             <ProjectsWidget section={overview.projects} onRetry={retry} />
           </div>
-
-          {/* Integrations */}
-          <IntegrationsWidget section={overview.integrations} onRetry={retry} />
 
           {/* Preparation actions + mentor */}
           <div className="mb-8 grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">

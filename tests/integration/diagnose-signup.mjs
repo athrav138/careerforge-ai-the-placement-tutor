@@ -2,8 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const expectedBranchId = 'br-sparkling-lake-axf1jtg1';
-const expectedEndpointId = 'ep-falling-violet-axe7q5qh';
+const expectedBranchId = 'br-morning-snow-bd5vw0bv';
+const expectedEndpointId = 'ep-rough-waterfall-bdlpur2w';
 const productionEndpointId = 'ep-fancy-bread-axzex13s';
 const email = `careerforge-diagnostic-${randomUUID()}@example.com`;
 const password = process.env.PLAYWRIGHT_TEST_PASSWORD;
@@ -16,7 +16,7 @@ function validateTarget() {
   const auth = new URL(baseUrl);
   if (
     auth.protocol !== 'https:'
-    || auth.hostname !== `${expectedEndpointId}.neonauth.c-4.us-east-2.aws.neon.tech`
+    || auth.hostname !== `${expectedEndpointId}.neonauth.c-8.us-east-2.aws.neon.tech`
     || auth.pathname.replace(/\/$/, '') !== '/neondb/auth'
     || auth.href.includes(productionEndpointId)
   ) {
@@ -58,8 +58,10 @@ async function main() {
   recordForCleanup();
 
   const endpoint = new URL(`${baseUrl}/sign-up/email`);
+  const signupStartedAt = performance.now();
   let response;
   let raw;
+  let sessionTokenCookie;
   try {
     response = await fetch(endpoint, {
       method: 'POST',
@@ -77,6 +79,9 @@ async function main() {
       signal: AbortSignal.timeout(15_000),
     });
     raw = await response.text();
+    const setCookieHeaders = response.headers.getSetCookie();
+    const sessionHeader = setCookieHeaders.find((header) => /^__Secure-neon-auth\.session_token=/i.test(header));
+    sessionTokenCookie = sessionHeader?.split(";", 1)[0];
   } catch (error) {
     console.log(JSON.stringify({
       timestampUtc: new Date().toISOString(),
@@ -85,6 +90,7 @@ async function main() {
       method: 'POST',
       path: '/neondb/auth/sign-up/email',
       transportErrorType: error instanceof Error ? error.name : 'UnknownError',
+      elapsedMs: Math.round(performance.now() - signupStartedAt),
     }));
     return;
   }
@@ -97,8 +103,47 @@ async function main() {
     path: '/neondb/auth/sign-up/email',
     status: response.status,
     statusText: response.statusText,
+    elapsedMs: Math.round(performance.now() - signupStartedAt),
+    sessionTokenCookieReceived: Boolean(sessionTokenCookie),
     responseBody: safeResponseBody(raw),
   }));
+
+  if (sessionTokenCookie) {
+    const sessionStartedAt = performance.now();
+    try {
+      const sessionResponse = await fetch(new URL(`${baseUrl}/get-session`), {
+        headers: { Cookie: sessionTokenCookie },
+        signal: AbortSignal.timeout(15_000),
+      });
+      let sessionBody;
+      try {
+        sessionBody = await sessionResponse.json();
+      } catch {
+        sessionBody = null;
+      }
+      console.log(JSON.stringify({
+        timestampUtc: new Date().toISOString(),
+        project: 'CareerForge-AI-integration-test',
+        branchId: expectedBranchId,
+        method: 'GET',
+        path: '/neondb/auth/get-session',
+        status: sessionResponse.status,
+        elapsedMs: Math.round(performance.now() - sessionStartedAt),
+        sessionPresent: Boolean(sessionBody?.session),
+        userPresent: Boolean(sessionBody?.user),
+      }));
+    } catch (error) {
+      console.log(JSON.stringify({
+        timestampUtc: new Date().toISOString(),
+        project: 'CareerForge-AI-integration-test',
+        branchId: expectedBranchId,
+        method: 'GET',
+        path: '/neondb/auth/get-session',
+        transportErrorType: error instanceof Error ? error.name : 'UnknownError',
+        elapsedMs: Math.round(performance.now() - sessionStartedAt),
+      }));
+    }
+  }
 }
 
 main().catch(() => {

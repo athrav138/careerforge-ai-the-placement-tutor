@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
+import { readBoundedJsonBody } from "@/lib/bounded-request-body";
 import { prisma } from "@/lib/prisma";
 import { safePortfolioUrl } from "@/lib/public-portfolio-urls";
 import { drainRoadmapSync } from "@/lib/roadmap-sync";
@@ -18,7 +19,9 @@ export async function PATCH(request: Request, context: Context) {
     const { id } = await context.params;
     const existing = await prisma.portfolioProject.findFirst({ where: { id, studentProfileId: user.studentProfileId }, select: { id: true } });
     if (!existing) return privateJson({ error: "Project not found." }, 404);
-    const body: unknown = await request.json();
+    const parsed = await readBoundedJsonBody(request, 64 * 1024);
+    if (parsed.ok === false) return privateJson({ error: parsed.error }, parsed.status);
+    const body: unknown = parsed.data;
     if (!body || typeof body !== "object" || Array.isArray(body)) return privateJson({ error: "Invalid project." }, 400);
     const input = body as Record<string, unknown>;
     const data: Record<string, unknown> = {};

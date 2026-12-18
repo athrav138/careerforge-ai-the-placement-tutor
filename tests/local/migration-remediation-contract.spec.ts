@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { createHash } from "node:crypto";
 
 const root = join(__dirname, "..", "..");
 const migration = (name: string) => readFileSync(join(root, "prisma", "migrations", name, "migration.sql"), "utf8");
@@ -15,15 +16,40 @@ const preflight = readFileSync(join(root, "scripts", "migration-preflight.mjs"),
 const schema = readFileSync(join(root, "prisma", "schema.prisma"), "utf8");
 const historyStrategy = readFileSync(join(root, "docs", "MIGRATION_HISTORY_COMPATIBILITY_STRATEGY.md"), "utf8");
 
-test("Phase 4 preserves legacy ResumeAnalysis values and leaves the new section score nullable", () => {
-  for (const field of ["overallScore", "contentScore", "structureScore", "skillsScore", "keywordScore", "readabilityScore", "feedback"]) {
-    expect(assessment).not.toContain(`DROP COLUMN "${field}"`);
-  }
-  expect(assessment).toMatch(/ADD COLUMN\s+"sectionScore" INTEGER([,;]|\s)/);
-  expect(assessment).toContain('SET "updatedAt" = "createdAt"');
-  expect(assessment).toMatch(/BEGIN;[\s\S]*COMMIT;\s*$/);
-  expect(historyStrategy).toContain("Never map `structureScore` or `overallScore` into `sectionScore`");
-  expect(historyStrategy).toContain("`sectionScore` remains `NULL` until");
+function sha256(content: string): string {
+  return createHash("sha256").update(content).digest("hex");
+}
+
+test("Phase 4 original migration is restored with production checksum", () => {
+  const expectedChecksum = "ba38ef984ee46bb5c86279fbdd8f61439b5d73a48e6aaad35015e52f9a35845c";
+  const actualChecksum = sha256(assessment);
+  expect(actualChecksum).toBe(expectedChecksum);
+  expect(assessment).toContain("DROP COLUMN \"contentScore\"");
+  expect(assessment).toContain("DROP COLUMN \"feedback\"");
+  expect(assessment).toContain("DROP COLUMN \"keywordScore\"");
+  expect(assessment).toContain("DROP COLUMN \"overallScore\"");
+  expect(assessment).toContain("DROP COLUMN \"readabilityScore\"");
+  expect(assessment).toContain("DROP COLUMN \"skillsScore\"");
+  expect(assessment).toContain("DROP COLUMN \"structureScore\"");
+  expect(assessment).toMatch(/ADD COLUMN\s+"sectionScore" INTEGER NOT NULL/);
+  expect(assessment).toMatch(/ADD COLUMN\s+"updatedAt" TIMESTAMP\(3\) NOT NULL/);
+});
+
+test("ResumeAnalysis compatibility migration reconciles schema to match Prisma", () => {
+  expect(resumeRepair).toContain('ALTER COLUMN "sectionScore" DROP NOT NULL');
+  expect(resumeRepair).not.toMatch(/UPDATE\s+"ResumeAnalysis"[\s\S]*"sectionScore"\s*=/i);
+  expect(resumeRepair).toContain('COALESCE("matchedSkills", ARRAY[]::TEXT[])');
+  expect(resumeRepair).toContain('COALESCE("missingSkills", ARRAY[]::TEXT[])');
+  expect(resumeRepair).toContain('COALESCE("detectedSkills", ARRAY[]::TEXT[])');
+  expect(resumeRepair).toContain('COALESCE("keywords", ARRAY[]::TEXT[])');
+  expect(resumeRepair).toContain('COALESCE("recommendations", ARRAY[]::TEXT[])');
+  expect(resumeRepair).toContain('ALTER COLUMN "matchedSkills" SET NOT NULL');
+  expect(resumeRepair).toContain('ALTER COLUMN "missingSkills" SET NOT NULL');
+  expect(resumeRepair).toContain('ALTER COLUMN "detectedSkills" SET NOT NULL');
+  expect(resumeRepair).toContain('ALTER COLUMN "keywords" SET NOT NULL');
+  expect(resumeRepair).toContain('ALTER COLUMN "recommendations" SET NOT NULL');
+  expect(resumeRepair).toMatch(/BEGIN;[\s\S]*COMMIT;\s*$/);
+  expect(schema.match(/model ResumeAnalysis \{[\s\S]*?\n\}/)?.[0]).toContain("sectionScore      Int?");
 });
 
 test("KB relation table mismatch has a forward copy-and-verify plan", () => {
@@ -72,14 +98,6 @@ test("relation repair validates catalog definitions and verifies every copied pa
   expect(relationRepair).toMatch(/BEGIN;[\s\S]*COMMIT;\s*$/);
 });
 
-test("ResumeAnalysis compatibility leaves legacy score unmeasured and normalizes only nullable lists", () => {
-  expect(resumeRepair).toContain('ALTER COLUMN "sectionScore" DROP NOT NULL');
-  expect(resumeRepair).not.toMatch(/UPDATE\s+"ResumeAnalysis"[\s\S]*"sectionScore"\s*=/i);
-  expect(resumeRepair).toContain('COALESCE("missingSkills", ARRAY[]::TEXT[])');
-  expect(resumeRepair).toContain('ALTER COLUMN "matchedSkills" SET NOT NULL');
-  expect(schema.match(/model ResumeAnalysis \{[\s\S]*?\n\}/)?.[0]).toContain("sectionScore      Int?");
-});
-
 test("migration preflight is read-only and refuses remote hosts by default", () => {
   expect(preflight).toContain("Refusing non-local database inspection");
   expect(preflight).toContain("CAREERFORGE_ALLOW_REMOTE_READONLY_PREFLIGHT");
@@ -92,90 +110,104 @@ test("populated Phase 4 targets and changed applied-migration checksums block be
   expect(preflight).toContain("POPULATED_RESUME_ANALYSIS_BEFORE_PHASE4");
   expect(preflight).toContain("APPLIED_MIGRATION_CHECKSUM_MISMATCH");
   expect(historyStrategy).toContain("BA38EF984EE46BB5C86279FBDD8F61439B5D73A48E6AAAD35015E52F9A35845C");
-  expect(historyStrategy).toContain("B6B497684AE2CDC9CF466B34359A1B05A7F001515DBC362947BA545B350C3689");
   expect(historyStrategy).toContain("Never resolve a checksum mismatch");
 });
 
-test("Phase 4 checksum allowlist accepts only the exact documented migration and checksum pair", async () => {
+test("Phase 4 checksum now matches production - no owner acceptance required", async () => {
   const { APPLIED_CHECKSUM_ALLOWLIST, evaluateAppliedChecksums } = await import("../../scripts/migration-preflight.mjs");
-  const expectedLedger = "ba38ef984ee46bb5c86279fbdd8f61439b5d73a48e6aaad35015e52f9a35845c";
-  const expectedRepo = "f53295f2dabe9658477dbdeefe341ff9dd395dd5345abb157dbdedcea1c9285f";
+  const expectedChecksum = "ba38ef984ee46bb5c86279fbdd8f61439b5d73a48e6aaad35015e52f9a35845c";
 
-  expect(Object.keys(APPLIED_CHECKSUM_ALLOWLIST)).toEqual(["20260926150140_phase4_assessment_engine"]);
+  expect(Object.keys(APPLIED_CHECKSUM_ALLOWLIST)).toEqual([]);
 
-  const accepted = evaluateAppliedChecksums(
-    [["20260926150140_phase4_assessment_engine", { checksum: expectedLedger }]],
-    () => expectedRepo,
+  const matching = evaluateAppliedChecksums(
+    [["20260926150140_phase4_assessment_engine", { checksum: expectedChecksum }]],
+    () => expectedChecksum,
   );
-  expect(accepted.checksumMismatches).toEqual([]);
-  expect(accepted.allowlistedMatches).toEqual([
-    {
-      migration: "20260926150140_phase4_assessment_engine",
-      ledgerChecksum: expectedLedger,
-      repoChecksum: expectedRepo,
-    },
-  ]);
+  expect(matching.checksumMismatches).toEqual([]);
+  expect(matching.allowlistedMatches).toEqual([]);
+  expect(matching.ownerAcceptanceRequired).toEqual([]);
+  expect(matching.ownerAcceptanceInvalid).toEqual([]);
 
-  const wrongLedger = evaluateAppliedChecksums(
+  const mismatched = evaluateAppliedChecksums(
     [["20260926150140_phase4_assessment_engine", { checksum: "0".repeat(64) }]],
-    () => expectedRepo,
+    () => expectedChecksum,
   );
-  expect(wrongLedger.checksumMismatches).toEqual(["20260926150140_phase4_assessment_engine"]);
-  expect(wrongLedger.allowlistedMatches).toEqual([]);
+  expect(mismatched.checksumMismatches).toEqual(["20260926150140_phase4_assessment_engine"]);
+  expect(mismatched.allowlistedMatches).toEqual([]);
+  expect(mismatched.ownerAcceptanceRequired).toEqual([]);
+  expect(mismatched.ownerAcceptanceInvalid).toEqual([]);
+});
 
-  const wrongRepo = evaluateAppliedChecksums(
-    [["20260926150140_phase4_assessment_engine", { checksum: expectedLedger }]],
-    () => "1".repeat(64),
-  );
-  expect(wrongRepo.checksumMismatches).toEqual(["20260926150140_phase4_assessment_engine"]);
-  expect(wrongRepo.allowlistedMatches).toEqual([]);
+test("owner acceptance mechanism validates approval record contents", async () => {
+  const { evaluateAppliedChecksums } = await import("../../scripts/migration-preflight.mjs");
 
-  const otherMigration = evaluateAppliedChecksums(
-    [["20260809173538_init", { checksum: expectedLedger }]],
-    () => expectedRepo,
-  );
-  expect(otherMigration.checksumMismatches).toEqual(["20260809173538_init"]);
-  expect(otherMigration.allowlistedMatches).toEqual([]);
-
-  const bothWrong = evaluateAppliedChecksums(
-    [["20260926150140_phase4_assessment_engine", { checksum: "2".repeat(64) }]],
-    () => "3".repeat(64),
-  );
-  expect(bothWrong.checksumMismatches).toEqual(["20260926150140_phase4_assessment_engine"]);
-  expect(bothWrong.allowlistedMatches).toEqual([]);
-
-  const missingLedgerChecksum = evaluateAppliedChecksums(
-    [["20260926150140_phase4_assessment_engine", { checksum: "" }]],
-    () => expectedRepo,
-  );
-  expect(missingLedgerChecksum.checksumMismatches).toEqual(["20260926150140_phase4_assessment_engine"]);
-  expect(missingLedgerChecksum.allowlistedMatches).toEqual([]);
-
-  const missingRepoChecksum = evaluateAppliedChecksums(
-    [["20260926150140_phase4_assessment_engine", { checksum: expectedLedger }]],
-    () => null,
-  );
-  expect(missingRepoChecksum.checksumMismatches).toEqual([]);
-  expect(missingRepoChecksum.allowlistedMatches).toEqual([]);
-
-  const multipleEntries = evaluateAppliedChecksums(
-    [
-      ["20260809173538_init", { checksum: "a".repeat(64) }],
-      ["20260926150140_phase4_assessment_engine", { checksum: expectedLedger }],
-      ["20260926200000_phase4_2_assessment_questions", { checksum: "b".repeat(64) }],
-    ],
-    (name) => {
-      if (name === "20260809173538_init") return "a".repeat(64);
-      if (name === "20260926150140_phase4_assessment_engine") return expectedRepo;
-      return "c".repeat(64);
+  const testAllowlist = {
+    "test_migration": {
+      ledgerChecksum: "a".repeat(64),
+      repoChecksum: "b".repeat(64),
+      requiresOwnerAcceptance: true,
+      ownerDecisionDoc: "docs/TEST_DECISION.md",
     },
+  };
+
+  const validAcceptance = {
+    migration: "test_migration",
+    ledgerChecksum: "a".repeat(64),
+    repoChecksum: "b".repeat(64),
+    decision: "ACCEPT_HISTORICAL_DATA_LOSS",
+    approvalRecordId: "TEST-2026-001",
+    approvalDoc: "docs/TEST_DECISION.md",
+    approver: "owner@example.com",
+    approvalDate: "2026-12-15",
+    scope: "migration_deployment",
+  };
+
+  const withValidAcceptance = evaluateAppliedChecksums(
+    [["test_migration", { checksum: "a".repeat(64) }]],
+    () => "b".repeat(64),
+    { test_migration: validAcceptance },
+    { database: "test_db", branch: "test_branch" },
+    testAllowlist,
   );
-  expect(multipleEntries.checksumMismatches).toEqual(["20260926200000_phase4_2_assessment_questions"]);
-  expect(multipleEntries.allowlistedMatches).toEqual([
+  expect(withValidAcceptance.checksumMismatches).toEqual([]);
+  expect(withValidAcceptance.allowlistedMatches).toEqual([
     {
-      migration: "20260926150140_phase4_assessment_engine",
-      ledgerChecksum: expectedLedger,
-      repoChecksum: expectedRepo,
+      migration: "test_migration",
+      ledgerChecksum: "a".repeat(64),
+      repoChecksum: "b".repeat(64),
+      ownerAccepted: true,
     },
   ]);
+  expect(withValidAcceptance.ownerAcceptanceRequired).toEqual([]);
+  expect(withValidAcceptance.ownerAcceptanceInvalid).toEqual([]);
+
+  const invalidAcceptances = [
+    { ...validAcceptance, migration: "wrong_migration" },
+    { ...validAcceptance, ledgerChecksum: "c".repeat(64) },
+    { ...validAcceptance, repoChecksum: "c".repeat(64) },
+    { ...validAcceptance, decision: "WRONG_DECISION" },
+    { ...validAcceptance, approvalRecordId: undefined },
+    { ...validAcceptance, approvalDoc: undefined },
+    { ...validAcceptance, approver: undefined },
+    { ...validAcceptance, approvalDate: undefined },
+    { ...validAcceptance, scope: "wrong_scope" },
+    { ...validAcceptance, targetDatabase: "wrong_db" },
+    { ...validAcceptance, targetBranch: "wrong_branch" },
+  ];
+
+  for (const invalidAcceptance of invalidAcceptances) {
+    const result = evaluateAppliedChecksums(
+      [["test_migration", { checksum: "a".repeat(64) }]],
+      () => "b".repeat(64),
+      { test_migration: invalidAcceptance },
+      { database: "test_db", branch: "test_branch" },
+      testAllowlist,
+    );
+    expect(result.checksumMismatches).toEqual([]);
+    expect(result.allowlistedMatches).toEqual([]);
+    expect(result.ownerAcceptanceRequired).toEqual([]);
+    expect(result.ownerAcceptanceInvalid).toHaveLength(1);
+    expect(result.ownerAcceptanceInvalid[0].migration).toBe("test_migration");
+    expect(result.ownerAcceptanceInvalid[0].reason).toBeTruthy();
+  }
 });

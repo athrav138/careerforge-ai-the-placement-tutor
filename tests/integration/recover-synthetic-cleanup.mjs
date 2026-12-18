@@ -2,8 +2,9 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PrismaClient } from '@prisma/client';
 
-const expectedBranchId = 'br-sparkling-lake-axf1jtg1';
-const expectedEndpointId = 'ep-falling-violet-axe7q5qh';
+const expectedBranchId = 'br-morning-snow-bd5vw0bv';
+const expectedEndpointId = 'ep-rough-waterfall-bdlpur2w';
+const expectedCluster = 'c-8.us-east-2.aws.neon.tech';
 const productionEndpointId = 'ep-fancy-bread-axzex13s';
 const cleanupFile = join(process.cwd(), 'test-results', 'neon-auth-cleanup.json');
 const syntheticEmail = /^careerforge-(?:(?:integration|session)-[0-9a-f-]+@example\.invalid|diagnostic-[0-9a-f-]+@example\.com)$/;
@@ -15,8 +16,9 @@ async function main() {
   const direct = new URL(process.env.DIRECT_URL ?? '');
   if (
     direct.protocol !== 'postgresql:'
-    || direct.hostname !== `${expectedEndpointId}.c-4.us-east-2.aws.neon.tech`
+    || direct.hostname !== `${expectedEndpointId}.${expectedCluster}`
     || direct.pathname !== '/neondb'
+    || direct.hostname.includes('c-4.')
     || direct.href.includes(productionEndpointId)
   ) {
     throw new Error('Recovery database is not the approved integration-test target.');
@@ -24,6 +26,11 @@ async function main() {
 
   const prisma = new PrismaClient({ datasources: { db: { url: direct.toString() } } });
   try {
+    const [identity] = await prisma.$queryRaw`SELECT current_database() AS database_name`;
+    if (identity.database_name !== 'neondb') {
+      throw new Error('Recovery database identity does not match the approved integration database.');
+    }
+
     const [counts] = await prisma.$queryRaw`
       SELECT (SELECT count(*)::int FROM neon_auth."user") AS auth_user_count,
              (SELECT count(*)::int FROM neon_auth."user"
@@ -52,7 +59,19 @@ async function main() {
   }
 }
 
-main().catch(() => {
-  console.error('Synthetic cleanup recovery stopped safely; no identity values or connection details were printed.');
+main().catch((error) => {
+  const message = typeof error?.message === 'string' ? error.message : '';
+  const category = message.includes('outside the generated synthetic formats')
+    ? 'A non-synthetic Auth identity exists; no cleanup was attempted.'
+    : message.includes('approved integration-test branch') || message.includes('approved integration-test target')
+      ? 'The configured branch or endpoint did not match the approved isolated target.'
+      : 'Recovery failed before cleanup; inspect the database code and error category.';
+  const candidates = [error?.code, error?.errorCode, error?.meta?.code, error?.cause?.code];
+  const databaseCode = candidates.find((value) => typeof value === 'string' && /^[A-Z0-9]{5}$/.test(value));
+  const name = typeof error?.constructor?.name === 'string'
+    && /^[A-Za-z][A-Za-z0-9]{0,48}$/.test(error.constructor.name)
+    ? error.constructor.name
+    : 'Error';
+  console.error(`Synthetic cleanup recovery stopped safely. ${category}${databaseCode ? ` Database code ${databaseCode}.` : ''} Error type ${name}. No identity values or connection details were printed.`);
   process.exitCode = 1;
 });

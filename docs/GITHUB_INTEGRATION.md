@@ -1,117 +1,65 @@
-# GitHub Portfolio Intelligence — Integration Guide
+# GitHub Integration & Developer Portfolio Intelligence
+
+> **Historical implementation record — retired from the current application (2026-12-17).** The current checkout has no GitHub connection, synchronization, portfolio-scoring, or student-facing module. The architecture and endpoint names below describe the former implementation and are retained for historical context only. Do not use this page as setup instructions or configure its environment variables. Legacy schema and migration history remain untouched pending a separately reviewed database-cleanup plan.
 
 ## Overview
+The former implementation integrated with GitHub via **GitHub App OAuth 2.0** to synchronize public repositories, extract languages/frameworks/technologies, analyze README and project quality, and record supporting skill evidence.
 
-`/dashboard/github` connects a student's GitHub account via OAuth, synchronizes
-their profile and **all** accessible repositories, and powers portfolio
-analytics, featured-project curation, and CareerForge skill/readiness evidence.
+## Former GitHub App architecture
+The former implementation used a GitHub App for **public repository analysis only**:
+- Repository discovery and synchronization are restricted to public repositories; private or inaccessible records are quarantined.
+- The authorization request uses only `offline_access` to obtain expiring user tokens and refresh tokens. This parameter does not grant repository permissions.
+- The historical design relied on public-resource read access and did not use private-repository permissions.
+- User tokens are refreshed automatically when they expire.
+- The former implementation distinguished legacy OAuth connections from its later public-only model.
 
-## OAuth setup (required for Connect)
+## Former OAuth & token handling
+- **State & CSRF Protection:** `src/lib/github-oauth-state.ts` binds signed OAuth state to an `HttpOnly` cookie with expiration and tamper checks.
+- **Profile-bound Attempts:** `src/lib/github-oauth.ts` stores one-time OAuth attempts in `GitHubOAuthAttempt` to prevent replay attacks.
+- **Token Encryption at Rest:** `src/lib/github-token-crypto.ts` encrypts/decrypts GitHub access tokens using `GITHUB_TOKEN_ENCRYPTION_KEY` before storing in `GitHubConnection.accessToken` and `refreshToken`. Tokens are never returned to the browser.
+- **Expiring Tokens & Refresh:** GitHub App user tokens expire after 8 hours. Refresh tokens expire after 6 months. `src/lib/github-sync.ts` automatically rotates tokens when needed.
+- **Disconnect & Revocation:** `POST /api/github/disconnect` performs best-effort token revocation at GitHub (`revokeAccessToken`), clears the stored credentials, and marks the connection inactive. Repository history, skill evidence, and featured selections are retained as historical records and excluded from active scoring until reconnect.
 
-1. Create an OAuth App at <https://github.com/settings/developers>.
-2. Set the **Authorization callback URL** to
-   `https://<your-domain>/api/github/callback` (must match `GITHUB_OAUTH_REDIRECT_URI` if set).
-3. Configure env vars (never commit values):
+## Retired environment variable names
 
-   | Variable | Purpose |
-   |---|---|
-   | `GITHUB_CLIENT_ID` | OAuth App client id |
-   | `GITHUB_CLIENT_SECRET` | OAuth App client secret |
-   | `GITHUB_OAUTH_REDIRECT_URI` | Optional; defaults to `<origin>/api/github/callback` |
-   | `GITHUB_TOKEN_ENCRYPTION_KEY` | base64 32-byte key; encrypts stored tokens at rest (AES-256-GCM) |
+These names were used by the former integration and are not read by the current application. Do not add them to a deployment environment for this checkout.
 
-4. Requested scopes: `read:user repo`. `repo` is required to list private,
-   collaborator, and organization repositories via `/user/repos?visibility=all`.
-   The UI discloses this before redirect. Revoke anytime via GitHub → Settings →
-   Applications → CareerForge.
+- `GITHUB_APP_CLIENT_ID` (formerly required for GitHub App OAuth)
+- `GITHUB_APP_CLIENT_SECRET` (formerly required for GitHub App OAuth)
+- `GITHUB_TOKEN_ENCRYPTION_KEY` (formerly used for token encryption at rest)
+- `GITHUB_OAUTH_REDIRECT_URI` (formerly used to override the callback URL)
 
-If `GITHUB_CLIENT_ID`/`GITHUB_CLIENT_SECRET` are absent, `/api/github/connect`
-returns `503 OAUTH_NOT_CONFIGURED` and the dashboard shows a configuration
-notice instead of a connect button.
+## Historical API surface (removed from current application)
+- `GET /api/github/connect` — Initiates GitHub App OAuth authorization with `offline_access` scope.
+- `GET /api/github/callback` — Validates state, exchanges code, encrypts expiring tokens, and stores `GitHubConnection` with `authMode: GITHUB_APP_PUBLIC`.
+- `GET /api/github/status` — Returns connection status, authorization model, and quarantine information.
+- `POST /api/github/sync` — Synchronizes public repositories only, README analysis (`github-readme.ts`), project quality scores (`github-project-score.ts`), and skill evidence with provenance (`github-sync.ts`).
+- `GET /api/github/profile` — Returns profile snapshot, organizations, and metrics (public repositories only).
+- `GET /api/github/repositories` — Paginated repository list with filters (visibility, language, forked, archived).
+- `GET /api/github/repositories/[id]` — Repository detail with live data (README, commits, contributors, releases).
+- `GET /api/github/skills` — Skill evidence with provenance (evidenceTypes, evidenceDetails, verificationStatus).
+- `GET /api/github/activity` — Activity analytics by time window.
+- `GET /api/github/analytics` — Portfolio quality, language distribution, and career relevance.
+- `GET/POST /api/github/featured` — Featured repository management.
+- `POST /api/github/disconnect` — Revokes token (best-effort), clears stored credentials, and marks the connection inactive while retaining historical repository, skill-evidence, and featured-selection records.
 
-## Connection flow
+## Historical schema models retained for compatibility
+- `GitHubConnection` — Stores encrypted access/refresh tokens, expiration timestamps, `githubUserId`, and `authMode` (LEGACY_OAUTH or GITHUB_APP_PUBLIC).
+- `GitHubOAuthAttempt` — One-time state-to-profile binding for CSRF protection.
+- `GitHubRepository` — Repository metadata with `isAccessible` flag for quarantine, `readmeTechnologies`, and `manifestTechnologies` for evidence provenance.
+- `GitHubSkillEvidence` — Skill evidence with `evidenceTypes` (LANGUAGE_STATISTICS, TOPIC, README, DEPENDENCY_MANIFEST), `evidenceDetails` (per-repository provenance), and `verificationStatus` (UNVERIFIED — GitHub evidence is supporting evidence, not assessment-verified).
 
-- `GET /api/github/connect` — session check → signed httpOnly state cookie →
-  302 to `github.com/login/oauth/authorize`.
-- `GET /api/github/callback` — verifies state (HMAC + 10-minute expiry),
-  exchanges `code` server-side, stores the AES-256-GCM-encrypted token on
-  `GitHubConnection`, redirects to `/dashboard/github?connected=1`.
-- The dashboard then calls `POST /api/github/sync`, which decrypts the token
-  server-side and runs synchronization. Tokens are never returned by any API,
-  never logged, and never included in exports.
+## Historical migration record (do not replay)
+- Migration `20261214120000_github_app_public_auth` added GitHub App auth columns, an OAuth attempt table, and evidence provenance fields.
+- The former implementation marked legacy OAuth connections with `authMode: LEGACY_OAUTH`.
 
-`POST /api/github/sync` also still accepts the legacy `{ accessToken, username }`
-body for token-based connects.
+## Historical test record
 
-## API endpoints
+The original OAuth, repository-sync, token, and route-specific specs have been removed with the application module. The historical pass counts below describe runs from the former implementation and are not results for the current checkout.
+- GitHub and migration-safety tests: 44/44 in the original recorded run.
+- Offline suite: 28/28 in the original recorded run.
+- Full local suite: 353/353 in the original recorded run.
 
-| Endpoint | Responsibility |
-|---|---|
-| `GET /api/github/status` | Connection + sync status, feature-capability flags |
-| `GET /api/github/connect` | Begin OAuth (redirect) |
-| `GET /api/github/callback` | Complete OAuth |
-| `POST /api/github/sync` | Resync from stored token (or legacy token body) |
-| `POST /api/github/disconnect` | Best-effort GitHub token revocation + delete connection (cascades) |
-| `GET /api/github/profile` | Profile snapshot, organizations, metrics, skills |
-| `GET /api/github/repositories` | Paginated/filtered/sorted synced repo list (`page`, `pageSize`, `q`, `visibility`, `sort`, `language`, `topic`, `forked`, `archived`) |
-| `GET /api/github/repositories/[id]` | Repo detail + live README/commits/contributors/releases + transparent quality evaluation |
-| `GET /api/github/featured` | Manual featured list + auto-recommendations with reasons |
-| `PATCH /api/github/featured` | `pin` / `unpin` / `primary` / `update` / `reorder` |
-| `GET /api/github/analytics` | Language byte composition, repo stats, quality, career relevance |
-| `GET /api/github/activity` | Push-timestamp activity windows (no fabricated streaks) |
-| `GET /api/github/skills` | Skill evidence grouped by confidence + career alignment |
+## Historical deployment note
 
-All endpoints resolve the student from the Neon Auth session — client-supplied
-IDs are never trusted for ownership.
-
-## Synchronization
-
-- `src/lib/github-sync.ts` fetches `/user`, `/user/orgs`, and **all** pages of
-  `/user/repos?visibility=all&affiliation=owner,collaborator,organization_member`.
-- Repositories are **upserted** on `(connectionId, repositoryId)`; rows are only
-  deleted after a *complete* listing, and featured rows are always preserved.
-- Enrichment (languages + README) is bounded: 40 repos per sync, concurrency 4,
-  non-forks/recent pushes first, 7-day freshness. Remaining repos enrich on the
-  next sync → status `PARTIAL`.
-- Rate limits: `Retry-After`/`X-RateLimit-Reset` honored with bounded retries;
-  exhaustion marks sync `PARTIAL`/`AUTH_ERROR` without deleting data.
-- Revoked/expired tokens surface as `AUTH_ERROR` → UI prompts reconnect.
-
-## Database
-
-Existing tables (`GitHubConnection`, `GitHubRepository`, `GitHubSkillEvidence`)
-are reused. Migration `20261210120000_github_portfolio_intelligence` adds:
-
-- `GitHubConnection`: `profileSnapshot` (JSONB), `syncStatus`, `syncError`,
-  `syncStartedAt`, `totalRepositories`.
-- `GitHubRepository`: `licenseName`, `isFork`, `isArchived`, `watchers`,
-  `openIssues`, `defaultBranch`, `ownerLogin`, `homepageUrl`, `readmeUrl`,
-  `diskUsage`, `enrichedAt`; unique `(connectionId, repositoryId)`.
-- New `GitHubFeaturedRepository` (pin/primary/category/note/position).
-
-**Production status:** the migration is checked in but **not applied** to
-production. `src/lib/github-schema.ts` probes capabilities per process; without
-the migration the module degrades gracefully — sync stores the legacy column
-set, featured endpoints return `503 FEATURE_UNAVAILABLE`, and extended filters
-are hidden. Apply via the normal authorized migration process only.
-
-## Placement readiness
-
-GitHub feeds the existing shared readiness calculation only: connection +
-repository/README/skill-evidence counts through `calculateGitHubReadiness`
-(7% weight, unchanged). No duplicate formula exists.
-
-## Known limitations
-
-- Commit-level activity requires per-repo detail views (bounded live calls).
-- Contribution graphs/streaks are not fetched — activity uses push timestamps.
-- Private-repo fields appear only with the `repo` OAuth scope.
-- Background/scheduled sync does not exist; sync is user-initiated.
-
-## Testing
-
-- `npm run test:local` — includes `tests/local/github-portfolio.spec.ts`
-  (README analysis, project scoring) and `github-token-crypto.spec.ts`.
-- Manual checklist: connect a real GitHub account → verify profile fields,
-  sync >100-repo pagination (if applicable), filters/search/sort, repo detail
-  live data, pin/unpin/primary (post-migration), disconnect revocation.
+The prior record states that migration `20261214120000_github_app_public_auth` was applied in production and an isolated integration target. This note documents the past state only; do not rerun or alter migrations as part of the application retirement.

@@ -53,23 +53,14 @@ function buildCareerEvidence(profile: NonNullable<Awaited<ReturnType<typeof load
   for (const name of [...(latestResume?.analysis?.matchedSkills ?? []), ...(latestResume?.analysis?.detectedSkills ?? [])]) {
     evidence.push({ name, source: "RESUME", score: CAREER_SCORING_CONFIG.sourceCredits.RESUME, observedAt: latestResume?.createdAt.toISOString() ?? null, detail: "Skill mentioned in latest analyzed resume" });
   }
-  if (profile.githubConnection?.isActive && ["SYNCED", "PARTIAL"].includes(profile.githubConnection.syncStatus)) {
-    for (const item of profile.githubConnection.skillEvidence) {
-      const confidence = item.confidence.toUpperCase() as keyof typeof CAREER_SCORING_CONFIG.githubConfidenceCredits;
-      evidence.push({ name: item.skill.name, source: "GITHUB", score: CAREER_SCORING_CONFIG.githubConfidenceCredits[confidence] ?? CAREER_SCORING_CONFIG.sourceCredits.GITHUB, observedAt: item.lastAnalyzedAt.toISOString(), detail: `GitHub repository evidence (${item.evidenceCount} repositories, ${item.confidence.toLowerCase()} analyzer confidence)` });
-    }
-  }
-  for (const item of profile.linkedinProfile?.skills ?? []) {
-    evidence.push({ name: item.skill.name, source: "LINKEDIN", score: CAREER_SCORING_CONFIG.sourceCredits.LINKEDIN, observedAt: profile.linkedinProfile?.lastSyncedAt?.toISOString() ?? null, detail: `LinkedIn profile skill${item.endorsements ? ` with ${item.endorsements} endorsements` : ""}` });
-  }
   for (const item of profile.professionalEvidence) {
     const sourceType = item.source.toUpperCase();
+    if (sourceType === "GITHUB" || sourceType === "LINKEDIN") continue;
     const confidence = item.confidence.toUpperCase() as keyof typeof CAREER_SCORING_CONFIG.professionalConfidenceCredits;
     const score = CAREER_SCORING_CONFIG.professionalConfidenceCredits[confidence] ?? CAREER_SCORING_CONFIG.sourceCredits.PROFESSIONAL;
-    const source: CareerSkillEvidence["source"] = item.evidenceType.toUpperCase() === "INFERRED" ? "INFERRED" : sourceType === "RESUME" ? "RESUME" : sourceType === "LINKEDIN" ? "LINKEDIN" : "PROFESSIONAL";
+    const source: CareerSkillEvidence["source"] = item.evidenceType.toUpperCase() === "INFERRED" ? "INFERRED" : sourceType === "RESUME" ? "RESUME" : "PROFESSIONAL";
     const sourceScore = source === "RESUME" ? CAREER_SCORING_CONFIG.sourceCredits.RESUME
-      : source === "LINKEDIN" ? CAREER_SCORING_CONFIG.sourceCredits.LINKEDIN
-        : source === "INFERRED" ? CAREER_SCORING_CONFIG.sourceCredits.INFERRED : score;
+      : source === "INFERRED" ? CAREER_SCORING_CONFIG.sourceCredits.INFERRED : score;
     evidence.push({ name: item.skill.name, source, score: sourceScore, observedAt: item.updatedAt.toISOString(), detail: `${item.source} ${item.evidenceType.toLowerCase()} evidence (${item.confidence.toLowerCase()} confidence)` });
   }
   return { evidence };
@@ -81,8 +72,6 @@ const careerEvidenceSelect = {
     portfolioSkills: { select: { skill: { select: { name: true } } } },
     portfolioProjects: { select: { title: true, status: true, completedAt: true, updatedAt: true, skillsDemonstrated: true, technologies: true } },
     resumes: { where: { status: "ANALYZED" }, orderBy: { createdAt: "desc" as const }, take: 1, select: { createdAt: true, analysis: { select: { matchedSkills: true, detectedSkills: true } } } },
-    githubConnection: { select: { isActive: true, syncStatus: true, skillEvidence: { select: { confidence: true, evidenceCount: true, lastAnalyzedAt: true, skill: { select: { name: true } } } } } },
-    linkedinProfile: { select: { lastSyncedAt: true, skills: { select: { endorsements: true, skill: { select: { name: true } } } } } },
     professionalEvidence: { select: { source: true, evidenceType: true, confidence: true, updatedAt: true, skill: { select: { name: true } } } },
 } as const;
 
@@ -104,7 +93,7 @@ async function loadStudentEvidence(studentProfileId: string): Promise<LoadedCare
         resumes: { where: { status: "ANALYZED" }, orderBy: { createdAt: "desc" }, take: 1, select: { createdAt: true, analysis: { select: { matchedSkills: true, detectedSkills: true } } } },
       },
     });
-    return legacy ? { ...legacy, githubConnection: null, linkedinProfile: null, professionalEvidence: [] } as unknown as LoadedCareerEvidenceProfile : null;
+    return legacy ? { ...legacy, professionalEvidence: [] } as LoadedCareerEvidenceProfile : null;
   }
 }
 

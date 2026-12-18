@@ -121,7 +121,7 @@ export type PreparationActionRecord = {
 export type PreparationEvidenceMetric = { score: number; available: boolean; explanation: string };
 
 export const PREPARATION_DIMENSIONS = [
-  "career", "skills", "resume", "aptitude", "interview", "learning", "projects", "github", "linkedin",
+  "career", "skills", "resume", "aptitude", "interview", "learning", "projects",
 ] as const;
 
 export function preparationEvidenceRows(metrics: Record<string, PreparationEvidenceMetric>) {
@@ -168,8 +168,6 @@ const CATEGORY_DESTINATIONS: Record<string, string> = {
   INTERVIEW: "/dashboard/interview",
   ROADMAP: "/dashboard/roadmap",
   PROJECT: "/dashboard/projects",
-  GITHUB: "/dashboard/github",
-  LINKEDIN: "/dashboard/linkedin",
   PROFILE: "/dashboard/profile",
   CAREER: "/dashboard/career",
   JOB: "/dashboard/jobs",
@@ -182,8 +180,6 @@ const CATEGORY_DURATIONS: Record<string, number> = {
   INTERVIEW: 60,
   ROADMAP: 30,
   PROJECT: 120,
-  GITHUB: 30,
-  LINKEDIN: 20,
   PROFILE: 20,
   CAREER: 45,
   JOB: 10,
@@ -196,8 +192,6 @@ const READINESS_DESTINATIONS: Record<string, string> = {
   roadmap: "/dashboard/roadmap",
   interview: "/dashboard/interview",
   career: "/dashboard/career",
-  github: "/dashboard/github",
-  linkedin: "/dashboard/linkedin",
 };
 
 const READINESS_PRIORITIES: Record<string, PreparationActionItem["priority"]> = {
@@ -207,8 +201,6 @@ const READINESS_PRIORITIES: Record<string, PreparationActionItem["priority"]> = 
   roadmap: "MEDIUM",
   interview: "HIGH",
   career: "MEDIUM",
-  github: "MEDIUM",
-  linkedin: "LOW",
 };
 
 const READINESS_DURATIONS: Record<string, number> = {
@@ -218,8 +210,6 @@ const READINESS_DURATIONS: Record<string, number> = {
   roadmap: 30,
   interview: 60,
   career: 45,
-  github: 30,
-  linkedin: 20,
 };
 
 const PRIORITY_RANK = { HIGH: 0, MEDIUM: 1, LOW: 2 } as const;

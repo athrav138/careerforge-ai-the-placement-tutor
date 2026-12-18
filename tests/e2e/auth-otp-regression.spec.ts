@@ -6,7 +6,7 @@ const viewports = [
   { name: 'mobile', width: 390, height: 844 },
 ];
 
-test.describe('Auth signup, login, and OTP responsive regression', () => {
+test.describe('Email/password and Google authentication responsive regression', () => {
   for (const viewport of viewports) {
     test(`register and login pages render cleanly on ${viewport.name} (${viewport.width}x${viewport.height})`, async ({ page }) => {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
@@ -18,12 +18,16 @@ test.describe('Auth signup, login, and OTP responsive regression', () => {
       await expect(page.locator('input[name="password"]')).toBeVisible();
       await expect(page.locator('input[name="confirmPassword"]')).toBeVisible();
       await expect(page.getByRole('button', { name: /create account/i })).toBeVisible();
+      await expect(page.locator('input[name="otp"]')).toHaveCount(0);
+      await expect(page.getByRole('button', { name: /continue with google/i })).toBeVisible();
 
       await page.goto('/login');
       await expect(page.getByRole('heading', { name: /welcome back/i })).toBeVisible();
       await expect(page.locator('input[name="email"]')).toBeVisible();
       await expect(page.locator('input[name="password"]')).toBeVisible();
       await expect(page.getByRole('button', { name: /sign in/i })).toBeVisible();
+      await expect(page.locator('input[name="otp"]')).toHaveCount(0);
+      await expect(page.getByRole('button', { name: /continue with google/i })).toBeVisible();
     });
   }
 

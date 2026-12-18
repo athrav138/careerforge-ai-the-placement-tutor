@@ -6,13 +6,13 @@ export async function GET(
   request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
-  const params = await context.params;
-  const user = await getCurrentUser();
-  if (!user || !user.studentProfileId) {
-    return NextResponse.json({ error: "Authentication required." }, { status: 401 });
-  }
-
   try {
+    const params = await context.params;
+    const user = await getCurrentUser();
+    if (!user || !user.studentProfileId) {
+      return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+    }
+
     const attemptId = params.id;
 
     // Get the attempt with ownership verification

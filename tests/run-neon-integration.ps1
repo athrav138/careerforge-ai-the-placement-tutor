@@ -1,14 +1,14 @@
 param(
   [Parameter(Mandatory = $true)]
-  [ValidateSet('review', 'deploy', 'test', 'auth', 'auth-diagnostic', 'cleanup', 'recover-cleanup', 'diagnose-signup')]
+  [ValidateSet('review', 'deploy', 'test', 'auth', 'isolation', 'auth-diagnostic', 'cleanup', 'verify-baseline', 'recover-baseline', 'recover-cleanup', 'diagnose-signup')]
   [string]$Task
 )
 
 $ErrorActionPreference = 'Stop'
 $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $envFile = Join-Path $projectRoot '.env.integration.local'
-$expectedBranchId = 'br-sparkling-lake-axf1jtg1'
-$expectedEndpointId = 'ep-falling-violet-axe7q5qh'
+$expectedBranchId = 'br-morning-snow-bd5vw0bv'
+$expectedEndpointId = 'ep-rough-waterfall-bdlpur2w'
 $productionEndpointId = 'ep-fancy-bread-axzex13s'
 
 if (-not (Test-Path -LiteralPath $envFile -PathType Leaf)) {
@@ -40,9 +40,9 @@ if ($env:PLAYWRIGHT_TEST_PASSWORD.Length -lt 8) { throw 'The test-only password 
 $databaseUri = [Uri]$env:DATABASE_URL
 $directUri = [Uri]$env:DIRECT_URL
 $authUri = [Uri]$env:NEON_AUTH_BASE_URL
-$expectedPooledHost = "$expectedEndpointId-pooler.c-4.us-east-2.aws.neon.tech"
-$expectedDirectHost = "$expectedEndpointId.c-4.us-east-2.aws.neon.tech"
-$expectedAuthHost = "$expectedEndpointId.neonauth.c-4.us-east-2.aws.neon.tech"
+$expectedPooledHost = "$expectedEndpointId-pooler.c-8.us-east-2.aws.neon.tech"
+$expectedDirectHost = "$expectedEndpointId.c-8.us-east-2.aws.neon.tech"
+$expectedAuthHost = "$expectedEndpointId.neonauth.c-8.us-east-2.aws.neon.tech"
 if (
   $databaseUri.Host -ne $expectedPooledHost -or
   $directUri.Host -ne $expectedDirectHost -or
@@ -58,6 +58,8 @@ if (
 }
 
 $env:PLAYWRIGHT_TEST_BRANCH_ID = $expectedBranchId
+$env:PLAYWRIGHT_TEST_ENDPOINT_ID = $expectedEndpointId
+$env:PLAYWRIGHT_TEST_CLUSTER = 'c-8.us-east-2.aws.neon.tech'
 $env:PLAYWRIGHT_TEST_DATABASE_URL = $env:DATABASE_URL
 $env:PLAYWRIGHT_TEST_DIRECT_URL = $env:DIRECT_URL
 $env:PLAYWRIGHT_TEST_NEON_AUTH_BASE_URL = $env:NEON_AUTH_BASE_URL
@@ -77,8 +79,8 @@ try {
   $playwright = Join-Path $projectRoot 'node_modules/.bin/playwright.cmd'
 
   if ($Task -eq 'review') {
-    & $node 'tests/integration/verify-target.mjs' migration-before
-    if ($LASTEXITCODE -ne 0) { throw 'Read-only migration review preflight failed; no migration was started.' }
+    & $node 'tests/integration/verify-target.mjs' migrated
+    if ($LASTEXITCODE -ne 0) { throw 'Read-only migrated-target verification failed; no migration was started.' }
     return
   }
 
@@ -91,6 +93,18 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Synthetic identity cleanup failed; the exact cleanup list was retained.' }
     & $node 'tests/integration/verify-target.mjs' after-test
     if ($LASTEXITCODE -ne 0) { throw 'Post-cleanup target verification failed.' }
+    return
+  }
+
+  if ($Task -eq 'recover-baseline') {
+    & $node 'tests/integration/recover-integration-baseline.mjs'
+    if ($LASTEXITCODE -ne 0) { throw 'Read-only baseline recovery failed; no cleanup was attempted.' }
+    return
+  }
+
+  if ($Task -eq 'verify-baseline') {
+    & $node 'tests/integration/verify-target.mjs' after-test
+    if ($LASTEXITCODE -ne 0) { throw 'Read-only baseline verification failed; the baseline was retained.' }
     return
   }
 
@@ -148,16 +162,18 @@ try {
   & $node 'tests/integration/verify-target.mjs' migrated
   if ($LASTEXITCODE -ne 0) { throw 'The target does not have the complete checked-in migration history.' }
   $cleanupFile = Join-Path $projectRoot 'test-results/neon-auth-cleanup.json'
-  if (Test-Path -LiteralPath $cleanupFile) { Remove-Item -LiteralPath $cleanupFile -Force }
+  if (Test-Path -LiteralPath $cleanupFile -PathType Leaf) {
+    throw 'A previous synthetic-account cleanup list exists. Finish or recover that exact cleanup before starting another integration run.'
+  }
 
   $serverProcess = $null
-  if ($Task -eq 'auth' -or $Task -eq 'auth-diagnostic') {
+  if ($Task -eq 'auth' -or $Task -eq 'isolation' -or $Task -eq 'auth-diagnostic') {
     $env:PLAYWRIGHT_BASE_URL = 'http://localhost:3101'
     $env:NEXT_PUBLIC_SITE_URL = $env:PLAYWRIGHT_BASE_URL
   }
   $serverPort = 3100
   if ($env:PLAYWRIGHT_BASE_URL -match ':(\d+)$') { $serverPort = $Matches[1] }
-  if ($Task -in @('test', 'auth', 'auth-diagnostic')) {
+  if ($Task -in @('test', 'auth', 'isolation', 'auth-diagnostic')) {
     # Playwright's managed webServer cannot stop `next start` on Windows, so the
     # runner owns the server lifecycle: start it, wait for readiness, then kill
     # the whole process tree after the test run.
@@ -190,6 +206,8 @@ try {
     & $playwright test 'tests/integration/neon-auth.spec.ts' --grep 'disposable account can register'
   } elseif ($Task -eq 'auth') {
     & $playwright test 'tests/integration/neon-auth.spec.ts'
+  } elseif ($Task -eq 'isolation') {
+    & $playwright test 'tests/integration/neon-auth.spec.ts' --grep 'authenticated users cannot access or mutate another student resources'
   } else {
     & $playwright test 'tests/integration/neon-auth.spec.ts' 'tests/db/persistence-and-security.spec.ts' 'tests/api/neon-auth-and-security.spec.ts'
   }

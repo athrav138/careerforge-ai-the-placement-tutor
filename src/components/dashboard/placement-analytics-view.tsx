@@ -126,8 +126,6 @@ export default function PlacementAnalyticsView({ data }: { data: PlacementAnalyt
               { label: "Portfolio-selected", value: data.career.evidenceCounts.portfolioSelected },
               { label: "Completed project", value: data.career.evidenceCounts.portfolioBacked },
               { label: "Resume-backed", value: data.career.evidenceCounts.resumeBacked },
-              { label: "GitHub", value: data.career.githubBackedCount },
-              { label: "LinkedIn", value: data.career.linkedinBackedCount },
               { label: "Professional evidence", value: data.career.professionalEvidenceCount },
             ].map((item) => (
               <div key={item.label} className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2">

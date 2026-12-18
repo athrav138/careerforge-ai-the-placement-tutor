@@ -147,26 +147,6 @@ export interface DashboardMentorData {
   suggestedTopics: string[];
 }
 
-export interface DashboardIntegrationsData {
-  github: {
-    connected: boolean;
-    username: string | null;
-    isActive: boolean;
-    repositoryCount: number;
-    skillEvidenceCount: number;
-    lastSyncedAt: string | null;
-  } | null;
-  linkedin: {
-    connected: boolean;
-    name: string | null;
-    headline: string | null;
-    skillCount: number;
-    experienceCount: number;
-    educationCount: number;
-    lastSyncedAt: string | null;
-  } | null;
-}
-
 export interface DashboardStats {
   skillsAssessed: number;
   skillsStrong: number;
@@ -204,7 +184,6 @@ export interface DashboardOverview {
   projects: OverviewSection<DashboardProjectsData>;
   actions: OverviewSection<DashboardActionsData>;
   mentor: OverviewSection<DashboardMentorData>;
-  integrations: OverviewSection<DashboardIntegrationsData>;
 }
 
 // ─── Pure aggregation helpers (unit-tested) ─────────────────────────────────

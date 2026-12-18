@@ -1,4 +1,4 @@
-export type ReadinessMetricKey = "career" | "skills" | "resume" | "aptitude" | "interview" | "learning" | "projects" | "github" | "linkedin";
+export type ReadinessMetricKey = "career" | "skills" | "resume" | "aptitude" | "interview" | "learning" | "projects";
 export type ReadinessMetric = { score: number; available: boolean; explanation: string };
 export type ReadinessSnapshot = { date: string; readiness: number };
 export type AnalyticsPayload = {

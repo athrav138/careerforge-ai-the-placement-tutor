@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { buildReadinessHistoryWhere, filterReadinessHistory, requestReadinessAnalytics, type AnalyticsPayload } from "@/lib/readiness-analytics";
-import { calculateGitHubReadiness, calculateReadinessCoverage, calculateWeightedReadiness, getReadinessCategory, isForCurrentCareer, READINESS_WEIGHTS } from "@/lib/readiness-calculation";
+import { calculateReadinessCoverage, calculateWeightedReadiness, getReadinessCategory, isForCurrentCareer, READINESS_WEIGHTS } from "@/lib/readiness-calculation";
 import { normalizeSkillName, parseUniqueSkillNames } from "@/lib/skill-normalization";
 
 const populatedPayload: AnalyticsPayload = {
@@ -17,8 +17,6 @@ const populatedPayload: AnalyticsPayload = {
       interview: { score: 0, available: false, explanation: "Complete a mock interview." },
       learning: { score: 0, available: false, explanation: "Generate a roadmap." },
       projects: { score: 0, available: false, explanation: "Generate project recommendations." },
-      github: { score: 0, available: false, explanation: "Connect GitHub." },
-      linkedin: { score: 0, available: false, explanation: "Import LinkedIn." },
     },
     weakSkillCount: 0,
     weakSkillCountAvailable: false,
@@ -51,11 +49,9 @@ test("readiness formula normalizes over measured dimensions and reports coverage
     interview: 12,
     learning: 12,
     projects: 8,
-    github: 7,
-    linkedin: 7,
   });
   const allHundred = Object.fromEntries(metricKeys.map((key) => [key, { score: 100, available: true }])) as Parameters<typeof calculateWeightedReadiness>[0];
-  expect(Object.values(READINESS_WEIGHTS).reduce((sum, weight) => sum + weight, 0)).toBe(100);
+  expect(Object.values(READINESS_WEIGHTS).reduce((sum, weight) => sum + weight, 0)).toBe(86);
   expect(calculateWeightedReadiness(allHundred)).toBe(100);
 
   const careerOnly = Object.fromEntries(metricKeys.map((key) => [key, { score: key === "career" ? 55 : 0, available: key === "career" }])) as Parameters<typeof calculateWeightedReadiness>[0];
@@ -64,12 +60,6 @@ test("readiness formula normalizes over measured dimensions and reports coverage
   expect(getReadinessCategory(55, 12)).toBe("Early estimate");
   expect(getReadinessCategory(55, 60)).toBe("Developing");
   expect(getReadinessCategory(90, 0)).toBe("Not measured");
-});
-
-test("GitHub score requires repository evidence and uses README and skill evidence equally", () => {
-  expect(calculateGitHubReadiness(false, 0, 0, 0).available).toBe(false);
-  expect(calculateGitHubReadiness(true, 0, 0, 0)).toMatchObject({ available: false, explanation: "No repositories are available to assess yet." });
-  expect(calculateGitHubReadiness(true, 2, 1, 1)).toMatchObject({ available: true, score: 50 });
 });
 
 test("career-derived data is current only when it matches the selected role", () => {

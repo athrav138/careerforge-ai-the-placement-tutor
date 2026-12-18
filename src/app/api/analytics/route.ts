@@ -14,8 +14,6 @@ const READINESS_WEIGHTS = {
   interview: 12,
   learning: 12,
   projects: 8,
-  github: 7,
-  linkedin: 7,
 } as const;
 
 function startOfToday() {

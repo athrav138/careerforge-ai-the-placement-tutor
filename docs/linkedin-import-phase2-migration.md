@@ -1,5 +1,7 @@
 # Phase 2 LinkedIn import migration
 
+> **Historical migration proposal:** This document records the proposed state at the time it was written. It is not a current deployment instruction or source of migration status. Preserve the migration history; consult the checked-in SQL and current migration ledger before any separately authorized database work. The current application has no LinkedIn import module.
+
 Migration file: `20261213120000_linkedin_import_provenance`.
 
 ## Proposed additive changes

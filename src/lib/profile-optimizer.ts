@@ -221,84 +221,6 @@ async function loadResumes(studentProfileId: string) {
   };
 }
 
-async function loadLinkedIn(studentProfileId: string) {
-  const profile = await prisma.linkedInProfile.findUnique({
-    where: { studentProfileId },
-    select: {
-      headline: true,
-      about: true,
-      lastSyncedAt: true,
-      skills: {
-        select: { skill: { select: { name: true } } },
-        take: 100,
-      },
-      experience: { select: { id: true }, take: 100 },
-      education: { select: { id: true }, take: 100 },
-    },
-  });
-  if (!profile) return null;
-  return {
-    headline: profile.headline,
-    about: profile.about,
-    skills: profile.skills.map((item) => item.skill.name),
-    experienceCount: profile.experience.length,
-    educationCount: profile.education.length,
-    lastSyncedAt: profile.lastSyncedAt?.toISOString() ?? null,
-  };
-}
-
-async function loadGitHub(studentProfileId: string) {
-  const select = {
-    username: true,
-    lastSyncedAt: true,
-    repositories: {
-      where: { isPublic: true },
-      select: { hasReadme: true },
-      take: 200,
-    },
-    skillEvidence: {
-      select: { skill: { select: { name: true } } },
-      take: 100,
-    },
-  } as const;
-
-  let connection: {
-    username: string;
-    lastSyncedAt: Date | null;
-    repositories: { hasReadme: boolean }[];
-    skillEvidence: { skill: { name: string } }[];
-  } | null;
-  try {
-    connection = await prisma.gitHubConnection.findUnique({
-      where: { studentProfileId },
-      select: {
-        ...select,
-        repositories: {
-          where: { isPublic: true, isArchived: false, isFork: false },
-          select: { hasReadme: true },
-          take: 200,
-        },
-      },
-    });
-  } catch (error) {
-    if (!isMissingSchemaError(error)) throw error;
-    warnLegacyFallback("profile-optimizer-github", error);
-    connection = await prisma.gitHubConnection.findUnique({
-      where: { studentProfileId },
-      select,
-    });
-  }
-  if (!connection) return null;
-  return {
-    username: connection.username,
-    publicRepositoryCount: connection.repositories.length,
-    repositoriesWithReadme: connection.repositories.filter((repo) => repo.hasReadme).length,
-    skillEvidenceCount: connection.skillEvidence.length,
-    skillNames: connection.skillEvidence.map((item) => item.skill.name),
-    lastSyncedAt: connection.lastSyncedAt?.toISOString() ?? null,
-  };
-}
-
 async function loadCompletedProjectRecommendations(studentProfileId: string) {
   const recommendations = await prisma.projectRecommendation.findMany({
     where: { studentProfileId, status: "COMPLETED" },
@@ -430,8 +352,6 @@ export async function loadProfileOptimizerContext(studentProfileId: string): Pro
     portfolioProjects,
     portfolioSkills,
     resume,
-    linkedin,
-    github,
     completedRecommendations,
   ] = await Promise.all([
     loadStudentSkills(studentProfileId),
@@ -447,8 +367,6 @@ export async function loadProfileOptimizerContext(studentProfileId: string): Pro
     loadPortfolioProjects(studentProfileId),
     loadPortfolioSkills(studentProfileId),
     loadResumes(studentProfileId),
-    loadLinkedIn(studentProfileId),
-    loadGitHub(studentProfileId),
     loadCompletedProjectRecommendations(studentProfileId),
   ]);
 
@@ -489,8 +407,6 @@ export async function loadProfileOptimizerContext(studentProfileId: string): Pro
     ...(portfolioProjects ?? []).flatMap((project) => project.skillsDemonstrated),
     ...completedRecommendations.flatMap((project) => project.skillsDemonstrated),
   ];
-  const githubSkillNames = github?.skillNames ?? [];
-  const linkedinSkillNames = linkedin?.skills ?? [];
   const resumeSkillNames = resume?.detectedSkills ?? [];
 
   const input: ProfileQualityInput = {
@@ -525,22 +441,10 @@ export async function loadProfileOptimizerContext(studentProfileId: string): Pro
       : null,
     evidenceSkills: {
       resume: resumeSkillNames,
-      linkedin: linkedinSkillNames,
-      github: githubSkillNames,
       projects: projectSkillNames,
       assessed: assessedSkillNames,
     },
     resume,
-    linkedin,
-    github: github
-      ? {
-          username: github.username,
-          publicRepositoryCount: github.publicRepositoryCount,
-          repositoriesWithReadme: github.repositoriesWithReadme,
-          skillEvidenceCount: github.skillEvidenceCount,
-          lastSyncedAt: github.lastSyncedAt,
-        }
-      : null,
     portfolio: portfolioProjects === null && portfolioProfile === null && portfolioSkills === null
       ? null
       : {

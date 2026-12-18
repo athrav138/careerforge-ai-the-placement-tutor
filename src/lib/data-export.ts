@@ -45,8 +45,6 @@ export type UserExportData = {
   careerActions: ExportSection<unknown[]>;
   portfolioProjects: ExportSection<unknown[]>;
   opportunityApplications: ExportSection<unknown[]>;
-  github: ExportSection<unknown>;
-  linkedin: ExportSection<unknown>;
   professionalEvidence: ExportSection<unknown[]>;
   unavailableSections: string[];
 };
@@ -104,8 +102,6 @@ export async function collectUserExportData(userId: string, emailVerified: boole
         certifications: true,
         projects: true,
         experience: true,
-        github: true,
-        linkedin: true,
         portfolio: true,
         profileCompletion: true,
         createdAt: true,
@@ -147,8 +143,6 @@ export async function collectUserExportData(userId: string, emailVerified: boole
     careerActions,
     portfolioProjects,
     opportunityApplications,
-    github,
-    linkedin,
     professionalEvidence,
   ] = await Promise.all([
     scoped("studentSkills", (id) =>
@@ -384,8 +378,6 @@ export async function collectUserExportData(userId: string, emailVerified: boole
           interviewScore: true,
           projectScore: true,
           roadmapProgress: true,
-          githubScore: true,
-          linkedinScore: true,
           weakSkillCount: true,
           createdAt: true,
         },
@@ -471,63 +463,6 @@ export async function collectUserExportData(userId: string, emailVerified: boole
         },
       }),
     ),
-    scoped("github", async (id) => {
-      const connection = await prisma.gitHubConnection.findUnique({
-        where: { studentProfileId: id },
-        select: {
-          username: true,
-          scope: true,
-          lastSyncedAt: true,
-          isActive: true,
-          createdAt: true,
-          // accessToken is intentionally never selected or exported.
-          repositories: {
-            select: {
-              name: true,
-              fullName: true,
-              description: true,
-              url: true,
-              primaryLanguage: true,
-              stars: true,
-              forks: true,
-              topics: true,
-              isPublic: true,
-              createdAt: true,
-              pushedAt: true,
-            },
-          },
-          skillEvidence: {
-            select: {
-              repositoryIds: true,
-              confidence: true,
-              evidenceCount: true,
-              lastAnalyzedAt: true,
-              skill: { select: { name: true } },
-            },
-          },
-        },
-      });
-      return connection;
-    }),
-    scoped("linkedin", (id) =>
-      prisma.linkedInProfile.findUnique({
-        where: { studentProfileId: id },
-        select: {
-          profileUrl: true,
-          name: true,
-          headline: true,
-          about: true,
-          location: true,
-          lastSyncedAt: true,
-          createdAt: true,
-          skills: { select: { proficiency: true, endorsements: true, skill: { select: { name: true } } } },
-          experience: {
-            select: { company: true, title: true, description: true, location: true, startDate: true, endDate: true, isCurrent: true },
-          },
-          education: { select: { institution: true, degree: true, field: true, startDate: true, endDate: true } },
-        },
-      }),
-    ),
     scoped("professionalEvidence", (id) =>
       prisma.professionalEvidence.findMany({
         where: { studentProfileId: id },
@@ -570,8 +505,6 @@ export async function collectUserExportData(userId: string, emailVerified: boole
     careerActions,
     portfolioProjects,
     opportunityApplications,
-    github,
-    linkedin,
     professionalEvidence,
     unavailableSections,
   };

@@ -43,7 +43,7 @@ test.describe('Public authentication pages', () => {
     await page.goto('/');
 
     const credit = page.getByRole('region', { name: 'Creator credit' });
-    await expect(credit).toHaveText('Made By ATHARV SURYAVANSHI');
+    await expect(credit).toHaveText('Made by Atharv with Vedant, Pradnya & Varadraj');
     await expect(credit.locator('+ footer')).toBeVisible();
     await expect(credit).toHaveCSS('animation-name', 'creator-credit-enter');
 
@@ -71,7 +71,7 @@ test.describe('Public authentication pages', () => {
     await page.goto('/');
 
     const credit = page.getByRole('region', { name: 'Creator credit' });
-    await expect(credit).toHaveText('Made By ATHARV SURYAVANSHI');
+    await expect(credit).toHaveText('Made by Atharv with Vedant, Pradnya & Varadraj');
     await expect(credit).toHaveCSS('animation-name', 'none');
   });
 

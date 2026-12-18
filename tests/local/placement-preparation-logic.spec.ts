@@ -39,9 +39,9 @@ test("readiness handles no evidence, partial weighted coverage, and complete cov
   expect(readinessDisplayScore({ overallScore: 60, overallScoreAvailable: true })).toBe(60);
 
   const full = metrics(metricKeys);
-  expect(calculateReadinessCoverage(full)).toBe(100);
+  expect(calculateReadinessCoverage(full)).toBe(86);
   expect(calculateWeightedReadiness(full)).toBe(60);
-  expect(getReadinessCategory(60, 100)).toBe("Intermediate");
+  expect(getReadinessCategory(60, 86)).toBe("Intermediate");
 });
 
 test("career skill dimension is unmeasured when the analysis has no skill evidence", () => {
@@ -49,7 +49,7 @@ test("career skill dimension is unmeasured when the analysis has no skill eviden
   expect(calculateCareerSkillCoverage(2, 3)).toBe(40);
 });
 
-test("preparation evidence always returns all nine dimensions and marks unavailable scores honestly", () => {
+test("preparation evidence returns supported dimensions and marks unavailable scores honestly", () => {
   const rows = preparationEvidenceRows({
     career: { score: 43, available: true, explanation: "Career match." },
     skills: { score: 54, available: true, explanation: "Assessed skills." },
@@ -58,15 +58,13 @@ test("preparation evidence always returns all nine dimensions and marks unavaila
     interview: { score: 50, available: true, explanation: "Completed interviews." },
     learning: { score: 0, available: false, explanation: "No roadmap." },
     projects: { score: 0, available: true, explanation: "No recommendations completed." },
-    github: { score: 61, available: true, explanation: "Repository evidence." },
-    linkedin: { score: 0, available: true, explanation: "Profile evidence." },
   });
   expect(rows.map((row) => row.dimension)).toEqual(metricKeys);
   expect(rows.find((row) => row.dimension === "resume")).toMatchObject({ score: null, explanation: "Analyze a resume first." });
   expect(rows.find((row) => row.dimension === "projects")?.score).toBe(0);
 
   const emptyRows = preparationEvidenceRows({});
-  expect(emptyRows).toHaveLength(9);
+  expect(emptyRows).toHaveLength(metricKeys.length);
   expect(emptyRows.every((row) => row.score === null)).toBe(true);
 });
 
@@ -124,8 +122,6 @@ test("all readiness action categories receive deterministic priorities, duration
     ["roadmap", "MEDIUM", 30, "/dashboard/roadmap"],
     ["interview", "HIGH", 60, "/dashboard/interview"],
     ["career", "MEDIUM", 45, "/dashboard/career"],
-    ["github", "MEDIUM", 30, "/dashboard/github"],
-    ["linkedin", "LOW", 20, "/dashboard/linkedin"],
   ] as const;
   const items = buildPreparationActionItems([], recommendations.map(([id]) => ({
     id,

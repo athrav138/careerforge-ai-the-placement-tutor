@@ -1,5 +1,7 @@
 # LinkedIn API readiness
 
+> **Archived planning snapshot:** This assessment predates the later LinkedIn authorization/import implementation and its subsequent retirement from the current application. Its “current status” and proposed portal checks are historical, not active setup instructions. Current status and retained compatibility references are documented in [the integration retirement audit](EXTERNAL_INTEGRATION_RETIREMENT.md).
+
 ## Current status
 
 The repository contains no LinkedIn OAuth callback, API client, access-token storage, LinkedIn client configuration, or LinkedIn API endpoint. The current import flow is user-submitted information. A profile URL is stored as a reference only and is not used to retrieve profile data. `apiConnectionStatus` therefore remains `NOT_CONNECTED` until an approved OAuth flow is implemented and verified.

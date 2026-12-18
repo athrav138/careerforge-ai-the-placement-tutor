@@ -38,7 +38,7 @@ export type ProfileOptimizerSuggestionPayload =
   | {
       kind: "career-alignment";
       summary: string;
-      improvements: { area: "headline" | "summary" | "skills" | "projects" | "resume" | "linkedin" | "portfolio"; title: string; detail: string }[];
+      improvements: { area: "headline" | "summary" | "skills" | "projects" | "resume" | "portfolio"; title: string; detail: string }[];
     };
 
 export class ProfileOptimizerAIError extends Error {
@@ -286,7 +286,7 @@ function promptFor(kind: ProfileOptimizerSuggestionKind, context: ProfileQuality
   return [
     ...common,
     "Compare the profile with the selected target role and return practical profile-improvement guidance.",
-    "Return a concise summary plus up to 8 prioritized improvements. Each improvement must have area (headline, summary, skills, projects, resume, linkedin, or portfolio), a short title, and a specific detail grounded in the evidence.",
+    "Return a concise summary plus up to 8 prioritized improvements. Each improvement must have area (headline, summary, skills, projects, resume, or portfolio), a short title, and a specific detail grounded in the evidence.",
     "Do not include URLs or instructions to change unrelated systems. Do not claim the student lacks skills; identify missing evidence instead.",
     "Evidence:",
     JSON.stringify(evidenceFor(kind, context, report)),
@@ -466,7 +466,7 @@ function parseProject(value: unknown, projectId: string): ProfileOptimizerSugges
   return { kind: "project", projectId, suggestions, guidance };
 }
 
-const ALIGNMENT_AREAS = new Set(["headline", "summary", "skills", "projects", "resume", "linkedin", "portfolio"]);
+const ALIGNMENT_AREAS = new Set(["headline", "summary", "skills", "projects", "resume", "portfolio"]);
 
 function parseCareerAlignment(value: unknown): ProfileOptimizerSuggestionPayload {
   if (!isRecord(value)) throw new ProfileOptimizerAIError("AI returned an invalid alignment analysis.", 502);
@@ -478,7 +478,7 @@ function parseCareerAlignment(value: unknown): ProfileOptimizerSuggestionPayload
         const title = cleanText(item.title, 180);
         const detail = cleanText(item.detail, 700);
         if (!area || !ALIGNMENT_AREAS.has(area) || !title || !detail) return [];
-        return [{ area: area as "headline" | "summary" | "skills" | "projects" | "resume" | "linkedin" | "portfolio", title, detail }];
+        return [{ area: area as "headline" | "summary" | "skills" | "projects" | "resume" | "portfolio", title, detail }];
       })
     : [];
   if (!summary && !improvements.length) throw new ProfileOptimizerAIError("AI returned an unusable alignment analysis.", 502);
