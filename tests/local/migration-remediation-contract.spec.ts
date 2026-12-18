@@ -22,7 +22,8 @@ function sha256(content: string): string {
 
 test("Phase 4 original migration is restored with production checksum", () => {
   const expectedChecksum = "ba38ef984ee46bb5c86279fbdd8f61439b5d73a48e6aaad35015e52f9a35845c";
-  const actualChecksum = sha256(assessment);
+  // Normalize CRLF to LF so Windows core.autocrlf=true checkouts match the committed LF migration blob.
+  const actualChecksum = sha256(assessment.replace(/\r\n/g, "\n"));
   expect(actualChecksum).toBe(expectedChecksum);
   expect(assessment).toContain("DROP COLUMN \"contentScore\"");
   expect(assessment).toContain("DROP COLUMN \"feedback\"");
