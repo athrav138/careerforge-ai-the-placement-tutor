@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
+import { readBoundedJsonBody } from "@/lib/bounded-request-body";
 import { prisma } from "@/lib/prisma";
 import { normalizeSkillName } from "@/lib/skill-normalization";
 import { addRoadmapTasks } from "@/lib/roadmap-writes";
@@ -12,7 +13,13 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Authentication required." }, { status: 401 });
     }
 
-    const body = await request.json().catch(() => null) as { resumeId?: unknown } | null;
+    const parsed = await readBoundedJsonBody(request, 16 * 1024, { allowEmpty: true });
+    if (parsed.ok === false) {
+      return NextResponse.json({ error: parsed.error }, { status: parsed.status });
+    }
+    const body = (parsed.data && typeof parsed.data === "object" && !Array.isArray(parsed.data)
+      ? parsed.data
+      : null) as { resumeId?: unknown } | null;
     const requestedResumeId = typeof body?.resumeId === "string" && body.resumeId.trim()
       ? body.resumeId.trim()
       : null;

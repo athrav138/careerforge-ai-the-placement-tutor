@@ -1,6 +1,7 @@
 import { AssessmentStatus } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
+import { readBoundedJsonBody } from "@/lib/bounded-request-body";
 import { lockOwnedAttempt } from "@/lib/aptitude-assessments";
 import { prisma } from "@/lib/prisma";
 
@@ -15,7 +16,13 @@ export async function POST(
       return NextResponse.json({ error: "Authentication required." }, { status: 401 });
     }
 
-    const body = await request.json();
+    const parsed = await readBoundedJsonBody(request, 16 * 1024);
+    if (parsed.ok === false) {
+      return NextResponse.json({ error: parsed.error }, { status: parsed.status });
+    }
+    const body = parsed.data && typeof parsed.data === "object" && !Array.isArray(parsed.data)
+      ? (parsed.data as Record<string, unknown>)
+      : null;
     const questionId = typeof body?.questionId === "string" ? body.questionId : "";
     const selectedAnswer = typeof body?.selectedAnswer === "string" ? body.selectedAnswer : "";
     if (!questionId || !selectedAnswer) {

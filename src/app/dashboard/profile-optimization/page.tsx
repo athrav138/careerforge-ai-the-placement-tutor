@@ -83,8 +83,6 @@ const statusLabels: Record<ProfileQualityStatus, string> = {
 const sourceLabels: Record<string, string> = {
   profile: "Profile",
   resume: "Resume",
-  github: "GitHub",
-  linkedin: "LinkedIn",
   portfolio: "Portfolio",
   assessedSkills: "Assessed skills",
 };
@@ -143,6 +141,7 @@ function SkillEvidenceBadge({ skill }: { skill: ProfileOptimizerSkillRow }) {
 
 export default function ProfileOptimization() {
   const [report, setReport] = useState<ProfileQualityReport | null>(null);
+  const [readinessScore, setReadinessScore] = useState<number | null>(null);
   const [drafts, setDrafts] = useState<DraftState | null>(null);
   const [baseline, setBaseline] = useState<DraftState | null>(null);
   const [loading, setLoading] = useState(true);
@@ -180,6 +179,17 @@ export default function ProfileOptimization() {
     void Promise.resolve().then(() => loadReport(controller.signal));
     return () => controller.abort();
   }, [loadReport]);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/readiness", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : Promise.reject(new Error("Readiness unavailable")))
+      .then((payload: { overallScore?: number; overallScoreAvailable?: boolean }) => {
+        if (active && payload.overallScoreAvailable && typeof payload.overallScore === "number") setReadinessScore(payload.overallScore);
+      })
+      .catch(() => { if (active) setReadinessScore(null); });
+    return () => { active = false; };
+  }, []);
 
   const hasUnsavedChanges = useMemo(() => {
     if (!drafts || !baseline) return false;
@@ -323,7 +333,7 @@ export default function ProfileOptimization() {
   if (loading && !report) {
     return (
       <>
-        <DashboardHeader title="Profile optimizer" subtitle="Analyze your professional evidence and draft profile improvements for review." />
+        <DashboardHeader title="Profile & Placement Readiness" subtitle="Understand profile quality, placement preparation, and the next improvements to make." />
         <Panel className="rounded-2xl p-5 text-sm text-slate-300">Loading profile quality analysis…</Panel>
       </>
     );
@@ -332,7 +342,7 @@ export default function ProfileOptimization() {
   if (error && !report) {
     return (
       <>
-        <DashboardHeader title="Profile optimizer" subtitle="Analyze your professional evidence and draft profile improvements for review." />
+        <DashboardHeader title="Profile & Placement Readiness" subtitle="Understand profile quality, placement preparation, and the next improvements to make." />
         <Panel className="rounded-2xl p-5">
           <p className="text-sm text-rose-200" role="alert">{error}</p>
           <button type="button" onClick={() => void loadReport()} className="mt-4 inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-2 text-sm font-semibold text-white hover:bg-white/5"><RefreshCw size={15} /> Try again</button>
@@ -360,12 +370,12 @@ export default function ProfileOptimization() {
   return (
     <>
       <DashboardHeader
-        title="Profile optimizer"
-        subtitle="Review evidence-backed profile quality, compare drafts, and approve every saved change."
+        title="Profile & Placement Readiness"
+        subtitle="Profile completeness and placement readiness are measured separately. Review profile evidence and preparation progress here."
       />
 
       <div className="space-y-5">
-        <div className="grid gap-5 xl:grid-cols-[0.9fr_1.4fr]">
+        <div className="grid gap-5 xl:grid-cols-[0.9fr_0.9fr_1.4fr]">
           <Panel className="rounded-2xl p-5">
             <div className="flex items-start justify-between gap-4">
               <div>
@@ -389,6 +399,13 @@ export default function ProfileOptimization() {
                 ))}
               </div>
             </div>
+          </Panel>
+
+          <Panel className="rounded-2xl p-5">
+            <div className="text-xs tracking-widest text-slate-400 font-mono">PLACEMENT READINESS</div>
+            <div className="mt-3 text-5xl font-black text-white">{readinessScore === null ? "—" : `${formatScore(readinessScore)}%`}</div>
+            <p className="mt-2 text-sm text-slate-400">Based on current career, skills, resume, aptitude, interview, learning, and project evidence.</p>
+            <Link href="/dashboard/analytics" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-cyan-200 hover:text-white">View readiness history <ArrowRight size={14} /></Link>
           </Panel>
 
           <Panel className="rounded-2xl p-5">
@@ -620,9 +637,6 @@ export default function ProfileOptimization() {
               ) : (
                 <div className="rounded-xl border border-white/10 p-4 text-sm text-slate-400">Generate an AI alignment plan to compare your current profile with {report.targetRole ?? "your target role"}.</div>
               )}
-              <div className="rounded-xl border border-white/10 p-4 text-sm text-slate-400">
-                LinkedIn guidance is advisory only. Update LinkedIn, re-import it, then refresh this analysis. Placement readiness is unchanged by optimizer drafts.
-              </div>
             </div>
           </div>
         </Panel>
@@ -636,8 +650,6 @@ export default function ProfileOptimization() {
               ["Learning Roadmap", "/dashboard/roadmap"],
               ["Resume Review", "/dashboard/resume"],
               ["Career Portfolio", "/dashboard/portfolio"],
-              ["GitHub Insights", "/dashboard/github"],
-              ["LinkedIn Profile", "/dashboard/linkedin"],
               ["AI Mentor", "/dashboard/mentor"],
               ["Action Center", "/dashboard/placement-preparation"],
             ].map(([label, href]) => <Link key={href} href={href} className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-3 py-2 text-sm font-semibold text-slate-200 hover:border-cyan-300/40 hover:text-cyan-100">{label}<ArrowRight size={14} /></Link>)}

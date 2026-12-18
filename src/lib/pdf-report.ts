@@ -502,8 +502,6 @@ export async function renderPersonalDataExportPdf(data: UserExportData): Promise
     report.kv("Certifications", p.certifications);
     report.kv("Projects", p.projects);
     report.kv("Experience", p.experience);
-    report.kv("GitHub", p.github);
-    report.kv("LinkedIn", p.linkedin);
     report.kv("Portfolio link", p.portfolio);
     report.kv("Target career", p.targetCareer ? `${p.targetCareer.title} (${p.targetCareer.domain})` : "");
     report.kv("Profile completion", p.profileCompletion != null ? `${p.profileCompletion}%` : "");
@@ -844,8 +842,6 @@ export async function renderPersonalDataExportPdf(data: UserExportData): Promise
       report.kv("Interview", fmtScore(latest.interviewScore));
       report.kv("Projects", fmtScore(latest.projectScore));
       report.kv("Roadmap progress", `${latest.roadmapProgress ?? 0}%`);
-      report.kv("GitHub", fmtScore(latest.githubScore));
-      report.kv("LinkedIn", fmtScore(latest.linkedinScore));
       report.kv("Date", fmtDateTime(latest.createdAt));
       if (readiness.length > 1) {
         report.heading("Score history", 3);
@@ -946,98 +942,7 @@ export async function renderPersonalDataExportPdf(data: UserExportData): Promise
     }
   }
 
-  report.startSection("13. Connected accounts and external profiles");
-  {
-    const gh = sectionOk(data.github) ? (data.github.data as Row | null) : null;
-    if (gh) {
-      report.heading("GitHub", 3);
-      report.kv("Username", gh.username);
-      report.kv("Last synced", fmtDateTime(gh.lastSyncedAt));
-      report.kv("Active", gh.isActive ? "Yes" : "No");
-      const repos = Array.isArray(gh.repositories) ? (gh.repositories as Row[]) : [];
-      if (repos.length) {
-        report.table(
-          ["Repository", "Language", "Stars", "Public", "Last push"],
-          repos.slice(0, 40).map((r) => [
-            r.fullName ?? r.name ?? "",
-            r.primaryLanguage ?? "",
-            String(r.stars ?? 0),
-            r.isPublic ? "Yes" : "No",
-            fmtDate(r.pushedAt),
-          ]),
-          [160, 80, 50, 50, 90],
-        );
-      }
-      const evidence = Array.isArray(gh.skillEvidence) ? (gh.skillEvidence as Row[]) : [];
-      if (evidence.length) {
-        report.heading("GitHub skill evidence", 3);
-        report.table(
-          ["Skill", "Confidence", "Evidence count", "Last analyzed"],
-          evidence.map((e) => [
-            e.skill?.name ?? "",
-            humanize(e.confidence),
-            String(e.evidenceCount ?? 0),
-            fmtDate(e.lastAnalyzedAt),
-          ]),
-          [140, 90, 100, 100],
-        );
-      }
-    } else {
-      unavailableNote(report, data.github, "GitHub connection");
-      if (sectionOk(data.github) && data.github.data === null) report.emptyNote("No GitHub account is connected.");
-    }
-
-    const li = sectionOk(data.linkedin) ? (data.linkedin.data as Row | null) : null;
-    if (li) {
-      report.heading("LinkedIn", 3);
-      report.kv("Name", li.name);
-      report.kv("Headline", li.headline);
-      report.kv("Location", li.location);
-      report.kv("Profile URL", li.profileUrl ?? "");
-      report.kv("Last synced", fmtDateTime(li.lastSyncedAt));
-      const skills = Array.isArray(li.skills) ? (li.skills as Row[]) : [];
-      if (skills.length) {
-        report.table(
-          ["Skill", "Proficiency", "Endorsements"],
-          skills.slice(0, 60).map((s) => [s.skill?.name ?? "", humanize(s.proficiency), String(s.endorsements ?? 0)]),
-          [160, 120, 100],
-        );
-      }
-      const exp = Array.isArray(li.experience) ? (li.experience as Row[]) : [];
-      if (exp.length) {
-        report.heading("Experience", 3);
-        report.table(
-          ["Title", "Company", "Location", "Period"],
-          exp.map((e) => [
-            e.title ?? "",
-            e.company ?? "",
-            e.location ?? "",
-            `${fmtDate(e.startDate)} – ${e.isCurrent ? "Present" : fmtDate(e.endDate)}`,
-          ]),
-          [140, 140, 100, 110],
-        );
-      }
-      const edu = Array.isArray(li.education) ? (li.education as Row[]) : [];
-      if (edu.length) {
-        report.heading("Education", 3);
-        report.table(
-          ["Institution", "Degree", "Field", "Period"],
-          edu.map((e) => [
-            e.institution ?? "",
-            e.degree ?? "",
-            e.field ?? "",
-            `${fmtDate(e.startDate)} – ${fmtDate(e.endDate)}`,
-          ]),
-          [180, 120, 120, 110],
-        );
-      }
-    } else {
-      unavailableNote(report, data.linkedin, "LinkedIn profile");
-      if (sectionOk(data.linkedin) && data.linkedin.data === null) report.emptyNote("No LinkedIn profile is connected.");
-    }
-  }
-
-  report.startSection("14. Export notes");
+  report.startSection("13. Export notes");
   report.paragraph(`Export reference: ${data.exportId}`, { size: 9 });
   report.paragraph(`Generated: ${fmtDateTime(data.generatedAt)}`, { size: 9 });
   report.paragraph(

@@ -2,7 +2,7 @@ import "server-only";
 
 import { formatScore } from "@/lib/format-score";
 import { prisma } from "@/lib/prisma";
-import { calculateGitHubReadiness, calculateReadinessCoverage, calculateWeightedReadiness, getReadinessCategory, READINESS_WEIGHTS } from "@/lib/readiness-calculation";
+import { calculateReadinessCoverage, calculateWeightedReadiness, getReadinessCategory, READINESS_WEIGHTS } from "@/lib/readiness-calculation";
 import { selectPreferredRoadmap, summarizeRoadmapTasks } from "@/lib/placement-preparation-logic";
 import { getCareerRoleMatch } from "@/lib/career-role-recommendations";
 
@@ -53,7 +53,7 @@ export async function calculateReadiness(studentProfileId: string): Promise<Read
   });
   const targetCareerId = profile?.targetCareerId ?? null;
 
-  const [latestCareerAnalysis, careerRoleMatch, resume, assessment, legacyAptitudeAttempt, skillPerformances, inProgressRoadmap, notStartedRoadmap, latestRoadmap, interviewStats, projectStats, githubConnection, githubRepositoryCount, linkedinProfile] =
+  const [latestCareerAnalysis, careerRoleMatch, resume, assessment, legacyAptitudeAttempt, skillPerformances, inProgressRoadmap, notStartedRoadmap, latestRoadmap, interviewStats, projectStats] =
     await Promise.all([
       prisma.careerAnalysis.findFirst({
         where: { studentProfileId, careerRoleId: targetCareerId ?? "" },
@@ -120,30 +120,6 @@ export async function calculateReadiness(studentProfileId: string): Promise<Read
         },
         _count: { _all: true },
       }),
-      prisma.gitHubConnection.findUnique({
-        where: { studentProfileId },
-        select: {
-          _count: {
-            select: {
-              repositories: { where: { hasReadme: true } },
-              skillEvidence: true,
-            },
-          },
-        },
-      }),
-      prisma.gitHubRepository.count({ where: { connection: { is: { studentProfileId } } } }),
-      prisma.linkedInProfile.findUnique({
-        where: { studentProfileId },
-        select: {
-          _count: {
-            select: {
-              skills: true,
-              experience: true,
-              education: true,
-            },
-          },
-        },
-      }),
     ]);
 
   const roadmap = selectPreferredRoadmap(
@@ -206,33 +182,7 @@ export async function calculateReadiness(studentProfileId: string): Promise<Read
       }
     : unavailable("Generate project recommendations to track portfolio evidence.");
 
-  // GitHub evidence
-  const githubReadmeCount = githubConnection?._count.repositories ?? 0;
-  const githubSkillCount = githubConnection?._count.skillEvidence ?? 0;
-  const github = calculateGitHubReadiness(
-    Boolean(githubConnection),
-    githubRepositoryCount,
-    githubReadmeCount,
-    githubSkillCount,
-  );
-
-  // LinkedIn evidence
-  const linkedinScore = linkedinProfile
-    ? clampScore(
-        (linkedinProfile._count.skills > 0 ? 40 : 0) +
-        (linkedinProfile._count.experience > 0 ? 30 : 0) +
-        (linkedinProfile._count.education > 0 ? 30 : 0)
-      )
-    : null;
-  const linkedin = linkedinScore !== null
-    ? {
-        score: linkedinScore,
-        available: true,
-        explanation: `${linkedinProfile._count.skills} skills, ${linkedinProfile._count.experience} experience entries, ${linkedinProfile._count.education} education entries.`,
-      }
-    : unavailable("Import LinkedIn profile to provide professional evidence.");
-
-  const metrics = { career, skills, resume: resumeMetric, aptitude, interview, learning, projects, github, linkedin };
+  const metrics = { career, skills, resume: resumeMetric, aptitude, interview, learning, projects };
   const overallScore = calculateWeightedReadiness(metrics);
   const coverage = calculateReadinessCoverage(metrics);
   const weakSkillCount = skillPerformances.filter((skill) => ["CRITICAL", "WEAK"].includes(skill.classification)).length;
@@ -255,12 +205,6 @@ export async function calculateReadiness(studentProfileId: string): Promise<Read
   }
   if (careerRoleMatch && careerRoleMatch.unknownSkills.length > 0) {
     recommendations.push({ id: "career", title: "Address target-role skill gaps", detail: `${careerRoleMatch.unknownSkills.length} role skills still have no supporting evidence for ${careerRoleMatch.role}.`, href: "/dashboard/career" });
-  }
-  if (!github.available || github.score < 60) {
-    recommendations.push({ id: "github", title: "Improve GitHub portfolio", detail: github.available ? `GitHub evidence score is ${formatScore(github.score)}%; add more repositories with READMEs.` : github.explanation, href: "/dashboard/github" });
-  }
-  if (!linkedin.available || linkedin.score < 60) {
-    recommendations.push({ id: "linkedin", title: "Complete LinkedIn profile", detail: linkedin.available ? `LinkedIn profile score is ${formatScore(linkedin.score)}%; add skills and experience.` : linkedin.explanation, href: "/dashboard/linkedin" });
   }
 
   return {
@@ -294,8 +238,6 @@ export async function storeDailyReadinessSnapshot(studentProfileId: string, read
       interviewScore: readiness.metrics.interview.score,
       projectScore: readiness.metrics.projects.score,
       roadmapProgress: readiness.metrics.learning.score,
-      githubScore: readiness.metrics.github.score,
-      linkedinScore: readiness.metrics.linkedin.score,
       weakSkillCount: readiness.weakSkillCount,
     };
     if (existing) return tx.readinessScore.update({ where: { id: existing.id }, data });

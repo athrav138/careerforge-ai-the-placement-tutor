@@ -1,8 +1,6 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
-import { buildProfessionalEvidence, getProfessionalEvidence } from "@/lib/professional-evidence";
-import { withLegacySchemaFallback } from "@/lib/schema-compat";
 
 type GapSeverity = "HIGH" | "MEDIUM" | "LOW";
 
@@ -17,8 +15,6 @@ export type ProfileOptimization = {
   sources: {
     profile: boolean;
     resume: boolean;
-    github: boolean;
-    linkedin: boolean;
     evidence: boolean;
   };
   consistencyGaps: {
@@ -47,10 +43,6 @@ function hasSkill(text: string, skill: string) {
   return text.toLowerCase().includes(skill.toLowerCase());
 }
 
-function readOptionalIntegration<T>(read: () => Promise<T>, scope: string): Promise<T | null> {
-  return withLegacySchemaFallback<T | null>(read, null, scope);
-}
-
 export async function calculateProfileOptimization(studentProfileId: string): Promise<ProfileOptimization> {
   const profile = await prisma.studentProfile.findUnique({
     where: { id: studentProfileId },
@@ -75,25 +67,6 @@ export async function calculateProfileOptimization(studentProfileId: string): Pr
     throw new Error("Student profile not found.");
   }
 
-  const [githubConnection, linkedinProfile] = await Promise.all([
-    readOptionalIntegration(() => prisma.gitHubConnection.findUnique({
-      where: { studentProfileId },
-      select: {
-        username: true,
-        repositories: { select: { name: true, hasReadme: true, topics: true } },
-      },
-    }), "profile-optimization GitHub"),
-    readOptionalIntegration(() => prisma.linkedInProfile.findUnique({
-      where: { studentProfileId },
-      select: {
-        headline: true,
-        about: true,
-        skills: { select: { skill: { select: { name: true } } } },
-        experience: { select: { title: true, description: true } },
-      },
-    }), "profile-optimization LinkedIn"),
-  ]);
-
   const resume = await prisma.resume.findFirst({
     where: { studentProfileId, targetCareerId: profile.targetCareerId ?? "" },
     orderBy: { createdAt: "desc" },
@@ -102,7 +75,6 @@ export async function calculateProfileOptimization(studentProfileId: string): Pr
   const targetRole = normalize(profile.targetCareer?.title) || normalize(profile.targetDomain);
   const declaredSkills = profile.studentSkills.map(({ skill }) => skill.name);
   const resumeSkills = resume?.analysis?.detectedSkills ?? [];
-  const linkedinSkills = linkedinProfile?.skills.map(({ skill }) => skill.name) ?? [];
   const allProfileText = [
     profile.careerGoal,
     profile.preferredDomain,
@@ -114,7 +86,7 @@ export async function calculateProfileOptimization(studentProfileId: string): Pr
     profile.projects,
     profile.experience,
   ].map(normalize).join(" ");
-  const sourceText = [allProfileText, resume?.extractedText, resumeSkills.join(" "), linkedinSkills.join(" ")]
+  const sourceText = [allProfileText, resume?.extractedText, resumeSkills.join(" ")]
     .map(normalize)
     .join(" ");
 
@@ -128,7 +100,7 @@ export async function calculateProfileOptimization(studentProfileId: string): Pr
       id: "target-role",
       severity: "HIGH",
       title: "Choose a target role",
-      detail: "A target role is required to align your resume, evidence, and professional profiles.",
+      detail: "A target role is required to align your resume and preparation with career requirements.",
       href: "/dashboard/career",
     });
   }
@@ -149,40 +121,6 @@ export async function calculateProfileOptimization(studentProfileId: string): Pr
       href: "/dashboard/resume",
     });
   }
-  if (!githubConnection) {
-    gaps.push({
-      id: "github-missing",
-      severity: "MEDIUM",
-      title: "Connect GitHub evidence",
-      detail: "Your technical claims are not yet backed by repository evidence.",
-      href: "/dashboard/github",
-    });
-  } else if (githubConnection.repositories.length > 0 && githubConnection.repositories.some((repo) => !repo.hasReadme)) {
-    gaps.push({
-      id: "github-readmes",
-      severity: "LOW",
-      title: "Document GitHub repositories",
-      detail: "Some connected repositories are missing READMEs, making project impact harder to verify.",
-      href: "/dashboard/github",
-    });
-  }
-  if (!linkedinProfile) {
-    gaps.push({
-      id: "linkedin-missing",
-      severity: "MEDIUM",
-      title: "Import LinkedIn evidence",
-      detail: "Your professional profile is not connected, so role history and public skills cannot be compared.",
-      href: "/dashboard/linkedin",
-    });
-  } else if (!normalize(linkedinProfile.headline) || !normalize(linkedinProfile.about)) {
-    gaps.push({
-      id: "linkedin-story",
-      severity: "LOW",
-      title: "Strengthen your LinkedIn story",
-      detail: "Add a headline and About section that clearly support your target role.",
-      href: "/dashboard/linkedin",
-    });
-  }
   if (missingRoleSkills.length > 0) {
     gaps.push({
       id: "role-skills",
@@ -199,7 +137,7 @@ export async function calculateProfileOptimization(studentProfileId: string): Pr
       id: "unsupported-skills",
       severity: "MEDIUM",
       title: "Add proof for declared skills",
-      detail: `${profileOnlySkills.slice(0, 4).join(", ")}${profileOnlySkills.length > 4 ? ` and ${profileOnlySkills.length - 4} more` : ""} appear in your profile without matching resume, project, GitHub, or LinkedIn evidence.`,
+      detail: `${profileOnlySkills.slice(0, 4).join(", ")}${profileOnlySkills.length > 4 ? ` and ${profileOnlySkills.length - 4} more` : ""} appear in your profile without matching resume or project evidence.`,
       href: "/dashboard/profile",
     });
   }
@@ -208,7 +146,7 @@ export async function calculateProfileOptimization(studentProfileId: string): Pr
     recommendations.push({
       id: "role-language",
       title: `Use ${targetRole} language consistently`,
-      detail: `Mention the target role in your resume summary and LinkedIn headline where it accurately reflects your goals.`,
+      detail: `Mention the target role in your resume summary where it accurately reflects your goals.`,
       href: "/dashboard/resume",
     });
   }
@@ -220,49 +158,20 @@ export async function calculateProfileOptimization(studentProfileId: string): Pr
       href: "/dashboard/career",
     });
   }
-  if (githubConnection && githubConnection.repositories.length > 0) {
-    recommendations.push({
-      id: "project-impact",
-      title: "Describe project impact",
-      detail: "Add outcomes, technologies, and links for your strongest repositories so they reinforce your resume claims.",
-      href: "/dashboard/github",
-    });
-  }
-  if (linkedinProfile) {
-    recommendations.push({
-      id: "profile-alignment",
-      title: "Align public profile keywords",
-      detail: "Keep your LinkedIn headline, About section, and skills consistent with your selected target role.",
-      href: "/dashboard/linkedin",
-    });
-  }
-
-  const savedEvidence = await readOptionalIntegration(
-    () => getProfessionalEvidence(studentProfileId),
-    "profile-optimization saved evidence",
-  );
-  const evidence = savedEvidence ?? await readOptionalIntegration(
-    () => buildProfessionalEvidence(studentProfileId),
-    "profile-optimization evidence calculation",
-  );
-  const evidenceSkills = evidence?.skillEvidence.filter((skill) => skill.confidence !== "LOW").length ?? 0;
-  const sourceCount = [resume, githubConnection, linkedinProfile, evidence].filter(Boolean).length;
-  const score = clamp(100 - gaps.filter((gap) => gap.severity === "HIGH").length * 18 - gaps.filter((gap) => gap.severity === "MEDIUM").length * 10 - gaps.filter((gap) => gap.severity === "LOW").length * 4 + Math.min(12, evidenceSkills * 2));
+  const score = clamp(100 - gaps.filter((gap) => gap.severity === "HIGH").length * 18 - gaps.filter((gap) => gap.severity === "MEDIUM").length * 10 - gaps.filter((gap) => gap.severity === "LOW").length * 4);
 
   return {
     score,
     profile: {
       targetRole: targetRole || "Target role not selected",
-      headline: normalize(linkedinProfile?.headline) || (targetRole ? `${targetRole} candidate` : "Career profile"),
-      summary: normalize(linkedinProfile?.about) || normalize(profile.careerGoal) || "Add a concise career summary to align your professional story.",
-      skills: [...new Set([...declaredSkills, ...resumeSkills, ...linkedinSkills])].slice(0, 18),
+      headline: targetRole ? `${targetRole} candidate` : "Career profile",
+      summary: normalize(profile.careerGoal) || "Add a concise career summary to align your professional story.",
+      skills: [...new Set([...declaredSkills, ...resumeSkills])].slice(0, 18),
     },
     sources: {
       profile: Boolean(profile.targetDomain || declaredSkills.length || allProfileText),
       resume: Boolean(resume),
-      github: Boolean(githubConnection),
-      linkedin: Boolean(linkedinProfile),
-      evidence: sourceCount > 0 && (evidence?.totalSkills ?? 0) > 0,
+      evidence: Boolean(resume || declaredSkills.length || profile.projects),
     },
     consistencyGaps: gaps.slice(0, 8),
     recommendations: recommendations.slice(0, 6),

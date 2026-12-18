@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
+import { readBoundedJsonBody } from "@/lib/bounded-request-body";
 import { prisma } from "@/lib/prisma";
 import { safePortfolioUrl } from "@/lib/public-portfolio-urls";
 import { drainRoadmapSync } from "@/lib/roadmap-sync";
@@ -35,7 +36,9 @@ export async function POST(request: Request) {
   try {
     const user = await getCurrentUser();
     if (!user?.studentProfileId) return privateJson({ error: "Authentication required." }, 401);
-    const body: unknown = await request.json();
+    const parsed = await readBoundedJsonBody(request, 64 * 1024);
+    if (parsed.ok === false) return privateJson({ error: parsed.error }, parsed.status);
+    const body: unknown = parsed.data;
     if (!body || typeof body !== "object" || Array.isArray(body)) return privateJson({ error: "Invalid project." }, 400);
     const input = body as Record<string, unknown>;
     const title = cleanText(input.title, 120);

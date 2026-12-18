@@ -1,6 +1,7 @@
 import { AssessmentStatus } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
+import { readBoundedJsonBody } from "@/lib/bounded-request-body";
 import { aggregateCompletedSkillAttempts, getAttemptAnalysisAccess } from "@/lib/skill-performance-aggregation";
 import { prisma } from "@/lib/prisma";
 import { refreshSkillGapSnapshot } from "@/lib/skill-gap-service";
@@ -28,7 +29,13 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = (await request.json()) as { attemptId?: unknown };
+    const parsed = await readBoundedJsonBody(request, 16 * 1024);
+    if (parsed.ok === false) {
+      return NextResponse.json({ error: parsed.error }, { status: parsed.status });
+    }
+    const body = (parsed.data && typeof parsed.data === "object" && !Array.isArray(parsed.data)
+      ? parsed.data
+      : {}) as { attemptId?: unknown };
     if (typeof body.attemptId !== "string" || !body.attemptId.trim()) {
       return NextResponse.json({ error: "attemptId is required" }, { status: 400 });
     }

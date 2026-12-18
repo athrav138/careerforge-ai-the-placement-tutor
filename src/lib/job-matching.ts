@@ -26,10 +26,6 @@ export type StudentJobEvidence = {
   resumeSkills: string[];
   /** Skill names demonstrated by portfolio projects (skillsDemonstrated). */
   portfolioSkills: string[];
-  /** Analyzer-linked public repository skill signals. */
-  githubSkills?: string[];
-  /** Self-reported LinkedIn skills; displayed as unverified profile evidence. */
-  linkedinSkills?: string[];
   /** Existing professional-evidence records built from supported sources. */
   professionalSkills?: string[];
   targetRole: string | null;
@@ -100,8 +96,6 @@ export function computeJobMatch(
   for (const skill of student.assessedSkills ?? []) add(skill.name, "ASSESSMENT", true);
   for (const name of student.resumeSkills) add(name, "RESUME", false);
   for (const name of student.portfolioSkills) add(name, "PROJECT", true);
-  for (const name of student.githubSkills ?? []) add(name, "GITHUB", true);
-  for (const name of student.linkedinSkills ?? []) add(name, "LINKEDIN", false);
   for (const name of student.professionalSkills ?? []) add(name, "PROFESSIONAL", true);
 
   const matchList = (names: string[]) => {

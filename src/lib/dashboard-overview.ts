@@ -53,7 +53,6 @@ export async function getDashboardOverview(student: DashboardStudent, studentPro
     projectsSection,
     actionsSection,
     mentorSection,
-    integrationsSection,
   ] = await Promise.all([
     section(async () => {
       const profile = await prisma.studentProfile.findUnique({
@@ -334,52 +333,6 @@ export async function getDashboardOverview(student: DashboardStudent, studentPro
       };
     }, (v) => v.conversationCount === 0),
 
-    section(async () => {
-      const [github, linkedin] = await Promise.all([
-        prisma.gitHubConnection.findUnique({
-          where: { studentProfileId },
-          select: {
-            username: true,
-            isActive: true,
-            lastSyncedAt: true,
-            _count: { select: { repositories: true, skillEvidence: true } },
-          },
-        }),
-        prisma.linkedInProfile.findUnique({
-          where: { studentProfileId },
-          select: {
-            name: true,
-            headline: true,
-            lastSyncedAt: true,
-            _count: { select: { skills: true, experience: true, education: true } },
-          },
-        }),
-      ]);
-      return {
-        github: github
-          ? {
-              connected: github.isActive,
-              username: github.username,
-              isActive: github.isActive,
-              repositoryCount: github._count.repositories,
-              skillEvidenceCount: github._count.skillEvidence,
-              lastSyncedAt: github.lastSyncedAt?.toISOString() ?? null,
-            }
-          : null,
-        linkedin: linkedin
-          ? {
-              connected: true,
-              name: linkedin.name,
-              headline: linkedin.headline,
-              skillCount: linkedin._count.skills,
-              experienceCount: linkedin._count.experience,
-              educationCount: linkedin._count.education,
-              lastSyncedAt: linkedin.lastSyncedAt?.toISOString() ?? null,
-            }
-          : null,
-      };
-    }, (v) => v.github === null && v.linkedin === null),
-
   ]);
 
   // Stats are derived from the already-fetched sections so numbers cannot diverge.
@@ -451,6 +404,5 @@ export async function getDashboardOverview(student: DashboardStudent, studentPro
     projects: projectsSection,
     actions: actionsSection,
     mentor: mentorSection,
-    integrations: integrationsSection,
   };
 }

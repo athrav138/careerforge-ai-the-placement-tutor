@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { GetObjectCommand } from "@aws-sdk/client-s3";
 import { getCurrentUser } from "@/lib/auth-server";
+import { readBoundedJsonBody } from "@/lib/bounded-request-body";
 import { prisma } from "@/lib/prisma";
 import { analyzeResumeDetailed, buildPersistedResumeAnalysis } from "@/lib/resume-analysis";
 import { MAX_RESUME_FILE_BYTES, STALE_PROCESSING_TIMEOUT_MINUTES } from "@/lib/resume-constants";
@@ -48,7 +49,11 @@ export async function POST(req: Request, context: { params: Promise<{ id: string
       return NextResponse.json({ error: "Invalid resume identifier" }, { status: 400 });
     }
 
-    const body = await req.json().catch(() => ({})) as {
+    const parsed = await readBoundedJsonBody(req, 16 * 1024, { allowEmpty: true });
+    if (parsed.ok === false) {
+      return NextResponse.json({ error: parsed.error }, { status: parsed.status });
+    }
+    const body = (parsed.data && typeof parsed.data === "object" && !Array.isArray(parsed.data) ? parsed.data : {}) as {
       mode?: unknown;
       targetCareerId?: unknown;
     };

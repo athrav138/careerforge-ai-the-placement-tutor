@@ -10,7 +10,7 @@ import { getCurrentSkillGapAnalysis } from "@/lib/skill-gap-service";
 import { getProfileOptimizerAnalysis } from "@/lib/profile-optimizer";
 import { isMissingSchemaError, warnLegacyFallback } from "@/lib/schema-compat";
 
-export const ACTION_CATEGORIES = ["SKILL", "RESUME", "APTITUDE", "INTERVIEW", "ROADMAP", "PROJECT", "GITHUB", "LINKEDIN", "PROFILE", "JOB"] as const;
+export const ACTION_CATEGORIES = ["SKILL", "RESUME", "APTITUDE", "INTERVIEW", "ROADMAP", "PROJECT", "PROFILE", "JOB"] as const;
 export const ACTION_PRIORITIES = ["HIGH", "MEDIUM", "LOW"] as const;
 
 async function readOptionalActionSource<T>(
@@ -58,7 +58,7 @@ export async function buildActionDrafts(studentProfileId: string): Promise<Actio
     console.warn("Action generation is using saved project recommendations after a refresh failure.");
   }
 
-  const [skillAnalysis, projectRecommendations, inProgressRoadmap, notStartedRoadmap, latestRoadmap, resume, interviews, github, linkedin, readiness, profileQuality, jobFollowUps] = await Promise.all([
+  const [skillAnalysis, projectRecommendations, inProgressRoadmap, notStartedRoadmap, latestRoadmap, resume, interviews, readiness, profileQuality, jobFollowUps] = await Promise.all([
     readOptionalActionSource(studentProfileId, "SKILL", () => getCurrentSkillGapAnalysis(studentProfileId), null),
     readOptionalActionSource(studentProfileId, "PROJECT", () => prisma.projectRecommendation.findMany({ where: { studentProfileId, status: { not: "COMPLETED" }, project: { is: { OR: [{ careerRoleId: profile?.targetCareerId ?? "" }, { careerRoleId: null }] } } }, include: { project: { select: { title: true, description: true, estimatedDuration: true } } }, orderBy: { relevanceScore: "desc" }, take: 3 }), []),
     prisma.learningRoadmap.findFirst({ where: { studentProfileId, careerRoleId: profile?.targetCareerId ?? "", status: "IN_PROGRESS" }, orderBy: { updatedAt: "desc" }, select: { status: true, updatedAt: true, tasks: { select: { id: true, title: true, description: true, category: true, source: true, skillId: true, status: true, dueDate: true, estimatedMinutes: true, priority: true } } } }),
@@ -66,8 +66,6 @@ export async function buildActionDrafts(studentProfileId: string): Promise<Actio
     prisma.learningRoadmap.findFirst({ where: { studentProfileId, careerRoleId: profile?.targetCareerId ?? "" }, orderBy: { updatedAt: "desc" }, select: { status: true, updatedAt: true, tasks: { select: { id: true, title: true, description: true, category: true, source: true, skillId: true, status: true, dueDate: true, estimatedMinutes: true, priority: true } } } }),
     prisma.resume.findFirst({ where: { studentProfileId, targetCareerId: profile?.targetCareerId ?? "" }, orderBy: { createdAt: "desc" }, select: { id: true, analysis: { select: { atsScore: true } } } }),
     prisma.interviewSession.findMany({ where: { studentProfileId, status: "COMPLETED", score: { not: null } }, select: { score: true, technicalScore: true } }),
-    prisma.gitHubConnection.findUnique({ where: { studentProfileId }, select: { repositories: { select: { id: true, name: true, hasReadme: true } } } }),
-    prisma.linkedInProfile.findUnique({ where: { studentProfileId }, select: { id: true, skills: { select: { id: true } }, experience: { select: { id: true } }, education: { select: { id: true } } } }),
     calculateReadiness(studentProfileId),
     readOptionalActionSource(studentProfileId, "PROFILE", async () => (await getProfileOptimizerAnalysis(studentProfileId))?.report ?? null, null),
     readOptionalActionSource(
@@ -125,11 +123,6 @@ export async function buildActionDrafts(studentProfileId: string): Promise<Actio
   if (!interviewScores.length || Math.round(interviewScores.reduce((sum, score) => sum + score, 0) / interviewScores.length) < 70) drafts.push({ source: "INTERVIEW:TECHNICAL", title: "Practice a technical mock interview", description: "Complete two focused mock interviews and review the feedback after each attempt.", category: "INTERVIEW", priority: "HIGH", reason: interviewScores.length ? "Your completed interview average is below the 70% readiness target." : "No completed mock interview is available yet.", actionUrl: "/dashboard/interview", estimatedMinutes: 60 });
 
   if (!readiness.metrics.aptitude.available || readiness.metrics.aptitude.score < 65) drafts.push({ source: "APTITUDE:PRACTICE", title: "Practice aptitude questions", description: "Complete a focused aptitude assessment to improve problem-solving readiness.", category: "APTITUDE", priority: "MEDIUM", reason: readiness.metrics.aptitude.explanation, actionUrl: "/dashboard/aptitude", estimatedMinutes: 30 });
-
-  if (!github || github.repositories.some((repo) => !repo.hasReadme)) drafts.push({ source: "GITHUB:README", title: "Improve documentation for your repositories", description: "Add clear README documentation to your top repositories so your technical evidence is easier to evaluate.", category: "GITHUB", priority: "MEDIUM", reason: github ? "At least one connected repository is missing a README." : "GitHub is not connected yet.", actionUrl: "/dashboard/github", estimatedMinutes: 30 });
-
-  const linkedinComplete = linkedin && linkedin.skills.length > 0 && linkedin.experience.length > 0 && linkedin.education.length > 0;
-  if (!linkedinComplete) drafts.push({ source: "LINKEDIN:PROFILE_COMPLETION", sourceId: linkedin?.id, title: "Complete your LinkedIn profile", description: "Add the missing profile evidence that helps recruiters understand your skills and experience.", category: "LINKEDIN", priority: "LOW", reason: linkedin ? "Your LinkedIn profile is missing skills, experience, or education evidence." : "No LinkedIn profile has been imported yet.", actionUrl: "/dashboard/linkedin", estimatedMinutes: 20 });
 
   const quality = profileQuality.value;
   const presentation = quality?.categories.find((category) => category.key === "presentation");

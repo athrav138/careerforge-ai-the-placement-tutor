@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { getCurrentUser } from "@/lib/auth-server";
+import { readBoundedJsonBody } from "@/lib/bounded-request-body";
 import { careerHeadlineScore, normalizeCareerAnalysisArrays } from "@/lib/career-analysis-compat";
 import { prisma } from "@/lib/prisma";
 import { parseUniqueSkillNames } from "@/lib/skill-normalization";
@@ -35,8 +36,6 @@ type ProfileInput = {
   certifications?: string;
   projects?: string;
   experience?: string;
-  github?: string;
-  linkedin?: string;
   portfolio?: string;
 };
 
@@ -75,8 +74,6 @@ function validateInput(body: ProfileInput) {
     certifications: body.certifications?.trim() ?? "",
     projects: body.projects?.trim() ?? "",
     experience: body.experience?.trim() ?? "",
-    github: body.github?.trim() ?? "",
-    linkedin: body.linkedin?.trim() ?? "",
     portfolio: body.portfolio?.trim() ?? "",
   };
   const skills = parseSkills(profile.skills);
@@ -138,8 +135,6 @@ export async function GET(request: Request) {
         certifications: true,
         projects: true,
         experience: true,
-        github: true,
-        linkedin: true,
         portfolio: true,
         mentorTone: true,
         recommendationFrequency: true,
@@ -209,8 +204,6 @@ export async function GET(request: Request) {
         certifications: profile?.certifications ?? "",
         projects: profile?.projects ?? "",
         experience: profile?.experience ?? "",
-        github: profile?.github ?? "",
-        linkedin: profile?.linkedin ?? "",
         portfolio: profile?.portfolio ?? "",
         settings: {
           mentorTone: profile?.mentorTone ?? "SUPPORTIVE",
@@ -257,7 +250,9 @@ export async function PUT(request: Request) {
     const user = await getUser();
     if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
 
-    const body: unknown = await request.json().catch(() => null);
+    const parsed = await readBoundedJsonBody(request, 64 * 1024);
+    if (parsed.ok === false) return NextResponse.json({ error: parsed.error }, { status: parsed.status });
+    const body: unknown = parsed.data;
     if (!body || typeof body !== "object" || Array.isArray(body)) {
       return NextResponse.json({ error: "A valid profile is required." }, { status: 400 });
     }
@@ -283,7 +278,7 @@ export async function PUT(request: Request) {
           "id", "userId", "phone", "location", "college", "degree", "branch",
           "graduationYear", "cgpa", "careerGoal", "targetDomain", "preferredDomain",
           "preferredJobType", "programmingLanguages", "frameworks", "databases", "tools",
-          "certifications", "projects", "experience", "github", "linkedin", "portfolio",
+          "certifications", "projects", "experience", "portfolio",
           "targetCareerId", "profileCompletion", "updatedAt"
         ) VALUES (
           ${"profile-" + randomUUID()}, ${user.id}, ${profile.phone || null}, ${profile.location || null},
@@ -292,7 +287,7 @@ export async function PUT(request: Request) {
           ${profile.preferredJobType || null}, ${profile.programmingLanguages || null},
           ${profile.frameworks || null}, ${profile.databases || null}, ${profile.tools || null},
           ${profile.certifications || null}, ${profile.projects || null}, ${profile.experience || null},
-          ${profile.github || null}, ${profile.linkedin || null}, ${profile.portfolio || null},
+          ${profile.portfolio || null},
           ${targetCareer?.id ?? null}, 100, CURRENT_TIMESTAMP
         )
         ON CONFLICT ("userId") DO UPDATE SET
@@ -306,7 +301,6 @@ export async function PUT(request: Request) {
           "frameworks" = EXCLUDED."frameworks", "databases" = EXCLUDED."databases",
           "tools" = EXCLUDED."tools", "certifications" = EXCLUDED."certifications",
           "projects" = EXCLUDED."projects", "experience" = EXCLUDED."experience",
-          "github" = EXCLUDED."github", "linkedin" = EXCLUDED."linkedin",
           "portfolio" = EXCLUDED."portfolio", "targetCareerId" = EXCLUDED."targetCareerId",
           "profileCompletion" = EXCLUDED."profileCompletion", "updatedAt" = CURRENT_TIMESTAMP
         RETURNING "id"
@@ -349,7 +343,9 @@ export async function PATCH(request: Request) {
   try {
     const user = await getUser();
     if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
-    const body: unknown = await request.json().catch(() => null);
+    const parsed = await readBoundedJsonBody(request, 16 * 1024);
+    if (parsed.ok === false) return NextResponse.json({ error: parsed.error }, { status: parsed.status });
+    const body: unknown = parsed.data;
     if (!body || typeof body !== "object" || Array.isArray(body)) {
       return NextResponse.json({ error: "A valid settings object is required." }, { status: 400 });
     }

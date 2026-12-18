@@ -276,8 +276,6 @@ export default function ResumeAnalysisView({
                     ["Email", detailedAnalysis.contactInfo.email],
                     ["Phone", detailedAnalysis.contactInfo.phone],
                     ["Location", detailedAnalysis.contactInfo.location],
-                    ["LinkedIn", detailedAnalysis.contactInfo.linkedinUrl],
-                    ["GitHub", detailedAnalysis.contactInfo.githubUrl],
                     ["Portfolio", detailedAnalysis.contactInfo.portfolioUrl],
                   ].map(([label, value]) => (
                     <div key={label} className="rounded-xl border border-white/10 bg-white/[0.025] p-3">

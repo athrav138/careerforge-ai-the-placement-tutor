@@ -20,7 +20,7 @@ import { StudentSummary, StudentAvatar, PreparationStats } from "@/components/da
 import { CareerSummary, SkillGapSummary } from "@/components/dashboard/overview/insights";
 import { RoadmapWidget, ResumeWidget } from "@/components/dashboard/overview/progress";
 import { AptitudeWidget, InterviewWidget } from "@/components/dashboard/overview/performance";
-import { ProjectsWidget, IntegrationsWidget } from "@/components/dashboard/overview/evidence";
+import { ProjectsWidget } from "@/components/dashboard/overview/evidence";
 import { ActionsWidget, MentorWidget } from "@/components/dashboard/overview/activity";
 import { SectionLabel, SectionTitle } from "@/components/dashboard/overview/section";
 import Panel from "@/components/ui/panel";
@@ -61,12 +61,9 @@ const readiness: ReadinessProfile = {
     interview: { score: 48, available: true, explanation: "1 interview completed." },
     learning: { score: 40, available: true, explanation: "Roadmap in progress." },
     projects: { score: 35, available: true, explanation: "1 project completed." },
-    github: { score: 0, available: false, explanation: "GitHub not connected." },
-    linkedin: { score: 0, available: false, explanation: "LinkedIn not imported." },
   },
   recommendations: [
     { id: "r1", title: "Practice mock interviews", detail: "Complete one more interview to raise confidence scores.", href: "/dashboard/interview" },
-    { id: "r2", title: "Connect GitHub", detail: "GitHub evidence is missing from your readiness score.", href: "/dashboard/github" },
   ],
 } as ReadinessProfile;
 
@@ -173,7 +170,6 @@ const actionsData = {
     { id: "a1", title: "Upload your resume", description: "A resume unlocks ATS scoring and keyword analysis.", category: "RESUME", priority: "HIGH", actionUrl: "/dashboard/resume", estimatedMinutes: 10, completed: false },
     { id: "a2", title: "Practice one mock interview", description: "Raise your interview readiness dimension.", category: "INTERVIEW", priority: "MEDIUM", actionUrl: "/dashboard/interview", estimatedMinutes: 20, completed: false },
     { id: "a3", title: "Finish roadmap task: REST API", description: "Complete the in-progress roadmap task.", category: "LEARNING", priority: "HIGH", actionUrl: "/dashboard/roadmap", estimatedMinutes: 90, completed: false },
-    { id: "a4", title: "Connect GitHub", description: "Add repository evidence to your profile.", category: "INTEGRATION", priority: "LOW", actionUrl: "/dashboard/github", estimatedMinutes: 5, completed: true },
   ],
   pendingCount: 3,
   completedCount: 1,
@@ -183,18 +179,6 @@ const mentor: DashboardMentorData = {
   conversationCount: 2,
   lastInteractionAt: "2026-09-11T18:30:00.000Z",
   suggestedTopics: ["System design basics", "STAR interview answers", "Docker for beginners"],
-};
-
-const integrations = {
-  github: {
-    connected: true,
-    username: "demo-student",
-    isActive: true,
-    repositoryCount: 8,
-    skillEvidenceCount: 12,
-    lastSyncedAt: "2026-09-14T08:00:00.000Z",
-  },
-  linkedin: null,
 };
 
 const overview: DashboardOverview = {
@@ -219,7 +203,6 @@ const overview: DashboardOverview = {
   projects: ready(projects),
   actions: ready(actionsData),
   mentor: ready(mentor),
-  integrations: ready(integrations),
 };
 
 /** Second fixture exercising empty + error section states. */
@@ -235,7 +218,6 @@ const emptyOverview: DashboardOverview = {
   projects: empty(),
   actions: empty(),
   mentor: empty(),
-  integrations: { status: "ready", data: { github: null, linkedin: null } },
   readiness: ready({ ...readiness, overallScoreAvailable: false, overallScore: 0, coverage: 12, category: "Not measured" }),
   stats: empty(),
 };
@@ -288,7 +270,6 @@ function FixtureBody() {
       <div className="grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">
         <ProjectsWidget section={data.projects} onRetry={noop} />
       </div>
-      <IntegrationsWidget section={data.integrations} onRetry={noop} />
       <div className="grid gap-6 lg:grid-cols-3 [&>*]:min-w-0">
         <ActionsWidget section={data.actions} onRetry={noop} />
         <MentorWidget section={data.mentor} onRetry={noop} />

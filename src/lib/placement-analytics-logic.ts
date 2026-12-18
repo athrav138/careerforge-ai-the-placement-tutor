@@ -248,7 +248,7 @@ export function buildAnalyticsRecommendations(input: AnalyticsRecommendationInpu
     push("interview-weak", `Strengthen ${input.interview.weakestDimension!.toLowerCase()} in interviews`, `Your weakest evaluated dimension averages below 6/10 across completed sessions.`, "/dashboard/interview", "MEDIUM");
   }
   if (input.profileQualityScore !== null && input.profileQualityScore < 60) {
-    push("profile-quality", "Improve your profile presentation", `Your profile quality score is ${Math.round(input.profileQualityScore)}%; the Profile Optimizer can draft specific improvements for your approval.`, "/dashboard/profile-optimization", "MEDIUM");
+    push("profile-quality", "Improve your profile presentation", `Your profile quality score is ${Math.round(input.profileQualityScore)}%; Profile & Placement Readiness can draft specific improvements for your approval.`, "/dashboard/profile-optimization", "MEDIUM");
   }
   if (input.openActions > 0) {
     push("action-center", "Work through open Career Actions", `${input.openActions} recommended action${input.openActions === 1 ? " is" : "s are"} still open in the Placement Action Center.`, "/dashboard/placement-preparation", "LOW");

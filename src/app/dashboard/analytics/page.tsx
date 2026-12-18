@@ -15,7 +15,7 @@ const ReadinessHistoryChart = dynamic(() => import("@/components/dashboard/readi
   loading: () => <div className="h-64 w-full animate-pulse rounded-xl bg-white/5 sm:h-80" aria-label="Loading readiness chart" aria-busy="true" />,
 });
 
-const labels: Record<ReadinessMetricKey, string> = { career: "Career alignment", skills: "Technical skills", resume: "Resume", aptitude: "Aptitude", interview: "Interview practice", learning: "Roadmap progress", projects: "Project evidence", github: "GitHub evidence", linkedin: "LinkedIn evidence" };
+const labels: Record<ReadinessMetricKey, string> = { career: "Career alignment", skills: "Technical skills", resume: "Resume", aptitude: "Aptitude", interview: "Interview practice", learning: "Roadmap progress", projects: "Project evidence" };
 const keys = Object.keys(labels) as ReadinessMetricKey[];
 type Range = "30" | "90" | "all";
 

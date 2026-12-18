@@ -1,18 +1,11 @@
-import type { ReconciliationConfig, ReconciliationResult } from "@/lib/github-reconciliation";
 import type { DrainResult } from "@/lib/roadmap-outbox";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { readBoundedRequestBody } from "@/lib/bounded-request-body";
 
-export const DEFAULT_RECONCILE_STALE_WINDOW_HOURS = 168;
-export const MAX_RECONCILE_STALE_WINDOW_HOURS = 720;
 const MAX_WORKER_BODY_BYTES = 8 * 1024;
 
 export interface WorkerRequestOptions {
   limit: number;
-  reconcile: boolean;
-  reconcileLimit: number;
-  reconcileMode: "recent" | "all";
-  reconcileStaleWindowHours: number | null;
 }
 
 export type WorkerRequestParseResult =
@@ -34,45 +27,16 @@ export function parseWorkerRequestOptions(body: unknown): WorkerRequestParseResu
   }
 
   const input = body as Record<string, unknown>;
-  const reconcileMode = input.reconcileMode === "all" ? "all" : "recent";
-  let reconcileStaleWindowHours: number | null = null;
-
-  if (reconcileMode === "recent") {
-    const staleWindow = input.reconcileStaleWindowHours;
-    if (staleWindow === undefined) {
-      reconcileStaleWindowHours = DEFAULT_RECONCILE_STALE_WINDOW_HOURS;
-    } else if (
-      typeof staleWindow !== "number" ||
-      !Number.isFinite(staleWindow) ||
-      !Number.isInteger(staleWindow) ||
-      staleWindow < 1 ||
-      staleWindow > MAX_RECONCILE_STALE_WINDOW_HOURS
-    ) {
-      return {
-        ok: false,
-        error: `reconcileStaleWindowHours must be an integer from 1 to ${MAX_RECONCILE_STALE_WINDOW_HOURS} in recent mode.`,
-      };
-    } else {
-      reconcileStaleWindowHours = staleWindow;
-    }
-  }
-
   return {
     ok: true,
     options: {
       limit: boundedInteger(input.limit, 25, 1, 100),
-      reconcile: input.reconcile !== false,
-      reconcileLimit: boundedInteger(input.reconcileLimit, 100, 1, 500),
-      reconcileMode,
-      // `all` ignores this value and reports null in reconciliation metadata.
-      reconcileStaleWindowHours,
     },
   };
 }
 
 export interface RoadmapSyncWorkerDependencies {
   getSecret: () => string | undefined;
-  reconcile: (config: ReconciliationConfig) => Promise<ReconciliationResult>;
   drain: (options: { limit: number }) => Promise<DrainResult>;
   logger?: Pick<Console, "info" | "error">;
 }
@@ -138,28 +102,6 @@ export function createRoadmapSyncWorkerHandler(dependencies: RoadmapSyncWorkerDe
 
     const options = parsed.options;
     try {
-      let reconciliation: ReconciliationResult | null = null;
-      if (options.reconcile) {
-        const config: ReconciliationConfig = {
-          limit: options.reconcileLimit,
-          mode: options.reconcileMode,
-          ...(options.reconcileMode === "recent" && options.reconcileStaleWindowHours !== null
-            ? { staleWindowMs: options.reconcileStaleWindowHours * 60 * 60 * 1000 }
-            : {}),
-        };
-        reconciliation = await dependencies.reconcile(config);
-        logger.info(JSON.stringify({
-          event: "roadmap_sync_worker_reconciliation",
-          profilesScanned: reconciliation.profilesScanned,
-          missingEventsEnqueued: reconciliation.missingEventsEnqueued,
-          skippedUpToDate: reconciliation.skippedUpToDate,
-          skippedNoEvidence: reconciliation.skippedNoEvidence,
-          errors: reconciliation.errors,
-          mode: reconciliation.mode,
-          staleWindowHours: reconciliation.staleWindowHours,
-        }));
-      }
-
       // Reconciliation only enqueues. Always drain once so pending events are
       // processed even when this reconciliation found nothing new.
       const drain = await dependencies.drain({ limit: options.limit });
@@ -171,7 +113,7 @@ export function createRoadmapSyncWorkerHandler(dependencies: RoadmapSyncWorkerDe
         failed: drain.failed,
       }));
 
-      return jsonResponse({ reconciliation, drain });
+      return jsonResponse({ drain });
     } catch (error) {
       logger.error(JSON.stringify({
         event: "roadmap_sync_worker_failed",

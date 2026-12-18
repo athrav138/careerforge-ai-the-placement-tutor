@@ -4,12 +4,13 @@ import { GeminiConfigurationError } from "@/lib/gemini";
 import { buildMentorContext } from "@/lib/mentor/context";
 import { GeminiMentorError, getMentorResponse } from "@/lib/mentor/gemini";
 import { selectMentorHistory } from "@/lib/mentor/history";
+import { readBoundedJsonBody } from "@/lib/bounded-request-body";
+import { cooldownRemainingMs } from "@/lib/rate-limit";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
 const MENTOR_MESSAGE_INTERVAL_MS = 5_000;
-const recentMentorRequests = new Map<string, number>();
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   let user: Awaited<ReturnType<typeof getCurrentUser>>;
@@ -21,21 +22,33 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   const params = await context.params;
   if (!user?.studentProfileId) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
 
-  const now = Date.now();
-  const rateKey = `${user.id}:mentor`;
-  const lastRequest = recentMentorRequests.get(rateKey) ?? 0;
-  if (now - lastRequest < MENTOR_MESSAGE_INTERVAL_MS) {
-    return NextResponse.json({ error: "Please wait a moment before sending another message." }, { status: 429 });
-  }
-  recentMentorRequests.set(rateKey, now);
-
-  const body = await request.json().catch(() => null) as Record<string, unknown> | null;
+  const bodyResult = await readBoundedJsonBody(request, 16 * 1024);
+  if (bodyResult.ok === false) return NextResponse.json({ error: bodyResult.error }, { status: bodyResult.status });
+  const body = bodyResult.data && typeof bodyResult.data === "object" && !Array.isArray(bodyResult.data)
+    ? (bodyResult.data as Record<string, unknown>)
+    : null;
   const content = typeof body?.content === "string" ? body.content.trim() : "";
   if (!content || content.length > 2_000) return NextResponse.json({ error: "Message must be between 1 and 2,000 characters." }, { status: 400 });
 
   let conversation;
   let userMessage;
   try {
+    const latestUserMessage = await prisma.mentorMessage.findFirst({
+      where: {
+        role: "USER",
+        conversation: { studentProfileId: user.studentProfileId },
+      },
+      orderBy: { createdAt: "desc" },
+      select: { createdAt: true },
+    });
+    const remainingMs = cooldownRemainingMs(latestUserMessage?.createdAt, MENTOR_MESSAGE_INTERVAL_MS);
+    if (remainingMs > 0) {
+      return NextResponse.json(
+        { error: "Please wait a moment before sending another message." },
+        { status: 429, headers: { "Retry-After": String(Math.ceil(remainingMs / 1000)) } },
+      );
+    }
+
     conversation = await prisma.mentorConversation.findUnique({ where: { id: params.id }, include: { messages: { orderBy: { createdAt: "desc" }, take: 40 } } });
     if (!conversation) return NextResponse.json({ error: "Conversation not found." }, { status: 404 });
     if (conversation.studentProfileId !== user.studentProfileId) return NextResponse.json({ error: "Forbidden" }, { status: 403 });

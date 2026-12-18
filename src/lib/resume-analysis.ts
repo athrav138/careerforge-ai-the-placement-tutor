@@ -70,8 +70,6 @@ export type ResumeContactInfo = {
   email: string | null;
   phone: string | null;
   location: string | null;
-  linkedinUrl: string | null;
-  githubUrl: string | null;
   portfolioUrl: string | null;
   detectedCount: number;
   missingFields: string[];
@@ -531,14 +529,8 @@ function summarizeSectionText(block: ParsedSectionBlock | undefined): string | n
 function extractContactInfo(extractedText: string, lines: string[]): ResumeContactInfo {
   const emailMatch = extractedText.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/);
   const phoneMatch = extractedText.match(/(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{3,5}\)?[\s.-]?)?\d{3,5}[\s.-]?\d{4}\b/);
-  const linkedinMatch = extractedText.match(/(?:https?:\/\/)?(?:www\.)?linkedin\.com\/in\/[A-Za-z0-9_-]+(?:\/)?/i);
-  const githubMatch = extractedText.match(/(?:https?:\/\/)?(?:www\.)?github\.com\/[A-Za-z0-9_-]+(?:\/)?/i);
-
   const urlMatches: string[] = extractedText.match(/https?:\/\/[^\s)>,]+/gi) ?? [];
-  const portfolioUrl = urlMatches.find((url) => {
-    const lower = url.toLowerCase();
-    return !lower.includes("linkedin.com") && !lower.includes("github.com");
-  }) ?? null;
+  const portfolioUrl = urlMatches[0] ?? null;
 
   let location: string | null = null;
   const topLines = lines.slice(0, 8);
@@ -557,7 +549,7 @@ function extractContactInfo(extractedText: string, lines: string[]): ResumeConta
 
   let fullName: string | null = null;
   for (const line of lines.slice(0, 4)) {
-    if (/@|http|linkedin|github|\d{4,}/i.test(line)) continue;
+    if (/@|http|\d{4,}/i.test(line)) continue;
     const words = line.split(/\s+/).filter(Boolean);
     if (words.length >= 2 && words.length <= 4 && words.every((word) => /^[A-Za-z.'-]+$/.test(word))) {
       const normalized = line.toLowerCase();
@@ -573,8 +565,6 @@ function extractContactInfo(extractedText: string, lines: string[]): ResumeConta
     email: emailMatch?.[0] ?? null,
     phone: phoneMatch?.[0]?.trim() ?? null,
     location,
-    linkedinUrl: linkedinMatch?.[0] ?? null,
-    githubUrl: githubMatch?.[0] ?? null,
     portfolioUrl,
   };
 
@@ -582,17 +572,11 @@ function extractContactInfo(extractedText: string, lines: string[]): ResumeConta
   if (!fields.fullName) missingFields.push("Full name");
   if (!fields.email) missingFields.push("Email");
   if (!fields.phone) missingFields.push("Phone number");
-  if (!fields.linkedinUrl) missingFields.push("LinkedIn URL");
-  if (!fields.githubUrl) missingFields.push("GitHub URL");
 
   const warnings: string[] = [];
   if (!fields.email || !fields.phone) {
     warnings.push("Missing primary contact details (email or phone) can block recruiter outreach.");
   }
-  if (!fields.githubUrl && !fields.portfolioUrl) {
-    warnings.push("No GitHub or portfolio URL detected; technical recruiters rely on verifiable project links.");
-  }
-
   const detectedCount = Object.values(fields).filter(Boolean).length;
 
   return {
@@ -1229,23 +1213,6 @@ export function analyzeResumeDetailed(input: {
       recommendedCorrection: "Add a 2–3 sentence summary naming your target role, core technologies, and strongest project focus.",
       exampleImprovement: "[Year/Degree] Computer Science student targeting [Target Role] internships, experienced in [2-3 core skills] through [project/internship focus].",
       expectedBenefit: "Improves first-impression clarity in the top third of the page.",
-    });
-  }
-
-  if (!contactInfo.githubUrl || !contactInfo.linkedinUrl) {
-    recommendations.push({
-      id: "missing-links",
-      priority: "MEDIUM",
-      issue: "Missing GitHub or LinkedIn profile link",
-      whyItMatters: "Hiring managers verify code quality on GitHub and career history on LinkedIn.",
-      section: "Contact information",
-      existingEvidence: [
-        contactInfo.githubUrl ? "GitHub detected" : "GitHub URL missing",
-        contactInfo.linkedinUrl ? "LinkedIn detected" : "LinkedIn URL missing",
-      ].join(" · "),
-      recommendedCorrection: "Add clickable, clean GitHub and LinkedIn URLs in your resume header.",
-      exampleImprovement: "GitHub: https://github.com/[username] | LinkedIn: https://linkedin.com/in/[handle]",
-      expectedBenefit: "Connects resume claims directly to verifiable repositories and profile evidence.",
     });
   }
 

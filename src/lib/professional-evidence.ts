@@ -2,7 +2,7 @@ import "server-only";
 
 import { prisma } from "@/lib/prisma";
 
-export type EvidenceSource = "RESUME" | "GITHUB" | "LINKEDIN" | "PROJECT" | "APTITUDE" | "INTERVIEW";
+export type EvidenceSource = "RESUME" | "PROJECT" | "APTITUDE" | "INTERVIEW";
 export type EvidenceType = "DIRECT" | "INDIRECT" | "INFERRED";
 export type EvidenceConfidence = "HIGH" | "MEDIUM" | "LOW";
 
@@ -14,8 +14,6 @@ export interface SkillEvidence {
   confidence: EvidenceConfidence;
   details: {
     resume?: boolean;
-    github?: boolean;
-    linkedin?: boolean;
     project?: boolean;
     aptitude?: boolean;
     interview?: boolean;
@@ -33,8 +31,6 @@ export interface ProfessionalEvidenceProfile {
   };
   sourceCoverage: {
     resume: number;
-    github: number;
-    linkedin: number;
     project: number;
     aptitude: number;
     interview: number;
@@ -49,8 +45,6 @@ export async function buildProfessionalEvidence(
   const [
     studentSkills,
     resumeAnalysis,
-    githubConnection,
-    linkedinProfile,
     projectRecommendations,
     skillPerformances,
     interviewSessions,
@@ -63,14 +57,6 @@ export async function buildProfessionalEvidence(
       where: { studentProfileId },
       orderBy: { createdAt: "desc" },
       include: { analysis: true },
-    }),
-    prisma.gitHubConnection.findUnique({
-      where: { studentProfileId },
-      include: { skillEvidence: { include: { skill: true } } },
-    }),
-    prisma.linkedInProfile.findUnique({
-      where: { studentProfileId },
-      include: { skills: { include: { skill: true } } },
     }),
     prisma.projectRecommendation.findMany({
       where: { studentProfileId, status: "COMPLETED" },
@@ -126,42 +112,6 @@ export async function buildProfessionalEvidence(
       evidence.details.resume = true;
       evidence.evidenceCount++;
       skillEvidenceMap.set(skill.id, evidence);
-    }
-  }
-
-  // Add GitHub evidence
-  if (githubConnection) {
-    for (const githubSkill of githubConnection.skillEvidence) {
-      const evidence = skillEvidenceMap.get(githubSkill.skillId) || {
-        skillId: githubSkill.skillId,
-        skillName: githubSkill.skill.name,
-        sources: [],
-        evidenceCount: 0,
-        confidence: "LOW",
-        details: {},
-      };
-      evidence.sources.push("GITHUB");
-      evidence.details.github = true;
-      evidence.evidenceCount += githubSkill.evidenceCount;
-      skillEvidenceMap.set(githubSkill.skillId, evidence);
-    }
-  }
-
-  // Add LinkedIn evidence
-  if (linkedinProfile) {
-    for (const linkedinSkill of linkedinProfile.skills) {
-      const evidence = skillEvidenceMap.get(linkedinSkill.skillId) || {
-        skillId: linkedinSkill.skillId,
-        skillName: linkedinSkill.skill.name,
-        sources: [],
-        evidenceCount: 0,
-        confidence: "LOW",
-        details: {},
-      };
-      evidence.sources.push("LINKEDIN");
-      evidence.details.linkedin = true;
-      evidence.evidenceCount++;
-      skillEvidenceMap.set(linkedinSkill.skillId, evidence);
     }
   }
 
@@ -241,8 +191,6 @@ export async function buildProfessionalEvidence(
   // Calculate source coverage
   const sourceCoverage = {
     resume: skillEvidenceArray.filter(e => e.details.resume).length,
-    github: skillEvidenceArray.filter(e => e.details.github).length,
-    linkedin: skillEvidenceArray.filter(e => e.details.linkedin).length,
     project: skillEvidenceArray.filter(e => e.details.project).length,
     aptitude: skillEvidenceArray.filter(e => e.details.aptitude).length,
     interview: skillEvidenceArray.filter(e => e.details.interview).length,
@@ -290,7 +238,7 @@ export async function getProfessionalEvidence(
   studentProfileId: string
 ): Promise<ProfessionalEvidenceProfile | null> {
   const evidence = await prisma.professionalEvidence.findMany({
-    where: { studentProfileId },
+    where: { studentProfileId, source: { notIn: ["GITHUB", "LINKEDIN"] } },
     include: { skill: true },
   });
 
@@ -307,8 +255,6 @@ export async function getProfessionalEvidence(
       existing.sources.push(record.source as EvidenceSource);
       existing.evidenceCount++;
       if (record.source === "RESUME") existing.details.resume = true;
-      if (record.source === "GITHUB") existing.details.github = true;
-      if (record.source === "LINKEDIN") existing.details.linkedin = true;
       if (record.source === "PROJECT") existing.details.project = true;
       if (record.source === "APTITUDE") existing.details.aptitude = true;
       if (record.source === "INTERVIEW") existing.details.interview = true;
@@ -321,8 +267,6 @@ export async function getProfessionalEvidence(
         confidence: record.confidence as EvidenceConfidence,
         details: {
           resume: record.source === "RESUME",
-          github: record.source === "GITHUB",
-          linkedin: record.source === "LINKEDIN",
           project: record.source === "PROJECT",
           aptitude: record.source === "APTITUDE",
           interview: record.source === "INTERVIEW",
@@ -341,8 +285,6 @@ export async function getProfessionalEvidence(
 
   const sourceCoverage = {
     resume: skillEvidenceArray.filter(e => e.details.resume).length,
-    github: skillEvidenceArray.filter(e => e.details.github).length,
-    linkedin: skillEvidenceArray.filter(e => e.details.linkedin).length,
     project: skillEvidenceArray.filter(e => e.details.project).length,
     aptitude: skillEvidenceArray.filter(e => e.details.aptitude).length,
     interview: skillEvidenceArray.filter(e => e.details.interview).length,

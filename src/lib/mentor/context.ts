@@ -20,7 +20,7 @@ async function optional<T>(label: string, work: () => Promise<T>): Promise<T | n
 
 const MODULE_ACTIONS: MentorAction[] = [
   { type: "SKILL_GAP", id: "skills", label: "Open Skill Gap Analysis", href: "/dashboard/skills" },
-  { type: "PROFILE", id: "profile-optimization", label: "Open Profile Optimizer", href: "/dashboard/profile-optimization" },
+  { type: "PROFILE", id: "profile-optimization", label: "Open Profile & Placement Readiness", href: "/dashboard/profile-optimization" },
   { type: "APTITUDE", id: "aptitude", label: "Start Aptitude Practice", href: "/dashboard/aptitude" },
   { type: "INTERVIEW", id: "interview", label: "Open Mock Interview", href: "/dashboard/interview" },
   { type: "RESUME", id: "resume", label: "Review Resume Analysis", href: "/dashboard/resume" },

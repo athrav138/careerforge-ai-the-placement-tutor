@@ -214,7 +214,7 @@ export default function Career() {
             <Panel className="rounded-2xl p-5">
               <div className="mb-4 flex items-center gap-2 text-xs tracking-widest text-muted font-mono"><CheckCircle2 size={17} className="text-success" /> SKILLS WITH PROFILE EVIDENCE</div>
               <div className="flex flex-wrap gap-2">{analysis.matchedSkills.map((skill) => <span key={skill} className="rounded-full border border-success/20 bg-success/10 px-3 py-1.5 text-sm text-success">{skill}</span>)}</div>
-              <p className="mt-3 text-xs leading-5 text-muted">Assessment verified: {analysis.verifiedSkills?.join(", ") || "none"}. Project, GitHub, or professional evidence: {analysis.demonstratedSkills?.join(", ") || "none"}. Declared or profile-mentioned without stronger evidence: {analysis.declaredUnassessedSkills?.join(", ") || "none"}.{analysis.inferredSkills?.length ? ` Inferred-only signals (not scored): ${analysis.inferredSkills.join(", ")}.` : ""}</p>
+              <p className="mt-3 text-xs leading-5 text-muted">Assessment verified: {analysis.verifiedSkills?.join(", ") || "none"}. Project or resume evidence: {analysis.demonstratedSkills?.join(", ") || "none"}. Declared or profile-mentioned without stronger evidence: {analysis.declaredUnassessedSkills?.join(", ") || "none"}.{analysis.inferredSkills?.length ? ` Inferred-only signals (not scored): ${analysis.inferredSkills.join(", ")}.` : ""}</p>
               <p className="mt-2 text-xs leading-5 text-muted">Declared skill overlap: {analysis.declaredSkillCoverage ?? 0}% of listed skills. This is shown separately from evidence match strength.</p>
             </Panel>
             <Panel className="rounded-2xl p-5">

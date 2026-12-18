@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
+import { readBoundedJsonBody } from "@/lib/bounded-request-body";
 import { generateProfileOptimizerSuggestion, ProfileOptimizerAIError, type ProfileOptimizerSuggestionKind } from "@/lib/profile-optimizer-ai";
 
 export const dynamic = "force-dynamic";
@@ -26,7 +27,9 @@ export async function POST(request: Request) {
   recentRequests.set(rateKey, now);
 
   try {
-    const body: unknown = await request.json();
+    const parsed = await readBoundedJsonBody(request, 16 * 1024);
+    if (parsed.ok === false) return reply({ error: parsed.error }, parsed.status);
+    const body: unknown = parsed.data;
     if (!body || typeof body !== "object" || Array.isArray(body)) {
       return reply({ error: "Invalid suggestion request." }, 400);
     }

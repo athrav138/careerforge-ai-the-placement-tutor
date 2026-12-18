@@ -6,8 +6,6 @@ export const READINESS_WEIGHTS = {
   interview: 12,
   learning: 12,
   projects: 8,
-  github: 7,
-  linkedin: 7,
 } as const;
 
 type MetricKey = keyof typeof READINESS_WEIGHTS;
@@ -18,28 +16,6 @@ export function isForCurrentCareer(targetCareerId: string | null, recordCareerId
   return targetCareerId !== null && recordCareerId === targetCareerId;
 }
 
-export function calculateGitHubReadiness(
-  connected: boolean,
-  repositoryCount: number,
-  repositoriesWithReadme: number,
-  skillEvidenceCount: number,
-): ReadinessMetric {
-  if (!connected) {
-    return { score: 0, available: false, explanation: "Connect GitHub to provide technical portfolio evidence." };
-  }
-  if (repositoryCount <= 0) {
-    return { score: 0, available: false, explanation: "No repositories are available to assess yet." };
-  }
-  const score = Math.max(0, Math.min(100, Math.round(
-    (repositoriesWithReadme / repositoryCount) * 50 +
-    (skillEvidenceCount / repositoryCount) * 50,
-  )));
-  return {
-    score,
-    available: true,
-    explanation: `${repositoryCount} repositories with ${skillEvidenceCount} detected skills. Score combines README coverage and skill evidence, weighted equally.`,
-  };
-}
 /** Renormalize the established dimension weights over measured evidence only. */
 export function calculateWeightedReadiness(metrics: Record<MetricKey, ScoredMetric>): number {
   const keys = Object.keys(READINESS_WEIGHTS) as MetricKey[];

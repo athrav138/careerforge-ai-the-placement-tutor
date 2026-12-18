@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-server";
+import { readBoundedJsonBody } from "@/lib/bounded-request-body";
 import { prisma } from "@/lib/prisma";
 import { Prisma, QuestionCategory, QuestionDifficulty } from "@prisma/client";
 
@@ -10,7 +11,14 @@ export async function POST(request: Request) {
   }
 
   try {
-    const body = await request.json();
+    const parsed = await readBoundedJsonBody(request, 16 * 1024);
+    if (parsed.ok === false) {
+      return NextResponse.json({ error: parsed.error }, { status: parsed.status });
+    }
+    if (!parsed.data || typeof parsed.data !== "object" || Array.isArray(parsed.data)) {
+      return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+    }
+    const body = parsed.data as Record<string, unknown>;
     const { category, difficulty, questionCount, durationMinutes } = body;
 
     // Validate inputs

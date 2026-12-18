@@ -6,7 +6,7 @@ import SiteNav from "@/components/site-nav";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "Privacy policy draft for CareerForge AI, covering account, profile, resume, AI, LinkedIn, GitHub, analytics, storage, and privacy requests.",
+    "Privacy policy draft for CareerForge AI, covering account, profile, resume, AI, analytics, storage, and privacy requests.",
 };
 
 const contents = [
@@ -16,8 +16,6 @@ const contents = [
   ["student-profile", "Student profile information"],
   ["resumes", "Resume uploads and analysis"],
   ["ai-processing", "AI processing"],
-  ["linkedin", "LinkedIn information"],
-  ["github", "GitHub information"],
   ["analytics", "Career recommendations and analytics"],
   ["cookies", "Cookies and session technologies"],
   ["storage", "Data storage and infrastructure"],
@@ -25,7 +23,6 @@ const contents = [
   ["security", "Data security"],
   ["retention", "Data retention"],
   ["rights", "Your choices and privacy requests"],
-  ["disconnecting", "Disconnecting integrations"],
   ["children", "Children and younger users"],
   ["international", "International processing"],
   ["changes", "Changes to this policy"],
@@ -65,7 +62,7 @@ export default function PrivacyPolicyPage() {
           <aside className="mb-8 rounded-2xl border border-amber-300 bg-amber-50 p-5 text-amber-950 print:break-inside-avoid">
             <p className="font-bold">Draft for review — not approved for publication</p>
             <p className="mt-2 text-sm leading-6">
-              The operator should obtain legal review and confirm provider regions, retention and backup practices, the minimum-age policy, and the legal entity or operator details before publishing this page or submitting it to LinkedIn.
+              The operator should obtain legal review and confirm provider regions, retention and backup practices, the minimum-age policy, and the legal entity or operator details before publishing this page.
             </p>
           </aside>
 
@@ -108,11 +105,10 @@ export default function PrivacyPolicyPage() {
                   <li>Profile and career information you enter, including education, skills, interests, career goals, location, projects, experience, and links.</li>
                   <li>Resumes and related file details, extracted text, and analysis results.</li>
                   <li>Practice questions and responses, interview answers, mentor messages, preferences, and learning activity.</li>
-                  <li>LinkedIn information you choose to submit and GitHub information you authorize the application to retrieve.</li>
                   <li>Technical information needed to operate the service, such as session state and service logs.</li>
                 </ul>
                 <p className={paragraphClass}>
-                  Some information is needed for a feature to work; other profile fields and integrations are optional. Do not submit information you do not want processed for the feature you selected.
+                  Some information is needed for a feature to work; other profile fields are optional. Do not submit information you do not want processed for the feature you selected.
                 </p>
               </section>
 
@@ -144,6 +140,9 @@ export default function PrivacyPolicyPage() {
                 <p className={paragraphClass}>
                   You can delete an individual resume in the resume area. The application removes the database record and attempts to remove the associated stored file. If you need confirmation or assistance with a file deletion, contact us. Resume text may also be used by other features you explicitly invoke; see the AI section below.
                 </p>
+                <p className={paragraphClass}>
+                  Resume analysis extracts information from the resume you upload. You may also include links as part of your resume or profile; those links are treated as information you provided and are not used to connect an external account.
+                </p>
               </section>
 
               <section id="ai-processing" className={sectionClass}>
@@ -156,108 +155,81 @@ export default function PrivacyPolicyPage() {
                 </p>
               </section>
 
-              <section id="linkedin" className={sectionClass}>
-                <h2 className={headingClass}>7. LinkedIn information</h2>
-                <p className={paragraphClass}>
-                  CareerForge handles LinkedIn information in two separate ways. If LinkedIn OAuth is configured for a deployment and you choose to connect your account, the application requests the OpenID Connect scopes <code className="rounded bg-slate-100 px-1.5 py-0.5 text-sm">openid</code>, <code className="rounded bg-slate-100 px-1.5 py-0.5 text-sm">profile</code>, and <code className="rounded bg-slate-100 px-1.5 py-0.5 text-sm">email</code>. It exchanges the authorization code and retrieves permitted identity information from LinkedIn&apos;s user-info endpoint. The reviewed callback stores selected profile fields, including a name and profile image when provided, plus connection and import status information. The reviewed implementation does not show LinkedIn email or OAuth access or ID tokens being stored by CareerForge. The information LinkedIn returns depends on its service and the authorization you grant.
-                </p>
-                <p className={paragraphClass}>
-                  Separately, you may submit LinkedIn profile details, skills, experience, or education yourself for manual import. CareerForge processes and stores information you submit and available source or review metadata. Manual import is distinct from OAuth; this policy does not claim that OAuth retrieves those profile sections, member posts, connections, or unrestricted LinkedIn information.
-                </p>
-              </section>
-
-              <section id="github" className={sectionClass}>
-                <h2 className={headingClass}>8. GitHub information</h2>
-                <p className={paragraphClass}>
-                  If you connect GitHub, CareerForge uses GitHub App user authorization and requests <code className="rounded bg-slate-100 px-1.5 py-0.5 text-sm">offline_access</code> to receive expiring credentials that can be refreshed. This parameter does not grant repository permissions; GitHub Apps can read public resources on an authorized user&apos;s behalf. CareerForge discovers and synchronizes public repositories only, and excludes repositories that are private or inaccessible. The integration stores public profile and repository information and derives supporting skill evidence from repository metadata, README content, and supported manifests. That evidence is not an independent verification of professional experience. GitHub credentials are encrypted before storage. Disconnecting removes the local GitHub connection and related synchronized data and attempts to revoke the token with GitHub; revocation is best-effort. Review GitHub&apos;s authorization screen before approving access.
-                </p>
-                <p className={paragraphClass}>
-                  The application stores repository metadata and derived skill evidence. Its database schema describes the GitHub access token as encrypted, and the repository includes token-encryption configuration. Disconnecting GitHub asks GitHub to revoke the token on a best-effort basis and removes the local connection and related derived records.
-                </p>
-              </section>
-
               <section id="analytics" className={sectionClass}>
-                <h2 className={headingClass}>9. Career recommendations and analytics</h2>
+                <h2 className={headingClass}>7. Career recommendations and analytics</h2>
                 <p className={paragraphClass}>
-                  Career guidance and progress views may use information from your profile, resumes, skills, aptitude practice, interview practice, projects, learning activities, and connected GitHub or user-submitted LinkedIn information. The application uses these inputs to generate recommendations, skill-gap views, readiness measures, and learning plans. These are guidance tools, not guarantees of employment, admission, or assessment outcomes.
+                  Career guidance and progress views may use information from your profile, resumes, skills, aptitude practice, interview practice, student-entered projects, and learning activities. The application uses these inputs to generate recommendations, skill-gap views, readiness measures, and learning plans. These are guidance tools, not guarantees of employment, admission, or assessment outcomes.
                 </p>
               </section>
 
               <section id="cookies" className={sectionClass}>
-                <h2 className={headingClass}>10. Cookies and session technologies</h2>
+                <h2 className={headingClass}>8. Cookies and session technologies</h2>
                 <p className={paragraphClass}>
-                  Authentication uses session technologies, including cookies, to keep you signed in and protect account access. The GitHub OAuth flow also uses a short-lived, signed state cookie to protect the authorization redirect. This draft does not describe a complete cookie inventory; confirm any hosting, analytics, or other cookies before publication.
+                  Authentication uses session technologies, including cookies, to keep you signed in and protect account access. This draft does not describe a complete cookie inventory; confirm any hosting, analytics, or other cookies before publication.
                 </p>
               </section>
 
               <section id="storage" className={sectionClass}>
-                <h2 className={headingClass}>11. Data storage and infrastructure</h2>
+                <h2 className={headingClass}>9. Data storage and infrastructure</h2>
                 <p className={paragraphClass}>
-                  The current application uses Neon for PostgreSQL data and Neon Auth for authentication, Vercel for the published website, and configured S3-compatible object storage for resume files. Google Gemini and GitHub process information when you use their related features. Providers may process or store information in locations outside your country. The operator should verify the production storage provider, regions, backup behavior, and current provider terms before making this draft final.
+                  The current application uses Neon for PostgreSQL data and Neon Auth for authentication, Vercel for the published website, configured S3-compatible object storage for resume files, and Google Gemini for selected AI requests. Providers may process or store information in locations outside your country. The operator should verify the production storage provider, regions, backup behavior, and current provider terms before making this draft final.
                 </p>
               </section>
 
               <section id="sharing" className={sectionClass}>
-                <h2 className={headingClass}>12. Data sharing</h2>
+                <h2 className={headingClass}>10. Data sharing</h2>
                 <p className={paragraphClass}>
-                  Information is sent to service providers when needed to run the feature you request: Neon for authentication and database operations; the configured object-storage service for uploaded files; Google for Gemini requests; GitHub for an authorized connection; and Vercel for website hosting. The application may also disclose information when required by law or to address security, misuse, or service integrity issues. The operator should confirm the full vendor list and any additional analytics or monitoring services before publication.
+                  Information is sent to service providers when needed to run the feature you request: Neon for authentication and database operations; the configured object-storage service for uploaded files; Google for Gemini requests; and Vercel for website hosting. The application may also disclose information when required by law or to address security, misuse, or service integrity issues. The operator should confirm the full vendor list and any additional analytics or monitoring services before publication.
                 </p>
               </section>
 
               <section id="security" className={sectionClass}>
-                <h2 className={headingClass}>13. Data security</h2>
+                <h2 className={headingClass}>11. Data security</h2>
                 <p className={paragraphClass}>
-                  The application uses authentication and account-scoped access checks for user data. GitHub tokens are encrypted by application code before storage. No online service can guarantee absolute security. The operator should review hosting access, secrets management, backups, incident response, and the storage provider&apos;s controls before publishing specific security commitments.
+                  The application uses authentication and account-scoped access checks for user data. No online service can guarantee absolute security. The operator should review hosting access, secrets management, backups, incident response, and the storage provider&apos;s controls before publishing specific security commitments.
                 </p>
               </section>
 
               <section id="retention" className={sectionClass}>
-                <h2 className={headingClass}>14. Data retention</h2>
+                <h2 className={headingClass}>12. Data retention</h2>
                 <p className={paragraphClass}>
-                  The repository does not define one automatic retention period for all account, profile, practice, recommendation, or analytics records. Records may remain while they are associated with your account or needed to operate the service. Individual resume records and connected integration data have deletion or disconnect controls described in this policy. Provider backups, logs, and legally required records may follow separate schedules. The operator must define and implement a retention schedule before treating this policy as final.
+                  The repository does not define one automatic retention period for all account, profile, practice, recommendation, or analytics records. Records may remain while they are associated with your account or needed to operate the service. Individual resume records have deletion controls described in this policy. Provider backups, logs, and legally required records may follow separate schedules. The operator must define and implement a retention schedule before treating this policy as final.
                 </p>
               </section>
 
               <section id="rights" className={sectionClass}>
-                <h2 className={headingClass}>15. Your choices and privacy requests</h2>
+                <h2 className={headingClass}>13. Your choices and privacy requests</h2>
                 <p className={paragraphClass}>
-                  You can review or update many profile details in the application, delete individual resumes, and disconnect supported integrations. For a copy of information associated with your account, correction of inaccurate information, deletion of eligible information, or help with a request that has no self-service control, email the address below from your account email and describe the request. We may need to verify account ownership before acting.
+                  You can review or update many profile details in the application and delete individual resumes. For a copy of information associated with your account, correction of inaccurate information, deletion of eligible information, or help with a request that has no self-service control, email the address below from your account email and describe the request. We may need to verify account ownership before acting.
                 </p>
                 <p className={paragraphClass}>
                   A complete self-service account deletion flow was not found in the current application. We will review deletion requests and explain any information that must be retained or cannot be removed. Rights and response requirements depend on your location and applicable law; this draft needs legal review for India and other places where the service is offered.
                 </p>
               </section>
 
-              <section id="disconnecting" className={sectionClass}>
-                <h2 className={headingClass}>16. Disconnecting integrations</h2>
-                <p className={paragraphClass}>
-                  Use the GitHub or LinkedIn disconnect control in the application to remove its saved connection or profile data from CareerForge. For LinkedIn, disconnecting removes the local LinkedIn profile and related records, but the current application does not revoke the authorization with LinkedIn. To revoke that authorization, use LinkedIn&apos;s account settings to manage connected applications. GitHub token revocation is attempted but may depend on GitHub being available. Disconnecting does not delete information held by GitHub, LinkedIn, Google, or other providers; manage that information with the provider as well. For information that remains in CareerForge AI, contact us.
-                </p>
-              </section>
-
               <section id="children" className={sectionClass}>
-                <h2 className={headingClass}>17. Children and younger users</h2>
+                <h2 className={headingClass}>14. Children and younger users</h2>
                 <p className={paragraphClass}>
                   CareerForge AI is designed for students and job seekers. The current application does not document a separate age-verification or parental-consent flow. The operator must set and publish the service&apos;s minimum-age and guardian-consent rules after legal review. If you believe a child has provided personal information, contact us so the request can be reviewed.
                 </p>
               </section>
 
               <section id="international" className={sectionClass}>
-                <h2 className={headingClass}>18. International processing</h2>
+                <h2 className={headingClass}>15. International processing</h2>
                 <p className={paragraphClass}>
                   CareerForge AI is intended for users in India and may be accessed from other countries. Its providers may process information in countries other than the one where you live. The operator should identify applicable transfer safeguards, confirm provider locations, and add any required notices before publication. Your local privacy laws may provide additional rights.
                 </p>
               </section>
 
               <section id="changes" className={sectionClass}>
-                <h2 className={headingClass}>19. Changes to this policy</h2>
+                <h2 className={headingClass}>16. Changes to this policy</h2>
                 <p className={paragraphClass}>
                   This page will show the date of its latest revision. If material changes are made, the operator should provide an appropriate notice through the website or application. Continued use after a revised policy takes effect will be handled as required by applicable law.
                 </p>
               </section>
 
               <section id="contact" className={sectionClass}>
-                <h2 className={headingClass}>20. Contact and privacy requests</h2>
+                <h2 className={headingClass}>17. Contact and privacy requests</h2>
                 <p className={paragraphClass}>
                   For privacy questions, access or correction requests, deletion requests, or help disconnecting an integration, contact:
                 </p>
