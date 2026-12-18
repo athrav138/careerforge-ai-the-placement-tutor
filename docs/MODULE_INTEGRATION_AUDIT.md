@@ -3,6 +3,8 @@
 **Date:** 2026-12-04  
 **Method:** Static source/docs/test review and local regression/build validation. No Neon, Gemini, GitHub, LinkedIn, or deployment requests were sent. Module status here distinguishes implemented/local logic from authenticated persistence verification.
 
+> **Historical snapshot (2026-12-04):** Integration findings and the proposed GitHub/LinkedIn E2E checks below refer to the pre-retirement application and are not current test instructions. See [the current integration retirement and compatibility audit](EXTERNAL_INTEGRATION_RETIREMENT.md).
+
 ## Findings matrix
 
 | Module | Local implementation review | Integration finding | Status |
